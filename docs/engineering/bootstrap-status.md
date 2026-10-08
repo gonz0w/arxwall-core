@@ -39,3 +39,9 @@ adds kernel caller identity and in-process pledge/unveil component evidence.
 Core has 27 Python tests, nine portable Go tests and separate native subprocess
 cases. The bounded helper, authenticated management contract and Console remain
 to be implemented; M1 is in progress.
+
+The [PF-only helper checkpoint](../research/M1/pf-helper-2026-10-08.md) adds the
+first bounded native observation operation, with a separate worker UID, strict
+local protocol, descriptor cleanup/deadlines and kernel read-only enforcement
+evidence. Core now has 29 Python regressions and bounded Go protocol fuzzing in CI.
+Public management, remaining collectors, Console and full M1 acceptance stay open.

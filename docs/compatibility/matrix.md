@@ -6,6 +6,7 @@ Updated: 2026-10-08. “Target” means planned qualification, not current suppo
 |---|---|---|
 | Runtime | OpenBSD 7.9 AMD64, supported errata applied | No product binary or native acceptance yet |
 | Security binding | Base libc caller identity, pledge and unveil | [Scoped native component evidence](../research/M1/native-bindings-2026-10-08.md); complete helper and current-errata release qualification pending |
+| PF observation helper | Caller-verified aggregate status after permanent privilege drop | [Scoped PF-only helper evidence](../research/M1/pf-helper-2026-10-08.md); labels, ordinary collectors and full M1 acceptance pending |
 | Runtime updates | Requalify current supported release at milestone/release | 7.9 is the current release observed on 2026-10-08; do not infer support for -current |
 | Other architectures | OpenBSD ARM64 after independent qualification | Not claimed |
 | Development | Python 3.14.7, Go 1.27.1; macOS ARM64/Linux tool artifacts | Foundation smoke/cross-build only |
