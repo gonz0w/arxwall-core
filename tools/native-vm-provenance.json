@@ -1,0 +1,17 @@
+{
+  "source_repository": "https://github.com/gonz0w/bsdcloud-core",
+  "source_revision": "eb8e9ba52028d87bfaf0d6b080424bf65370d614",
+  "review_date": "2026-10-08",
+  "license": "BSD-3-Clause",
+  "inputs": {
+    "tools/local-bsd.py": "bfa32bc15b27c728950839f30497025bae55065734a72fcd3e01f200249dfb17",
+    "tools/local-bsd-images.json": "21325cbab5f2acf195b0696a5fca171a03253a7342ddc3e9fc4c469d9746a3a4"
+  },
+  "adaptations": [
+    "OpenBSD research-only lane",
+    "no outbound guest network or host mounts",
+    "bounded research output and local-only receipts",
+    "key-only SSH fixture bootstrap and old-connection rejection",
+    "no package updates or product deployment"
+  ]
+}

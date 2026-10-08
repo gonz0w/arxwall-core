@@ -1,0 +1,3 @@
+kern.ostype=OpenBSD
+kern.osrelease=7.9
+hw.machine=amd64

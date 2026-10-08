@@ -18,7 +18,7 @@ passed `repo-hygiene`, `pr-title` and `dco` for revision
 [the review PR](https://github.com/gonz0w/arxwall-core/pull/1).
 Local and CI validation cover repository/link/config checks, ShellCheck/actionlint,
 foundation regression tests, Gitleaks, Go formatting/vet/build checks and an
-OpenBSD AMD64 cross-build of the smoke program. Core has 14 foundation tests;
+OpenBSD AMD64 cross-build of the smoke program. The initial foundation had 14 Core tests;
 Console and Conformance each have 11. These are development-tooling results,
 not native firewall acceptance. There is no hosted fallback or simulated passing
 CI status. Public contributor CI still requires isolated execution as described
@@ -27,3 +27,9 @@ in the development guide.
 The first product work is the disposable OpenBSD native observation spike defined
 in Core's M1 packet. Native hardware qualification and production migration remain
 separate gates. Current design and tooling changes are submitted through open PRs.
+
+The [initial M1 native research](../research/M1/native-observation-2026-10-08.md)
+runs actual OpenBSD observations and boundary probes in an isolated disposable
+VM. Core now has 23 Python regression tests and seven Go research tests, including
+host race checks. The tested research candidate, native findings and remaining
+qualification gates are separate from product/M1 acceptance.

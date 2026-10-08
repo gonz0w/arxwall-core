@@ -21,3 +21,10 @@ Copied foundation code retains the BSD Cloud copyright in LICENSE. Record future
 third-party code/licenses/hashes in NOTICE and an inventory. Release preparation
 includes a dependency inventory and vulnerability review; a clean scanner alone
 is insufficient acceptance.
+
+M1 native research uses the existing QEMU 11.1.1 host installation and the
+checksum-pinned OpenBSD 7.9 builder image recorded in `tools/native-vm.json`.
+[Provenance](../../tools/native-vm-provenance.json) records the inspected FWS
+launcher/image pins. The guest base C compiler builds research-only libc probes.
+No external Go module, production helper/native binding, package installation or
+Arxwall appliance image is selected by this test infrastructure.
