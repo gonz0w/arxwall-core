@@ -53,3 +53,10 @@ independent native oracles and process-group ownership regressions. Core has
 protocol/inventory parser fuzzing in CI. Native component evidence names the
 exact source and binary/header/kernel inputs; cache, authenticated management,
 remaining capabilities and complete M1 acceptance remain open.
+
+The [cache checkpoint](../research/M1/cache-2026-10-08.md) adds a single inventory
+scheduler, eight immutable generations, independent attempt/fact timestamps and
+explicit stale/missing/expired states. All synthetic lifecycle tests passed as
+nobody on the disposable 7.9 AMD64 guest. CI now has 33 Python regressions plus
+CGo/pure-Go/race/fuzz and the cache cross-build. Native collector/PF composition,
+public contracts, authentication, counter history and full M1 acceptance remain open.

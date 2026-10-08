@@ -65,3 +65,7 @@ The shared inventory cache candidate follows
 [cache Test Design](cache-TDD.md): serialized collection, bounded immutable
 generations, and distinct latest-attempt/fact freshness. Public contracts,
 authentication, PF composition, counter history and full M1 acceptance remain open.
+
+[Cache evidence](../../research/M1/cache-2026-10-08.md) records the passing
+synthetic lifecycle suite on native OpenBSD. It does not establish native
+collector/cache composition or complete M1 acceptance.
