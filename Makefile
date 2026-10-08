@@ -1,4 +1,4 @@
-.PHONY: tools go-toolchain check lint test secrets go-check go-race native-spike-build native-spike native-bindings hooks
+.PHONY: tools go-toolchain check lint test secrets go-check go-race go-fuzz native-spike-build native-spike native-bindings native-helper hooks
 
 tools:
 	python3 tools/bootstrap-tools.py
@@ -41,3 +41,9 @@ native-spike: native-spike-build
 
 native-bindings: native-spike-build
 	python3 tools/native-bindings.py
+
+native-helper: native-spike-build
+	python3 tools/native-helper.py
+
+go-fuzz:
+	sh tools/go.sh test ./internal/pfhelper -run '^$$' -fuzz FuzzDecodeRequest -fuzztime 5s

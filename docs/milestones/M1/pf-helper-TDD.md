@@ -1,0 +1,36 @@
+# M1 PF read-helper Test Design
+
+Status: Implementation candidate; native evidence recorded separately.
+Related: [ADR 0005](../../adr/0005-pf-read-helper.md), [M1 matrix](TDD.md).
+
+| Exercise | Required result | Trace |
+|---|---|---|
+| Invalid protocol | Unknown op/field, duplicates, alternate types/version, invalid UTF-8, oversize and trailing JSON never read PF | PRIV-01, PARSE-01 |
+| Wrong UID / failed credentials | Deny before receiving request/native read; no PF facts | PRIV-01 |
+| Passed descriptor | Close received duplicate, reject request, preserve sender descriptor; no native read | PRIV-01, LIMIT-01 |
+| Native error | Permission/unavailable/other errors remain distinct, with no fabricated disabled/zero facts | FAIL-01 |
+| Idle / stuck native read | Accepted session closes within deadline; stalled provider kills dedicated helper rather than leaking a worker | LIMIT-01 |
+| Portable startup | Unsupported build creates no socket/native privilege change | FAIL-01, BUILD-01 |
+| Actual native transport | Configured UID uses seqpacket; root with path access is denied; real status matches independent base-tool fixture | PRIV-01, NATIVE-01 component |
+| Native rejection recovery | Unknown/duplicate/oversized/FD requests rejected; valid query remains successful after repeated 64-FD messages and idle timeout | PRIV-01, LIMIT-01 component |
+| Permanent privilege drop | All real/effective/saved IDs set, supplementary groups absent, different Go threads observe drop, root regain denied | PRIV-01 |
+| Descriptor confinement | Launcher closes inherited test FD; read-only PF FD still works after drop/unveil/pledge; device reopen fails; closed/zero reader fails | PRIV-01 |
+| Kernel read-only gate | Disposable C probe attempts DIOCSTOP through O_RDONLY, requires EACCES and unchanged enabled status | PRIV-01, NOCHANGE-01 component |
+| Fixture integrity | Verified inputs, limited snapshots unchanged, guest teardown and unchanged baseline | BUILD-01, NOCHANGE-01 component |
+
+Portable recvmsg component tests use stream sockets and explicit fixture identities;
+they establish admission/closing/error handling, not OpenBSD credentials or
+seqpacket behavior. Native tests require root and the actual configured UID/GID
+32767 and worker 32766. Subprocess entry-point skips are invoked and required by
+their parent tests. The fixed native fixture has PF disabled and zero states;
+enabled/populated/dual-stack gateway profiles remain acceptance work.
+
+Run foundation/unit/race gates and `make go-fuzz` for bounded protocol fuzzing.
+Run `make native-helper` from a clean committed candidate. It reuses the pinned
+isolated VM/toolchain bootstrap, compiles with base cc, and runs binding and helper
+tests plus the separate read-only descriptor probe. No live gateway or persistent
+service is used. Raw diagnostics stay ignored; publish sanitized receipts.
+
+Full forwarding/no-change/restart acceptance, flood/hardware performance, PF
+labels, ordinary inventory collectors, authenticated management contracts, CLI,
+Console and independent Conformance remain outside this component checkpoint.
