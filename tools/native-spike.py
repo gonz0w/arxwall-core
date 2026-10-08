@@ -306,6 +306,7 @@ def run(cache_from):
                 'pledged-go-runtime': '/home/arxwall-native/boundary go-stdio',
                 'pledged-go-stdio-rpath': '/home/arxwall-native/boundary go-stdio-rpath',
                 'pledged-go-stdio-ps': '/home/arxwall-native/boundary go-stdio-ps',
+                'pledged-go-stdio-proc': '/home/arxwall-native/boundary go-stdio-proc',
                 'pledged-go-observation': '/home/arxwall-native/boundary go-observe',
             }
             phase = 'probes'
