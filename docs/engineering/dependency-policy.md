@@ -1,0 +1,23 @@
+# Dependency policy
+
+Prefer OpenBSD base facilities and Go's standard library. There are no external
+Go runtime dependencies in the foundation. HTMX 2.0.11 is the NAS reference
+baseline to verify and vendor with upstream license/hash when Console implementation
+begins; it is not downloaded or shipped by M0.
+
+Pinned development tools copied from the FWS baseline: Go 1.27.1, Python 3.14.7,
+PyYAML 6.0.3, actionlint 1.7.11, ShellCheck 0.11.0, Gitleaks 8.30.1 and GitHub
+runner 2.337.0 for macOS ARM64. Artifact URLs and SHA-256 hashes live in
+`tools/pins.json`, `tools/go-artifacts.json`, `tools/requirements-ci.txt` and the
+Core runner manager. These are reproducible selected inputs, not claims of the
+latest versions. Refresh advisories/compatibility before product milestones.
+
+New runtime libraries, external applications, policy feeds and native components
+require the [dependency and mapping decision](../adr/0003-dependencies-and-mappings.md)
+and an applicable Test Design. No CDN, SPA/UI kit, Linux container runtime or
+compulsory external monitoring stack is introduced implicitly.
+
+Copied foundation code retains the BSD Cloud copyright in LICENSE. Record future
+third-party code/licenses/hashes in NOTICE and an inventory. Release preparation
+includes a dependency inventory and vulnerability review; a clean scanner alone
+is insufficient acceptance.

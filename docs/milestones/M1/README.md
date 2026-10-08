@@ -1,0 +1,32 @@
+# M1 native observation and console
+
+Status: Proposed implementation packet. Date: 2026-10-08.
+Owner: Cam. The maintainer authorized specification and development setup in chat;
+this packet is submitted for review and does not assert native qualification.
+
+Read [PRD](PRD.md), [EDD](EDD.md), and [Test Design](TDD.md).
+
+## Implementation order
+
+1. Spike native output/version behavior, helper peer credentials and Go sandbox
+   compatibility on a disposable OpenBSD 7.9 AMD64 VM. Resolve exact read commands
+   and privilege needs before coding native collectors.
+2. Add sanitized disposable output fixtures and bounded parser/error tests.
+3. Implement fixed native read operations, deadlines and output limits.
+4. Add generation-based collection/cache and the management read contract.
+5. Add loopback authentication/session protection and CLI contract consumers.
+6. Build full-page Go Console views, then HTMX refresh and counter charts.
+7. Run independent Conformance, no-change, failure, native and manual UI gates.
+
+Each step gets a coherent PR and evidence. Core and Console may use synthetic
+fixtures for development but must visibly label them. No mocks support native
+compatibility claims. No PF reload, interface/route/service write, package install,
+key export or host adoption operation belongs in M1.
+
+## Decisions to resolve in the native spike
+
+OpenBSD command output variability, counter widths/reset behavior, privileges
+for PF summaries, the narrowest peer credential mechanism, descriptor handling,
+pledge/unveil behavior under the Go runtime and process resource limits. Any
+required syscall library needs a reviewed dependency decision. These are scoped
+implementation questions; they do not block preparing the development foundation.

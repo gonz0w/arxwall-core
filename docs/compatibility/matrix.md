@@ -1,0 +1,30 @@
+# Arxwall compatibility and evidence
+
+Updated: 2026-10-08. “Target” means planned qualification, not current support.
+
+| Area | Initial target | Current evidence or gap |
+|---|---|---|
+| Runtime | OpenBSD 7.9 AMD64, supported errata applied | No product binary or native acceptance yet |
+| Runtime updates | Requalify current supported release at milestone/release | 7.9 is the current release observed on 2026-10-08; do not infer support for -current |
+| Other architectures | OpenBSD ARM64 after independent qualification | Not claimed |
+| Development | Python 3.14.7, Go 1.27.1; macOS ARM64/Linux tool artifacts | Foundation smoke/cross-build only |
+| UI | Safari, Firefox, Chromium; keyboard/no-JS; WCAG 2.2 AA target | Exact versions and manual evidence required in M1 |
+| Gateway | Routed dual-stack AMD64 | Native enforcement and performance pending |
+| Bridging | Optional profile | PF SYN-proxy restrictions and forwarding path need qualification |
+| WAN | Static and DHCPv4; IPv6 RA/SLAAC/PD profiles | ISP profile unknown; PPPoE and multi-WAN need scoped designs |
+| DHCP | Base DHCPv4 and appropriate IPv6 mechanisms | DHCPv6 client/PD is distinct from serving DHCPv6 leases |
+| VPN | WireGuard, IKEv2/IPsec | Client platforms, NAT types and throughput pending |
+| Application mappings | UPnP IGD, NAT-PMP, PCP | Separate implementation/security decision in M6 |
+| DNS | External resolver first, optional basic local resolver | Domain policy belongs to DNS project; DoH bypass limits remain |
+| HA | CARP/pfsync profile | L2/provider support, configuration and VPN state boundaries pending |
+| IDS/IPS | Later native-qualified implementation | No engine selected; no Linux/FreeBSD backend equivalence claim |
+| Reference appliance | Existing AMD64 OPNsense box | CPU/RAM/NICs/fiber speed not yet supplied |
+
+Every accepted result names source revision, OpenBSD/kernel/errata, fixture,
+hardware/client versions, enabled features, command receipts, outcome and
+limitations. Cross-compilation checks build compatibility only. Native smoke tests
+are not performance or production qualification.
+
+Source: [OpenBSD releases](https://www.openbsd.org/),
+[PF](https://man.openbsd.org/OpenBSD-7.9/pf.conf),
+[IPv6 router advertisements](https://man.openbsd.org/OpenBSD-7.9/rad.8).

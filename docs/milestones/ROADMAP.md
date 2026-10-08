@@ -1,0 +1,42 @@
+# Arxwall development roadmap
+
+Status: Proposed sequencing. Owner: Cam. Date: 2026-10-08.
+Milestones are capability gates, not delivery-date promises. Later milestones get
+their own detailed PRD, EDD and Test Design before behavior implementation.
+
+| Milestone | Outcome | Exit evidence |
+|---|---|---|
+| M0 Foundation | Repo conventions, specification, pinned tools, CI and contributor workflow | Local/CI foundation gates and open design PRs |
+| M1 Observation | Native read-only inventory, authenticated console/CLI, health and traffic counters | Native no-change/security tests and UI acceptance |
+| M2 Safe policy | Typed zone/service policy, PF/NAT compiler, exposure preview, independent timed recovery | Dual-stack traffic matrix, crash/lockout/state/boot recovery |
+| M3 Networks and DNS | Interfaces/VLANs/DMZs, routes, DHCPv4, IPv6 profiles, external DNS and optional basic resolver | Address lifecycle, resolver failure/bypass limits and network rollback |
+| M4 VPN | WireGuard and IKEv2/IPsec, users/sites, NAT traversal and post-tunnel policies | Independent clients, NAT topologies, key rotation and isolation |
+| M5 Native capabilities | Bounded flow/log history, queues, routing domains, CARP/pfsync, optional relayd and routing profiles | Named profile tests, throughput/pressure, failover and visibility limits |
+| M6 Application mappings | Controlled UPnP IGD/NAT-PMP/PCP with reviewed implementation | Unauthorized target/port tests, spoofing, quotas, expiry, restart and revoke |
+| M7 Public appliance release | Installer, backup/update/recovery, hardware matrix and staged OPNsense migration | Exact release candidate native and physical-appliance acceptance |
+| M8 IDS and IPS | Separately reviewed native-compatible detection/prevention engine | Detection fixtures, false-positive handling, throughput and failure policy |
+| M9 Integrations | Select NAS/FWS/DNS integrations and narrowly reviewed external applications | Failure isolation, permissions, upgrade/removal and provenance |
+
+## First development sequence
+
+M1 starts with native output/privilege/sandbox research on a disposable OpenBSD
+7.9 AMD64 VM. Capture synthetic/disposable fixture outputs, implement parsers and
+bounded collectors, then define the management service and CLI before the console.
+Conformance asserts the agreed contract independently. Full-page HTML comes before
+HTMX fragments/charts. M1 contains no host or firewall mutation.
+
+M2 begins with the recovery journal/supervisor design and its failure tests before
+network mutation endpoints. Interface and daemon changes extend that transaction
+in M3; they do not reuse PF reload evidence as proof of whole-system rollback.
+
+## Release and migration sequence
+
+Keep OPNsense, TrueNAS SCALE and Proxmox in service during development. Use an
+isolated VM network, then a disconnected spare appliance/boot medium, then a lab
+segment. Record existing configuration and restore procedure before any cutover.
+Do not migrate storage, compute and the live gateway simultaneously.
+
+A public beta may expose only qualified profiles. Mapping protocols remain a
+required product goal; missing ones must appear explicitly in release scope.
+IDS/IPS can follow the initial native firewall release. Public repository
+publication is a separate deliberate action after private-file/provenance review.
