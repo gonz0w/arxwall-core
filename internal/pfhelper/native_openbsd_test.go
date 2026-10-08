@@ -58,6 +58,7 @@ func TestNativePFHelper(t *testing.T) {
 	if os.Geteuid() != 0 {
 		t.Fatal("requires isolated root fixture")
 	}
+	initial := independentPF(t)
 	dir, err := os.MkdirTemp("/tmp", "arx-pfh-")
 	if err != nil {
 		t.Fatal(err)
@@ -93,38 +94,72 @@ func TestNativePFHelper(t *testing.T) {
 	}
 	for _, mode := range []string{"ready", "unknown-field", "duplicate", "operation", "oversized", "passed-fd", "fd-pressure", "idle"} {
 		t.Run(mode, func(t *testing.T) {
-			client := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestNativeClientChild$", "-test.v", "-helper-socket="+path, "-helper-case="+mode)
-			client.Env = []string{"PATH=/bin:/usr/bin", "TZ=UTC", "ARX_HELPER_CHILD=1"}
-			client.SysProcAttr = &syscall.SysProcAttr{Credential: &syscall.Credential{Uid: 32767, Gid: 32767, Groups: []uint32{}}}
-			out, err := client.CombinedOutput()
-			if err != nil {
-				t.Fatalf("native client failed: %v\n%s", err, out)
+			for attempt := 0; attempt < 5; attempt++ {
+				before := independentPF(t)
+				client := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestNativeClientChild$", "-test.v", "-helper-socket="+path, "-helper-case="+mode)
+				client.Env = []string{"PATH=/bin:/usr/bin", "TZ=UTC", "ARX_HELPER_CHILD=1"}
+				client.SysProcAttr = &syscall.SysProcAttr{Credential: &syscall.Credential{Uid: 32767, Gid: 32767, Groups: []uint32{}}}
+				out, err := client.CombinedOutput()
+				if err != nil {
+					t.Fatalf("native client failed: %v\n%s", err, out)
+				}
+				if mode != "ready" {
+					return
+				}
+				after := independentPF(t)
+				if before != after {
+					continue
+				} // Active SSH states can legitimately expire between reads.
+				for _, line := range strings.Split(string(out), "\n") {
+					if strings.HasPrefix(line, "helper-facts ") {
+						var actual openbsd.PFStatus
+						if json.Unmarshal([]byte(strings.TrimPrefix(line, "helper-facts ")), &actual) != nil || actual != before {
+							t.Fatalf("native facts differ from stable independent reads: %+v versus %+v", actual, before)
+						}
+						t.Logf("independent PF facts matched: enabled=%t states=%d", actual.Enabled, actual.StateCount)
+						return
+					}
+				}
+				t.Fatal("helper facts missing from native client")
 			}
+			t.Fatal("independent fixture reads never stabilized")
 		})
 	}
-	// Independent base-tool comparison after requests; no private package truth source.
+	if independentPF(t).Enabled != initial.Enabled {
+		t.Fatal("PF enabled status changed")
+	}
+}
+
+func independentPF(t *testing.T) openbsd.PFStatus {
+	t.Helper()
 	out, err := exec.Command("/sbin/pfctl", "-s", "info").Output()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(out), "Status: Disabled") || !strings.Contains(string(out), "current entries") {
-		t.Fatal("fixture PF baseline changed or unsupported")
-	}
-	entriesVerified := false
+	var result openbsd.PFStatus
+	var enabled, entries bool
 	for _, line := range strings.Split(string(out), "\n") {
 		fields := strings.Fields(line)
-		if len(fields) == 3 && fields[0] == "current" && fields[1] == "entries" {
-			entries, err := strconv.ParseUint(fields[2], 10, 64)
-			if err != nil || entries != 0 {
-				t.Fatal("independent PF state count differs")
+		if len(fields) >= 2 && fields[0] == "Status:" {
+			if fields[1] != "Enabled" && fields[1] != "Disabled" {
+				t.Fatal("unknown PF status format")
 			}
-			entriesVerified = true
+			result.Enabled = fields[1] == "Enabled"
+			enabled = true
+		}
+		if len(fields) == 3 && fields[0] == "current" && fields[1] == "entries" {
+			value, err := strconv.ParseUint(fields[2], 10, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			result.StateCount = value
+			entries = true
 		}
 	}
-	if !entriesVerified {
-		t.Fatal("independent PF state count missing")
+	if !enabled || !entries {
+		t.Fatal("independent PF facts missing")
 	}
-	// The fixture baseline has PF disabled and zero states; clients check both facts.
+	return result
 }
 
 func TestNativeServerChild(t *testing.T) {
@@ -199,8 +234,12 @@ func TestNativeClientChild(t *testing.T) {
 		if err != nil || response.Version != Version || response.Status != want || (response.PF != nil) != (want == "ready") {
 			t.Fatalf("native response: %+v %v", response, err)
 		}
-		if want == "ready" && (response.PF.Enabled || response.PF.StateCount != 0) {
-			t.Fatalf("unexpected fixture facts: %+v", response.PF)
+		if want == "ready" {
+			data, err := json.Marshal(response.PF)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, _ = os.Stdout.WriteString("helper-facts " + string(data) + "\n")
 		}
 	}
 	response, err := exchange(*nativeSocket, []byte(`{"version":1,"operation":"pf-status"}`), nil)

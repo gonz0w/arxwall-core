@@ -22,8 +22,10 @@ Portable recvmsg component tests use stream sockets and explicit fixture identit
 they establish admission/closing/error handling, not OpenBSD credentials or
 seqpacket behavior. Native tests require root and the actual configured UID/GID
 32767 and worker 32766. Subprocess entry-point skips are invoked and required by
-their parent tests. The fixed native fixture has PF disabled and zero states;
-enabled/populated/dual-stack gateway profiles remain acceptance work.
+their parent tests. The baseline has PF enabled and live SSH state activity.
+Compare a helper sample against stable before/after independent pfctl readings,
+with at most five retries for legitimate state churn. Populated rule/counter and
+controlled dual-stack gateway profiles remain acceptance work.
 
 Run foundation/unit/race gates and `make go-fuzz` for bounded protocol fuzzing.
 Run `make native-helper` from a clean committed candidate. It reuses the pinned
