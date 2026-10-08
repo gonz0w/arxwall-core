@@ -1,7 +1,7 @@
 # Development foundation status
 
-Date: 2026-10-08. Product name: Arxwall. Phase: specification and repository
-foundation review. The repository includes pinned development tools, Go module
+Date: 2026-10-08. Product name: Arxwall. Phase: M1 native component development.
+The repository includes pinned development tools, Go module
 and smoke build wiring, contributor guidance, CI configuration and independent
 foundation regression tests. No firewall behavior is implemented or qualified.
 
@@ -30,6 +30,12 @@ separate gates. Current design and tooling changes are submitted through open PR
 
 The [initial M1 native research](../research/M1/native-observation-2026-10-08.md)
 runs actual OpenBSD observations and boundary probes in an isolated disposable
-VM. Core now has 23 Python regression tests and seven Go research tests, including
+VM. That checkpoint had 23 Python regression tests and seven Go research tests, including
 host race checks. The tested research candidate, native findings and remaining
 qualification gates are separate from product/M1 acceptance.
+
+The [native libc binding checkpoint](../research/M1/native-bindings-2026-10-08.md)
+adds kernel caller identity and in-process pledge/unveil component evidence.
+Core has 27 Python tests, nine portable Go tests and separate native subprocess
+cases. The bounded helper, authenticated management contract and Console remain
+to be implemented; M1 is in progress.

@@ -9,8 +9,9 @@ Product identity: Arxwall, selected by the maintainer on 2026-10-08.
 Repository and Go module names use `arxwall-core`, `arxwall-console` and
 `arxwall-conformance`.
 License: BSD-3-Clause. Development repositories remain private until a deliberate
-public release. Current phase: repository foundation and specification review;
-no firewall product implementation or native qualification exists yet.
+public release. Current phase: M1 native observation and read-boundary development.
+Selected native security primitives have component evidence; complete firewall
+product qualification remains open.
 
 ## Start developing
 
@@ -32,6 +33,8 @@ and [M1 implementation packet](docs/milestones/M1/README.md). The
 observation/privilege/sandbox spike; it is not a production helper.
 [Native findings](docs/research/M1/native-observation-2026-10-08.md) record the
 initial tested candidate and remaining qualification work.
+The [base-libc binding evidence](docs/research/M1/native-bindings-2026-10-08.md)
+qualifies caller-identity and selected in-process confinement paths separately.
 The first product milestone observes a disposable OpenBSD VM through a bounded
 native helper and an authenticated read-only console. Do not install development
 builds on the existing OPNsense appliance or migrate the live network.

@@ -233,9 +233,9 @@ def wait_for_boot(process, config, budget=900):
     raise ValueError('OpenBSD boot deadline')
 
 
-def run(cache_from):
-    REPORT.unlink(missing_ok=True)
-    FAILURE.unlink(missing_ok=True)
+def run(cache_from, experiment=None, report_path=REPORT, failure_path=FAILURE):
+    report_path.unlink(missing_ok=True)
+    failure_path.unlink(missing_ok=True)
     image = fetch(cache_from)
     binary = ROOT / '.tools/build/native-go-probe'
     source = ROOT / 'tools/native-spike/boundary.c'
@@ -248,6 +248,8 @@ def run(cache_from):
     source_hashes = {str(path.relative_to(ROOT)): digest(path) for path in
                      sorted((ROOT / 'tools/native-spike').rglob('*')) if path.is_file()}
     source_hashes['tools/native-spike.py'] = digest(Path(__file__))
+    if experiment is not None:
+        source_hashes.update(experiment.source_hashes())
     for name in ('tools/native-vm.json', 'go.mod', '.go-version', 'tools/go.sh', 'tools/go-artifacts.json'):
         source_hashes[name] = digest(ROOT / name)
     _, revision, _ = command(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'])
@@ -291,9 +293,12 @@ def run(cache_from):
             phase = 'stage'
             required(config, 'test ! -e /home/arxwall-native; install -d -m 755 /home/arxwall-native')
             required(config, 'cat > /home/arxwall-native/go-probe; chmod 555 /home/arxwall-native/go-probe', binary.read_bytes(), timeout=60)
-            required(config, 'cat > /home/arxwall-native/boundary.c', source.read_bytes())
             phase = 'compile'
-            required(config, 'cc -Wall -Wextra -Werror -O2 -o /home/arxwall-native/boundary /home/arxwall-native/boundary.c', timeout=120)
+            if experiment is None:
+                required(config, 'cat > /home/arxwall-native/boundary.c', source.read_bytes())
+                required(config, 'cc -Wall -Wextra -Werror -O2 -o /home/arxwall-native/boundary /home/arxwall-native/boundary.c', timeout=120)
+            else:
+                experiment.prepare(config, report)
             phase = 'snapshot-before'
             report['patches'] = required(config, 'syspatch -l').decode().splitlines()
             before = snapshot(config)
@@ -312,13 +317,16 @@ def run(cache_from):
                 'pledged-go-observation': '/home/arxwall-native/boundary go-observe',
             }
             phase = 'probes'
-            for name, script in probes.items():
-                rc, out, err = remote(config, 'ulimit -c 0; ' + script, timeout=120)
-                value = {'exit': rc, 'stderr': err.decode(), 'stdout': out.decode()}
-                if rc == 0:
-                    value['result'] = json.loads(out)
-                report['probes'][name] = value
-                print(name + ': exit ' + str(rc), flush=True)
+            if experiment is None:
+                for name, script in probes.items():
+                    rc, out, err = remote(config, 'ulimit -c 0; ' + script, timeout=120)
+                    value = {'exit': rc, 'stderr': err.decode(), 'stdout': out.decode()}
+                    if rc == 0:
+                        value['result'] = json.loads(out)
+                    report['probes'][name] = value
+                    print(name + ': exit ' + str(rc), flush=True)
+            else:
+                experiment.probe(config, report)
             phase = 'snapshot-after'
             after = snapshot(config)
             report['snapshots'] = {name: {'before_sha256': hashlib.sha256(before[name]).hexdigest(),
@@ -334,7 +342,7 @@ def run(cache_from):
                 raise ValueError('malformed native executable hashes')
             report['guest_command_sha256'] = dict(zip(binaries, hashes, strict=True))
         except (OSError, ValueError, subprocess.SubprocessError) as error:
-            FAILURE.write_text(json.dumps({'phase': phase, 'exception': type(error).__name__,
+            failure_path.write_text(json.dumps({'phase': phase, 'exception': type(error).__name__,
                                            'source_revision': report['source_revision'],
                                            'last_command': LAST_COMMAND}, indent=2) + '\n')
             raise
@@ -343,7 +351,7 @@ def run(cache_from):
             verify(image, PIN['qcow2_sha256'])
     report['vm_teardown'] = True
     report['baseline_unchanged'] = True
-    REPORT.write_text(json.dumps(report, indent=2) + '\n')
+    report_path.write_text(json.dumps(report, indent=2) + '\n')
     print('Private research receipt saved after VM teardown and baseline verification.', flush=True)
 
 

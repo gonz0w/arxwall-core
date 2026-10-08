@@ -36,4 +36,14 @@ implementation questions; they do not block preparing the development foundation
 The [2026-10-08 native research](../../research/M1/native-observation-2026-10-08.md)
 records actual disposable OpenBSD reads, privilege and libc boundary results,
 Go startup pledge profiles, synthetic fixtures and limited no-change comparisons.
-The in-process native binding, full helper policy and M1 acceptance remain open.
+At that checkpoint the in-process binding, full helper policy and M1 acceptance
+remained open.
+
+The following candidate implements a narrow base-libc binding under
+[ADR 0004](../../adr/0004-openbsd-libc-security-binding.md) and the
+[binding Test Design](native-bindings-TDD.md). Native component qualification
+must precede selection of the complete helper policy.
+
+[Native binding evidence](../../research/M1/native-bindings-2026-10-08.md)
+records the passing component candidate. The complete helper policy and full M1
+acceptance remain open; no product startup or management API is implemented yet.

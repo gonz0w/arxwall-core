@@ -28,3 +28,9 @@ checksum-pinned OpenBSD 7.9 builder image recorded in `tools/native-vm.json`.
 launcher/image pins. The guest base C compiler builds research-only libc probes.
 No external Go module, production helper/native binding, package installation or
 Arxwall appliance image is selected by this test infrastructure.
+
+The next M1 candidate adds a first-party CGo binding to base libc under
+[ADR 0004](../adr/0004-openbsd-libc-security-binding.md), with its
+[native Test Design](../milestones/M1/native-bindings-TDD.md). It adds no external
+module or runtime library. It does not select a complete helper execution policy;
+native component evidence is separate from full M1 and release qualification.
