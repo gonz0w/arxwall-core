@@ -59,3 +59,9 @@ unprivileged OS/interface/address/counter and table-zero IPv4/IPv6 reads under
 [ADR 0006](../../adr/0006-unprivileged-inventory.md) and the
 [inventory Test Design](inventory-TDD.md). The shared generation cache, public
 management contract and authenticated consumers remain separate work.
+
+The shared inventory cache candidate follows
+[ADR 0007](../../adr/0007-observation-cache.md) and the
+[cache Test Design](cache-TDD.md): serialized collection, bounded immutable
+generations, and distinct latest-attempt/fact freshness. Public contracts,
+authentication, PF composition, counter history and full M1 acceptance remain open.

@@ -1,4 +1,4 @@
-.PHONY: tools go-toolchain check lint test secrets go-check go-race go-fuzz native-spike-build native-spike native-bindings native-helper native-inventory hooks
+.PHONY: tools go-toolchain check lint test secrets go-check go-race go-fuzz native-spike-build native-spike native-bindings native-helper native-inventory native-cache hooks
 
 tools:
 	python3 tools/bootstrap-tools.py
@@ -27,6 +27,7 @@ go-check:
 	@mkdir -p .tools/build
 	GOOS=openbsd GOARCH=amd64 sh tools/go.sh build -trimpath -o .tools/build/go-smoke-openbsd-amd64 ./tools/go-smoke
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh test -c -trimpath -o .tools/build/inventory-test-openbsd-amd64 ./internal/inventory
+	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh test -c -trimpath -buildvcs=false -o .tools/build/cache-test-openbsd-amd64 ./internal/observation
 
 hooks:
 	git config core.hooksPath .githooks
@@ -49,6 +50,9 @@ native-helper: native-spike-build
 
 native-inventory: native-spike-build
 	python3 tools/native-inventory.py
+
+native-cache: native-spike-build
+	python3 tools/native-cache.py
 
 go-fuzz:
 	sh tools/go.sh test ./internal/pfhelper -run '^$$' -fuzz FuzzDecodeRequest -fuzztime 5s
