@@ -1,4 +1,4 @@
-.PHONY: tools go-toolchain check lint test secrets go-check go-race native-spike-build native-spike hooks
+.PHONY: tools go-toolchain check lint test secrets go-check go-race native-spike-build native-spike native-bindings hooks
 
 tools:
 	python3 tools/bootstrap-tools.py
@@ -34,7 +34,10 @@ go-race:
 
 native-spike-build:
 	@mkdir -p .tools/build
-	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -o .tools/build/native-go-probe ./tools/native-spike/go
+	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/native-go-probe ./tools/native-spike/go
 
 native-spike: native-spike-build
 	python3 tools/native-spike.py
+
+native-bindings: native-spike-build
+	python3 tools/native-bindings.py
