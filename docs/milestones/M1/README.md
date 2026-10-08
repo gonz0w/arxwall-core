@@ -69,3 +69,9 @@ authentication, PF composition, counter history and full M1 acceptance remain op
 [Cache evidence](../../research/M1/cache-2026-10-08.md) records the passing
 synthetic lifecycle suite on native OpenBSD. It does not establish native
 collector/cache composition or complete M1 acceptance.
+
+The management candidate follows [ADR 0008](../../adr/0008-management-boundary.md),
+the [public contract](../../contracts/management-v1.md), and
+[Test Design](management-TDD.md): backend bearer authority, exact loopback
+transport and generation-bound read pages. Console browser security, startup,
+native PF composition and independent consumers remain separate work.
