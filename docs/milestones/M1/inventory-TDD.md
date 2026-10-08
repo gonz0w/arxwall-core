@@ -1,0 +1,39 @@
+# Unprivileged inventory Test Design
+
+Status: Proposed implementation candidate. Date: 2026-10-08.
+Related: [requirements](PRD.md), [engineering](EDD.md),
+[decision](../../adr/0006-unprivileged-inventory.md).
+
+| Requirement/test | Exercise | Expected result |
+|---|---|---|
+| M1-001 / NATIVE-01 | Disposable 7.9 AMD64, UID nobody, synthetic IPv4 aliases and long IPv6 loopback alias | All five fixed sections ready; interfaces/indexes/addresses match Go's independent native API; counters bracketed by separate getifaddrs probe; routes match separate route utility |
+| M1-001 / PARSE-01 | Research format fixtures, aliases, scoped/long IPv6, abbreviated IPv4 prefixes, default/linked/multipath/empty routes | Selected facts retained; no repeated counter summation; missing MTU absent; empty route facts explicitly empty |
+| M1-002 / FAIL-01 | One section timeout, another malformed, remaining reads valid; unsupported OS/profile, parent deadline and root launch | Distinct status/time intervals; no failed facts; valid sections survive; OS failure leaves networking not-collected, unsupported profile remains unsupported; unidentified OS stops networking reads |
+| M1-003 / PRIV-01 | Inspect fixed paths/argv; root negative test; inherited env/stdin and failed launch fixtures | No arbitrary selector, shell or PF access; root refused; no inherited test secret/stdin or raw diagnostic return |
+| M1-007 / LIMIT-01 | Both output streams flood, child stalls, exited leader leaves pipe-holding descendant, pre-cancellation | Combined cap; deadline closes pipes/kills owned group before direct child reap; no running descendant from tested fixture |
+| M1-007 / PARSE-01 | Truncation, invalid UTF-8/control bytes, duplicate selected records, changed headers, bad mask/prefix, negative/overflow counters, oversized lists/lines/output | Whole section rejected; bounded allocations/lists; no guessed or prefix facts |
+| M1-009 / BUILD-01 | Local race/fuzz, native CGo compilation, independent disposable tests and snapshots | Exact source/toolchain/binary/header/kernel hashes, required root and unprivileged tests, VM teardown and unchanged baseline |
+
+The native fixture populates only three loopback aliases before baseline snapshots.
+It does not modify persistent configuration or the lab. Counter oracles bracket
+real reads because SSH traffic changes counts. Route comparison excludes only
+Refs/Use activity; selected destination/zone/gateway/flags/MTU/priority/interface
+facts must match independently before and after the sample. Go net.Interfaces
+and Interface.Addrs provide independent interface/address paths; the C counter
+oracle uses getifaddrs and no production parser. Test all unit cases natively as
+nobody and separately require root refusal. The root-only entry point's skip in
+the unprivileged run is expected and covered by the separate required root run.
+
+A bounded fuzz target exercises every parser; selected lists must remain within
+limits. Native source transfer allows only inventory Go files, the counter oracle,
+Go module and four synthetic format fixtures. Symlinks/credentials/unrelated source
+are excluded and any required native failure prevents a successful receipt.
+
+No authentication, HTTP/cache/generation retention, counter-reset/rate calculation,
+PF labels, service health, current-errata acceptance, hardware/performance, process
+confinement, forwarding/restart or full M1 acceptance is established here.
+
+A private executor seam reproduces an unexpected waiter reaping the owned child.
+The resulting ECHILD must return native-error with no facts and never invoke the
+process-group signal function. Run that regression on the development host and
+in the required unprivileged native suite.

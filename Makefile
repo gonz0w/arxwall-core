@@ -1,4 +1,4 @@
-.PHONY: tools go-toolchain check lint test secrets go-check go-race go-fuzz native-spike-build native-spike native-bindings native-helper hooks
+.PHONY: tools go-toolchain check lint test secrets go-check go-race go-fuzz native-spike-build native-spike native-bindings native-helper native-inventory hooks
 
 tools:
 	python3 tools/bootstrap-tools.py
@@ -23,8 +23,10 @@ go-check:
 	@test -z "$$(sh tools/go.sh fmt ./...)"
 	sh tools/go.sh vet ./...
 	sh tools/go.sh test -count=1 ./...
+	CGO_ENABLED=0 sh tools/go.sh test -count=1 ./...
 	@mkdir -p .tools/build
 	GOOS=openbsd GOARCH=amd64 sh tools/go.sh build -trimpath -o .tools/build/go-smoke-openbsd-amd64 ./tools/go-smoke
+	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh test -c -trimpath -o .tools/build/inventory-test-openbsd-amd64 ./internal/inventory
 
 hooks:
 	git config core.hooksPath .githooks
@@ -45,5 +47,9 @@ native-bindings: native-spike-build
 native-helper: native-spike-build
 	python3 tools/native-helper.py
 
+native-inventory: native-spike-build
+	python3 tools/native-inventory.py
+
 go-fuzz:
 	sh tools/go.sh test ./internal/pfhelper -run '^$$' -fuzz FuzzDecodeRequest -fuzztime 5s
+	sh tools/go.sh test ./internal/inventory -run '^$$' -fuzz FuzzNativeParsers -fuzztime 5s

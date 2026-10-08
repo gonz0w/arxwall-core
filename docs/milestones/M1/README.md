@@ -53,3 +53,9 @@ adds a caller-verified aggregate status operation, permanent privilege drop,
 bounded seqpacket admission and native evidence under
 [ADR 0005](../../adr/0005-pf-read-helper.md). Labels/counters, ordinary collectors,
 public management contracts and complete M1 acceptance remain open.
+
+The [inventory checkpoint](../../research/M1/inventory-2026-10-08.md) qualifies
+unprivileged OS/interface/address/counter and table-zero IPv4/IPv6 reads under
+[ADR 0006](../../adr/0006-unprivileged-inventory.md) and the
+[inventory Test Design](inventory-TDD.md). The shared generation cache, public
+management contract and authenticated consumers remain separate work.

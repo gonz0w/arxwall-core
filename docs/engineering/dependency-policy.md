@@ -38,3 +38,8 @@ native component evidence is separate from full M1 and release qualification.
 [ADR 0005](../adr/0005-pf-read-helper.md) extends those first-party wrappers with
 fixed PF status reads and permanent credential drop. The base PF header is a native
 ABI input, recorded in qualification receipts; no new external library is added.
+
+[ADR 0006](../adr/0006-unprivileged-inventory.md) adds fixed unprivileged base
+reads and a first-party CGo waitid wrapper for process-group cleanup before child
+reaping. It links only base libc; no external runtime module is introduced. Native
+header/kernel inputs and independent read oracles belong to component evidence.

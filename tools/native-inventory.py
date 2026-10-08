@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-3-Clause
+"""Qualify unprivileged inventory only in the isolated OpenBSD snapshot."""
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import tarfile
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location('native_bindings', ROOT / 'tools/native-bindings.py')
+BINDING = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(BINDING)
+VM = BINDING.VM
+REPORT = ROOT / '.tools/native-inventory-report.json'
+FAILURE = ROOT / '.tools/native-inventory-failure.json'
+
+
+def inventory_files():
+    directories = ['internal', 'internal/inventory', 'tools', 'tools/native-inventory',
+                   'tools/native-spike', 'tools/native-spike/testdata', 'tools/native-spike/testdata/openbsd-7.9']
+    if any((ROOT / path).is_symlink() for path in directories):
+        raise ValueError('symlinked inventory source directory')
+    files = [ROOT / 'go.mod', *sorted((ROOT / 'internal/inventory').glob('*.go')),
+             ROOT / 'tools/native-inventory/counters.c']
+    files += [ROOT / 'tools/native-spike/testdata/openbsd-7.9' / name
+              for name in ('os.txt', 'ifconfig-a.txt', 'netstat-inb.txt', 'netstat-rn.txt')]
+    if any(path.is_symlink() or not path.is_file() for path in files):
+        raise ValueError('invalid inventory source input')
+    return files
+
+
+def inventory_archive():
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode='w') as archive:
+        for path in inventory_files():
+            archive.add(path, arcname=str(path.relative_to(ROOT)), recursive=False)
+    return data.getvalue()
+
+
+class InventoryExperiment:
+    def __init__(self, archive):
+        self.archive = archive
+
+    def source_hashes(self):
+        return {str(path.relative_to(ROOT)): VM.digest(path) for path in
+                inventory_files() + [Path(__file__), ROOT / 'tools/native-bindings.py']}
+
+    def prepare(self, config, report):
+        VM.required(config, 'install -d -m 755 /home/arxwall-inventory /home/arxwall-inventory/src; install -d -m 700 /home/arxwall-inventory/cache')
+        VM.required(config, 'cat > /home/arxwall-inventory/go.tar.gz', self.archive.read_bytes(), timeout=180)
+        expected = BINDING.GO['artifacts']['openbsd_amd64']['sha256']
+        actual = VM.required(config, 'sha256 -q /home/arxwall-inventory/go.tar.gz').decode().strip()
+        if actual != expected:
+            raise ValueError('guest Go archive integrity failure')
+        VM.required(config, 'tar -xzf /home/arxwall-inventory/go.tar.gz -C /home/arxwall-inventory', timeout=180)
+        VM.required(config, 'tar -xf - -C /home/arxwall-inventory/src', inventory_archive(), timeout=60)
+        report['go_archive_sha256'] = actual
+        report['native_go_version'] = VM.required(config, '/home/arxwall-inventory/go/bin/go version').decode().strip()
+        if report['native_go_version'] != 'go version ' + BINDING.GO['version'] + ' openbsd/amd64':
+            raise ValueError('unexpected guest Go toolchain')
+        report['compiler_version'] = VM.required(config, 'cc --version').decode().splitlines()
+        report['kind'] = 'native-unprivileged-inventory-component-not-m1-acceptance'
+        build = '''set -eu
+cd /home/arxwall-inventory/src
+export PATH=/home/arxwall-inventory/go/bin:/bin:/usr/bin:/sbin:/usr/sbin
+export HOME=/home/arxwall-inventory GOCACHE=/home/arxwall-inventory/cache
+export GOENV=off GOWORK=off GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off
+export GOFLAGS=-mod=readonly CGO_ENABLED=1 CC=/usr/bin/cc GOMAXPROCS=4
+go test -c -trimpath -buildvcs=false -o /home/arxwall-inventory/inventory.test ./internal/inventory
+chmod 555 /home/arxwall-inventory/inventory.test
+cc -Wall -Wextra -Werror -O2 -o /home/arxwall-inventory/counters tools/native-inventory/counters.c
+'''
+        print('Compiling native inventory tests and independent getifaddrs counter oracle.', flush=True)
+        VM.required(config, build, timeout=1800)
+        files = ['/home/arxwall-inventory/inventory.test', '/home/arxwall-inventory/counters',
+                 '/usr/include/sys/wait.h', '/usr/include/net/if.h', '/usr/include/ifaddrs.h', '/bsd', '/sbin/route']
+        hashes = VM.required(config, 'sha256 -q ' + ' '.join(files)).decode().splitlines()
+        if len(hashes) != len(files):
+            raise ValueError('invalid native inventory input hashes')
+        report['inventory_native_sha256'] = dict(zip(files, hashes, strict=True))
+        report['inventory_build_info'] = VM.required(config, '/home/arxwall-inventory/go/bin/go version -m /home/arxwall-inventory/inventory.test').decode().splitlines()
+        # Synthetic population only, before the no-change baseline. No live lab
+        # gateway, host network, persistent config or extra rtable is touched.
+        VM.required(config, '''set -eu
+/sbin/ifconfig lo0 inet alias 198.51.100.1 netmask 0xffffff00
+/sbin/ifconfig lo0 inet alias 198.51.100.2 netmask 0xffffffff
+/sbin/ifconfig lo0 inet6 alias 2001:db8:ffff:ffff:ffff:ffff:ffff:ffff prefixlen 128
+''')
+        report['fixture_population'] = 'two IPv4 loopback aliases and one long IPv6 loopback alias before baseline'
+
+    def probe(self, config, report):
+        passed = True
+        scripts = [
+            ('inventory-root-refusal', '/home/arxwall-inventory/inventory.test -test.v -test.run=^TestNativeRootCollectionIsRefused$ -test.timeout=30s'),
+            ('inventory-unprivileged', "cd /home/arxwall-inventory/src/internal/inventory; su -m nobody -c '/home/arxwall-inventory/inventory.test -test.v -test.timeout=3m'")]
+        for name, script in scripts:
+            rc, out, err = VM.remote(config, 'ulimit -c 0; ' + script, timeout=240)
+            report['probes'][name] = {'exit': rc, 'stdout': out.decode(), 'stderr': err.decode()}
+            passed = passed and rc == 0
+            print(name + ': exit ' + str(rc), flush=True)
+        report['inventory_tests_passed'] = passed
+
+
+if __name__ == '__main__':
+    os.umask(0o077)
+    try:
+        rc, changes, _ = VM.command(['git', '-C', str(ROOT), 'status', '--porcelain'])
+        if rc or changes:
+            raise ValueError('commit the inventory candidate before qualification')
+        VM.run(None, InventoryExperiment(BINDING.fetch_go()), REPORT, FAILURE)
+        if not json.loads(REPORT.read_text())['inventory_tests_passed']:
+            raise SystemExit('Native inventory tests failed; private diagnostic receipt retained.')
+    except (OSError, ValueError, subprocess.SubprocessError):
+        raise SystemExit('Native inventory qualification failed; no raw credentials printed.')

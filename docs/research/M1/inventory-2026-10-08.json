@@ -1,0 +1,172 @@
+{
+  "kind": "native-unprivileged-inventory-component-not-m1-acceptance",
+  "schema": 1,
+  "source_revision": "c8b89b1d76306f64f013c03d4dab0bd23ee820bc",
+  "working_tree_dirty": false,
+  "source_sha256": {
+    "tools/native-spike/README.md": "855d7abc185cb04f7ffe56a7875dfefcf019c36aa7f2f9dcee42467cdb153dca",
+    "tools/native-spike/boundary.c": "6c01983cf11e1e02002f63ee5c57644b920754903c4e32f0d1557d8c003e5310",
+    "tools/native-spike/go/main.go": "438f7c81c8cb85b0f8dfdcbe4bf24e156a4c6654e0f1c797759e3df0bba9f477",
+    "tools/native-spike/go/main_test.go": "3da3186d9037c226a3272c8ec3aeffc9c87cd1247253ed73e5ba404ecb6bf31c",
+    "tools/native-spike/testdata/README.md": "c51d35cb755a189150aa23fb813a2fdfd1d311733924d0c3b49aa0905f5c9c0c",
+    "tools/native-spike/testdata/openbsd-7.9/ifconfig-a.txt": "4fa35438cf9ee475e23a7c64edd1904653e1e74b83f784b0eeb3b1981a1c41fd",
+    "tools/native-spike/testdata/openbsd-7.9/netstat-inb.txt": "94009819e36dcf619bb079ecd9671a7db27a77b910b2d4a3b7f684e548dacef3",
+    "tools/native-spike/testdata/openbsd-7.9/netstat-rn.txt": "fbcd24ef0d86c676fb0a86a9b987d40b6342c80b565a71883c522f99deef73f9",
+    "tools/native-spike/testdata/openbsd-7.9/os.txt": "2a61891de1e22e5a323219b40963f2c5b1c5cbc082fddd0851bd18fedfcec9f9",
+    "tools/native-spike/testdata/openbsd-7.9/pf-info.txt": "99944dc6930d2494cab43061b3fdc9842a3e3e5e7d93225b442f0df868b9c493",
+    "tools/native-spike/testdata/openbsd-7.9/pf-labels.txt": "0b98884e78e365104b0af7527351ed870463dc339e33faa8cfe65979000d2e90",
+    "tools/native-spike.py": "9dd284197dea533fe736c4e7dd8ca926ee1b4883282e6854ef3a86bb02f9a1ed",
+    "go.mod": "e91e63d194ad25056fcd6da3aed8e8ba33a713a502525a1f61746a571be10a85",
+    "internal/inventory/collect.go": "ccc6a401f9daa217fc2f6912c2d2b7ba1b7e06624fe9e9a15fc5376beae80902",
+    "internal/inventory/collect_test.go": "4921a95ffd996fcad95f421f1e7a88fafc589999aac252a7e2122f110cff36b9",
+    "internal/inventory/execute_unavailable.go": "cc917e8d7d7c054d1ed12c1d85041effc047ed7cd8257120b884cda5f8076323",
+    "internal/inventory/execute_unix.go": "500ad67017f756da77d79f10e0827ad25708ca649759b2619f9fd67f73f96f15",
+    "internal/inventory/execute_unix_test.go": "b7964d89c0cadd949b221d335d1ba013629bd2cd27350924fd937d0baf471b3f",
+    "internal/inventory/native_openbsd_test.go": "1b07a00d41f25eedeb1d0d3ce2a7830f23daed0f21d2849846136318043a24ed",
+    "internal/inventory/parse.go": "6fc2b37523d144187163312dc3ba5633d7962925870ed8f309d208e4668c1fd2",
+    "internal/inventory/parse_test.go": "13c7de220b2be8b50893c5260bc81e558cf3059399510ebb8f8e7fb874107b1d",
+    "internal/inventory/profile_openbsd.go": "dc69913e6607e519bd6cd02c7c31e2c619780186c196e53accf00953b498b11a",
+    "internal/inventory/profile_unavailable.go": "44ed1ac9e1d3eaaf28328d5a0217492683aed75af9633390114d8caae0ce52ec",
+    "internal/inventory/types.go": "130386ea319ccb7db9921707a01e4ee89c1750bedaed8caf985a5e68ee283445",
+    "internal/inventory/wait_cgo.go": "69893b1d138c7bf0b7dc88738e0627e38de616985f969da06a986933a84032aa",
+    "internal/inventory/wait_unavailable.go": "3ea535e5a5b5e920d3e0abf603f8a4a9d2f19da11ca60247fc59d0d46c595f68",
+    "internal/inventory/wait_unavailable_test.go": "afb47735cb998f2dc369a3567f08029f8867ec43e6ff3b6d2eea014f4a1b5bdb",
+    "tools/native-inventory/counters.c": "1d2bdf27e7132cfd96ae96ba72c7c838853f3923412ce381473e60640546019d",
+    "tools/native-inventory.py": "8aa79e33332bef96b798387e6e21ad07b0e0c7428633733a1010665f497e7437",
+    "tools/native-bindings.py": "3b055baeec28e8d32b18c44e736c0406413dfd2734e495c3fa818eebfbf74174",
+    "tools/native-vm.json": "00963f8d1c29ab84d33614e455735cd67b9582958c2dee02d258a0d7f736955e",
+    ".go-version": "a8844fbc8c3eb51c26ed00aec4cd5a5a9d647f849c6ead07bcc83ed24c4a7718",
+    "tools/go.sh": "877359491721f8dfbc1e28bea2e27581ae226ac1d140380682f35686a773fdf8",
+    "tools/go-artifacts.json": "b8ae96b80dc1cce4162235a2203b79ae5d50da83190dac947cf4a33ac31723e5"
+  },
+  "go_binary_sha256": "27f242959157488d6ab9bf9d378e3cc6fd543fba2543fa7af539f5085cba9d65",
+  "vm": {
+    "os": "OpenBSD",
+    "release": "7.9",
+    "arch": "amd64",
+    "baseline_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062",
+    "qemu": "QEMU emulator version 11.1.1",
+    "host_arch": "arm64",
+    "acceleration": "TCG",
+    "cpu": 4,
+    "memory_mib": 4096,
+    "network": "isolated-user-network-loopback-ssh",
+    "host_mounts": false
+  },
+  "bootstrap_key_rejected": true,
+  "patches": [
+    "001_xserver",
+    "002_smtpd",
+    "003_vmd",
+    "004_elf",
+    "005_sysv",
+    "006_nfs",
+    "007_ipsec",
+    "008_npppd",
+    "009_iked",
+    "010_ifioctl",
+    "011_nipledge",
+    "012_kernproc",
+    "013_ttyioctl",
+    "014_expat"
+  ],
+  "go_archive_sha256": "db0566b3b3ddf6eda09cb3434a9401eb2583ffa539475e45592812813f11c792",
+  "native_go_version": "go version go1.27.1 openbsd/amd64",
+  "compiler_version": [
+    "OpenBSD clang version 19.1.7",
+    "Target: amd64-unknown-openbsd7.9",
+    "Thread model: posix",
+    "InstalledDir: /usr/bin"
+  ],
+  "inventory_native_sha256": {
+    "/home/arxwall-inventory/inventory.test": "cec5b148fce2e218b44528e4714bd1655a272b94f9f5f7d43e7ba9fd7d60abf1",
+    "/home/arxwall-inventory/counters": "46dbce4e39d5d7ef90b71a102fd3d9c9523160ce8653b8298d6db7ecb8983dba",
+    "/usr/include/sys/wait.h": "51aa03831684df5e1f7ab7f72c7bf5f11b996c8ba5e84f4a835e4c8482eb0240",
+    "/usr/include/net/if.h": "949213b8d9836fecbc9968d850c1aea34027261b2072f4a6e4d1e5c4a587e5bc",
+    "/usr/include/ifaddrs.h": "9e0f87c412be2c9e350932df941ca04818b62003e4aa4671fddc613110a50791",
+    "/bsd": "105d20fd553485da8a5af6d867b0befbbc98b7ff03eea3baafe36b815a9a6506",
+    "/sbin/route": "d7b379e08dc780338234a437df7ae1048885fa4858bb6ed70f940a0e05f959df"
+  },
+  "inventory_build_info": [
+    "/home/arxwall-inventory/inventory.test: go1.27.1",
+    "\tpath\tgithub.com/gonz0w/arxwall-core/internal/inventory.test",
+    "\tmod\tgithub.com/gonz0w/arxwall-core\t(devel)\t",
+    "\tbuild\t-buildmode=exe",
+    "\tbuild\t-compiler=gc",
+    "\tbuild\t-trimpath=true",
+    "\tbuild\tCGO_ENABLED=1",
+    "\tbuild\tGOARCH=amd64",
+    "\tbuild\tGOOS=openbsd",
+    "\tbuild\tGOAMD64=v1"
+  ],
+  "fixture_population": "two IPv4 loopback aliases and one long IPv6 loopback alias before baseline",
+  "inventory_tests_passed": true,
+  "snapshots": {
+    "config-files": {
+      "before_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "after_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "unchanged": true
+    },
+    "pf-rules": {
+      "before_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "after_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "unchanged": true
+    },
+    "forwarding": {
+      "before_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "after_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "unchanged": true
+    },
+    "routes": {
+      "before_sha256": "2b8fee21ac6f1fda9a0c187500334a8acacee076e5843449879964cef370755a",
+      "after_sha256": "beebe7a8f4dc80de49805fb723f941025c5a059bf4f1711f76421b3859750957",
+      "unchanged": false,
+      "topology_unchanged": true
+    },
+    "services": {
+      "before_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+      "after_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+      "unchanged": true
+    }
+  },
+  "observation_snapshot_unchanged": true,
+  "guest_command_sha256": {
+    "/usr/bin/cc": "73dc85f4e36988e9478ab8fe2df0af486b9112400f94c35bdf4561d2153a40f8",
+    "/sbin/sysctl": "1a1d45212dc89001f8af6e3ea70189aea03e83b3e400a0239b79966ef253b900",
+    "/sbin/ifconfig": "d47a4a7ab5a949d44c7025720476dddc66321a87173e521ad3faae8a2268ba35",
+    "/usr/bin/netstat": "1fd711b15dc3439fd4668f5ac3c2077e206beaf642736bc25652bf8404727787",
+    "/sbin/pfctl": "f3f1b3a73ad259741f0128d135b1a311b8e165c2a2bd3eedb94f987891978c2e",
+    "/usr/sbin/rcctl": "9052558023c181bd8bae8b8a28cc6e77a09be4318e645bdfcd0d988936810608"
+  },
+  "vm_teardown": true,
+  "baseline_unchanged": true,
+  "required_probes": {
+    "inventory-root-refusal": {
+      "exit": 0,
+      "stdout": "=== RUN   TestNativeRootCollectionIsRefused\n--- PASS: TestNativeRootCollectionIsRefused (0.00s)\nPASS\n"
+    },
+    "inventory-unprivileged": {
+      "exit": 0,
+      "stdout": "=== RUN   TestCollectionKeepsIndependentFailuresAndTimestamps\n--- PASS: TestCollectionKeepsIndependentFailuresAndTimestamps (0.02s)\n=== RUN   TestUnsupportedAndRootProfilesNeverExecute\n--- PASS: TestUnsupportedAndRootProfilesNeverExecute (0.00s)\n=== RUN   TestUnidentifiedReleaseStopsNetworkReads\n--- PASS: TestUnidentifiedReleaseStopsNetworkReads (0.00s)\n=== RUN   TestOSFailureDoesNotInventCapabilityAbsence\n--- PASS: TestOSFailureDoesNotInventCapabilityAbsence (0.00s)\n=== RUN   TestCommandBoundaries\n=== RUN   TestCommandBoundaries/ready\n=== RUN   TestCommandBoundaries/nonzero\n=== RUN   TestCommandBoundaries/overflow\n=== RUN   TestCommandBoundaries/deadline\n=== RUN   TestCommandBoundaries/inherited-environment\n--- PASS: TestCommandBoundaries (0.75s)\n    --- PASS: TestCommandBoundaries/ready (0.07s)\n    --- PASS: TestCommandBoundaries/nonzero (0.06s)\n    --- PASS: TestCommandBoundaries/overflow (0.44s)\n    --- PASS: TestCommandBoundaries/deadline (0.06s)\n    --- PASS: TestCommandBoundaries/inherited-environment (0.05s)\n=== RUN   TestExitedLeaderCannotLeaveDescendantHoldingPipes\n--- PASS: TestExitedLeaderCannotLeaveDescendantHoldingPipes (0.13s)\n=== RUN   TestCanceledReadDoesNotStartChild\n--- PASS: TestCanceledReadDoesNotStartChild (0.00s)\n=== RUN   TestParentDeadlineRemainsTimeout\n--- PASS: TestParentDeadlineRemainsTimeout (0.00s)\n=== RUN   TestLostChildOwnershipNeverSignalsAReusedGroup\n--- PASS: TestLostChildOwnershipNeverSignalsAReusedGroup (0.05s)\n=== RUN   TestNativeUnprivilegedInventory\n    native_openbsd_test.go:208: unprivileged UID 32767: 4 interfaces, 4 counters, 10 IPv4 routes, 15 IPv6 routes match independent oracles\n--- PASS: TestNativeUnprivilegedInventory (0.49s)\n=== RUN   TestNativeRootCollectionIsRefused\n    native_openbsd_test.go:212: root-only negative entry point; separately required by native launcher\n--- SKIP: TestNativeRootCollectionIsRefused (0.00s)\n=== RUN   TestNativeFormatFacts\n--- PASS: TestNativeFormatFacts (0.01s)\n=== RUN   TestAliasesAndLongIPv6ArePreserved\n--- PASS: TestAliasesAndLongIPv6ArePreserved (0.00s)\n=== RUN   TestRoutesRetainMultipathAndEmptyTable\n--- PASS: TestRoutesRetainMultipathAndEmptyTable (0.00s)\n=== RUN   TestRejectMalformedNativeFormats\n=== RUN   TestRejectMalformedNativeFormats/missing-index\n=== RUN   TestRejectMalformedNativeFormats/duplicate-index\n=== RUN   TestRejectMalformedNativeFormats/noncontiguous-mask\n=== RUN   TestRejectMalformedNativeFormats/bad-prefix\n=== RUN   TestRejectMalformedNativeFormats/duplicate-address\n=== RUN   TestRejectMalformedNativeFormats/counter-overflow\n=== RUN   TestRejectMalformedNativeFormats/negative-counter\n=== RUN   TestRejectMalformedNativeFormats/duplicate-link\n=== RUN   TestRejectMalformedNativeFormats/address-without-link\n=== RUN   TestRejectMalformedNativeFormats/unknown-header\n=== RUN   TestRejectMalformedNativeFormats/wrong-family\n=== RUN   TestRejectMalformedNativeFormats/symbolic-gateway\n=== RUN   TestRejectMalformedNativeFormats/unknown-flags\n=== RUN   TestRejectMalformedNativeFormats/misaligned-prefix\n--- PASS: TestRejectMalformedNativeFormats (0.03s)\n    --- PASS: TestRejectMalformedNativeFormats/missing-index (0.00s)\n    --- PASS: TestRejectMalformedNativeFormats/duplicate-index (0.00s)\n    --- PASS: TestRejectMalformedNativeFormats/noncontiguous-mask (0.00s)\n    --- PASS: TestRejectMalformedNativeFormats/bad-prefix (0.00s)\n    --- PASS: TestRejectMalformedNativeFormats/duplicate-address (0.00s)\n    --- PASS: TestRejectMalformedNativeFormats/counter-overflow (0.00s)\n    --- PASS: TestRejectMalformedNativeFormats/negative-counter (0.00s)\n    --- PASS: TestRejectMalformedNativeFormats/duplicate-link (0.00s)\n    --- PASS: TestRejectMalformedNativeFormats/address-without-link (0.00s)\n    --- PASS: TestRejectMalformedNativeFormats/unknown-header (0.00s)\n    --- PASS: TestRejectMalformedNativeFormats/wrong-family (0.00s)\n    --- PASS: TestRejectMalformedNativeFormats/symbolic-gateway (0.00s)\n    --- PASS: TestRejectMalformedNativeFormats/unknown-flags (0.00s)\n    --- PASS: TestRejectMalformedNativeFormats/misaligned-prefix (0.00s)\n=== RUN   TestListAndTextLimitsRejectWholeSection\n--- PASS: TestListAndTextLimitsRejectWholeSection (0.24s)\n=== RUN   FuzzNativeParsers\n=== RUN   FuzzNativeParsers/seed#0\n=== RUN   FuzzNativeParsers/seed#1\n=== RUN   FuzzNativeParsers/seed#2\n=== RUN   FuzzNativeParsers/seed#3\n=== RUN   FuzzNativeParsers/seed#4\n--- PASS: FuzzNativeParsers (0.03s)\n    --- PASS: FuzzNativeParsers/seed#0 (0.01s)\n    --- PASS: FuzzNativeParsers/seed#1 (0.00s)\n    --- PASS: FuzzNativeParsers/seed#2 (0.00s)\n    --- PASS: FuzzNativeParsers/seed#3 (0.00s)\n    --- PASS: FuzzNativeParsers/seed#4 (0.00s)\nPASS\n"
+    }
+  },
+  "limits": {
+    "command_seconds": 3,
+    "generation_context_seconds": 15,
+    "combined_output_bytes": 4194304,
+    "line_bytes": 4096,
+    "lines": 16384,
+    "interfaces_and_counter_records": 128,
+    "addresses": 1024,
+    "routes_per_family": 4096,
+    "active_commands_per_collect": 1
+  },
+  "limitations": [
+    "Internal unprivileged component; no process/service, HTTP endpoint, cache or scheduler installed.",
+    "Selected facts and routing table zero only; alternate routing tables, daemon health, PF accounting, lifecycle/rate calculations remain separate.",
+    "Separate section time intervals; not an atomic kernel snapshot.",
+    "User-space process/output fixtures do not prove hard real-time containment of kernel-uninterruptible waits.",
+    "Native evidence under TCG, not current-errata release, hardware/performance, forwarding/restart or full M1 acceptance.",
+    "Root refusal is separately required; its skip in the nobody run is expected."
+  ]
+}

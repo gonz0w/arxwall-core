@@ -45,3 +45,11 @@ first bounded native observation operation, with a separate worker UID, strict
 local protocol, descriptor cleanup/deadlines and kernel read-only enforcement
 evidence. Core now has 29 Python regressions and bounded Go protocol fuzzing in CI.
 Public management, remaining collectors, Console and full M1 acceptance stay open.
+
+The [unprivileged inventory checkpoint](../research/M1/inventory-2026-10-08.md)
+adds selected OS/interface/address/counter and table-zero route reads with
+independent native oracles and process-group ownership regressions. Core has
+31 Python regressions, portable CGo/pure-Go tests, host race tests and bounded
+protocol/inventory parser fuzzing in CI. Native component evidence names the
+exact source and binary/header/kernel inputs; cache, authenticated management,
+remaining capabilities and complete M1 acceptance remain open.
