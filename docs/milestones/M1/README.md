@@ -47,3 +47,9 @@ must precede selection of the complete helper policy.
 [Native binding evidence](../../research/M1/native-bindings-2026-10-08.md)
 records the passing component candidate. The complete helper policy and full M1
 acceptance remain open; no product startup or management API is implemented yet.
+
+The [PF-only helper checkpoint](../../research/M1/pf-helper-2026-10-08.md)
+adds a caller-verified aggregate status operation, permanent privilege drop,
+bounded seqpacket admission and native evidence under
+[ADR 0005](../../adr/0005-pf-read-helper.md). Labels/counters, ordinary collectors,
+public management contracts and complete M1 acceptance remain open.

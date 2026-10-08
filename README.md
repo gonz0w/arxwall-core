@@ -35,6 +35,8 @@ observation/privilege/sandbox spike; it is not a production helper.
 initial tested candidate and remaining qualification work.
 The [base-libc binding evidence](docs/research/M1/native-bindings-2026-10-08.md)
 qualifies caller-identity and selected in-process confinement paths separately.
+The [PF helper evidence](docs/research/M1/pf-helper-2026-10-08.md) qualifies the
+first bounded, caller-verified PF status operation after permanent privilege drop.
 The first product milestone observes a disposable OpenBSD VM through a bounded
 native helper and an authenticated read-only console. Do not install development
 builds on the existing OPNsense appliance or migrate the live network.

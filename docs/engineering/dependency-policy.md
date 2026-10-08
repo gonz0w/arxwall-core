@@ -34,3 +34,7 @@ The next M1 candidate adds a first-party CGo binding to base libc under
 [native Test Design](../milestones/M1/native-bindings-TDD.md). It adds no external
 module or runtime library. It does not select a complete helper execution policy;
 native component evidence is separate from full M1 and release qualification.
+
+[ADR 0005](../adr/0005-pf-read-helper.md) extends those first-party wrappers with
+fixed PF status reads and permanent credential drop. The base PF header is a native
+ABI input, recorded in qualification receipts; no new external library is added.
