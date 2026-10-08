@@ -160,14 +160,18 @@ func TestIdleConnectionHasBoundedDeadline(t *testing.T) {
 }
 
 func TestWatchdogKillsStalledHelper(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestWatchdogChild$")
-	cmd.Env = []string{"PATH=/bin:/usr/bin", "ARX_WATCHDOG_CHILD=1"}
-	output, err := cmd.CombinedOutput()
-	var exit *exec.ExitError
-	if ctx.Err() != nil || !errors.As(err, &exit) || exit.ExitCode() != 70 {
-		t.Fatalf("stalled helper survived watchdog: %v\n%s", err, output)
+	for _, mode := range []string{"read", "ancillary"} {
+		t.Run(mode, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestWatchdogChild$")
+			cmd.Env = []string{"PATH=/bin:/usr/bin", "ARX_WATCHDOG_CHILD=" + mode}
+			output, err := cmd.CombinedOutput()
+			var exit *exec.ExitError
+			if ctx.Err() != nil || !errors.As(err, &exit) || exit.ExitCode() != 70 {
+				t.Fatalf("stalled helper survived watchdog: %v\n%s", err, output)
+			}
+		})
 	}
 }
 
@@ -179,7 +183,31 @@ func TestWatchdogChild(t *testing.T) {
 	s := newServer(12345, &fixtureReader{block: true})
 	s.deadline = 30 * time.Millisecond
 	s.identity = func(*net.UnixConn) (openbsd.Identity, error) { return openbsd.Identity{UID: 12345}, nil }
-	go func() { _, _ = client.Write([]byte(`{"version":1,"operation":"pf-status"}`)) }()
+	var oob []byte
+	if os.Getenv("ARX_WATCHDOG_CHILD") == "ancillary" {
+		file, err := os.Open(os.DevNull)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer file.Close()
+		oob = syscall.UnixRights(int(file.Fd()))
+		s.closeAncillary = func([]byte) error { select {} }
+	}
+	go func() { _, _, _ = client.WriteMsgUnix([]byte(`{"version":1,"operation":"pf-status"}`), oob, nil) }()
 	_ = s.handle(conn)
 	t.Fatal("watchdog returned")
+}
+
+func TestDescriptorCleanupErrorsAreFatalAndStillCloseOtherRights(t *testing.T) {
+	var closed []int
+	err := closeRightsWith(syscall.UnixRights(20, 21), func(fd int) error {
+		closed = append(closed, fd)
+		if fd == 20 {
+			return syscall.EIO
+		}
+		return nil
+	})
+	if err == nil || len(closed) != 2 || closed[0] != 20 || closed[1] != 21 {
+		t.Fatalf("cleanup failure was ignored or remaining rights skipped: %v %v", closed, err)
+	}
 }

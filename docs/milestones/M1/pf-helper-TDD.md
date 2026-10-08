@@ -9,7 +9,8 @@ Related: [ADR 0005](../../adr/0005-pf-read-helper.md), [M1 matrix](TDD.md).
 | Wrong UID / failed credentials | Deny before receiving request/native read; no PF facts | PRIV-01 |
 | Passed descriptor | Close received duplicate, reject request, preserve sender descriptor; no native read | PRIV-01, LIMIT-01 |
 | Native error | Permission/unavailable/other errors remain distinct, with no fabricated disabled/zero facts | FAIL-01 |
-| Idle / stuck native read | Accepted session closes within deadline; stalled provider kills dedicated helper rather than leaking a worker | LIMIT-01 |
+| Idle / stuck native read or descriptor cleanup | Accepted session closes within deadline; either stalled native phase kills dedicated helper rather than leaking a worker | LIMIT-01 |
+| Descriptor close failure | Attempt cleanup of remaining rights, then fail the helper; no continuing with an uncertain leaked descriptor | PRIV-01, LIMIT-01 |
 | Portable startup | Unsupported build creates no socket/native privilege change | FAIL-01, BUILD-01 |
 | Actual native transport | Configured UID uses seqpacket; root with path access is denied; real status matches independent base-tool fixture | PRIV-01, NATIVE-01 component |
 | Native rejection recovery | Unknown/duplicate/oversized/FD requests rejected; valid query remains successful after repeated 64-FD messages and idle timeout | PRIV-01, LIMIT-01 component |

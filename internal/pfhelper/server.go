@@ -21,15 +21,16 @@ type statusReader interface {
 }
 
 type server struct {
-	callerUID uint32
-	reader    statusReader
-	identity  func(*net.UnixConn) (openbsd.Identity, error)
-	deadline  time.Duration
-	terminate func(int)
+	callerUID      uint32
+	reader         statusReader
+	identity       func(*net.UnixConn) (openbsd.Identity, error)
+	deadline       time.Duration
+	terminate      func(int)
+	closeAncillary func([]byte) error
 }
 
 func newServer(uid uint32, reader statusReader) *server {
-	return &server{callerUID: uid, reader: reader, identity: openbsd.PeerIdentity, deadline: RequestDeadline, terminate: os.Exit}
+	return &server{callerUID: uid, reader: reader, identity: openbsd.PeerIdentity, deadline: RequestDeadline, terminate: os.Exit, closeAncillary: closeRights}
 }
 
 // serve serializes accepted requests. There is one native read and one live
@@ -72,7 +73,14 @@ func (s *server) handle(conn *net.UnixConn) error {
 	oob := make([]byte, syscall.CmsgSpace(128*4))
 	n, oobn, flags, _, err := conn.ReadMsgUnix(data, oob)
 	if oobn > 0 {
-		if err := closeRights(oob[:oobn]); err != nil {
+		// A caller-supplied descriptor may have a blocking close operation.
+		// Cleanup shares the accepted session's native deadline too.
+		watchdog := time.AfterFunc(time.Until(expires), func() { s.terminate(70) })
+		err := s.closeAncillary(oob[:oobn])
+		if !watchdog.Stop() {
+			return errors.New("descriptor cleanup deadline")
+		}
+		if err != nil {
 			return err
 		}
 	}
@@ -119,10 +127,15 @@ func (s *server) handle(conn *net.UnixConn) error {
 }
 
 func closeRights(oob []byte) error {
+	return closeRightsWith(oob, syscall.Close)
+}
+
+func closeRightsWith(oob []byte, closeFD func(int) error) error {
 	messages, err := syscall.ParseSocketControlMessage(oob)
 	if err != nil {
 		return errors.New("invalid ancillary layout")
 	}
+	var closeErr error
 	for _, message := range messages {
 		if message.Header.Level == syscall.SOL_SOCKET && message.Header.Type == syscall.SCM_RIGHTS {
 			fds, err := syscall.ParseUnixRights(&message)
@@ -130,11 +143,13 @@ func closeRights(oob []byte) error {
 				return errors.New("invalid descriptor layout")
 			}
 			for _, fd := range fds {
-				_ = syscall.Close(fd)
+				if err := closeFD(fd); err != nil {
+					closeErr = errors.New("descriptor cleanup failed")
+				}
 			}
 		}
 	}
-	return nil
+	return closeErr
 }
 
 func (s *server) respond(conn *net.UnixConn, response Response) {

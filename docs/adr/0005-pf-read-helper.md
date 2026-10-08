@@ -47,7 +47,8 @@ This is a private local boundary, not the public M1 HTTP schema.
 
 Only one session/native read runs at a time. A three-second deadline covers an
 accepted connection, including admission and reading. A watchdog exits the entire
-dedicated process with code 70 if a native read exceeds the remaining budget;
+dedicated process with code 70 if a native read or incoming-descriptor cleanup
+exceeds the remaining budget;
 never abandon an unbounded native-read goroutine. Core must treat disappearance
 as transport failure. Hardware latency and flood behavior remain qualification
 work, not availability guarantees inferred from these component limits.
@@ -63,7 +64,8 @@ Include recvfd solely to reject and close incoming rights safely; a hostile
 descriptor must not cause a pledge abort before validation. Close every delivered
 descriptor without reading/using it, reject all ancillary data/truncation, and
 terminate on malformed kernel ancillary layout rather than risk leaking an
-unidentifiable descriptor. The receive buffer covers the hard descriptor budget.
+unidentifiable descriptor. Close failures are fatal after attempting to close all
+other delivered rights. The receive buffer covers the hard descriptor budget.
 
 ## Native implementation review
 
