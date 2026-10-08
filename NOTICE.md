@@ -1,0 +1,11 @@
+# Source provenance
+
+Repository foundation scripts, tool pins, commit hooks and regression tests derive
+from the BSD Cloud project maintained by @gonz0w, as inspected on 2026-10-08.
+They are BSD-3-Clause; LICENSE retains BSD Cloud and Arxwall copyrights.
+
+External development tools and the Go/Python toolchains remain upstream works
+with their own licenses and are installed only in ignored `.tools/`. URLs and
+checksums identify selected artifacts. No HTMX, external runtime library, mapping
+service or IDS/IPS engine is vendored in the foundation. Add upstream licenses,
+source versions and hashes before future vendoring/distribution.

@@ -1,0 +1,31 @@
+# Agent instructions
+
+1. Read README, CONTRIBUTING and the active milestone packet before editing.
+2. OpenBSD is the runtime target; AMD64 7.9 is the initial qualification profile.
+   macOS/Linux development and cross-builds do not establish native support.
+3. The user authorized specifications and development setup on 2026-10-08.
+   Research/design proposals are not implemented behavior. Use M1 PRD/EDD/Test
+   Design for observation work; later mutations need their scoped design/recovery
+   tests. Preserve user authorization and ask only about genuinely open choices.
+4. Prefer OpenBSD base facilities and Go standard library. New runtime libraries,
+   third-party applications, policy feeds and mapping implementations need the
+   dependency review and an ADR. No SPA/UI kit or Linux infrastructure by default.
+5. Console/CLI use public management contracts. No native execution in HTTP or
+   templates. Native helpers use fixed typed operations and validated callers.
+6. M1 is read-only. Test native behavior only on disposable systems/networks.
+   Never modify the live fiber gateway or existing NAS/compute services as a test.
+7. Add meaningful behavioral/regression tests and native evidence for relevant
+   changes. Follow requirement/test traceability; do not mirror trivial code.
+8. Run make check lint test secrets go-check for foundation changes. Product
+   milestones add appropriate Go race/fuzz/contract/native gates before claims.
+9. Preserve status/freshness/gaps and versioned contracts. Missing is not zero;
+   mock output, emulation and historical evidence do not prove current support.
+10. Keep Conventional Commit subjects, SSH signatures and author DCO sign-offs.
+    Do not silently downgrade signing. Every post-bootstrap change gets a PR.
+11. Leave PRs open for maintainer review. Do not merge, publish repositories,
+    deploy, enable system services or cut over the appliance without authorization.
+12. Keep secrets, keys, production traffic/config dumps and private inventories
+    out of source, fixtures, logs and PRs. Preserve licenses/provenance.
+13. Follow the BSD Classic UI baseline: semantic HTML5, Go templates, project CSS,
+    local pinned HTMX, keyboard/no-JS/light-dark and reduced-motion behavior.
+14. Do not spawn agents unless the user explicitly requests parallel agent work.

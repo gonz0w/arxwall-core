@@ -1,0 +1,60 @@
+# Arxwall
+
+An OpenBSD network firewall with a Go control service and a Go/HTMX console.
+It protects network boundaries, explains effective access, and makes changes
+recoverable. It runs independently of Horvium NAS and BSD Cloud; integrations
+with those projects are optional.
+
+Product identity: Arxwall, selected by the maintainer on 2026-10-08.
+Repository and Go module names use `arxwall-core`, `arxwall-console` and
+`arxwall-conformance`.
+License: BSD-3-Clause. Development repositories remain private until a deliberate
+public release. Current phase: repository foundation and specification review;
+no firewall product implementation or native qualification exists yet.
+
+## Start developing
+
+```sh
+make tools go-toolchain hooks
+make check lint test secrets go-check
+```
+
+Python 3.14.7 and Go 1.27.1 are the initial pinned development baseline, matching
+FWS. Development tools install in ignored `.tools/`; host packages and OpenBSD
+services are unchanged. macOS ARM64 and Linux AMD64 support the complete pinned bootstrap.
+Other development hosts need reviewed matching artifact pins. Native OpenBSD AMD64 is the first product qualification target.
+The Go smoke executable checks toolchain/build wiring only.
+
+Start with the [development guide](docs/engineering/development.md),
+[product specification](docs/product/PRD.md), [roadmap](docs/milestones/ROADMAP.md),
+and [M1 implementation packet](docs/milestones/M1/README.md).
+The first product milestone observes a disposable OpenBSD VM through a bounded
+native helper and an authenticated read-only console. Do not install development
+builds on the existing OPNsense appliance or migrate the live network.
+
+## Repositories
+
+- Core owns policy, configuration, native integration, management contracts,
+  collection, and recovery.
+- Console is an ordinary management client with its own release cycle. It never
+  runs privileged commands or writes OpenBSD configuration directly.
+- Conformance verifies public behavior using disposable fixtures and independent
+  network clients. It does not import Core internals.
+
+The [selected identity](docs/product/identity.md) and authoritative program design
+live in this repository's `docs/`. [Bootstrap status](docs/engineering/bootstrap-status.md)
+records local CI runner setup and validation. Every
+post-bootstrap change uses a signed, DCO-signed-off topic branch and open PR.
+Maintainer review and merge are deliberate; agents do not merge PRs.
+
+## Design entry points
+
+- [Basic gateway defaults](docs/product/base-profile.md)
+- [Architecture](docs/architecture/baseline.md)
+- [Security model](docs/security/threat-model.md)
+- [Open-source research](docs/research/firewall-survey.md)
+- [Native capability map](docs/research/openbsd-capabilities.md)
+- [Compatibility and evidence](docs/compatibility/matrix.md)
+- [Dependency policy](docs/engineering/dependency-policy.md)
+- [UI baseline](docs/ui/baseline.md)
+- [Decisions](docs/adr/0001-program-boundaries.md)
