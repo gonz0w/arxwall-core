@@ -1,0 +1,26 @@
+Status: Enabled for 0 days 00:01:33              Debug: err
+
+State Table                          Total             Rate
+  current entries                       32
+  half-open tcp                          0
+  searches                            5253           56.5/s
+  inserts                               40            0.4/s
+  removals                               8            0.1/s
+Counters
+  match                                 40            0.4/s
+  bad-offset                             0            0.0/s
+  fragment                               0            0.0/s
+  short                                  0            0.0/s
+  normalize                              0            0.0/s
+  memory                                 0            0.0/s
+  bad-timestamp                          0            0.0/s
+  congestion                             0            0.0/s
+  ip-option                              0            0.0/s
+  proto-cksum                            0            0.0/s
+  state-mismatch                         0            0.0/s
+  state-insert                           0            0.0/s
+  state-limit                            0            0.0/s
+  src-limit                              0            0.0/s
+  synproxy                               0            0.0/s
+  translate                              0            0.0/s
+  no-route                               0            0.0/s

@@ -16,7 +16,7 @@ only and may describe behavior absent in the release.
 | [dhcpd](https://man.openbsd.org/OpenBSD-7.9/dhcpd) | DHCPv4 and lease-linked PF tables | Leased addresses are not authenticated device identity; not a DHCPv6 server claim |
 | [rad](https://man.openbsd.org/OpenBSD-7.9/rad.8) | IPv6 router advertisements | Preserve required control traffic; qualify prefix changes and ISP delegation |
 | [dhcpleased](https://man.openbsd.org/OpenBSD-7.9/dhcpleased) | WAN DHCPv4 client | Renew/rebind/failure and routing effects |
-| [Unbound](https://man.openbsd.org/OpenBSD-7.9/unbound) | Optional local validating resolver | External DNS project first; query policy/bypass limits explicit |
+| [Unbound](https://man.openbsd.org/OpenBSD-7.9/unbound) | Default local validating resolver; explicit external forwarding | Basic gateway works independently; query policy/bypass limits explicit |
 | [CARP/pfsync](https://www.openbsd.org/faq/pf/carp.html) | Gateway address and PF state failover | L2/provider support; secure sync network; configuration/VPN state distinct |
 | [relayd](https://man.openbsd.org/OpenBSD-7.9/relayd) | Optional health-checked service publishing | TLS termination is deliberate; not a universal WAF or payload inspection claim |
 | [bgpd](https://man.openbsd.org/OpenBSD-7.9/bgpd), [ospfd](https://man.openbsd.org/OpenBSD-7.9/ospfd) | Optional dynamic routing profiles | Separate policy/availability/test design |

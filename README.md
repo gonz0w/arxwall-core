@@ -30,6 +30,8 @@ Start with the [development guide](docs/engineering/development.md),
 and [M1 implementation packet](docs/milestones/M1/README.md). The
 [disposable native research launcher](tools/native-spike/README.md) begins the
 observation/privilege/sandbox spike; it is not a production helper.
+[Native findings](docs/research/M1/native-observation-2026-10-08.md) record the
+initial tested candidate and remaining qualification work.
 The first product milestone observes a disposable OpenBSD VM through a bounded
 native helper and an authenticated read-only console. Do not install development
 builds on the existing OPNsense appliance or migrate the live network.

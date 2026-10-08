@@ -30,3 +30,10 @@ for PF summaries, the narrowest peer credential mechanism, descriptor handling,
 pledge/unveil behavior under the Go runtime and process resource limits. Any
 required syscall library needs a reviewed dependency decision. These are scoped
 implementation questions; they do not block preparing the development foundation.
+
+## Initial research checkpoint
+
+The [2026-10-08 native research](../../research/M1/native-observation-2026-10-08.md)
+records actual disposable OpenBSD reads, privilege and libc boundary results,
+Go startup pledge profiles, synthetic fixtures and limited no-change comparisons.
+The in-process native binding, full helper policy and M1 acceptance remain open.

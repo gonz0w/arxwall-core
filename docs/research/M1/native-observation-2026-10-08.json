@@ -1,0 +1,355 @@
+{
+  "kind": "research-spike-not-product-acceptance",
+  "schema": 1,
+  "source_revision": "69ff9a3c7c23b525bdf05f656f1f535d511874a3",
+  "working_tree_dirty": false,
+  "source_sha256": {
+    "tools/native-spike/README.md": "855d7abc185cb04f7ffe56a7875dfefcf019c36aa7f2f9dcee42467cdb153dca",
+    "tools/native-spike/boundary.c": "6c01983cf11e1e02002f63ee5c57644b920754903c4e32f0d1557d8c003e5310",
+    "tools/native-spike/go/main.go": "438f7c81c8cb85b0f8dfdcbe4bf24e156a4c6654e0f1c797759e3df0bba9f477",
+    "tools/native-spike/go/main_test.go": "3da3186d9037c226a3272c8ec3aeffc9c87cd1247253ed73e5ba404ecb6bf31c",
+    "tools/native-spike.py": "70a118de0a8c376e93f5be8d300aae51a6371ef278f2682f701e98c49a519601",
+    "tools/native-vm.json": "00963f8d1c29ab84d33614e455735cd67b9582958c2dee02d258a0d7f736955e",
+    "go.mod": "e91e63d194ad25056fcd6da3aed8e8ba33a713a502525a1f61746a571be10a85",
+    ".go-version": "a8844fbc8c3eb51c26ed00aec4cd5a5a9d647f849c6ead07bcc83ed24c4a7718",
+    "tools/go.sh": "877359491721f8dfbc1e28bea2e27581ae226ac1d140380682f35686a773fdf8",
+    "tools/go-artifacts.json": "b8ae96b80dc1cce4162235a2203b79ae5d50da83190dac947cf4a33ac31723e5"
+  },
+  "go_binary_sha256": "ffe541329a0f30cb3039c5ce60d1c0324e9b5093435776a509e9ad2162ddef84",
+  "vm": {
+    "os": "OpenBSD",
+    "release": "7.9",
+    "arch": "amd64",
+    "baseline_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062",
+    "qemu": "QEMU emulator version 11.1.1",
+    "host_arch": "arm64",
+    "acceleration": "TCG",
+    "cpu": 4,
+    "memory_mib": 4096,
+    "network": "isolated-user-network-loopback-ssh",
+    "host_mounts": false
+  },
+  "patches": [
+    "001_xserver",
+    "002_smtpd",
+    "003_vmd",
+    "004_elf",
+    "005_sysv",
+    "006_nfs",
+    "007_ipsec",
+    "008_npppd",
+    "009_iked",
+    "010_ifioctl",
+    "011_nipledge",
+    "012_kernproc",
+    "013_ttyioctl",
+    "014_expat"
+  ],
+  "snapshots": {
+    "config-files": {
+      "before_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "after_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "unchanged": true
+    },
+    "pf-rules": {
+      "before_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "after_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "unchanged": true
+    },
+    "forwarding": {
+      "before_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "after_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "unchanged": true
+    },
+    "routes": {
+      "before_sha256": "ca5386c083019952576180235e4dd7fbd61643ed2f0ad4665951c8777eb9cffa",
+      "after_sha256": "8b6481422fb5285a95b97b5fa0fdcdafc5fde00ed20941fea108985aece252a2",
+      "unchanged": false,
+      "topology_unchanged": true
+    },
+    "services": {
+      "before_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+      "after_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+      "unchanged": true
+    }
+  },
+  "guest_command_sha256": {
+    "/usr/bin/cc": "73dc85f4e36988e9478ab8fe2df0af486b9112400f94c35bdf4561d2153a40f8",
+    "/sbin/sysctl": "1a1d45212dc89001f8af6e3ea70189aea03e83b3e400a0239b79966ef253b900",
+    "/sbin/ifconfig": "d47a4a7ab5a949d44c7025720476dddc66321a87173e521ad3faae8a2268ba35",
+    "/usr/bin/netstat": "1fd711b15dc3439fd4668f5ac3c2077e206beaf642736bc25652bf8404727787",
+    "/sbin/pfctl": "f3f1b3a73ad259741f0128d135b1a311b8e165c2a2bd3eedb94f987891978c2e",
+    "/usr/sbin/rcctl": "9052558023c181bd8bae8b8a28cc6e77a09be4318e645bdfcd0d988936810608"
+  },
+  "bootstrap_key_rejected": true,
+  "vm_teardown": true,
+  "baseline_unchanged": true,
+  "observation_snapshot_unchanged": true,
+  "date": "2026-10-08",
+  "private_receipt_sha256": "04888218abea6828c70579c960ae420253c7b6dba7de60058ebcd3f13fa22a5e",
+  "probes": {
+    "root-observation": {
+      "exit": 0,
+      "runtime": "go1.27.1",
+      "uid": 0,
+      "operations": [
+        {
+          "id": "os",
+          "status": "ok",
+          "exit": 0
+        },
+        {
+          "id": "interfaces",
+          "status": "ok",
+          "exit": 0
+        },
+        {
+          "id": "interface-counters",
+          "status": "ok",
+          "exit": 0
+        },
+        {
+          "id": "routes",
+          "status": "ok",
+          "exit": 0
+        },
+        {
+          "id": "pf-status",
+          "status": "ok",
+          "exit": 0
+        },
+        {
+          "id": "pf-labels",
+          "status": "ok",
+          "exit": 0
+        },
+        {
+          "id": "dhcpd-health",
+          "status": "nonzero-exit",
+          "exit": 1
+        },
+        {
+          "id": "unbound-health",
+          "status": "nonzero-exit",
+          "exit": 1
+        },
+        {
+          "id": "ntpd-health",
+          "status": "ok",
+          "exit": 0
+        },
+        {
+          "id": "iked-health",
+          "status": "nonzero-exit",
+          "exit": 1
+        }
+      ]
+    },
+    "unprivileged-observation": {
+      "exit": 0,
+      "runtime": "go1.27.1",
+      "uid": 32767,
+      "operations": [
+        {
+          "id": "os",
+          "status": "ok",
+          "exit": 0
+        },
+        {
+          "id": "interfaces",
+          "status": "ok",
+          "exit": 0
+        },
+        {
+          "id": "interface-counters",
+          "status": "ok",
+          "exit": 0
+        },
+        {
+          "id": "routes",
+          "status": "ok",
+          "exit": 0
+        },
+        {
+          "id": "pf-status",
+          "status": "nonzero-exit",
+          "exit": 1
+        },
+        {
+          "id": "pf-labels",
+          "status": "nonzero-exit",
+          "exit": 1
+        },
+        {
+          "id": "dhcpd-health",
+          "status": "nonzero-exit",
+          "exit": 1
+        },
+        {
+          "id": "unbound-health",
+          "status": "nonzero-exit",
+          "exit": 1
+        },
+        {
+          "id": "ntpd-health",
+          "status": "ok",
+          "exit": 0
+        },
+        {
+          "id": "iked-health",
+          "status": "nonzero-exit",
+          "exit": 1
+        }
+      ]
+    },
+    "peer-root": {
+      "exit": 0,
+      "result": {
+        "peer_uid": 0,
+        "peer_gid": 0,
+        "passed": true
+      }
+    },
+    "peer-other": {
+      "exit": 0,
+      "result": {
+        "peer_uid": 32767,
+        "peer_gid": 32767,
+        "passed": true
+      }
+    },
+    "unveil": {
+      "exit": 0,
+      "result": {
+        "unveil_read": true,
+        "write_denied": true,
+        "hidden_denied": true,
+        "locked": true
+      }
+    },
+    "pledged-go-runtime": {
+      "exit": 134
+    },
+    "pledged-go-stdio-rpath": {
+      "exit": 134
+    },
+    "pledged-go-stdio-ps": {
+      "exit": 134
+    },
+    "pledged-go-stdio-proc": {
+      "exit": 134
+    },
+    "pledged-go-stdio-rpath-proc": {
+      "exit": 0,
+      "result": {
+        "runtime": "go1.27.1",
+        "os": "openbsd",
+        "arch": "amd64",
+        "runtime_probe": "passed"
+      }
+    },
+    "pledged-go-runtime-control": {
+      "exit": 0,
+      "result": {
+        "runtime": "go1.27.1",
+        "os": "openbsd",
+        "arch": "amd64",
+        "runtime_probe": "passed"
+      }
+    },
+    "pledged-go-observation": {
+      "exit": 0,
+      "runtime": "go1.27.1",
+      "uid": 0,
+      "operations": [
+        {
+          "id": "os",
+          "status": "signal",
+          "exit": -1,
+          "signal": 6
+        },
+        {
+          "id": "interfaces",
+          "status": "signal",
+          "exit": -1,
+          "signal": 6
+        },
+        {
+          "id": "interface-counters",
+          "status": "ok",
+          "exit": 0
+        },
+        {
+          "id": "routes",
+          "status": "signal",
+          "exit": -1,
+          "signal": 6
+        },
+        {
+          "id": "pf-status",
+          "status": "signal",
+          "exit": -1,
+          "signal": 6
+        },
+        {
+          "id": "pf-labels",
+          "status": "signal",
+          "exit": -1,
+          "signal": 6
+        },
+        {
+          "id": "dhcpd-health",
+          "status": "nonzero-exit",
+          "exit": 1
+        },
+        {
+          "id": "unbound-health",
+          "status": "nonzero-exit",
+          "exit": 1
+        },
+        {
+          "id": "ntpd-health",
+          "status": "nonzero-exit",
+          "exit": 1
+        },
+        {
+          "id": "iked-health",
+          "status": "nonzero-exit",
+          "exit": 1
+        }
+      ]
+    }
+  },
+  "fixture_sha256": {
+    "tools/native-spike/testdata/openbsd-7.9/os.txt": {
+      "native_output_sha256": "2a61891de1e22e5a323219b40963f2c5b1c5cbc082fddd0851bd18fedfcec9f9",
+      "fixture_sha256": "2a61891de1e22e5a323219b40963f2c5b1c5cbc082fddd0851bd18fedfcec9f9",
+      "sanitization": "remove trailing spaces/tabs; synthetic isolated QEMU network only"
+    },
+    "tools/native-spike/testdata/openbsd-7.9/ifconfig-a.txt": {
+      "native_output_sha256": "4fa35438cf9ee475e23a7c64edd1904653e1e74b83f784b0eeb3b1981a1c41fd",
+      "fixture_sha256": "4fa35438cf9ee475e23a7c64edd1904653e1e74b83f784b0eeb3b1981a1c41fd",
+      "sanitization": "remove trailing spaces/tabs; synthetic isolated QEMU network only"
+    },
+    "tools/native-spike/testdata/openbsd-7.9/netstat-inb.txt": {
+      "native_output_sha256": "94009819e36dcf619bb079ecd9671a7db27a77b910b2d4a3b7f684e548dacef3",
+      "fixture_sha256": "94009819e36dcf619bb079ecd9671a7db27a77b910b2d4a3b7f684e548dacef3",
+      "sanitization": "remove trailing spaces/tabs; synthetic isolated QEMU network only"
+    },
+    "tools/native-spike/testdata/openbsd-7.9/netstat-rn.txt": {
+      "native_output_sha256": "c99f395a484f1d2d09b55ff8bc6de9833334fa495d2ff688959a18fbc665341e",
+      "fixture_sha256": "fbcd24ef0d86c676fb0a86a9b987d40b6342c80b565a71883c522f99deef73f9",
+      "sanitization": "remove trailing spaces/tabs; synthetic isolated QEMU network only"
+    },
+    "tools/native-spike/testdata/openbsd-7.9/pf-info.txt": {
+      "native_output_sha256": "02d69bfc356841bc2ed14d7d9922b1ade9c5edf28518ebe41efca4f70071fe0f",
+      "fixture_sha256": "99944dc6930d2494cab43061b3fdc9842a3e3e5e7d93225b442f0df868b9c493",
+      "sanitization": "remove trailing spaces/tabs; synthetic isolated QEMU network only"
+    },
+    "tools/native-spike/testdata/openbsd-7.9/pf-labels.txt": {
+      "native_output_sha256": "0b98884e78e365104b0af7527351ed870463dc339e33faa8cfe65979000d2e90",
+      "fixture_sha256": "0b98884e78e365104b0af7527351ed870463dc339e33faa8cfe65979000d2e90",
+      "sanitization": "remove trailing spaces/tabs; synthetic isolated QEMU network only"
+    }
+  }
+}
