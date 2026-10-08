@@ -68,3 +68,9 @@ process-wide fatal containment remain startup/availability qualification; user-s
 fixture deadlines alone do not prove hard real-time bounds. Native evidence must
 compare actual unprivileged reads with independent interfaces, counter and route
 oracles and record exact source/kernel/header inputs and scoped no-change results.
+
+If waitid reports ECHILD, an unexpected waiter/signal policy has consumed the
+owned child and its PID is no longer reserved. Close pipes, release the process
+handle and return native-error without signaling or waiting on that ID. Startup
+must keep child ownership under the collector; this guard prevents collateral
+signals but cannot promise cleanup of descendants after ownership is lost.

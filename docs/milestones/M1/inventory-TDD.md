@@ -32,3 +32,8 @@ are excluded and any required native failure prevents a successful receipt.
 No authentication, HTTP/cache/generation retention, counter-reset/rate calculation,
 PF labels, service health, current-errata acceptance, hardware/performance, process
 confinement, forwarding/restart or full M1 acceptance is established here.
+
+A private executor seam reproduces an unexpected waiter reaping the owned child.
+The resulting ECHILD must return native-error with no facts and never invoke the
+process-group signal function. Run that regression on the development host and
+in the required unprivileged native suite.

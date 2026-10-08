@@ -93,3 +93,20 @@ func TestParentDeadlineRemainsTimeout(t *testing.T) {
 		t.Fatal("deadline confused with cancellation", r)
 	}
 }
+
+func TestLostChildOwnershipNeverSignalsAReusedGroup(t *testing.T) {
+	observed := false
+	r := executeObserved(context.Background(), command{"/bin/sh", []string{"-c", "printf fact"}}, time.Second, 128,
+		func(pid int) (bool, error) {
+			var status syscall.WaitStatus
+			if _, err := syscall.Wait4(pid, &status, 0, nil); err != nil {
+				t.Fatal(err)
+			}
+			observed = true // Reproduce an unexpected waiter consuming the child.
+			return false, syscall.ECHILD
+		},
+		func(int, syscall.Signal) error { t.Fatal("cleanup signals an unowned process group"); return nil })
+	if !observed || r.status != NativeError || r.stdout != nil {
+		t.Fatal("lost ownership returns facts", r)
+	}
+}

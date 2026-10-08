@@ -63,6 +63,11 @@ func (c *capture) drain(r io.Reader, stdout bool) {
 }
 
 func execute(parent context.Context, op command, budget time.Duration, outputLimit int) execution {
+	return executeObserved(parent, op, budget, outputLimit, childExited, syscall.Kill)
+}
+
+// Private seams exercise lost ownership without ever signaling a reused PID.
+func executeObserved(parent context.Context, op command, budget time.Duration, outputLimit int, observe func(int) (bool, error), kill func(int, syscall.Signal) error) execution {
 	if !waitAvailable {
 		return execution{status: Unsupported}
 	}
@@ -105,6 +110,7 @@ func execute(parent context.Context, op command, budget time.Duration, outputLim
 	go func() { wg.Wait(); close(done) }()
 	interrupted := false
 	observeFailed := false
+	lostChild := false
 	streamsDone := false
 	exited := false
 	ticker := time.NewTicker(10 * time.Millisecond)
@@ -116,7 +122,8 @@ func execute(parent context.Context, op command, budget time.Duration, outputLim
 			done = nil
 		case <-ticker.C:
 			var observeErr error
-			exited, observeErr = childExited(cmd.Process.Pid)
+			exited, observeErr = observe(cmd.Process.Pid)
+			lostChild = errors.Is(observeErr, syscall.ECHILD)
 			if observeErr != nil && !errors.Is(observeErr, syscall.EINTR) {
 				observeFailed = true
 			}
@@ -127,10 +134,19 @@ func execute(parent context.Context, op command, budget time.Duration, outputLim
 			break
 		}
 	}
+	if lostChild {
+		// An unexpected waiter or SIGCHLD policy may have already reaped the
+		// child. The PID is no longer reserved: never signal or wait on it.
+		_ = outR.Close()
+		_ = errR.Close()
+		wg.Wait()
+		_ = cmd.Process.Release()
+		return execution{status: NativeError}
+	}
 	// Keep the group leader unreaped until after signaling its group. Its PID
 	// cannot be reused to name an unrelated group while the child is a zombie.
 	// Even a successful direct child cannot leave descendants holding pipes.
-	killErr := syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+	killErr := kill(-cmd.Process.Pid, syscall.SIGKILL)
 	if interrupted || observeFailed {
 		_ = outR.Close()
 		_ = errR.Close()
