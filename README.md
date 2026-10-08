@@ -43,7 +43,7 @@ builds on the existing OPNsense appliance or migrate the live network.
 
 The [selected identity](docs/product/identity.md) and authoritative program design
 live in this repository's `docs/`. [Bootstrap status](docs/engineering/bootstrap-status.md)
-records the pending local CI registration approval. Every
+records local CI runner setup and validation. Every
 post-bootstrap change uses a signed, DCO-signed-off topic branch and open PR.
 Maintainer review and merge are deliberate; agents do not merge PRs.
 
