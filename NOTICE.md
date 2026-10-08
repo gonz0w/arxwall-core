@@ -9,3 +9,8 @@ with their own licenses and are installed only in ignored `.tools/`. URLs and
 checksums identify selected artifacts. No HTMX, external runtime library, mapping
 service or IDS/IPS engine is vendored in the foundation. Add upstream licenses,
 source versions and hashes before future vendoring/distribution.
+
+The disposable native research launcher adapts QEMU/SSH bootstrap from BSD Cloud.
+[Native VM provenance](tools/native-vm-provenance.json) records the inspected
+source revision and hashes. Its reviewed builder-image inputs stay in ignored
+`.tools/`; the third-party image is test infrastructure, not an Arxwall image.

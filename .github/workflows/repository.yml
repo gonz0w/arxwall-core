@@ -37,7 +37,7 @@ jobs:
       - name: Prepare pinned tools
         run: make tools go-toolchain
       - name: Verify foundation
-        run: make check lint test secrets go-check
+        run: make check lint test secrets go-check go-race native-spike-build
 
   pr-title:
     name: pr-title
