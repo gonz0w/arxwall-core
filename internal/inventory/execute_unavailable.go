@@ -20,3 +20,10 @@ type execution struct {
 func execute(context.Context, command, time.Duration, int) execution {
 	return execution{status: Unsupported}
 }
+
+func contextStatus(ctx context.Context) Status {
+	if ctx.Err() == context.DeadlineExceeded {
+		return Timeout
+	}
+	return Canceled
+}

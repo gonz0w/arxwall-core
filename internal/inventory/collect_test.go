@@ -65,3 +65,11 @@ func TestUnidentifiedReleaseStopsNetworkReads(t *testing.T) {
 		t.Fatal("unsupported profile guessed", s)
 	}
 }
+
+func TestOSFailureDoesNotInventCapabilityAbsence(t *testing.T) {
+	calls := 0
+	s := collect(context.Background(), func(context.Context, command, time.Duration, int) execution { calls++; return execution{Timeout, nil} }, Ready)
+	if calls != 1 || s.OS.Status != Timeout || s.Interfaces.Status != NotCollected || s.Counters.Status != NotCollected || s.IPv4Routes.Status != NotCollected || s.IPv6Routes.Status != NotCollected {
+		t.Fatal("unobserved networking called unsupported", s)
+	}
+}

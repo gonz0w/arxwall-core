@@ -59,9 +59,12 @@ func collect(parent context.Context, run runner, profile Status) Snapshot {
 	if s.OS.Status != Ready {
 		// Do not interpret networking output against an unidentified release.
 		now := time.Now().UTC()
-		status := Unsupported
+		status := NotCollected
+		if s.OS.Status == Unsupported {
+			status = Unsupported
+		}
 		if ctx.Err() != nil {
-			status = Canceled
+			status = contextStatus(ctx)
 		}
 		s.Interfaces = Section[[]Interface]{Status: status, Started: now, Completed: now}
 		s.Counters = Section[[]Counter]{Status: status, Started: now, Completed: now}

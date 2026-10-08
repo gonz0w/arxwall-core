@@ -22,8 +22,11 @@ media/CARP/VLAN details, daemon health and PF accounting follow separately.
 
 Record section start/completion times and distinguish ready, unsupported,
 permission-denied, timeout, malformed-output, limit-exceeded, canceled and native
-error. Failed sections contain no facts. A successful empty route table has an
-explicit empty list. Preserve missing interface MTU as absent. Interface names
+error. Failed sections contain no facts. Networking sections skipped after a
+failed OS read are not-collected; a failed read is not evidence of unavailable
+network capabilities. Preserve parent deadlines as timeouts, separately from
+explicit cancellation. A successful empty route table has an explicit empty
+list. Preserve missing interface MTU and unreported MTU locking as absent. Interface names
 and indexes are observed identifiers, not proof of lifetime across generations.
 Do not calculate throughput or combine separate reads into an atomic snapshot.
 

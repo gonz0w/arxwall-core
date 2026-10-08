@@ -23,8 +23,10 @@ go-check:
 	@test -z "$$(sh tools/go.sh fmt ./...)"
 	sh tools/go.sh vet ./...
 	sh tools/go.sh test -count=1 ./...
+	CGO_ENABLED=0 sh tools/go.sh test -count=1 ./...
 	@mkdir -p .tools/build
 	GOOS=openbsd GOARCH=amd64 sh tools/go.sh build -trimpath -o .tools/build/go-smoke-openbsd-amd64 ./tools/go-smoke
+	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh test -c -trimpath -o .tools/build/inventory-test-openbsd-amd64 ./internal/inventory
 
 hooks:
 	git config core.hooksPath .githooks

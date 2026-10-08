@@ -44,7 +44,7 @@ func TestNativeFormatFacts(t *testing.T) {
 		t.Fatalf("counter deduplication: %+v %v", counts, e)
 	}
 	r4, e := parseRoutes(routeFixture(t, 4), 4)
-	if e != nil || len(r4) != 8 || r4[0].Destination != "224.0.0.0/4" || r4[3].MTU != nil {
+	if e != nil || len(r4) != 8 || r4[0].Destination != "224.0.0.0/4" || r4[3].MTU != nil || r4[0].MTULocked != nil {
 		t.Fatalf("IPv4: %+v %v", r4, e)
 	}
 	r6, e := parseRoutes(routeFixture(t, 6), 6)
@@ -60,7 +60,7 @@ func TestAliasesAndLongIPv6ArePreserved(t *testing.T) {
 	}
 	data := "Routing tables\n\nInternet6:\nDestination Gateway Flags Refs Use Mtu Prio Iface\n2001:db8:ffff:ffff:ffff:ffff:ffff:ffff fe80::2%vlan42 UGH 0 18446744073709551615 1500L 4 vlan42\n"
 	r, e := parseRoutes([]byte(data), 6)
-	if e != nil || len(r) != 1 || !r[0].MTULocked || r[0].Uses != ^uint64(0) {
+	if e != nil || len(r) != 1 || (r[0].MTULocked == nil || !*r[0].MTULocked) || r[0].Uses != ^uint64(0) {
 		t.Fatalf("long address/counter width: %+v %v", r, e)
 	}
 }
@@ -141,7 +141,7 @@ func TestListAndTextLimitsRejectWholeSection(t *testing.T) {
 	if r, e := parseRoutes([]byte(b.String()), 4); r != nil || !errors.Is(e, errLimit) {
 		t.Fatal("route cap", e)
 	}
-	for _, data := range [][]byte{[]byte(strings.Repeat("x", maxOutput+1)), []byte(strings.Repeat("x", maxLine+1) + "\n")} {
+	for _, data := range [][]byte{[]byte(strings.Repeat("x", maxOutput+1)), []byte(strings.Repeat("x", maxLine+1) + "\n"), []byte(strings.Repeat("\n", maxLines+1))} {
 		if _, e := lines(data); !errors.Is(e, errLimit) {
 			t.Fatal("text cap", e)
 		}

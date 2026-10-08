@@ -67,7 +67,7 @@ func execute(parent context.Context, op command, budget time.Duration, outputLim
 		return execution{status: Unsupported}
 	}
 	if parent.Err() != nil {
-		return execution{status: Canceled}
+		return execution{status: contextStatus(parent)}
 	}
 	ctx, cancel := context.WithTimeout(parent, budget)
 	defer cancel()
@@ -141,7 +141,7 @@ func execute(parent context.Context, op command, budget time.Duration, outputLim
 	case c.overflow:
 		return execution{status: LimitExceeded}
 	case parent.Err() != nil:
-		return execution{status: Canceled}
+		return execution{status: contextStatus(parent)}
 	case interrupted:
 		return execution{status: Timeout}
 	case observeFailed || c.readError:
@@ -157,4 +157,11 @@ func execute(parent context.Context, op command, budget time.Duration, outputLim
 	default:
 		return execution{Ready, append([]byte(nil), c.stdout.Bytes()...)}
 	}
+}
+
+func contextStatus(ctx context.Context) Status {
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return Timeout
+	}
+	return Canceled
 }

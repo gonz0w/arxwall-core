@@ -123,7 +123,7 @@ func collectedRouteRows(routes []Route) []string {
 		mtu := "-"
 		if r.MTU != nil {
 			mtu = strconv.FormatUint(uint64(*r.MTU), 10)
-			if r.MTULocked {
+			if r.MTULocked != nil && *r.MTULocked {
 				mtu += "L"
 			}
 		}

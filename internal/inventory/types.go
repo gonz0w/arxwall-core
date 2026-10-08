@@ -17,6 +17,7 @@ const (
 	LimitExceeded    Status = "limit-exceeded"
 	NativeError      Status = "native-error"
 	Canceled         Status = "canceled"
+	NotCollected     Status = "not-collected"
 )
 
 const (
@@ -62,7 +63,7 @@ type Route struct {
 	Flags            string
 	References, Uses uint64
 	MTU              *uint32
-	MTULocked        bool
+	MTULocked        *bool // A printed L establishes locking; absence is unknown.
 	Priority         uint8
 	Interface        string
 }

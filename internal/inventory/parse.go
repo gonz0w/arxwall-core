@@ -441,7 +441,11 @@ func parseRoutes(data []byte, family int) ([]Route, error) {
 			return nil, e
 		}
 		var mtu *uint32
-		locked := strings.HasSuffix(f[5], "L")
+		var locked *bool
+		if strings.HasSuffix(f[5], "L") {
+			reported := true
+			locked = &reported
+		}
 		if f[5] != "-" {
 			v, e := unsigned(strings.TrimSuffix(f[5], "L"), 32)
 			if e != nil || v == 0 {

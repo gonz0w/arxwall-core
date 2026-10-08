@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-//go:build openbsd || darwin || linux
+//go:build cgo && (openbsd || darwin || linux)
 
 package inventory
 
@@ -83,5 +83,13 @@ func TestCanceledReadDoesNotStartChild(t *testing.T) {
 	r := execute(ctx, command{"/bin/sh", []string{"-c", "exit 0"}}, time.Second, 128)
 	if r.status != Canceled || r.stdout != nil {
 		t.Fatal("canceled execution", r)
+	}
+}
+
+func TestParentDeadlineRemainsTimeout(t *testing.T) {
+	ctx, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
+	defer cancel()
+	if r := execute(ctx, osRead, time.Second, 128); r.status != Timeout || r.stdout != nil {
+		t.Fatal("deadline confused with cancellation", r)
 	}
 }
