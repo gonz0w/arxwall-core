@@ -49,6 +49,7 @@ Maintainer review and merge are deliberate; agents do not merge PRs.
 
 ## Design entry points
 
+- [Basic gateway defaults](docs/product/base-profile.md)
 - [Architecture](docs/architecture/baseline.md)
 - [Security model](docs/security/threat-model.md)
 - [Open-source research](docs/research/firewall-survey.md)

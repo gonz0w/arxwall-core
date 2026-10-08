@@ -14,6 +14,17 @@ A network detail shows interfaces, addressing, DHCP/DNS, routes and allowed peer
 Avoid mirrored vendor menu trees, hidden duplicated configuration and compulsory
 wizards for expert operators. Advanced fields explain applicability/consequences.
 
+## First setup
+
+Provide a basic WAN/LAN/DMZ path with editable defaults for addressing, DHCP, DNS,
+time and outbound NAT. Discover links, require role/VLAN assignment, detect subnet
+conflicts, establish unique administrator access, then show the effective access
+matrix and management recovery path before applying. Use the
+[basic profile](../product/base-profile.md). Do not ask users to assemble plugins
+or individual rules to get ordinary connectivity. Offer manual/expert setup and
+the same validated CLI profile. Missing DMZ connectivity and WAN/IPv6 limitations
+remain visible; do not claim that a disconnected template is active protection.
+
 ## Graphics and evidence
 
 Overview shows enforcement health, effective exposure, uplink/tunnel health,

@@ -37,19 +37,26 @@ client needs are unknown and must be recorded before hardware qualification.
 | EW-012 | Add intrusion detection and prevention in later separately qualified phases | M8 |
 | EW-013 | Require explicit review of third-party applications, dependencies and policy feeds | Every dependency decision |
 | EW-014 | Keep builds, fixtures and compatibility profiles usable by outside contributors and independent deployments | M0 onward |
+| EW-015 | Ship a guided basic gateway profile with WAN/LAN/DMZ, DHCP, DNS/time, automatic outbound NAT, safe access defaults and no plugin requirement | M3, M7 |
 
 ## Network and protection behavior
 
-Network objects have operator-chosen names. Starter profiles may suggest WAN,
+The [basic gateway profile](base-profile.md) is the default first-use path:
+WAN/LAN/DMZ, DHCP on both internal networks, local DNS/time, outbound NAT and
+visible access defaults. External DNS remains an explicit supported choice.
+The suggested subnets and hardware role assignments are editable and validated.
+
+Network objects have operator-chosen names. Additional profiles may suggest WAN,
 Clients, DMZ, Storage, Applications, Guests, and Management; these are editable
 roles rather than reserved interfaces or fixed device counts. DMZ access is
 explicit and includes outbound policy, not merely inbound port forwarding.
 
 The setup flow presents a client profile with ordinary outbound access and
 restricted server/storage/management profiles with explicit dependencies. The
-operator chooses the profile. Inbound and inter-zone access start denied unless
-an explicit policy permits it; generated rules preserve required IPv6 control
-traffic. NAT is address translation and never presented as a substitute for policy.
+operator chooses the profile. The basic profile explicitly permits LAN-initiated
+DMZ access and restricted DMZ Internet egress; other inbound/inter-zone access is
+denied unless an explicit policy permits it. Generated rules preserve required
+IPv6 control traffic. NAT is address translation and never presented as a substitute for policy.
 
 Security controls use applicability checks. SYN defenses, connection limits,
 queues and routing constraints must explain consequences and topology limitations.
@@ -65,14 +72,17 @@ limited by the network; IP/MAC addresses are not strong authentication. M6 must
 qualify anti-spoofing and replay/restart behavior for every supported protocol.
 
 DNS policy names approved resolvers and monitors their health. External DNS
-servers own domain blocking, recursive resolution and DNSSEC validation. Local
-resolution is an optional standalone profile. Blocking port 53 or 853 does not
-prove prevention of DNS over HTTPS or DNS inside arbitrary encrypted tunnels.
+servers can own domain blocking and upstream recursive resolution/validation. The
+basic gateway uses local caching/validating resolution by default so standalone
+installations work immediately; an explicit external forwarding mode supports
+Pi-hole and the DNS project without silently bypassing them on failure. Blocking
+port 53 or 853 does not prove prevention of DNS over HTTPS or DNS inside arbitrary encrypted tunnels.
 The UI explains that enforcement boundary and supports explicit egress profiles.
 
 ## Primary workflows
 
-1. Inspect an existing OpenBSD system without changing its network.
+1. Set up a standalone WAN/LAN/DMZ gateway from validated defaults, or inspect an
+   existing OpenBSD system without changing its network.
 2. Define networks and allowed services; inspect generated configuration.
 3. Review effective exposure and a change diff before a temporary apply.
 4. Confirm a change through a fresh authenticated management connection or let

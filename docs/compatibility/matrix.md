@@ -15,7 +15,8 @@ Updated: 2026-10-08. “Target” means planned qualification, not current suppo
 | DHCP | Base DHCPv4 and appropriate IPv6 mechanisms | DHCPv6 client/PD is distinct from serving DHCPv6 leases |
 | VPN | WireGuard, IKEv2/IPsec | Client platforms, NAT types and throughput pending |
 | Application mappings | UPnP IGD, NAT-PMP, PCP | Separate implementation/security decision in M6 |
-| DNS | External resolver first, optional basic local resolver | Domain policy belongs to DNS project; DoH bypass limits remain |
+| DNS | Basic local validating resolver; explicit external forwarding mode | No silent external-policy bypass; DoH limits remain |
+| Base setup | Validated WAN/LAN/DMZ, DHCP, DNS/time, NAT and access defaults | BASE acceptance gates in M3/M7; hardware/VLAN assignment required |
 | HA | CARP/pfsync profile | L2/provider support, configuration and VPN state boundaries pending |
 | IDS/IPS | Later native-qualified implementation | No engine selected; no Linux/FreeBSD backend equivalence claim |
 | Reference appliance | Existing AMD64 OPNsense box | CPU/RAM/NICs/fiber speed not yet supplied |
