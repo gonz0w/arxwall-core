@@ -149,9 +149,32 @@ def required(config, script, data=None, timeout=30):
     return out
 
 
+SSH_HARDENING = r'''set -eu
+cat > /etc/ssh/sshd_config <<'ARXWALL_SSH_CONFIG'
+Port 22
+AuthorizedKeysFile /root/.ssh/authorized_keys
+AuthenticationMethods publickey
+PermitRootLogin prohibit-password
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+PubkeyAuthentication yes
+AllowUsers root
+AllowTcpForwarding no
+AllowAgentForwarding no
+X11Forwarding no
+PermitTunnel no
+UseDNS no
+Subsystem sftp /usr/libexec/sftp-server
+ARXWALL_SSH_CONFIG
+/usr/sbin/sshd -t
+kill -HUP "$(cat /var/run/sshd.pid)"
+'''
+
+
 SNAPSHOTS = {
     'config-files': r'''set -eu
-for file in /etc/pf.conf /etc/rc.conf.local /etc/sysctl.conf /etc/hostname.vio0 /etc/resolv.conf; do
+for file in /etc/pf.conf /etc/rc.conf.local /etc/sysctl.conf /etc/hostname.vio0 /etc/resolv.conf /etc/ssh/sshd_config; do
     if test -f "$file"; then sha256 "$file"; else printf 'absent %s\n' "$file"; fi
 done
 ''',
@@ -252,9 +275,13 @@ def run(cache_from):
             key = work / 'ephemeral-key'
             if command(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', str(key)])[0]:
                 raise ValueError('ephemeral key generation failed')
+            report['ssh_pre_hardening'] = required(config, '/usr/sbin/sshd -T | grep -E "^(authorizedkeysfile|authenticationmethods|passwordauthentication|kbdinteractiveauthentication|permitemptypasswords|pubkeyauthentication) "').decode().splitlines()
             required(config, 'umask 077; cat > /root/.ssh/authorized_keys', key.with_suffix('.pub').read_bytes())
+            # Fixture bootstrap only, before the read-only comparison baseline.
+            # AuthenticationMethods blocks none/empty-password authentication too.
+            required(config, SSH_HARDENING)
             config = ssh_config(work, port, key)
-            required(config, 'true')
+            wait_for_boot(process, config, budget=30)
             old_config = ssh_config(work, port, CACHE / ('openbsd-' + PIN['release'] + '-host.id_rsa'))
             if remote(old_config, 'true')[0] == 0:
                 raise ValueError('public bootstrap key still authorized')
@@ -298,7 +325,11 @@ def run(cache_from):
             report['observation_snapshot_unchanged'] = all(value.get('topology_unchanged', value['unchanged'])
                                                          for value in report['snapshots'].values())
             report['private_pledge_diagnostics'] = required(config, '/sbin/dmesg | tail -40').decode()
-            report['guest_cc_sha256'] = required(config, 'sha256 -q /usr/bin/cc').decode().strip()
+            binaries = ['/usr/bin/cc', '/sbin/sysctl', '/sbin/ifconfig', '/usr/bin/netstat', '/sbin/pfctl', '/usr/sbin/rcctl']
+            hashes = required(config, 'sha256 -q ' + ' '.join(binaries)).decode().splitlines()
+            if len(hashes) != len(binaries) or any(len(value) != 64 or any(char not in '0123456789abcdef' for char in value) for value in hashes):
+                raise ValueError('malformed native executable hashes')
+            report['guest_command_sha256'] = dict(zip(binaries, hashes, strict=True))
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             FAILURE.write_text(json.dumps({'phase': phase, 'exception': type(error).__name__,
                                            'source_revision': report['source_revision'],

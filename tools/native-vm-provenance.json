@@ -11,6 +11,7 @@
     "OpenBSD research-only lane",
     "no outbound guest network or host mounts",
     "bounded research output and local-only receipts",
+    "key-only SSH fixture bootstrap and old-connection rejection",
     "no package updates or product deployment"
   ]
 }

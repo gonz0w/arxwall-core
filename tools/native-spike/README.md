@@ -19,7 +19,10 @@ The launcher verifies the pinned compressed/expanded OpenBSD 7.9 builder image,
 boots a disposable QEMU snapshot with four virtual CPUs and 4096 MiB, permits
 only loopback SSH forwarding, and supplies no host filesystem mount. Guest
 outbound network access is disabled. It replaces the publicly distributed builder
-bootstrap key with an ephemeral key before staging probes. No package update,
+bootstrap key with an ephemeral key, applies a key-only SSH fixture configuration
+and reloads the guest SSH daemon, then verifies the old bootstrap connection is
+rejected before staging probes. These fixture changes precede the read-only
+comparison baseline. No package update,
 PF reload, route/interface write or persistent product service occurs.
 An existing verified FWS image cache may supply the inputs without downloading:
 
@@ -58,7 +61,7 @@ budget, public authentication, cache, socket server or production output parser.
 Tests cover cap/deadline/environment/exit/signal behavior; later helper tests must
 prove descendant cleanup and caller/descriptor rejection on the target OS.
 
-The snapshot comparison covers five selected configuration files, main PF rules,
+The snapshot comparison covers six selected configuration files, main PF rules,
 forwarding flags, rendered route topology and started-service inventory. Route
 reference/use counters are deliberately excluded from topology comparison, with
 strict header/column checks. This limited comparison is not the complete M1
