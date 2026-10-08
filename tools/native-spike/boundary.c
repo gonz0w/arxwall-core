@@ -96,6 +96,16 @@ int main(int argc, char **argv)
         execve(GO_PROBE, runtime_args, clean_env);
         return 1;
     }
+    if (strcmp(argv[1], "go-stdio-rpath-proc") == 0) {
+        if (pledge("stdio rpath exec proc", "stdio rpath proc") == -1) return 1;
+        execve(GO_PROBE, runtime_args, clean_env);
+        return 1;
+    }
+    if (strcmp(argv[1], "go-runtime-control") == 0) {
+        if (pledge("stdio rpath exec", "stdio rpath unix inet proc exec") == -1) return 1;
+        execve(GO_PROBE, runtime_args, clean_env);
+        return 1;
+    }
     if (strcmp(argv[1], "go-observe") == 0) {
         if (pledge("stdio rpath exec", "stdio rpath unix inet proc exec") == -1) return 1;
         execve(GO_PROBE, observe_args, clean_env);
