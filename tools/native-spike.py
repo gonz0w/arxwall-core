@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PIN = json.loads((ROOT / 'tools/native-vm.json').read_text())
 CACHE = ROOT / '.tools/native-vm'
 REPORT = ROOT / '.tools/native-spike-report.json'
+FAILURE = ROOT / '.tools/native-spike-failure.json'
+LAST_COMMAND = {}
 MAX_OUTPUT = 48 << 20
 
 
@@ -48,6 +50,8 @@ def stop(process):
 
 
 def command(argv, timeout=30, data=None):
+    global LAST_COMMAND
+    LAST_COMMAND = {'tool': Path(argv[0]).name, 'exit': None}
     # Files bound in-memory capture; terminate a noisy group while it is running.
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err, tempfile.TemporaryFile() as incoming:
         if data is not None:
@@ -65,7 +69,10 @@ def command(argv, timeout=30, data=None):
                 raise ValueError('native command output limit')
             out.seek(0)
             err.seek(0)
-            return process.returncode, out.read(MAX_OUTPUT), err.read(MAX_OUTPUT)
+            stdout, stderr = out.read(MAX_OUTPUT), err.read(MAX_OUTPUT)
+            LAST_COMMAND = {'tool': Path(argv[0]).name, 'exit': process.returncode,
+                            'stdout': stdout[:4096].decode(errors='replace'), 'stderr': stderr[:4096].decode(errors='replace')}
+            return process.returncode, stdout, stderr
         finally:
             stop(process)
 
@@ -183,8 +190,29 @@ def snapshot(config):
     return values
 
 
+def wait_for_boot(process, config, budget=900):
+    deadline = time.monotonic() + budget
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise ValueError('QEMU exited during boot')
+        try:
+            rc, out, _ = remote(config, 'uname -s; uname -r; uname -m', timeout=10)
+        except ValueError:
+            # A TCP forward can exist before SSH key exchange finishes under TCG.
+            # Retain the overall boot deadline; a bounded connection timeout is transient.
+            time.sleep(3)
+            continue
+        if rc == 0:
+            if out.decode().splitlines() != ['OpenBSD', PIN['release'], 'amd64']:
+                raise ValueError('unexpected native profile')
+            return
+        time.sleep(3)
+    raise ValueError('OpenBSD boot deadline')
+
+
 def run(cache_from):
     REPORT.unlink(missing_ok=True)
+    FAILURE.unlink(missing_ok=True)
     image = fetch(cache_from)
     binary = ROOT / '.tools/build/native-go-probe'
     source = ROOT / 'tools/native-spike/boundary.c'
@@ -218,18 +246,9 @@ def run(cache_from):
             process = subprocess.Popen(qemu_args(image, port, work), env=environment(), stdout=log, stderr=log, start_new_session=True)
         try:
             print('Booting isolated OpenBSD research snapshot.', flush=True)
-            deadline = time.monotonic() + 900
-            while time.monotonic() < deadline:
-                if process.poll() is not None:
-                    raise ValueError('QEMU exited during boot')
-                rc, out, _ = remote(config, 'uname -s; uname -r; uname -m', timeout=10)
-                if rc == 0:
-                    if out.decode().splitlines() != ['OpenBSD', PIN['release'], 'amd64']:
-                        raise ValueError('unexpected native profile')
-                    break
-                time.sleep(3)
-            else:
-                raise ValueError('OpenBSD boot deadline')
+            phase = 'boot'
+            wait_for_boot(process, config)
+            phase = 'rotate-key'
             key = work / 'ephemeral-key'
             if command(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', str(key)])[0]:
                 raise ValueError('ephemeral key generation failed')
@@ -242,10 +261,13 @@ def run(cache_from):
             report['bootstrap_key_rejected'] = True
             config = ssh_config(work, port, key)
             print('OpenBSD boot and private SSH rotation passed; staging probes.', flush=True)
+            phase = 'stage'
             required(config, 'test ! -e /home/arxwall-native; install -d -m 755 /home/arxwall-native')
             required(config, 'cat > /home/arxwall-native/go-probe; chmod 555 /home/arxwall-native/go-probe', binary.read_bytes(), timeout=60)
             required(config, 'cat > /home/arxwall-native/boundary.c', source.read_bytes())
+            phase = 'compile'
             required(config, 'cc -Wall -Wextra -Werror -O2 -o /home/arxwall-native/boundary /home/arxwall-native/boundary.c', timeout=120)
+            phase = 'snapshot-before'
             report['patches'] = required(config, 'syspatch -l').decode().splitlines()
             before = snapshot(config)
             probes = {
@@ -259,6 +281,7 @@ def run(cache_from):
                 'pledged-go-stdio-ps': '/home/arxwall-native/boundary go-stdio-ps',
                 'pledged-go-observation': '/home/arxwall-native/boundary go-observe',
             }
+            phase = 'probes'
             for name, script in probes.items():
                 rc, out, err = remote(config, 'ulimit -c 0; ' + script, timeout=120)
                 value = {'exit': rc, 'stderr': err.decode(), 'stdout': out.decode()}
@@ -266,6 +289,7 @@ def run(cache_from):
                     value['result'] = json.loads(out)
                 report['probes'][name] = value
                 print(name + ': exit ' + str(rc), flush=True)
+            phase = 'snapshot-after'
             after = snapshot(config)
             report['snapshots'] = {name: {'before_sha256': hashlib.sha256(before[name]).hexdigest(),
                                          'after_sha256': hashlib.sha256(after[name]).hexdigest(),
@@ -275,6 +299,11 @@ def run(cache_from):
                                                          for value in report['snapshots'].values())
             report['private_pledge_diagnostics'] = required(config, '/sbin/dmesg | tail -40').decode()
             report['guest_cc_sha256'] = required(config, 'sha256 -q /usr/bin/cc').decode().strip()
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            FAILURE.write_text(json.dumps({'phase': phase, 'exception': type(error).__name__,
+                                           'source_revision': report['source_revision'],
+                                           'last_command': LAST_COMMAND}, indent=2) + '\n')
+            raise
         finally:
             stop(process)
             verify(image, PIN['qcow2_sha256'])

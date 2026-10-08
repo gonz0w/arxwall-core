@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 SPEC = importlib.util.spec_from_file_location('native_spike', Path(__file__).resolve().parents[1] / 'native-spike.py')
 SPIKE = importlib.util.module_from_spec(SPEC)
@@ -80,3 +80,17 @@ class NativeSpikeTests(unittest.TestCase):
             with patch.object(SPIKE, 'CACHE', cache), self.assertRaises(ValueError):
                 SPIKE.fetch(None)
             self.assertFalse(outside.exists())
+
+    def test_transient_ssh_timeout_does_not_abort_boot(self):
+        process = Mock()
+        process.poll.return_value = None
+        ready = (0, b'OpenBSD\n7.9\namd64\n', b'')
+        with patch.object(SPIKE, 'remote', side_effect=[ValueError('fixture timeout'), ready]) as remote, patch.object(SPIKE.time, 'sleep'):
+            SPIKE.wait_for_boot(process, Path('/private/config'))
+        self.assertEqual(remote.call_count, 2)
+
+    def test_wrong_native_profile_is_not_retried_as_transient(self):
+        process = Mock()
+        process.poll.return_value = None
+        with patch.object(SPIKE, 'remote', return_value=(0, b'OtherBSD\n7.9\namd64\n', b'')), self.assertRaises(ValueError):
+            SPIKE.wait_for_boot(process, Path('/private/config'))
