@@ -73,6 +73,7 @@ native-pf: native-spike-build
 	python3 tools/native-pf.py
 
 go-fuzz:
+	sh tools/go.sh test ./internal/management -run '^$$' -fuzz FuzzHistorySelectors -fuzztime 5s
 	sh tools/go.sh test ./internal/observation -run '^$$' -fuzz FuzzTrafficDifference -fuzztime 5s
 	sh tools/go.sh test ./internal/pfhelper -run '^$$' -fuzz FuzzDecodeRequest -fuzztime 5s
 	sh tools/go.sh test ./internal/pfhelper -run '^$$' -fuzz FuzzDecodeResponse -fuzztime 5s

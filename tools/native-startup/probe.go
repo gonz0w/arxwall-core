@@ -172,7 +172,7 @@ func qualify(core, control string, native bool) error {
 
 	// Independent HTTP authentication check, without CLI's client or server DTOs.
 	transport := &http.Transport{Proxy: nil, DisableKeepAlives: true}
-	httpClient := &http.Client{Transport: transport, Timeout: 6 * time.Second}
+	httpClient := &http.Client{Transport: transport, Timeout: 6 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	resp, err := httpClient.Get("http://" + s.endpoint + "/api/v1/status")
 	if err != nil {
 		return failure
@@ -273,6 +273,13 @@ func qualify(core, control string, native bool) error {
 		return failure
 	}
 	fmt.Println("PASS wire-totals-pf-gap-and-refresh")
+	history, err := qualifyHistory(httpClient, s.endpoint, strings.TrimSpace(string(token)), control, directory, native)
+	if err != nil {
+		return err
+	}
+	if history.generation == "" {
+		history.generation = selected
+	}
 	if s.stop() != nil {
 		s = nil
 		return failure
@@ -291,6 +298,9 @@ func qualify(core, control string, native bool) error {
 		return failure
 	}
 	fmt.Println("PASS signal-shutdown-and-restart-expiry")
+	if err := expiredHistory(control, directory, s.endpoint, history); err != nil {
+		return err
+	}
 	if s.stop() != nil {
 		s = nil
 		return failure
@@ -304,8 +314,8 @@ func main() {
 	control := flag.String("control", "", "CLI executable")
 	native := flag.Bool("native", false, "require actual OpenBSD 7.9 inventory")
 	flag.Parse()
-	if qualify(*core, *control, *native) != nil {
-		fmt.Fprintln(os.Stderr, failure)
+	if err := qualify(*core, *control, *native); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }

@@ -22,8 +22,9 @@ func Control(ctx context.Context, args []string, out, diagnostic io.Writer) int 
 	generation := flags.String("generation", "", "exact generation")
 	cursor := flags.String("cursor", "", "exact page cursor")
 	limit := flags.String("limit", "", "page limit 1-500")
+	iface := flags.String("interface", "", "cached interface name for history")
 	if flags.Parse(args) != nil || flags.NArg() != 1 || *directory == "" {
-		fmt.Fprintln(diagnostic, "usage: arxwallctl --state-dir ABS [--endpoint IP:port] [selectors] status|current|interfaces|counters|routes|pf|refresh")
+		fmt.Fprintln(diagnostic, "usage: arxwallctl --state-dir ABS [--endpoint IP:port] [selectors] status|current|interfaces|counters|routes|pf|history|refresh")
 		return 2
 	}
 	query := url.Values{}
@@ -35,6 +36,8 @@ func Control(ctx context.Context, args []string, out, diagnostic io.Writer) int 
 			query.Set(f.Name, *cursor)
 		case "limit":
 			query.Set(f.Name, *limit)
+		case "interface":
+			query.Set(f.Name, *iface)
 		}
 	})
 	client, err := management.NewClient(*directory, *endpoint, *authority)

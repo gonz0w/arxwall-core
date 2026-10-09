@@ -8,7 +8,8 @@ This is the shared JSON backend transport for the future CLI and Console. No
 product executable, browser login or Console consumer is delivered in this PR.
 The API component has a fixed native collector behind the cache; HTTP reads never
 execute commands. [ADR 0010](../adr/0010-pf-cache-management.md) adds explicit
-aggregate PF composition. Counter history and PF rule counters remain unimplemented.
+aggregate PF composition. [History v1](history-v1.md) adds cached per-interface
+totals/deltas/gaps. PF rule counters remain unimplemented.
 
 ## Transport and authority
 
@@ -52,6 +53,7 @@ the Core credential entirely in its backend, never in HTML, URLs or browser JS.
 | GET `/api/v1/observations/current/counters` | One raw byte-counter page and section status; no rates or lifetime assumptions |
 | GET `/api/v1/observations/current/routes` | Combined IPv4 then IPv6 page, independent family statuses and a completeness flag |
 | GET `/api/v1/observations/current/pf` | Configured aggregate PF section at the selected generation; otherwise existing 501 `not_implemented` |
+| GET `/api/v1/observations/current/history` | Required interface and optional generation; bounded cached samples with exact totals/deltas and explicit gaps |
 | POST `/api/v1/refresh` | 202 `scheduled` or `coalesced`; requires `X-Arxwall-Request: 1`; no query or body; never changes host configuration |
 
 Status accepts no query. Current accepts optional `generation`; list routes accept
@@ -64,6 +66,9 @@ encoding are refused. Methods are exact; HEAD and OPTIONS are not aliases. Statu
 available: actual section latest_status values convey availability and failures.
 `implemented.pf=true` means aggregate read transport is explicitly configured;
 it does not claim successful collection, rule counters or effective enforcement.
+`implemented.counter_history=true` means history transport exists; actual native
+availability still depends on statuses. History permits its required interface
+and optional generation only, with no limit/cursor.
 
 When PF is configured, the summary adds a `pf` section. The PF endpoint returns
 `{version,observation,pf}` with that same section and accepts only optional
@@ -139,6 +144,7 @@ Errors are fixed text with `{version:1,error:{code,message}}`, no request reflec
 | 401 | unauthorized | Missing/invalid credential; WWW-Authenticate Bearer |
 | 403 | invalid_authority / browser_request_refused | Host/proxy/browser boundary denied |
 | 404 | not_found | Authenticated unknown resource |
+| 404 | interface_not_observed | Name not observed in the selected history window |
 | 405 | method_not_allowed | Exact method required; Allow provided |
 | 410 | generation_expired | Generation not retained, including prior cache contexts |
 | 429 | busy / authentication_throttled / refresh_throttled | Bounded admission; throttle responses provide Retry-After |

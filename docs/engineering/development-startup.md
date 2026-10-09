@@ -1,5 +1,11 @@
 # Run Core and its CLI in development
 
+The [history read contract](../contracts/history-v1.md) adds
+`arxwallctl --state-dir ABS --interface em0 [--generation ID] history`.
+It reads bounded cached samples with exact decimal counters/deltas and explicit
+null gaps. Omit generation for current; limit/cursor are refused. It does not
+execute a native collector or change the firewall.
+
 Scope: explicit foreground development on a disposable system. This does not
 install a firewall, change forwarding/configuration or enable a system service.
 The initial native target is OpenBSD 7.9 AMD64 with CGo. macOS development and

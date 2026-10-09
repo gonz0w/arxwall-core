@@ -34,6 +34,7 @@ func Listen(address string) (net.Listener, error) {
 
 type provider interface {
 	Read(observation.ID) (observation.View, error)
+	Traffic(observation.ID, string) (observation.TrafficHistory, error)
 	Refresh() observation.RefreshResult
 	PFConfigured() bool
 }
@@ -269,18 +270,22 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			Stopped      bool            `json:"stopped"`
 			Observation  *metadata       `json:"observation"`
 			Capabilities map[string]bool `json:"implemented"`
-		}{1, err != nil, v.Collecting, v.Stopped, m, map[string]bool{"inventory": true, "pf": h.source.PFConfigured(), "counter_history": false}})
+		}{1, err != nil, v.Collecting, v.Stopped, m, map[string]bool{"inventory": true, "pf": h.source.PFConfigured(), "counter_history": true}})
 		return
 	}
 	resource := strings.TrimPrefix(path, "/api/v1/observations/current")
 	switch resource {
-	case "", "/interfaces", "/counters", "/routes", "/pf":
+	case "", "/interfaces", "/counters", "/routes", "/pf", "/history":
 	default:
 		deny(w, 404, "not_found", "Resource not found.")
 		return
 	}
 	if !strings.HasPrefix(path, "/api/v1/observations/current") {
 		deny(w, 404, "not_found", "Resource not found.")
+		return
+	}
+	if resource == "/history" {
+		h.history(w, r.URL.RawQuery)
 		return
 	}
 	paged := resource == "/interfaces" || resource == "/counters" || resource == "/routes"

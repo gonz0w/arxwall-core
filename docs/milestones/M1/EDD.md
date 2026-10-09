@@ -38,6 +38,7 @@ or compatibility with another project's API is implied.
 | GET /api/v1/observations/current | One immutable generation envelope, or explicit not-yet-collected status |
 | GET /api/v1/observations/current/interfaces | Bounded interface/address/counter list from that generation |
 | GET /api/v1/observations/current/counters | Separate raw counter page with its own read interval; no interface lifetime inference |
+| GET /api/v1/observations/current/history | Required cached interface and optional exact generation; bounded raw samples/deltas and explicit continuity gaps under history v1 |
 | GET /api/v1/observations/current/routes | Bounded route list |
 | GET /api/v1/observations/current/pf | Aggregate PF status and bounded labeled counters; no raw rules/secrets |
 | POST /api/v1/refresh | Request a coalesced observation; never mutate the host |
