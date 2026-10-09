@@ -49,6 +49,7 @@ class ManagementExperiment:
         VM.required(config, 'chmod 555 /home/arxwall-management/management.test')
         VM.required(config, 'install -d -m 755 /home/arxwall-management/internal/management /home/arxwall-management/docs/contracts')
         VM.required(config, 'cat > /home/arxwall-management/docs/contracts/management-v1-examples.json', EXAMPLES.read_bytes())
+        VM.required(config, 'chmod 644 /home/arxwall-management/docs/contracts/management-v1-examples.json')
         if VM.required(config, 'sha256 -q /home/arxwall-management/docs/contracts/management-v1-examples.json').decode().strip() != VM.digest(EXAMPLES):
             raise ValueError('guest contract example integrity failure')
         report['kernel_sha256'] = VM.required(config, 'sha256 -q /bsd').decode().strip()

@@ -14,7 +14,7 @@ Related: [PRD](PRD.md), [EDD](EDD.md),
 | M1-002 / FAIL-01 | Missing vs empty, stale timeout with old timestamps, partial family routes, pending and PF integration absent | Null vs empty preserved; original fact times; partial flag; explicit pending/not_implemented |
 | M1-005 / CONTRACT-01 | Max uint64 counters/route totals, hostile name, nullable MTU/lock | Decimal strings retain all bits; JSON escapes names; unknown values stay null |
 | M1-007 / LIMIT-01 | Handler saturation, concurrent readers, refresh flood, connection close races and throttle clock | Fixed caps, no extra cache access for refusal, no slot leak, bounded refresh; host race test passes |
-| M1-004 / HTTP-01 | Real loopback client, forbidden bind profiles, oversized header, cancellation | Only loopback accepted; valid client served; header rejected; listener and shutdown watcher close |
+| M1-004 / HTTP-01 | Real IPv4/IPv6 loopback clients through the public constructor and pending cache, forbidden bind profiles, oversized header, cancellation | Both loopback families accepted; valid client served; header rejected; listener and shutdown watcher close |
 | M1-009 / BUILD-01 | Foundation/CGo/pure-Go/race/fuzz/cross-build, native unprivileged suite and separate root refusal | Required tests pass with exact source/binary/kernel and disposable teardown/baseline receipts |
 
 Selector fuzzing covers canonical IDs, query/cursor decoding and numeric bounds.

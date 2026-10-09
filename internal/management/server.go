@@ -45,7 +45,7 @@ type Server struct {
 // It accepts no browser cookie or native selector. Serve must be explicitly run
 // by an unprivileged owner; this component installs no daemon or confinement.
 func NewServer(listener net.Listener, cache *observation.Cache, credential Credential) (*Server, error) {
-	if os.Geteuid() == 0 {
+	if os.Getuid() == 0 || os.Geteuid() == 0 {
 		return nil, ErrIdentity
 	}
 	if cache == nil {

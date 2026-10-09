@@ -357,11 +357,61 @@ func TestRealLoopbackServerAndShutdown(t *testing.T) {
 }
 
 func TestRootServerRefusal(t *testing.T) {
-	if os.Geteuid() != 0 {
+	if os.Getuid() != 0 && os.Geteuid() != 0 {
 		t.Skip("required separately in the disposable root probe")
 	}
 	if _, err := NewServer(nil, nil, Credential{}); !errors.Is(err, ErrIdentity) {
 		t.Fatal("root management not refused", err)
+	}
+}
+
+func TestPublicServerBothLoopbackFamilies(t *testing.T) {
+	if os.Getuid() == 0 || os.Geteuid() == 0 {
+		t.Skip("public constructor deliberately refuses root")
+	}
+	for _, address := range []string{"127.0.0.1:0", "[::1]:0"} {
+		t.Run(address, func(t *testing.T) {
+			listener, err := Listen(address)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer listener.Close()
+			cache, err := observation.New()
+			if err != nil {
+				t.Fatal(err)
+			}
+			server, err := NewServer(listener, cache, testCredential())
+			if err != nil {
+				t.Fatal(err)
+			}
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			done := make(chan error, 1)
+			go func() { done <- server.Serve(ctx) }()
+			client := &http.Client{Timeout: 3 * time.Second}
+			defer client.CloseIdleConnections()
+			r, _ := http.NewRequest("GET", "http://"+listener.Addr().String()+"/api/v1/status", nil)
+			r.Header.Set("Authorization", "Bearer "+testToken)
+			response, err := client.Do(r)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var status map[string]any
+			err = json.NewDecoder(response.Body).Decode(&status)
+			response.Body.Close()
+			if err != nil || response.StatusCode != 200 || status["pending"] != true || status["observation"] != nil {
+				t.Fatal("public pending cache response", response.StatusCode, status, err)
+			}
+			cancel()
+			select {
+			case err := <-done:
+				if !errors.Is(err, context.Canceled) {
+					t.Fatal(err)
+				}
+			case <-time.After(7 * time.Second):
+				t.Fatal("public server shutdown leaked")
+			}
+		})
 	}
 }
 func TestCredentialFilesAndRevocation(t *testing.T) {
