@@ -10,3 +10,13 @@ paths = [
   '(^|/)\.tools/',
   '(^|/)__pycache__/',
 ]
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Exact public credential.go source digest in the native receipt"
+condition = "AND"
+regexTarget = "line"
+paths = ['''docs/research/M1/management-2026-10-08\.json$''']
+regexes = ['''^\s*"internal/management/credential\.go": "b3c8834ff95e7f76a405fa3a0fd5d8a5bb6d4321a31aaaa8d31c6b2831a27511",\s*$''']

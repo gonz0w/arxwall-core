@@ -60,3 +60,11 @@ explicit stale/missing/expired states. All synthetic lifecycle tests passed as
 nobody on the disposable 7.9 AMD64 guest. CI now has 33 Python regressions plus
 CGo/pure-Go/race/fuzz and the cache cross-build. Native collector/PF composition,
 public contracts, authentication, counter history and full M1 acceptance remain open.
+
+The [management checkpoint](../research/M1/management-2026-10-08.md) adds the
+[v1 backend contract](../contracts/management-v1.md), private bearer bootstrap,
+exact loopback authority, bounded page/refresh/authentication semantics and explicit
+missing/stale/expired results. Real IPv4/IPv6 loopback HTTP, private credential
+files and root refusal passed on the disposable native guest. Core now has 35
+Python regressions and three fuzz targets. Browser sessions, CLI/Console consumers,
+independent Conformance, native composition/startup and complete M1 acceptance remain open.

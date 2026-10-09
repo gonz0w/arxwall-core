@@ -16,6 +16,8 @@ hostname, scoped and IPv4-mapped IPv6 bind requests. The exact actual listener
 authority, including port and IPv6 brackets, must match Host. Refuse absolute-form
 proxy request targets. Remote development uses an operator-managed SSH tunnel to
 the same authority. This component serves HTTP; public HTTPS is later work.
+If a tunnel uses a different local port, the backend client must still send the
+trusted Core listener authority in Host rather than forwarding a browser's Host.
 
 Every request, including health and unknown resources, requires exactly one
 `Authorization: Bearer <token>` header. The token has 256 random bits, encoded as

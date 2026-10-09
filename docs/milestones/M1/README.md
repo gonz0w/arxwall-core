@@ -75,3 +75,8 @@ the [public contract](../../contracts/management-v1.md), and
 [Test Design](management-TDD.md): backend bearer authority, exact loopback
 transport and generation-bound read pages. Console browser security, startup,
 native PF composition and independent consumers remain separate work.
+
+[Management evidence](../../research/M1/management-2026-10-08.md) records the
+required native root-refusal and unprivileged suites, including both real
+loopback families. The source uses synthetic observations and an empty real
+cache; complete native composition and full M1 acceptance remain open.

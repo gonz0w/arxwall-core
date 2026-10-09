@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: BSD-3-Clause
+"""The public source digest exception must not suppress actual secret findings."""
+from pathlib import Path
+import json
+import secrets
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+SCANNER = ROOT / '.tools/bin/gitleaks'
+
+
+@unittest.skipUnless(SCANNER.is_file(), 'pinned scanner bootstrap required')
+class ReceiptScanTests(unittest.TestCase):
+    def test_exception_requires_exact_path_and_line(self):
+        evidence = json.loads((ROOT / 'docs/research/M1/management-2026-10-08.json').read_text())
+        source = 'internal/management/credential.go'
+        line = json.dumps(source) + ': ' + json.dumps(evidence['source_sha256'][source]) + ',\n'
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            receipt = root / 'docs/research/M1/management-2026-10-08.json'
+            receipt.parent.mkdir(parents=True)
+            receipt.write_text(line)
+
+            def scan():
+                result = subprocess.run([str(SCANNER), 'dir', '--redact', '--no-banner', '--config',
+                                         str(ROOT / '.gitleaks.toml'), str(root)], capture_output=True, timeout=15)
+                return result.returncode
+
+            self.assertEqual(scan(), 0)
+            receipt.write_text(line + 'api_key = "' + secrets.token_hex(32) + '"\n')
+            self.assertEqual(scan(), 1)
+            receipt.write_text('')
+            (root / 'elsewhere.json').write_text(line)
+            self.assertEqual(scan(), 1)
