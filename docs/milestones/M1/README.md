@@ -12,6 +12,11 @@ The public history transport increment follows
 [Test Design](history-management-TDD.md). It adds authenticated cached history
 reads and original-JSON CLI output. Console charts remain subsequent work.
 
+[Native history transport evidence](../../research/M1/history-management-2026-10-09.md)
+records actual CGo counter/history/API/CLI agreement, pinned sample stability and
+restart expiry alongside required component and isolation gates. It does not
+complete forwarding, Console charts or full M1 acceptance.
+
 ## Implementation order
 
 1. Spike native output/version behavior, helper peer credentials and Go sandbox
@@ -32,8 +37,9 @@ key export or host adoption operation belongs in M1.
 The bounded counter-history cache increment follows
 [ADR 0011](../../adr/0011-counter-history-cache.md) and
 [history Test Design](history-TDD.md). It retains exact totals and conservative
-delta/gap semantics internally. Public history transport, CLI consumption and
-Console charts remain subsequent work; the management capability remains false.
+delta/gap semantics internally. That cache-only checkpoint left public history
+transport, CLI consumption and charts for later; its management capability
+remained false. ADR 0012 above adds the public transport.
 
 [Counter history evidence](../../research/M1/counter-history-2026-10-09.md)
 records all required synthetic cache tests and fuzz seeds passing as nobody on
