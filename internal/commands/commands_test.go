@@ -77,6 +77,9 @@ func TestStartupArgumentsRedactedAndDevelopmentRequired(t *testing.T) {
 			t.Fatal("unsafe argument handling")
 		}
 	}
+	if code := Core(context.Background(), []string{"serve", "--development", "--state-dir", "/private", "--pf-helper-socket", ""}, io.Discard, io.Discard); code != 2 {
+		t.Fatal("explicit PF request silently disabled")
+	}
 }
 
 func TestRootStartupRefused(t *testing.T) {

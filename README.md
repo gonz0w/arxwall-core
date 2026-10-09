@@ -49,6 +49,9 @@ The [management evidence](docs/research/M1/management-2026-10-08.md) qualifies
 the loopback backend API and authentication component with synthetic observations.
 The [development startup evidence](docs/research/M1/startup-2026-10-08.md)
 qualifies actual native CGo inventory/cache/API/CLI flow and scoped restart behavior.
+The [PF composition evidence](docs/research/M1/pf-composition-2026-10-08.md)
+qualifies aggregate PF observations through the shared cache/API/CLI, including
+native client boundaries and helper outage/recovery in explicit development mode.
 The first product milestone observes a disposable OpenBSD VM through a bounded
 native helper and an authenticated read-only console. Do not install development
 builds on the existing OPNsense appliance or migrate the live network.

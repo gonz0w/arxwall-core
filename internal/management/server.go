@@ -35,6 +35,7 @@ func Listen(address string) (net.Listener, error) {
 type provider interface {
 	Read(observation.ID) (observation.View, error)
 	Refresh() observation.RefreshResult
+	PFConfigured() bool
 }
 type Server struct {
 	http     *http.Server
@@ -268,7 +269,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			Stopped      bool            `json:"stopped"`
 			Observation  *metadata       `json:"observation"`
 			Capabilities map[string]bool `json:"implemented"`
-		}{1, err != nil, v.Collecting, v.Stopped, m, map[string]bool{"inventory": true, "pf": false, "counter_history": false}})
+		}{1, err != nil, v.Collecting, v.Stopped, m, map[string]bool{"inventory": true, "pf": h.source.PFConfigured(), "counter_history": false}})
 		return
 	}
 	resource := strings.TrimPrefix(path, "/api/v1/observations/current")
@@ -288,7 +289,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		deny(w, 400, "invalid_query", "Query refused.")
 		return
 	}
-	if resource == "/pf" {
+	if resource == "/pf" && !h.source.PFConfigured() {
 		deny(w, 501, "not_implemented", "PF management integration is not implemented.")
 		return
 	}
@@ -307,7 +308,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	switch resource {
 	case "":
-		send(w, 200, summarize(v))
+		send(w, 200, summarize(v, h.source.PFConfigured()))
 	case "/interfaces":
 		values := []iface{}
 		if v.Interfaces.Facts != nil {
@@ -340,5 +341,11 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		send(w, 200, listResponse[counter]{1, meta(v), sectionOf(v.Counters, len(values)), page})
 	case "/routes":
 		h.routes(w, v, sel, resource)
+	case "/pf":
+		send(w, 200, struct {
+			Version     int       `json:"version"`
+			Observation metadata  `json:"observation"`
+			PF          pfSection `json:"pf"`
+		}{1, meta(v), pfOf(v.PF)})
 	}
 }

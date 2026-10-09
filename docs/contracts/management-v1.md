@@ -7,7 +7,8 @@ Related: [ADR 0008](../adr/0008-management-boundary.md),
 This is the shared JSON backend transport for the future CLI and Console. No
 product executable, browser login or Console consumer is delivered in this PR.
 The API component has a fixed native collector behind the cache; HTTP reads never
-execute commands. PF composition and counter history remain unimplemented.
+execute commands. [ADR 0010](../adr/0010-pf-cache-management.md) adds explicit
+aggregate PF composition. Counter history and PF rule counters remain unimplemented.
 
 ## Transport and authority
 
@@ -50,16 +51,31 @@ the Core credential entirely in its backend, never in HTML, URLs or browser JS.
 | GET `/api/v1/observations/current/interfaces` | One interface/address page and section status |
 | GET `/api/v1/observations/current/counters` | One raw byte-counter page and section status; no rates or lifetime assumptions |
 | GET `/api/v1/observations/current/routes` | Combined IPv4 then IPv6 page, independent family statuses and a completeness flag |
-| GET `/api/v1/observations/current/pf` | 501 `not_implemented`; no inferred native capability or fabricated PF facts |
+| GET `/api/v1/observations/current/pf` | Configured aggregate PF section at the selected generation; otherwise existing 501 `not_implemented` |
 | POST `/api/v1/refresh` | 202 `scheduled` or `coalesced`; requires `X-Arxwall-Request: 1`; no query or body; never changes host configuration |
 
 Status accepts no query. Current accepts optional `generation`; list routes accept
 `generation`, `limit`, or a sole `cursor` as specified below. PF permits generation
-syntax but returns not_implemented before reading the cache. Unknown query names,
+syntax; without an attached helper client it returns not_implemented before
+reading the cache. Unknown query names,
 duplicates, empty/invalid selectors, encoded paths, request bodies and transfer
 encoding are refused. Methods are exact; HEAD and OPTIONS are not aliases. Status
 `implemented.inventory=true` means code exists, not that the native profile is
 available: actual section latest_status values convey availability and failures.
+`implemented.pf=true` means aggregate read transport is explicitly configured;
+it does not claim successful collection, rule counters or effective enforcement.
+
+When PF is configured, the summary adds a `pf` section. The PF endpoint returns
+`{version,observation,pf}` with that same section and accepts only optional
+`generation`; limit/cursor are refused. Facts are `{enabled: boolean,
+state_count: canonical uint64 decimal string}`. The section count is one aggregate
+object when known, not its state count. Missing facts/count/fact times are null;
+successful disabled/zero facts remain valid. Helper disappearance/denial/timeout/
+malformed output retains prior facts as stale, with separate new attempt times.
+Generation expiry remains 410 with no fallback. Unconfigured summaries omit this
+additive section and preserve the published existing examples unchanged.
+The [PF examples](pf-v1-examples.json) use synthetic public facts for genuine
+disabled/zero success, uint64 precision, retained stale facts and first failure.
 
 ## JSON fields and absence
 
@@ -127,7 +143,7 @@ Errors are fixed text with `{version:1,error:{code,message}}`, no request reflec
 | 410 | generation_expired | Generation not retained, including prior cache contexts |
 | 429 | busy / authentication_throttled / refresh_throttled | Bounded admission; throttle responses provide Retry-After |
 | 500 | response_limit | Response encoding/size unavailable |
-| 501 | not_implemented | PF transport integration not delivered |
+| 501 | not_implemented | PF aggregate observer not configured for this instance |
 | 503 | observation_pending / observation_unavailable / scheduler_stopped | First collection pending, unexpected cache failure, or stopped refresh owner |
 
 Status returns 200 while pending, with observation=null. Ordinary reads return

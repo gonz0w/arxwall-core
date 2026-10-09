@@ -15,14 +15,15 @@ var (
 	ErrInvalidInput = errors.New("invalid security binding input")
 )
 
-// Identity is the effective UID and GID recorded by the kernel at connection
-// establishment. It is not the caller's supplementary group list or process ID.
+// Identity is the effective UID and GID recorded by the kernel. Accepted Unix
+// connections identify the connecting caller; connected clients identify the
+// peer listener's bind-time identity. It is not a supplementary group list or PID.
 type Identity struct {
 	UID uint32
 	GID uint32
 }
 
-// PeerIdentity reads credentials from an accepted Unix connection while its
+// PeerIdentity reads credentials from a connected Unix connection while its
 // descriptor is held by net's RawConn. Never trust credentials in a message.
 func PeerIdentity(conn *net.UnixConn) (Identity, error) {
 	if conn == nil {
