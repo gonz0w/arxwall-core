@@ -81,6 +81,7 @@ type Cache struct {
 	pf                       func(context.Context) inventory.Section[inventory.PFStatus]
 	now                      func() time.Time
 	generations              []View
+	history                  []trafficFrame
 	sequence                 uint64
 }
 
@@ -195,6 +196,12 @@ func (c *Cache) runLoop(ctx context.Context, ticks <-chan time.Time) error {
 func (c *Cache) Read(id ID) (View, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	return c.readLocked(id)
+}
+
+// readLocked shares exact generation selection and freshness projection with
+// history reads. The caller holds mu throughout selection and copying.
+func (c *Cache) readLocked(id ID) (View, error) {
 	if len(c.generations) == 0 {
 		if id != (ID{}) {
 			return View{}, ErrExpired
@@ -279,6 +286,7 @@ func (c *Cache) publish(snapshot inventory.Snapshot, start, end time.Time) {
 	v.PF = merge(snapshot.PF, previous.PF, start, end, func(inventory.PFStatus) bool { return true })
 	// Clone before publishing: neither the source nor a reader owns cached memory.
 	v = cloneView(v)
+	c.appendTraffic(v)
 	if len(c.generations) == retained {
 		copy(c.generations, c.generations[1:])
 		c.generations = c.generations[:retained-1]
