@@ -52,6 +52,10 @@ qualifies actual native CGo inventory/cache/API/CLI flow and scoped restart beha
 The [PF composition evidence](docs/research/M1/pf-composition-2026-10-08.md)
 qualifies aggregate PF observations through the shared cache/API/CLI, including
 native client boundaries and helper outage/recovery in explicit development mode.
+The [counter history evidence](docs/research/M1/counter-history-2026-10-09.md)
+qualifies the bounded internal history cache with exact deltas and explicit gaps
+using synthetic observations on native OpenBSD. Public history transport and
+Console charts remain subsequent work.
 The first product milestone observes a disposable OpenBSD VM through a bounded
 native helper and an authenticated read-only console. Do not install development
 builds on the existing OPNsense appliance or migrate the live network.

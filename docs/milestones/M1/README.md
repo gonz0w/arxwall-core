@@ -29,6 +29,11 @@ The bounded counter-history cache increment follows
 delta/gap semantics internally. Public history transport, CLI consumption and
 Console charts remain subsequent work; the management capability remains false.
 
+[Counter history evidence](../../research/M1/counter-history-2026-10-09.md)
+records all required synthetic cache tests and fuzz seeds passing as nobody on
+native OpenBSD, unchanged source/isolation comparisons, and VM teardown. It does
+not qualify actual collector/history composition or a public history consumer.
+
 The Core aggregate PF increment explicitly attaches the helper to the shared
 cache and public API/CLI under [ADR 0010](../../adr/0010-pf-cache-management.md) and
 [PF composition Test Design](pf-composition-TDD.md). Console PF views, rule
