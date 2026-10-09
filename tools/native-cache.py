@@ -50,7 +50,11 @@ class CacheExperiment:
         required_tests = set()
         for path in sorted((ROOT / 'internal/observation').glob('*_test.go')):
             required_tests.update(re.findall(r'^func ((?:Test|Fuzz)\w+)\(', path.read_text(), re.MULTILINE))
-        script = "ulimit -c 0; su -m nobody -c '/home/arxwall-cache/cache.test -test.v -test.timeout=90s'"
+        # su -m otherwise inherits root's unreadable working directory. Go's
+        # fuzz seed runner probes relative testdata even with only inline seeds.
+        script = ("ulimit -c 0; su -m nobody -c 'set -eu\n"
+                  "cd /home/arxwall-cache\n"
+                  "exec /home/arxwall-cache/cache.test -test.v -test.timeout=90s'")
         rc, out, err = VM.remote(config, script, timeout=120)
         report['probes']['cache-unprivileged'] = {'exit': rc, 'stdout': out.decode(), 'stderr': err.decode()}
         passed = set(re.findall(r'^--- PASS: (\w+) \(', out.decode(), re.MULTILINE))

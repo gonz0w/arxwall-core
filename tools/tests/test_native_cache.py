@@ -18,6 +18,13 @@ class NativeCacheTests(unittest.TestCase):
             CACHE.CacheExperiment().probe(Path('/fixture/config'), report)
         self.assertFalse(report['cache_tests_passed'])
 
+    def test_unprivileged_runner_leaves_unreadable_root_cwd(self):
+        report = {'probes': {}}
+        with patch.object(CACHE.VM, 'remote', return_value=(1, b'', b'')) as remote:
+            CACHE.CacheExperiment().probe(Path('/fixture/config'), report)
+        script = remote.call_args.args[1]
+        self.assertIn("su -m nobody -c 'set -eu\ncd /home/arxwall-cache\nexec ", script)
+
     def test_zero_exit_with_missing_or_skipped_tests_fails(self):
         report = {'probes': {}}
         for output in (b'PASS\n', b'--- SKIP: TestTrafficExactDeltaAndZero (0.00s)\nPASS\n'):
