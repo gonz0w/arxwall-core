@@ -104,6 +104,13 @@ func loadToken(directory string) (string, error) {
 		return "", err
 	}
 	defer root.Close()
+	// os.Root may resolve an in-directory symlink before opening. Validate the
+	// final entry without following it and bind the descriptor to that inode;
+	// O_NOFOLLOW alone does not establish this invariant through os.Root.
+	before, err := root.Lstat(credentialFile)
+	if err != nil || !before.Mode().IsRegular() {
+		return "", ErrCredential
+	}
 	f, err := root.OpenFile(credentialFile, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return "", ErrCredential
@@ -114,7 +121,7 @@ func loadToken(directory string) (string, error) {
 		return "", ErrCredential
 	}
 	stat, statOK := info.Sys().(*syscall.Stat_t)
-	if !info.Mode().IsRegular() || info.Mode().Perm() != 0o600 || !owned(info) || !statOK || stat.Nlink != 1 || info.Size() != 44 {
+	if !os.SameFile(before, info) || !info.Mode().IsRegular() || info.Mode().Perm() != 0o600 || !owned(info) || !statOK || stat.Nlink != 1 || info.Size() != 44 {
 		return "", ErrCredential
 	}
 	data, err := io.ReadAll(io.LimitReader(f, 45))
