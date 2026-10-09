@@ -38,8 +38,8 @@ All CLI options precede the operation. Operations are `status`, `current`,
 generation unless `--generation` supplies an exact ID. For lists, choose an
 optional `--limit` (1–500) with that generation, or pass only `--cursor` from the
 previous page. There is no automatic pagination or retry. Expired generations
-return the API's 410 error; choose a new generation explicitly. PF remains an
-explicit 501 `not_implemented` response.
+return the API's 410 error; choose a new generation explicitly. Without an attached
+helper, PF preserves the explicit 501 `not_implemented` response.
 
 Each invocation outputs the original version-1 JSON to stdout. API refusal also
 outputs the JSON error and exits 1; fixed diagnostics go to stderr. Argument
@@ -63,3 +63,27 @@ the existing OPNsense gateway.
 disposable guest. Its independent executable probe imports no Core packages and
 prints assertion names only. Native receipts must identify source/toolchain and
 limited baseline comparisons; this gate does not establish full M1 acceptance.
+
+## Optional aggregate PF observation
+
+On disposable CGo OpenBSD 7.9 AMD64, an operator-owned instance of the reviewed
+PF read helper can be attached through `serve --development --pf-helper-socket ABS`.
+Core stays unprivileged and does not launch, replace, unlink or supervise the helper.
+Its socket must be root-owned 0660 in Core's primary group, inside a root-owned
+0710 parent with safe root-owned ancestors. Symlinks and unsafe ownership are
+refused. An explicitly empty flag and unsupported native profile fail startup.
+
+Only enabled status and aggregate state count are collected through the shared
+cache. CLI `pf` and the configured summary expose exact generation/status and
+separate attempt/fact timestamps. A stopped helper produces explicit missing or
+stale failure, never inferred disabled/zero data. Restarting the operator-owned
+helper permits a later collection to recover without restarting Core. Rule/state
+contents, counters and writes are unavailable.
+
+`make native-pf` builds the existing controlled test-helper launcher and an
+independent API/CLI composition probe in the pinned VM. It checks stable pfctl
+facts, actual seqpacket client authority/FD rejection, helper outage/recovery,
+cleanup and limited no-change snapshots. This supplies a test entry, not a
+packaged privileged executable, service installer or live-appliance instructions.
+See [ADR 0010](../adr/0010-pf-cache-management.md) and its
+[test design](../milestones/M1/pf-composition-TDD.md).

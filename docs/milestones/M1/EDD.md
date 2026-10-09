@@ -48,7 +48,8 @@ are implemented. This table fixes operation scope; it is not a finished wire sch
 The scoped [management v1 contract](../../contracts/management-v1.md) defines the
 first implemented backend boundary. It serves interface and counter facts in
 separate pages to preserve distinct collection intervals. Browser sessions remain
-Console's boundary; PF transport composition is explicitly not implemented yet.
+Console's boundary. Aggregate PF transport composition is scoped by
+[ADR 0010](../../adr/0010-pf-cache-management.md). PF rule counters remain open.
 GET operations require authentication, including status. Refresh requires the
 same authorization and request protections as other authenticated operations.
 

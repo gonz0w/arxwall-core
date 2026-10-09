@@ -23,6 +23,11 @@ fixtures for development but must visibly label them. No mocks support native
 compatibility claims. No PF reload, interface/route/service write, package install,
 key export or host adoption operation belongs in M1.
 
+The next Core increment explicitly attaches the aggregate PF helper to the shared
+cache and public API/CLI under [ADR 0010](../../adr/0010-pf-cache-management.md) and
+[PF composition Test Design](pf-composition-TDD.md). Console PF views, rule
+counters and full independent forwarding acceptance remain subsequent work.
+
 ## Decisions to resolve in the native spike
 
 OpenBSD command output variability, counter widths/reset behavior, privileges

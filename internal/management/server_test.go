@@ -37,7 +37,10 @@ type fixtureProvider struct {
 	err              error
 	reads, refreshes int
 	result           observation.RefreshResult
+	pfConfigured     bool
 }
+
+func (f *fixtureProvider) PFConfigured() bool { return f.pfConfigured }
 
 func (f *fixtureProvider) Read(id observation.ID) (observation.View, error) {
 	f.mu.Lock()

@@ -19,6 +19,7 @@ FAILURE = ROOT / '.tools/native-startup-failure.json'
 EXAMPLES = Path('docs/contracts/management-v1-examples.json')
 DIRECTORIES = ('cmd/arxwall-core', 'cmd/arxwallctl', 'internal/commands',
                'internal/management', 'internal/observation', 'internal/inventory',
+               'internal/pfhelper', 'internal/platform/openbsd',
                'tools/native-startup')
 
 

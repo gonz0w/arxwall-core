@@ -12,6 +12,7 @@ import (
 
 	"github.com/gonz0w/arxwall-core/internal/management"
 	"github.com/gonz0w/arxwall-core/internal/observation"
+	"github.com/gonz0w/arxwall-core/internal/pfhelper"
 )
 
 // Core installs no service and makes no implicit credential or directory.
@@ -25,8 +26,19 @@ func Core(ctx context.Context, args []string, out, diagnostic io.Writer) int {
 	directory := flags.String("state-dir", "", "existing private 0700 directory")
 	address := flags.String("listen", "127.0.0.1:8181", "literal loopback IP:port")
 	development := flags.Bool("development", false, "explicit development-only startup")
+	pfSocket := flags.String("pf-helper-socket", "", "explicit operator-owned PF read helper socket")
 	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 || *directory == "" || args[0] == "serve" && !*development {
 		fmt.Fprintln(diagnostic, "invalid startup arguments; serve requires --development and --state-dir")
+		return 2
+	}
+	emptyPF := false
+	flags.Visit(func(f *flag.Flag) {
+		if f.Name == "pf-helper-socket" && *pfSocket == "" {
+			emptyPF = true
+		}
+	})
+	if emptyPF {
+		fmt.Fprintln(diagnostic, "explicit PF helper socket must not be empty")
 		return 2
 	}
 	if os.Getuid() == 0 || os.Geteuid() == 0 {
@@ -51,7 +63,23 @@ func Core(ctx context.Context, args []string, out, diagnostic io.Writer) int {
 		fmt.Fprintln(out, "Management credential created; existing credentials are never overwritten.")
 		return 0
 	}
-	if err := foreground(ctx, *directory, *address, out); err != nil && !errors.Is(err, context.Canceled) {
+	var cache *observation.Cache
+	var err error
+	if *pfSocket != "" {
+		client, failure := pfhelper.NewClient(*pfSocket)
+		if failure != nil {
+			fmt.Fprintln(diagnostic, failure)
+			return 1
+		}
+		cache, err = observation.NewWithPF(client)
+	} else {
+		cache, err = observation.New()
+	}
+	if err != nil {
+		fmt.Fprintln(diagnostic, "observation startup failed")
+		return 1
+	}
+	if err := foregroundCache(ctx, *directory, *address, out, cache); err != nil && !errors.Is(err, context.Canceled) {
 		fmt.Fprintln(diagnostic, err)
 		return 1
 	}
@@ -59,13 +87,16 @@ func Core(ctx context.Context, args []string, out, diagnostic io.Writer) int {
 }
 
 func foreground(ctx context.Context, directory, address string, out io.Writer) error {
-	credential, err := management.LoadCredential(directory)
-	if err != nil {
-		return err
-	}
 	cache, err := observation.New()
 	if err != nil {
 		return errors.New("observation startup failed")
+	}
+	return foregroundCache(ctx, directory, address, out, cache)
+}
+func foregroundCache(ctx context.Context, directory, address string, out io.Writer, cache *observation.Cache) error {
+	credential, err := management.LoadCredential(directory)
+	if err != nil {
+		return err
 	}
 	listener, err := management.Listen(address)
 	if err != nil {

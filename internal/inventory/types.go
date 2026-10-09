@@ -56,6 +56,10 @@ type Counter struct {
 	MTU                      uint32
 	ReceivedBytes, SentBytes uint64
 }
+type PFStatus struct {
+	Enabled    bool
+	StateCount uint64
+}
 type Route struct {
 	Destination      string // Canonical CIDR, with any IPv6 zone retained separately.
 	DestinationZone  string
@@ -74,5 +78,6 @@ type Snapshot struct {
 	Counters     Section[[]Counter]
 	IPv4Routes   Section[[]Route]
 	IPv6Routes   Section[[]Route]
-	RoutingTable uint32 // This increment reads table zero only.
+	PF           Section[PFStatus] // Populated only by the scheduler's helper client.
+	RoutingTable uint32            // This increment reads table zero only.
 }
