@@ -21,6 +21,7 @@ class NativeStartupTests(unittest.TestCase):
                 (root / path).mkdir(parents=True)
             (root / 'go.mod').write_text('module fixture\n')
             (root / STARTUP.EXAMPLES).write_text('{}\n')
+            (root / STARTUP.HISTORY_EXAMPLES).write_text('{}\n')
             (root / 'cmd/arxwall-core/main.go').write_text('package fixture\n')
             (root / '.tools/management.token').write_text('private-fixture-value')
             with patch.object(STARTUP, 'ROOT', root):
@@ -29,7 +30,7 @@ class NativeStartupTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     STARTUP.source_archive()
             with tarfile.open(fileobj=io.BytesIO(data)) as archive:
-                self.assertEqual(len(archive.getnames()), 3)
+                self.assertEqual(len(archive.getnames()), 4)
             self.assertNotIn(b'private-fixture-value', data)
 
     def test_each_required_probe_failure_prevents_success(self):
@@ -39,3 +40,36 @@ class NativeStartupTests(unittest.TestCase):
             with patch.object(STARTUP.VM, 'remote', side_effect=results):
                 STARTUP.StartupExperiment(Path('/unused')).probe(Path('/unused/config'), report)
             self.assertFalse(report['startup_tests_passed'])
+
+    def test_zero_exit_missing_or_partial_assertions_is_not_success(self):
+        report = {'probes': {}}
+        with patch.object(STARTUP.VM, 'remote', return_value=(0, b'PASS\n', b'')):
+            STARTUP.StartupExperiment(Path('/unused')).probe(Path('/unused/config'), report)
+        self.assertFalse(report['startup_tests_passed'])
+        outputs = []
+        for name, probe in report['probes'].items():
+            if name == 'startup-cli-native-composition':
+                output = ''.join('PASS ' + check + '\n' for check in sorted(STARTUP.CLI_CHECKS))
+            else:
+                output = ''.join(f'--- PASS: {test} (0.00s)\n' for test in probe['required_tests']) + 'PASS\n'
+            outputs.append((0, output.encode(), b''))
+        with patch.object(STARTUP.VM, 'remote', side_effect=outputs):
+            STARTUP.StartupExperiment(Path('/unused')).probe(Path('/unused/config'), report)
+        self.assertTrue(report['startup_tests_passed'])
+        for index in range(len(outputs)):
+            altered = list(outputs)
+            altered[index] = (0, b'PASS\n', b'')
+            with patch.object(STARTUP.VM, 'remote', side_effect=altered):
+                STARTUP.StartupExperiment(Path('/unused')).probe(Path('/unused/config'), report)
+            self.assertFalse(report['startup_tests_passed'])
+
+    def test_changed_source_and_isolation_failures_reject_qualification(self):
+        report = {'source_sha256': {'go.mod': 'expected'}, 'working_tree_dirty': False,
+                  'startup_tests_passed': True, 'bootstrap_key_rejected': True,
+                  'observation_snapshot_unchanged': True, 'vm_teardown': True, 'baseline_unchanged': True}
+        with patch.object(STARTUP.VM, 'digest', return_value='changed'):
+            self.assertFalse(STARTUP.qualified(report))
+        with patch.object(STARTUP.VM, 'digest', return_value='expected'):
+            self.assertTrue(STARTUP.qualified(report))
+            for key in ('startup_tests_passed','bootstrap_key_rejected','observation_snapshot_unchanged','vm_teardown','baseline_unchanged'):
+                self.assertFalse(STARTUP.qualified(report | {key: False}))

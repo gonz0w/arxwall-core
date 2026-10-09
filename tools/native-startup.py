@@ -5,6 +5,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tarfile
@@ -17,6 +18,13 @@ VM = BINDING.VM
 REPORT = ROOT / '.tools/native-startup-report.json'
 FAILURE = ROOT / '.tools/native-startup-failure.json'
 EXAMPLES = Path('docs/contracts/management-v1-examples.json')
+HISTORY_EXAMPLES = Path('docs/contracts/history-v1-examples.json')
+CLI_CHECKS = {
+    'explicit-bootstrap-and-observation', 'independent-http-authentication',
+    'generation-bound-paging-interface-oracle', 'wire-totals-pf-gap-and-refresh',
+    'signal-shutdown-and-restart-expiry', 'history-native-counter-oracle-and-delta',
+    'history-cli-and-pinned-cached-reads', 'history-restart-expiry',
+}
 DIRECTORIES = ('cmd/arxwall-core', 'cmd/arxwallctl', 'internal/commands',
                'internal/management', 'internal/observation', 'internal/inventory',
                'internal/pfhelper', 'internal/platform/openbsd',
@@ -24,7 +32,7 @@ DIRECTORIES = ('cmd/arxwall-core', 'cmd/arxwallctl', 'internal/commands',
 
 
 def source_files():
-    files = [ROOT / 'go.mod', ROOT / EXAMPLES]
+    files = [ROOT / 'go.mod', ROOT / EXAMPLES, ROOT / HISTORY_EXAMPLES]
     for directory in (*DIRECTORIES, str(EXAMPLES.parent)):
         relative = Path(directory)
         if any((ROOT / parent).is_symlink() for parent in (relative, *relative.parents)):
@@ -103,10 +111,32 @@ chmod 555 /home/arxwall-startup/arxwall-core /home/arxwall-startup/arxwallctl /h
             ('startup-cli-native-composition', "su -m nobody -c '/home/arxwall-startup/probe -native -core /home/arxwall-startup/arxwall-core -control /home/arxwall-startup/arxwallctl'")]
         for name, script in scripts:
             rc, out, err = VM.remote(config, 'ulimit -c 0; ' + script, timeout=360)
-            report['probes'][name] = {'exit': rc, 'stdout': out.decode(), 'stderr': err.decode()}
-            passed = passed and rc == 0
+            required = set()
+            if name == 'startup-root-refusal':
+                required = {'TestRootStartupRefused'}
+            elif name in ('startup-commands-unprivileged', 'startup-management-unprivileged'):
+                directory = 'internal/commands' if name == 'startup-commands-unprivileged' else 'internal/management'
+                for path in sorted((ROOT / directory).glob('*_test.go')):
+                    required.update(re.findall(r'^func ((?:Test|Fuzz)\w+)\(', path.read_text(), re.MULTILINE))
+                required -= {'TestRootStartupRefused', 'TestRootServerRefusal'}
+            actual = set(re.findall(r'^--- PASS: (\w+) \(', out.decode(), re.MULTILINE))
+            ok = rc == 0
+            if name == 'startup-cli-native-composition':
+                ok = ok and set(out.decode().splitlines()) == {'PASS ' + check for check in CLI_CHECKS}
+            else:
+                ok = ok and bool(required) and required <= actual and out.decode().rstrip().endswith('PASS')
+            report['probes'][name] = {'exit': rc, 'stdout': out.decode(), 'stderr': err.decode(), 'passed': ok, 'required_tests': sorted(required)}
+            passed = passed and ok
             print(name + ': exit ' + str(rc), flush=True)
         report['startup_tests_passed'] = passed
+
+
+def qualified(report):
+    source_unchanged = all(VM.digest(ROOT / path) == expected for path, expected in report['source_sha256'].items())
+    report['qualified_source_unchanged'] = source_unchanged
+    return (source_unchanged and not report['working_tree_dirty'] and report['startup_tests_passed']
+            and all(report.get(key) is True for key in ('bootstrap_key_rejected',
+                    'observation_snapshot_unchanged', 'vm_teardown', 'baseline_unchanged')))
 
 
 if __name__ == '__main__':
@@ -116,7 +146,10 @@ if __name__ == '__main__':
         if rc or changes:
             raise ValueError('commit the startup candidate before qualification')
         VM.run(None, StartupExperiment(BINDING.fetch_go()), REPORT, FAILURE)
-        if not json.loads(REPORT.read_text())['startup_tests_passed']:
+        result = json.loads(REPORT.read_text())
+        passed = qualified(result)
+        REPORT.write_text(json.dumps(result, indent=2) + '\n')
+        if not passed:
             raise SystemExit('Native startup tests failed; private diagnostic receipt retained.')
     except (OSError, ValueError, subprocess.SubprocessError):
         raise SystemExit('Native startup qualification failed; no raw credentials printed.')

@@ -6,6 +6,12 @@ this packet is submitted for review and does not assert native qualification.
 
 Read [PRD](PRD.md), [EDD](EDD.md), and [Test Design](TDD.md).
 
+The public history transport increment follows
+[ADR 0012](../../adr/0012-history-management.md),
+[history contract](../../contracts/history-v1.md) and
+[Test Design](history-management-TDD.md). It adds authenticated cached history
+reads and original-JSON CLI output. Console charts remain subsequent work.
+
 ## Implementation order
 
 1. Spike native output/version behavior, helper peer credentials and Go sandbox

@@ -38,6 +38,24 @@ type fixtureProvider struct {
 	reads, refreshes int
 	result           observation.RefreshResult
 	pfConfigured     bool
+	history          observation.TrafficHistory
+	historyReads     int
+}
+
+func (f *fixtureProvider) Traffic(id observation.ID, name string) (observation.TrafficHistory, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.historyReads++
+	if id != (observation.ID{}) && id != f.view.ID {
+		return observation.TrafficHistory{}, observation.ErrExpired
+	}
+	if f.err != nil {
+		return observation.TrafficHistory{}, f.err
+	}
+	if name != f.history.Interface {
+		return observation.TrafficHistory{}, observation.ErrInterfaceNotObserved
+	}
+	return f.history, nil
 }
 
 func (f *fixtureProvider) PFConfigured() bool { return f.pfConfigured }
