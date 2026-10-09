@@ -89,29 +89,39 @@ func CreateCredential(directory string) (Credential, error) {
 }
 
 func LoadCredential(directory string) (Credential, error) {
-	root, err := privateRoot(directory)
+	token, err := loadToken(directory)
 	if err != nil {
 		return Credential{}, err
+	}
+	return Credential{verifier: sha256.Sum256([]byte(token)), valid: true}, nil
+}
+
+// loadToken is shared by the verifier and backend client. Neither accepts a
+// credential from arguments, environment variables or a weaker file reader.
+func loadToken(directory string) (string, error) {
+	root, err := privateRoot(directory)
+	if err != nil {
+		return "", err
 	}
 	defer root.Close()
 	f, err := root.OpenFile(credentialFile, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
 	if err != nil {
-		return Credential{}, ErrCredential
+		return "", ErrCredential
 	}
 	defer f.Close()
 	info, err := f.Stat()
 	if err != nil {
-		return Credential{}, ErrCredential
+		return "", ErrCredential
 	}
 	stat, statOK := info.Sys().(*syscall.Stat_t)
 	if !info.Mode().IsRegular() || info.Mode().Perm() != 0o600 || !owned(info) || !statOK || stat.Nlink != 1 || info.Size() != 44 {
-		return Credential{}, ErrCredential
+		return "", ErrCredential
 	}
 	data, err := io.ReadAll(io.LimitReader(f, 45))
 	if err != nil || len(data) != 44 || data[43] != '\n' || !validToken(string(data[:43])) {
-		return Credential{}, ErrCredential
+		return "", ErrCredential
 	}
-	return Credential{verifier: sha256.Sum256(data[:43]), valid: true}, nil
+	return string(data[:43]), nil
 }
 func validToken(token string) bool {
 	if len(token) != 43 {

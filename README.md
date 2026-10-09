@@ -26,6 +26,10 @@ services are unchanged. macOS ARM64 and Linux AMD64 support the complete pinned 
 Other development hosts need reviewed matching artifact pins. Native OpenBSD AMD64 is the first product qualification target.
 The Go smoke executable checks toolchain/build wiring only.
 
+The [development startup guide](docs/engineering/development-startup.md) builds
+explicit foreground Core and its authenticated JSON CLI. Full appliance startup
+and M1 acceptance remain separate qualification work.
+
 Start with the [development guide](docs/engineering/development.md),
 [product specification](docs/product/PRD.md), [roadmap](docs/milestones/ROADMAP.md),
 and [M1 implementation packet](docs/milestones/M1/README.md). The

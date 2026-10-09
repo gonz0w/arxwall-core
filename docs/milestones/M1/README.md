@@ -80,3 +80,11 @@ native PF composition and independent consumers remain separate work.
 required native root-refusal and unprivileged suites, including both real
 loopback families. The source uses synthetic observations and an empty real
 cache; complete native composition and full M1 acceptance remain open.
+
+The explicit development startup/CLI candidate follows
+[ADR 0009](../../adr/0009-development-startup-cli.md) and
+[Test Design](startup-TDD.md). It composes the existing inventory/cache/API in
+an unprivileged foreground process and provides one-response JSON CLI reads.
+See the [development command guide](../../engineering/development-startup.md).
+Service packaging/confinement, PF integration, browser Console and independent
+Conformance remain separate work.
