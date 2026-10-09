@@ -25,6 +25,10 @@ from a clean committed candidate. Every required probe and comparison must pass.
 Private failure reports remain ignored. Publish reviewed source/toolchain/kernel/
 header/executable hashes and fixed outcomes; exclude credentials and inventory.
 
+The [native evidence](../../research/M1/pf-composition-2026-10-08.md) records
+the passing clean candidate and all four mandatory probe groups, with sanitized
+hashes and no-change/cleanup outcomes.
+
 No claims for PF labels/rule counters, state contents, mutation, full process
 startup/confinement, forwarding traffic continuity, Console/browser behavior,
 native stress budgets or appliance performance are established by this increment.
