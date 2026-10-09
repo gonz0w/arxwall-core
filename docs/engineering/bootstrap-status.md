@@ -68,3 +68,12 @@ missing/stale/expired results. Real IPv4/IPv6 loopback HTTP, private credential
 files and root refusal passed on the disposable native guest. Core now has 35
 Python regressions and three fuzz targets. Browser sessions, CLI/Console consumers,
 independent Conformance, native composition/startup and complete M1 acceptance remain open.
+
+The [development startup checkpoint](../research/M1/startup-2026-10-08.md) adds
+explicit unprivileged foreground Core and an authenticated JSON CLI. Pinned native
+CGo binaries passed actual inventory/cache/API/CLI flow, direct HTTP authentication,
+interface-name oracle, SIGTERM cleanup and restart expiry on disposable OpenBSD.
+The new command/client suites and separate root startup refusal also passed.
+Core has 37 Python regressions and required cross-builds for both commands.
+Full appliance startup/confinement, PF composition, Console browser protection,
+independent Conformance and full M1 acceptance remain open.

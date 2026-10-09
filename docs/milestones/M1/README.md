@@ -88,3 +88,9 @@ an unprivileged foreground process and provides one-response JSON CLI reads.
 See the [development command guide](../../engineering/development-startup.md).
 Service packaging/confinement, PF integration, browser Console and independent
 Conformance remain separate work.
+
+[Startup evidence](../../research/M1/startup-2026-10-08.md) records passing CGo
+inventory/cache/API/CLI flow as nobody on disposable OpenBSD, independent HTTP
+authentication and interface-name checks, actual signal shutdown/restart expiry
+and limited unchanged-config comparisons. Full appliance startup/confinement and
+complete M1 acceptance remain open.
