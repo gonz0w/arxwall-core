@@ -41,6 +41,8 @@ The [inventory evidence](docs/research/M1/inventory-2026-10-08.md) qualifies
 selected unprivileged OS, interface/address/counter and numeric route reads.
 The [cache evidence](docs/research/M1/cache-2026-10-08.md) qualifies synthetic
 generation, freshness and scheduler behavior on the disposable native target.
+The [management evidence](docs/research/M1/management-2026-10-08.md) qualifies
+the loopback backend API and authentication component with synthetic observations.
 The first product milestone observes a disposable OpenBSD VM through a bounded
 native helper and an authenticated read-only console. Do not install development
 builds on the existing OPNsense appliance or migrate the live network.

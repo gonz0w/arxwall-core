@@ -1,0 +1,179 @@
+{
+  "kind": "native-management-boundary-synthetic-source-not-m1-acceptance",
+  "schema": 1,
+  "source_revision": "629bfa37a35b8e7686e0a7dd640e70ae1e9858bb",
+  "working_tree_dirty": false,
+  "source_sha256": {
+    "tools/native-spike/README.md": "855d7abc185cb04f7ffe56a7875dfefcf019c36aa7f2f9dcee42467cdb153dca",
+    "tools/native-spike/boundary.c": "6c01983cf11e1e02002f63ee5c57644b920754903c4e32f0d1557d8c003e5310",
+    "tools/native-spike/go/main.go": "438f7c81c8cb85b0f8dfdcbe4bf24e156a4c6654e0f1c797759e3df0bba9f477",
+    "tools/native-spike/go/main_test.go": "3da3186d9037c226a3272c8ec3aeffc9c87cd1247253ed73e5ba404ecb6bf31c",
+    "tools/native-spike/testdata/README.md": "c51d35cb755a189150aa23fb813a2fdfd1d311733924d0c3b49aa0905f5c9c0c",
+    "tools/native-spike/testdata/openbsd-7.9/ifconfig-a.txt": "4fa35438cf9ee475e23a7c64edd1904653e1e74b83f784b0eeb3b1981a1c41fd",
+    "tools/native-spike/testdata/openbsd-7.9/netstat-inb.txt": "94009819e36dcf619bb079ecd9671a7db27a77b910b2d4a3b7f684e548dacef3",
+    "tools/native-spike/testdata/openbsd-7.9/netstat-rn.txt": "fbcd24ef0d86c676fb0a86a9b987d40b6342c80b565a71883c522f99deef73f9",
+    "tools/native-spike/testdata/openbsd-7.9/os.txt": "2a61891de1e22e5a323219b40963f2c5b1c5cbc082fddd0851bd18fedfcec9f9",
+    "tools/native-spike/testdata/openbsd-7.9/pf-info.txt": "99944dc6930d2494cab43061b3fdc9842a3e3e5e7d93225b442f0df868b9c493",
+    "tools/native-spike/testdata/openbsd-7.9/pf-labels.txt": "0b98884e78e365104b0af7527351ed870463dc339e33faa8cfe65979000d2e90",
+    "tools/native-spike.py": "9dd284197dea533fe736c4e7dd8ca926ee1b4883282e6854ef3a86bb02f9a1ed",
+    "go.mod": "e91e63d194ad25056fcd6da3aed8e8ba33a713a502525a1f61746a571be10a85",
+    "tools/native-management.py": "bd5785280125994148052423413bf46c294640410cce0066912008cb82a2aba5",
+    "docs/contracts/management-v1-examples.json": "94c5e133e294426695b14ef9c170b8024229cc60fc509ee26c9716aafb2cb566",
+    "internal/management/credential.go": "b3c8834ff95e7f76a405fa3a0fd5d8a5bb6d4321a31aaaa8d31c6b2831a27511",
+    "internal/management/routes.go": "063d106649e3c15ad4a21fab178e79e1616eb2abcdd7a3514717f55360e6aa33",
+    "internal/management/server.go": "7a360af94e7d93868a1b187006366166db257af1d07e0cc092224f8219a1d069",
+    "internal/management/server_test.go": "7a107df65d83b3b4b243216ae3d2a21297f8f68c9d98c35665aa778c5a52d70f",
+    "internal/management/wire.go": "389f6e5565e31588d0ac6b73516e9c2b69fa05a7f6cbf926d73e8515f181b00b",
+    "internal/observation/cache.go": "8b65cb9896e3d37dee2afbc56b1a78b5ba89f2eb3fb4ddca7f56b388e53714ea",
+    "internal/observation/cache_test.go": "9f427388a3652dc74f72731e9e84d6112d8b7a7b467bf68b3b1413aa3b62f543",
+    "internal/observation/ownership.go": "1ee8d45b71ce79a4e2b1340894bef08af822c2be95172a8da34be29b1ab2864a",
+    "internal/inventory/collect.go": "ccc6a401f9daa217fc2f6912c2d2b7ba1b7e06624fe9e9a15fc5376beae80902",
+    "internal/inventory/collect_test.go": "4921a95ffd996fcad95f421f1e7a88fafc589999aac252a7e2122f110cff36b9",
+    "internal/inventory/execute_unavailable.go": "cc917e8d7d7c054d1ed12c1d85041effc047ed7cd8257120b884cda5f8076323",
+    "internal/inventory/execute_unix.go": "500ad67017f756da77d79f10e0827ad25708ca649759b2619f9fd67f73f96f15",
+    "internal/inventory/execute_unix_test.go": "b7964d89c0cadd949b221d335d1ba013629bd2cd27350924fd937d0baf471b3f",
+    "internal/inventory/native_openbsd_test.go": "1b07a00d41f25eedeb1d0d3ce2a7830f23daed0f21d2849846136318043a24ed",
+    "internal/inventory/parse.go": "6fc2b37523d144187163312dc3ba5633d7962925870ed8f309d208e4668c1fd2",
+    "internal/inventory/parse_test.go": "13c7de220b2be8b50893c5260bc81e558cf3059399510ebb8f8e7fb874107b1d",
+    "internal/inventory/profile_openbsd.go": "dc69913e6607e519bd6cd02c7c31e2c619780186c196e53accf00953b498b11a",
+    "internal/inventory/profile_unavailable.go": "44ed1ac9e1d3eaaf28328d5a0217492683aed75af9633390114d8caae0ce52ec",
+    "internal/inventory/types.go": "130386ea319ccb7db9921707a01e4ee89c1750bedaed8caf985a5e68ee283445",
+    "internal/inventory/wait_cgo.go": "69893b1d138c7bf0b7dc88738e0627e38de616985f969da06a986933a84032aa",
+    "internal/inventory/wait_unavailable.go": "3ea535e5a5b5e920d3e0abf603f8a4a9d2f19da11ca60247fc59d0d46c595f68",
+    "internal/inventory/wait_unavailable_test.go": "afb47735cb998f2dc369a3567f08029f8867ec43e6ff3b6d2eea014f4a1b5bdb",
+    "tools/native-vm.json": "00963f8d1c29ab84d33614e455735cd67b9582958c2dee02d258a0d7f736955e",
+    ".go-version": "a8844fbc8c3eb51c26ed00aec4cd5a5a9d647f849c6ead07bcc83ed24c4a7718",
+    "tools/go.sh": "877359491721f8dfbc1e28bea2e27581ae226ac1d140380682f35686a773fdf8",
+    "tools/go-artifacts.json": "b8ae96b80dc1cce4162235a2203b79ae5d50da83190dac947cf4a33ac31723e5"
+  },
+  "vm": {
+    "os": "OpenBSD",
+    "release": "7.9",
+    "arch": "amd64",
+    "baseline_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062",
+    "qemu": "QEMU emulator version 11.1.1",
+    "host_arch": "arm64",
+    "acceleration": "TCG",
+    "cpu": 4,
+    "memory_mib": 4096,
+    "network": "isolated-user-network-loopback-ssh",
+    "host_mounts": false
+  },
+  "bootstrap_key_rejected": true,
+  "patches": [
+    "001_xserver",
+    "002_smtpd",
+    "003_vmd",
+    "004_elf",
+    "005_sysv",
+    "006_nfs",
+    "007_ipsec",
+    "008_npppd",
+    "009_iked",
+    "010_ifioctl",
+    "011_nipledge",
+    "012_kernproc",
+    "013_ttyioctl",
+    "014_expat"
+  ],
+  "management_binary_sha256": "e4e17208dd76fd52992d996a9afd3f6d5a7414536a81cee928748e51fe7908e5",
+  "kernel_sha256": "3a9d648f2e3fc2e8cbd0d584a2c15f9091de68b63092f9f6fe93eb95ed8d9d08",
+  "management_tests_passed": true,
+  "snapshots": {
+    "config-files": {
+      "before_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "after_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "unchanged": true
+    },
+    "pf-rules": {
+      "before_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "after_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "unchanged": true
+    },
+    "forwarding": {
+      "before_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "after_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "unchanged": true
+    },
+    "routes": {
+      "before_sha256": "305e26b3b029094c3135bf4723c01f5108c8a38320bac1f324607a4534f7285b",
+      "after_sha256": "4cddde9dfde4957a040cf25d42d935baa8c5b55c3f8bb87c8e042f25e6668d7d",
+      "unchanged": false,
+      "topology_unchanged": true
+    },
+    "services": {
+      "before_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+      "after_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+      "unchanged": true
+    }
+  },
+  "observation_snapshot_unchanged": true,
+  "vm_teardown": true,
+  "baseline_unchanged": true,
+  "management_build_info": [
+    "management.test: go1.27.1",
+    "\tpath\tgithub.com/gonz0w/arxwall-core/internal/management.test",
+    "\tmod\tgithub.com/gonz0w/arxwall-core\t(devel)\t",
+    "\tbuild\t-buildmode=exe",
+    "\tbuild\t-compiler=gc",
+    "\tbuild\t-trimpath=true",
+    "\tbuild\tCGO_ENABLED=0",
+    "\tbuild\tGOARCH=amd64",
+    "\tbuild\tGOOS=openbsd",
+    "\tbuild\tGOAMD64=v1"
+  ],
+  "probes": {
+    "management-root-refusal": {
+      "exit": 0,
+      "passed_tests": [
+        "TestRootServerRefusal"
+      ],
+      "skipped_tests": []
+    },
+    "management-unprivileged": {
+      "exit": 0,
+      "passed_tests": [
+        "TestSecurityDenialDoesNotReadCache",
+        "TestSecurityDenialDoesNotReadCache/missing_credential",
+        "TestSecurityDenialDoesNotReadCache/wrong_credential",
+        "TestSecurityDenialDoesNotReadCache/duplicate_credential",
+        "TestSecurityDenialDoesNotReadCache/cookie_only",
+        "TestSecurityDenialDoesNotReadCache/hostile_host",
+        "TestSecurityDenialDoesNotReadCache/loopback_other_port",
+        "TestSecurityDenialDoesNotReadCache/origin",
+        "TestSecurityDenialDoesNotReadCache/empty_origin",
+        "TestSecurityDenialDoesNotReadCache/fetch",
+        "TestSecurityDenialDoesNotReadCache/absolute_proxy_target",
+        "TestSecurityDenialDoesNotReadCache/body",
+        "TestSecurityDenialDoesNotReadCache/chunked",
+        "TestAuthenticationThrottleDoesNotLockOutValidClient",
+        "TestPaginationPreservesGenerationAndExactIntegers",
+        "TestAbsentEmptyAndStaleSections",
+        "TestRequestsRejectAmbiguityAndRefreshIsBounded",
+        "TestCursorCannotChangeResourceOrLimit",
+        "TestConcurrentBoundary",
+        "TestRealLoopbackServerAndShutdown",
+        "TestPublicServerBothLoopbackFamilies",
+        "TestPublicServerBothLoopbackFamilies/127.0.0.1:0",
+        "TestPublicServerBothLoopbackFamilies/[::1]:0",
+        "TestCredentialFilesAndRevocation",
+        "TestHandlerAndConnectionCaps",
+        "TestContractExamples",
+        "FuzzManagementSelectors",
+        "FuzzManagementSelectors/seed#0",
+        "FuzzManagementSelectors/seed#1",
+        "FuzzManagementSelectors/seed#2",
+        "FuzzManagementSelectors/seed#3",
+        "FuzzManagementSelectors/seed#4"
+      ],
+      "skipped_tests": [
+        "TestRootServerRefusal"
+      ]
+    }
+  },
+  "limitations": [
+    "Synthetic observations and pending real cache only; native collectors/PF not executed",
+    "Pure-Go cross-build executed on native OpenBSD; CGo composition not qualified",
+    "No browser sessions, product startup/confinement, independent Conformance, forwarding traffic, hardware performance or full M1 acceptance"
+  ]
+}

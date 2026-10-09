@@ -32,6 +32,7 @@ or compatibility with another project's API is implied.
 | GET /api/v1/status | Management health, capability availability and latest generation metadata |
 | GET /api/v1/observations/current | One immutable generation envelope, or explicit not-yet-collected status |
 | GET /api/v1/observations/current/interfaces | Bounded interface/address/counter list from that generation |
+| GET /api/v1/observations/current/counters | Separate raw counter page with its own read interval; no interface lifetime inference |
 | GET /api/v1/observations/current/routes | Bounded route list |
 | GET /api/v1/observations/current/pf | Aggregate PF status and bounded labeled counters; no raw rules/secrets |
 | POST /api/v1/refresh | Request a coalesced observation; never mutate the host |
@@ -39,6 +40,10 @@ or compatibility with another project's API is implied.
 Exact JSON names/types, pagination, authentication transport between Console/Core,
 error codes and example vectors are required by the contract PR before consumers
 are implemented. This table fixes operation scope; it is not a finished wire schema.
+The scoped [management v1 contract](../../contracts/management-v1.md) defines the
+first implemented backend boundary. It serves interface and counter facts in
+separate pages to preserve distinct collection intervals. Browser sessions remain
+Console's boundary; PF transport composition is explicitly not implemented yet.
 GET operations require authentication, including status. Refresh requires the
 same authorization and request protections as other authenticated operations.
 
