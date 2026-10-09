@@ -4,6 +4,7 @@
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 
@@ -19,9 +20,9 @@ BINARY = ROOT / '.tools/build/cache-test-openbsd-amd64'
 class CacheExperiment:
     def source_hashes(self):
         files = [ROOT / 'go.mod', Path(__file__)]
-        for directory in ('internal/observation', 'internal/inventory'):
+        for directory in ('internal/observation', 'internal/inventory', 'internal/pfhelper', 'internal/platform/openbsd'):
             path = ROOT / directory
-            if path.is_symlink() or (ROOT / 'internal').is_symlink():
+            if path.is_symlink() or (ROOT / 'internal').is_symlink() or (ROOT / 'internal/platform').is_symlink():
                 raise ValueError('symlinked cache source directory')
             files += sorted(path.glob('*.go'))
         if any(path.is_symlink() or not path.is_file() for path in files):
@@ -46,11 +47,24 @@ class CacheExperiment:
         report['kernel_sha256'] = VM.required(config, 'sha256 -q /bsd').decode().strip()
 
     def probe(self, config, report):
-        script = "ulimit -c 0; su -m nobody -c '/home/arxwall-cache/cache.test -test.v -test.timeout=30s'"
-        rc, out, err = VM.remote(config, script, timeout=60)
+        required_tests = set()
+        for path in sorted((ROOT / 'internal/observation').glob('*_test.go')):
+            required_tests.update(re.findall(r'^func ((?:Test|Fuzz)\w+)\(', path.read_text(), re.MULTILINE))
+        script = "ulimit -c 0; su -m nobody -c '/home/arxwall-cache/cache.test -test.v -test.timeout=90s'"
+        rc, out, err = VM.remote(config, script, timeout=120)
         report['probes']['cache-unprivileged'] = {'exit': rc, 'stdout': out.decode(), 'stderr': err.decode()}
-        report['cache_tests_passed'] = rc == 0
+        passed = set(re.findall(r'^--- PASS: (\w+) \(', out.decode(), re.MULTILINE))
+        report['required_cache_tests'] = sorted(required_tests)
+        report['cache_tests_passed'] = rc == 0 and bool(required_tests) and required_tests <= passed and out.decode().rstrip().endswith('PASS')
         print('cache-unprivileged: exit ' + str(rc), flush=True)
+
+
+def qualification_passed(report):
+    source_unchanged = all(VM.digest(ROOT / name) == expected for name, expected in report['source_sha256'].items())
+    report['qualified_source_unchanged'] = source_unchanged
+    return (report['cache_tests_passed'] and source_unchanged and not report['working_tree_dirty']
+            and report['bootstrap_key_rejected'] and report['observation_snapshot_unchanged']
+            and report['vm_teardown'] and report['baseline_unchanged'])
 
 
 if __name__ == '__main__':
@@ -68,7 +82,10 @@ if __name__ == '__main__':
                         '-o', str(BINARY), './internal/observation'], cwd=ROOT, env=build_env,
                        check=True, timeout=180)
         VM.run(None, CacheExperiment(), REPORT, FAILURE)
-        if not json.loads(REPORT.read_text())['cache_tests_passed']:
-            raise SystemExit('Native cache tests failed; private diagnostic receipt retained.')
+        result = json.loads(REPORT.read_text())
+        passed = qualification_passed(result)
+        REPORT.write_text(json.dumps(result, indent=2) + '\n')
+        if not passed:
+            raise SystemExit('Native cache qualification gates failed; private diagnostic receipt retained.')
     except (OSError, ValueError, subprocess.SubprocessError):
         raise SystemExit('Native cache qualification failed; no raw credentials printed.')

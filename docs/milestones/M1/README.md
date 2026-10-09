@@ -23,6 +23,12 @@ fixtures for development but must visibly label them. No mocks support native
 compatibility claims. No PF reload, interface/route/service write, package install,
 key export or host adoption operation belongs in M1.
 
+The bounded counter-history cache increment follows
+[ADR 0011](../../adr/0011-counter-history-cache.md) and
+[history Test Design](history-TDD.md). It retains exact totals and conservative
+delta/gap semantics internally. Public history transport, CLI consumption and
+Console charts remain subsequent work; the management capability remains false.
+
 The Core aggregate PF increment explicitly attaches the helper to the shared
 cache and public API/CLI under [ADR 0010](../../adr/0010-pf-cache-management.md) and
 [PF composition Test Design](pf-composition-TDD.md). Console PF views, rule
