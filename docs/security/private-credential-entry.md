@@ -19,5 +19,6 @@ The new regression creates a valid credential, renames it inside the private
 directory and replaces its original name with a relative symlink to that file.
 Verifier/client loading and exclusive creation must all refuse it; restoring the
 regular entry must succeed. Console independently implements the same invariant.
-Run the complete management suite on the disposable native guest as part of the
-paired Console qualification. This changes no public wire schema or native policy.
+The complete management suite passed on the disposable native guest as part of
+the [paired Console qualification](../research/M1/credential-2026-10-08.md).
+This changes no public wire schema or native policy.
