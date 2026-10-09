@@ -4,15 +4,15 @@ Updated: 2026-10-08. “Target” means planned qualification, not current suppo
 
 | Area | Initial target | Current evidence or gap |
 |---|---|---|
-| Runtime | OpenBSD 7.9 AMD64, supported errata applied | No product binary or native acceptance yet |
+| Runtime | OpenBSD 7.9 AMD64, supported errata applied | [Native development Core/CLI composition](../research/M1/startup-2026-10-08.md); complete appliance startup/confinement and M1 acceptance pending |
 | Security binding | Base libc caller identity, pledge and unveil | [Scoped native component evidence](../research/M1/native-bindings-2026-10-08.md); complete helper and current-errata release qualification pending |
 | PF observation helper | Caller-verified aggregate status after permanent privilege drop | [Scoped PF-only helper evidence](../research/M1/pf-helper-2026-10-08.md); labels and full M1 acceptance pending |
-| Unprivileged inventory | OS, interfaces/IP aliases, byte counters, table-zero IPv4/IPv6 routes | [Scoped native inventory evidence](../research/M1/inventory-2026-10-08.md); contracts, alternate tables, lifecycle/rates and full M1 acceptance pending |
-| Observation cache | Serialized collection, immutable generations and honest freshness | [Native synthetic lifecycle evidence](../research/M1/cache-2026-10-08.md); collector/PF composition, public contract, history and performance pending |
-| Management API | Backend bearer authentication, loopback JSON and generation-bound pages | [Native synthetic API evidence](../research/M1/management-2026-10-08.md); browser sessions, consumers, native composition and full M1 acceptance pending |
+| Unprivileged inventory | OS, interfaces/IP aliases, byte counters, table-zero IPv4/IPv6 routes | [Scoped native inventory evidence](../research/M1/inventory-2026-10-08.md) and native CLI flow; alternate tables, rates, remaining observations and full M1 acceptance pending |
+| Observation cache | Serialized collection, immutable generations and honest freshness | [Native lifecycle evidence](../research/M1/cache-2026-10-08.md) plus [CGo composition](../research/M1/startup-2026-10-08.md); PF, history and performance pending |
+| Management API | Backend bearer authentication, loopback JSON and generation-bound pages | [Native API evidence](../research/M1/management-2026-10-08.md) plus [native CLI consumption](../research/M1/startup-2026-10-08.md); browser Console, PF and full M1 acceptance pending |
 | Runtime updates | Requalify current supported release at milestone/release | 7.9 is the current release observed on 2026-10-08; do not infer support for -current |
 | Other architectures | OpenBSD ARM64 after independent qualification | Not claimed |
-| Development | Python 3.14.7, Go 1.27.1; macOS ARM64/Linux tool artifacts | Foundation smoke/cross-build only |
+| Development | Python 3.14.7, Go 1.27.1; macOS ARM64/Linux tool artifacts | Foundation, CGo/pure-Go/race/fuzz/cross-build and host CLI lifecycle checks; host checks do not qualify native support |
 | UI | Safari, Firefox, Chromium; keyboard/no-JS; WCAG 2.2 AA target | Exact versions and manual evidence required in M1 |
 | Gateway | Routed dual-stack AMD64 | Native enforcement and performance pending |
 | Bridging | Optional profile | PF SYN-proxy restrictions and forwarding path need qualification |

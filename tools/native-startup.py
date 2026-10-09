@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-3-Clause
+"""Build and qualify explicit foreground startup only in the disposable guest."""
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import tarfile
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location('native_bindings', ROOT / 'tools/native-bindings.py')
+BINDING = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(BINDING)
+VM = BINDING.VM
+REPORT = ROOT / '.tools/native-startup-report.json'
+FAILURE = ROOT / '.tools/native-startup-failure.json'
+EXAMPLES = Path('docs/contracts/management-v1-examples.json')
+DIRECTORIES = ('cmd/arxwall-core', 'cmd/arxwallctl', 'internal/commands',
+               'internal/management', 'internal/observation', 'internal/inventory',
+               'tools/native-startup')
+
+
+def source_files():
+    files = [ROOT / 'go.mod', ROOT / EXAMPLES]
+    for directory in (*DIRECTORIES, str(EXAMPLES.parent)):
+        relative = Path(directory)
+        if any((ROOT / parent).is_symlink() for parent in (relative, *relative.parents)):
+            raise ValueError('symlinked startup source directory')
+    for directory in DIRECTORIES:
+        files += sorted((ROOT / directory).glob('*.go'))
+    if any(path.is_symlink() or not path.is_file() for path in files):
+        raise ValueError('invalid startup source input')
+    return files
+
+
+def source_archive():
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode='w') as archive:
+        for path in source_files():
+            archive.add(path, arcname=str(path.relative_to(ROOT)), recursive=False)
+    return data.getvalue()
+
+
+class StartupExperiment:
+    def __init__(self, archive):
+        self.archive = archive
+
+    def source_hashes(self):
+        return {str(path.relative_to(ROOT)): VM.digest(path) for path in
+                source_files() + [Path(__file__), ROOT / 'tools/native-bindings.py']}
+
+    def prepare(self, config, report):
+        VM.required(config, 'install -d -m 755 /home/arxwall-startup /home/arxwall-startup/src; install -d -m 700 /home/arxwall-startup/cache')
+        VM.required(config, 'cat > /home/arxwall-startup/go.tar.gz', self.archive.read_bytes(), timeout=180)
+        expected = BINDING.GO['artifacts']['openbsd_amd64']['sha256']
+        actual = VM.required(config, 'sha256 -q /home/arxwall-startup/go.tar.gz').decode().strip()
+        if actual != expected:
+            raise ValueError('guest Go archive integrity failure')
+        VM.required(config, 'tar -xzf /home/arxwall-startup/go.tar.gz -C /home/arxwall-startup', timeout=180)
+        VM.required(config, 'tar -xf - -C /home/arxwall-startup/src', source_archive(), timeout=60)
+        # The host umask is private; the reviewed source/examples must be readable
+        # by nobody for native test vectors, while generated credentials stay 0700/0600.
+        VM.required(config, 'find /home/arxwall-startup/src -type d -exec chmod 755 {} +; find /home/arxwall-startup/src -type f -exec chmod 644 {} +')
+        report['go_archive_sha256'] = actual
+        report['native_go_version'] = VM.required(config, '/home/arxwall-startup/go/bin/go version').decode().strip()
+        if report['native_go_version'] != 'go version ' + BINDING.GO['version'] + ' openbsd/amd64':
+            raise ValueError('unexpected guest Go toolchain')
+        report['compiler_version'] = VM.required(config, 'cc --version').decode().splitlines()
+        report['kind'] = 'native-development-startup-cli-composition-not-m1-acceptance'
+        build = '''set -eu
+cd /home/arxwall-startup/src
+export PATH=/home/arxwall-startup/go/bin:/bin:/usr/bin:/sbin:/usr/sbin
+export HOME=/home/arxwall-startup GOCACHE=/home/arxwall-startup/cache
+export GOENV=off GOWORK=off GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off
+export GOFLAGS=-mod=readonly CGO_ENABLED=1 CC=/usr/bin/cc GOMAXPROCS=4
+go build -trimpath -buildvcs=false -o /home/arxwall-startup/arxwall-core ./cmd/arxwall-core
+go build -trimpath -buildvcs=false -o /home/arxwall-startup/arxwallctl ./cmd/arxwallctl
+go build -trimpath -buildvcs=false -o /home/arxwall-startup/probe ./tools/native-startup
+go test -c -trimpath -buildvcs=false -o /home/arxwall-startup/commands.test ./internal/commands
+go test -c -trimpath -buildvcs=false -o /home/arxwall-startup/management.test ./internal/management
+chmod 555 /home/arxwall-startup/arxwall-core /home/arxwall-startup/arxwallctl /home/arxwall-startup/probe /home/arxwall-startup/commands.test /home/arxwall-startup/management.test
+'''
+        print('Compiling native CGo Core, CLI, lifecycle probe and test suites.', flush=True)
+        VM.required(config, build, timeout=1800)
+        files = ['/home/arxwall-startup/' + name for name in
+                 ('arxwall-core', 'arxwallctl', 'probe', 'commands.test', 'management.test')]
+        files += ['/bsd', '/usr/include/sys/wait.h']
+        hashes = VM.required(config, 'sha256 -q ' + ' '.join(files)).decode().splitlines()
+        if len(hashes) != len(files):
+            raise ValueError('invalid native startup input hashes')
+        report['startup_native_sha256'] = dict(zip(files, hashes, strict=True))
+        report['core_build_info'] = VM.required(config, '/home/arxwall-startup/go/bin/go version -m /home/arxwall-startup/arxwall-core').decode().splitlines()
+
+    def probe(self, config, report):
+        passed = True
+        scripts = [
+            ('startup-root-refusal', '/home/arxwall-startup/commands.test -test.v -test.run=^TestRootStartupRefused$ -test.timeout=30s'),
+            ('startup-commands-unprivileged', "su -m nobody -c '/home/arxwall-startup/commands.test -test.v -test.timeout=90s'"),
+            ('startup-management-unprivileged', "cd /home/arxwall-startup/src/internal/management; su -m nobody -c '/home/arxwall-startup/management.test -test.v -test.timeout=90s'"),
+            ('startup-cli-native-composition', "su -m nobody -c '/home/arxwall-startup/probe -native -core /home/arxwall-startup/arxwall-core -control /home/arxwall-startup/arxwallctl'")]
+        for name, script in scripts:
+            rc, out, err = VM.remote(config, 'ulimit -c 0; ' + script, timeout=360)
+            report['probes'][name] = {'exit': rc, 'stdout': out.decode(), 'stderr': err.decode()}
+            passed = passed and rc == 0
+            print(name + ': exit ' + str(rc), flush=True)
+        report['startup_tests_passed'] = passed
+
+
+if __name__ == '__main__':
+    os.umask(0o077)
+    try:
+        rc, changes, _ = VM.command(['git', '-C', str(ROOT), 'status', '--porcelain'])
+        if rc or changes:
+            raise ValueError('commit the startup candidate before qualification')
+        VM.run(None, StartupExperiment(BINDING.fetch_go()), REPORT, FAILURE)
+        if not json.loads(REPORT.read_text())['startup_tests_passed']:
+            raise SystemExit('Native startup tests failed; private diagnostic receipt retained.')
+    except (OSError, ValueError, subprocess.SubprocessError):
+        raise SystemExit('Native startup qualification failed; no raw credentials printed.')

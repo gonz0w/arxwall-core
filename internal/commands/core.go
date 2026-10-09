@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// Package commands owns explicit development startup and CLI argument handling.
+package commands
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+
+	"github.com/gonz0w/arxwall-core/internal/management"
+	"github.com/gonz0w/arxwall-core/internal/observation"
+)
+
+// Core installs no service and makes no implicit credential or directory.
+func Core(ctx context.Context, args []string, out, diagnostic io.Writer) int {
+	if len(args) == 0 || (args[0] != "init" && args[0] != "serve") {
+		fmt.Fprintln(diagnostic, "usage: arxwall-core init --state-dir ABS | serve --development --state-dir ABS --listen IP:port")
+		return 2
+	}
+	flags := flag.NewFlagSet("arxwall-core", flag.ContinueOnError)
+	flags.SetOutput(io.Discard) // Never reflect arbitrary arguments into diagnostics.
+	directory := flags.String("state-dir", "", "existing private 0700 directory")
+	address := flags.String("listen", "127.0.0.1:8181", "literal loopback IP:port")
+	development := flags.Bool("development", false, "explicit development-only startup")
+	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 || *directory == "" || args[0] == "serve" && !*development {
+		fmt.Fprintln(diagnostic, "invalid startup arguments; serve requires --development and --state-dir")
+		return 2
+	}
+	if os.Getuid() == 0 || os.Geteuid() == 0 {
+		fmt.Fprintln(diagnostic, management.ErrIdentity)
+		return 1
+	}
+	if args[0] == "init" {
+		invalid := false
+		flags.Visit(func(f *flag.Flag) {
+			if f.Name != "state-dir" {
+				invalid = true
+			}
+		})
+		if invalid {
+			fmt.Fprintln(diagnostic, "init accepts only --state-dir")
+			return 2
+		}
+		if _, err := management.CreateCredential(*directory); err != nil {
+			fmt.Fprintln(diagnostic, err)
+			return 1
+		}
+		fmt.Fprintln(out, "Management credential created; existing credentials are never overwritten.")
+		return 0
+	}
+	if err := foreground(ctx, *directory, *address, out); err != nil && !errors.Is(err, context.Canceled) {
+		fmt.Fprintln(diagnostic, err)
+		return 1
+	}
+	return 0
+}
+
+func foreground(ctx context.Context, directory, address string, out io.Writer) error {
+	credential, err := management.LoadCredential(directory)
+	if err != nil {
+		return err
+	}
+	cache, err := observation.New()
+	if err != nil {
+		return errors.New("observation startup failed")
+	}
+	listener, err := management.Listen(address)
+	if err != nil {
+		return management.ErrListener
+	}
+	defer listener.Close()
+	server, err := management.NewServer(listener, cache, credential)
+	if err != nil {
+		return err
+	}
+	owned, cancel := context.WithCancel(ctx)
+	defer cancel()
+	results := make(chan error, 2)
+	go func() { results <- cache.Run(owned) }()
+	go func() { results <- server.Serve(owned) }()
+	_, outputErr := fmt.Fprintln(out, "Development API listening on "+listener.Addr().String())
+	if outputErr != nil {
+		cancel()
+	}
+	first := <-results
+	cancel()
+	second := <-results // Both owners finish before the process exits.
+	if outputErr != nil {
+		return errors.New("development startup output failed")
+	}
+	for _, err := range []error{first, second} {
+		if err != nil && !errors.Is(err, context.Canceled) {
+			return errors.New("development service stopped unexpectedly")
+		}
+	}
+	return ctx.Err()
+}

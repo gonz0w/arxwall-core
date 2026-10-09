@@ -26,6 +26,10 @@ services are unchanged. macOS ARM64 and Linux AMD64 support the complete pinned 
 Other development hosts need reviewed matching artifact pins. Native OpenBSD AMD64 is the first product qualification target.
 The Go smoke executable checks toolchain/build wiring only.
 
+The [development startup guide](docs/engineering/development-startup.md) builds
+explicit foreground Core and its authenticated JSON CLI. Full appliance startup
+and M1 acceptance remain separate qualification work.
+
 Start with the [development guide](docs/engineering/development.md),
 [product specification](docs/product/PRD.md), [roadmap](docs/milestones/ROADMAP.md),
 and [M1 implementation packet](docs/milestones/M1/README.md). The
@@ -43,6 +47,8 @@ The [cache evidence](docs/research/M1/cache-2026-10-08.md) qualifies synthetic
 generation, freshness and scheduler behavior on the disposable native target.
 The [management evidence](docs/research/M1/management-2026-10-08.md) qualifies
 the loopback backend API and authentication component with synthetic observations.
+The [development startup evidence](docs/research/M1/startup-2026-10-08.md)
+qualifies actual native CGo inventory/cache/API/CLI flow and scoped restart behavior.
 The first product milestone observes a disposable OpenBSD VM through a bounded
 native helper and an authenticated read-only console. Do not install development
 builds on the existing OPNsense appliance or migrate the live network.

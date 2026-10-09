@@ -2,6 +2,11 @@
 
 Status: Proposed. Related: [PRD](PRD.md), [Test Design](TDD.md).
 
+Explicit foreground development composition and CLI consumption are scoped by
+[ADR 0009](../../adr/0009-development-startup-cli.md) and
+[startup Test Design](startup-TDD.md). Native evidence for that flow does not
+complete the service startup/confinement or browser acceptance requirements below.
+
 ## Processes and collection
 
 Core's unprivileged management process owns authentication, collection scheduling

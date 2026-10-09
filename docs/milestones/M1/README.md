@@ -80,3 +80,17 @@ native PF composition and independent consumers remain separate work.
 required native root-refusal and unprivileged suites, including both real
 loopback families. The source uses synthetic observations and an empty real
 cache; complete native composition and full M1 acceptance remain open.
+
+The explicit development startup/CLI candidate follows
+[ADR 0009](../../adr/0009-development-startup-cli.md) and
+[Test Design](startup-TDD.md). It composes the existing inventory/cache/API in
+an unprivileged foreground process and provides one-response JSON CLI reads.
+See the [development command guide](../../engineering/development-startup.md).
+Service packaging/confinement, PF integration, browser Console and independent
+Conformance remain separate work.
+
+[Startup evidence](../../research/M1/startup-2026-10-08.md) records passing CGo
+inventory/cache/API/CLI flow as nobody on disposable OpenBSD, independent HTTP
+authentication and interface-name checks, actual signal shutdown/restart expiry
+and limited unchanged-config comparisons. Full appliance startup/confinement and
+complete M1 acceptance remain open.

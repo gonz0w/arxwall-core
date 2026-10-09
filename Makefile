@@ -1,4 +1,4 @@
-.PHONY: tools go-toolchain check lint test secrets go-check go-race go-fuzz native-spike-build native-spike native-bindings native-helper native-inventory native-cache native-management hooks
+.PHONY: tools go-toolchain check lint test secrets go-check go-race go-fuzz native-spike-build native-spike native-bindings native-helper native-inventory native-cache native-management native-startup build hooks
 
 tools:
 	python3 tools/bootstrap-tools.py
@@ -29,6 +29,14 @@ go-check:
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh test -c -trimpath -o .tools/build/inventory-test-openbsd-amd64 ./internal/inventory
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh test -c -trimpath -buildvcs=false -o .tools/build/cache-test-openbsd-amd64 ./internal/observation
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh test -c -trimpath -buildvcs=false -o .tools/build/management-test-openbsd-amd64 ./internal/management
+	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwall-core-openbsd-amd64 ./cmd/arxwall-core
+	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwallctl-openbsd-amd64 ./cmd/arxwallctl
+
+build:
+	@mkdir -p .tools/build
+	sh tools/go.sh build -trimpath -o .tools/build/arxwall-core ./cmd/arxwall-core
+	sh tools/go.sh build -trimpath -o .tools/build/arxwallctl ./cmd/arxwallctl
+	sh tools/go.sh build -trimpath -o .tools/build/startup-probe ./tools/native-startup
 
 hooks:
 	git config core.hooksPath .githooks
@@ -57,6 +65,9 @@ native-cache: native-spike-build
 
 native-management: native-spike-build
 	python3 tools/native-management.py
+
+native-startup: native-spike-build
+	python3 tools/native-startup.py
 
 go-fuzz:
 	sh tools/go.sh test ./internal/pfhelper -run '^$$' -fuzz FuzzDecodeRequest -fuzztime 5s
