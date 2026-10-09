@@ -83,7 +83,7 @@ cc -Wall -Wextra -Werror -O2 -o /home/arxwall-helper/launcher tools/native-helpe
     def probe(self, config, report):
         scripts = [
             ('pf-client-native-boundary', '/home/arxwall-helper/helper.test -test.v -test.run=^TestNativeClientBoundary$ -test.timeout=3m'),
-            ('pf-client-portable-and-protocol-native', "su -m nobody -c '/home/arxwall-helper/helper.test -test.v -test.run=^Test(ResponseValidationAndPrecision|FixedExchangePeerDenialAndCancellation|ClientPathAndUnsupportedProfiles)$ -test.timeout=60s'"),
+            ('pf-client-portable-and-protocol-native', "su -m nobody -c '/home/arxwall-helper/helper.test -test.v \"-test.run=^Test(ResponseValidationAndPrecision|FixedExchangePeerDenialAndCancellation|ClientPathAndUnsupportedProfiles)$\" -test.timeout=60s'"),
             ('pf-public-management-native', "cd /home/arxwall-startup/src/internal/management; su -m nobody -c '/home/arxwall-startup/management.test -test.v -test.timeout=90s'"),
             ('pf-composition-native', '/home/arxwall-startup/pf-probe')]
         for name, script in scripts:
