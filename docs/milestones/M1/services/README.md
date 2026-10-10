@@ -9,7 +9,8 @@ Related: [M1 PRD](../PRD.md), [M1 EDD](../EDD.md),
 [proposed contract](../../../contracts/services-v1.md).
 
 This packet defines a passive local process-presence slice. It changes no product
-runtime. Review/merge is the implementation decision; native primitive evidence
+runtime. Review/merge is the implementation decision;
+[native primitive evidence](../../../research/M1/services-primitive-2026-10-10.md)
 qualifies only its identified research candidate. Full service health remains a
 larger outcome than this slice and must not be silently declared complete.
 
@@ -104,9 +105,11 @@ source times and missing/stale indicators; no green health badge from presence.
 1. Review this packet, ADR, public shape/vectors and dated primitive evidence.
 2. Core implements collector/cache/API/CLI with denial, bounds, ownership,
    stale/pinning and cancellation tests; qualify an exact signed native candidate.
-3. Conformance independently derives counts/absence/failure cases and verifies
+3. [Conformance #31](https://github.com/gonz0w/arxwall-conformance/issues/31)
+   independently derives counts/absence/failure cases and verifies
    public reads against identified native candidates, with no private imports.
-4. Console adds accessible full-page/fragment presentation through the public
+4. [Console #29](https://github.com/gonz0w/arxwall-console/issues/29) adds accessible
+   full-page/fragment presentation through the public
    contract, including explicit unsupported/missing/stale and unknown health.
 
 Implementation starts after packet review. Primitive research is not an API,

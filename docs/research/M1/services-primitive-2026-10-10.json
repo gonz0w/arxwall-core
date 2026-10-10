@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "kind": "native-service-primitive-research-not-runtime-or-m1-acceptance",
+  "date": "2026-10-10",
+  "scope": "unprivileged-process-presence-primitive",
+  "source_revision": "221d68a1c2346ae12c3d3aa6a6a5b0755ad939a1",
+  "working_tree_dirty": false,
+  "source_sha256": {
+    "tools/native-spike/README.md": "855d7abc185cb04f7ffe56a7875dfefcf019c36aa7f2f9dcee42467cdb153dca",
+    "tools/native-spike/boundary.c": "6c01983cf11e1e02002f63ee5c57644b920754903c4e32f0d1557d8c003e5310",
+    "tools/native-spike/go/main.go": "438f7c81c8cb85b0f8dfdcbe4bf24e156a4c6654e0f1c797759e3df0bba9f477",
+    "tools/native-spike/go/main_test.go": "3da3186d9037c226a3272c8ec3aeffc9c87cd1247253ed73e5ba404ecb6bf31c",
+    "tools/native-spike/testdata/README.md": "c51d35cb755a189150aa23fb813a2fdfd1d311733924d0c3b49aa0905f5c9c0c",
+    "tools/native-spike/testdata/openbsd-7.9/ifconfig-a.txt": "4fa35438cf9ee475e23a7c64edd1904653e1e74b83f784b0eeb3b1981a1c41fd",
+    "tools/native-spike/testdata/openbsd-7.9/netstat-inb.txt": "94009819e36dcf619bb079ecd9671a7db27a77b910b2d4a3b7f684e548dacef3",
+    "tools/native-spike/testdata/openbsd-7.9/netstat-rn.txt": "fbcd24ef0d86c676fb0a86a9b987d40b6342c80b565a71883c522f99deef73f9",
+    "tools/native-spike/testdata/openbsd-7.9/os.txt": "2a61891de1e22e5a323219b40963f2c5b1c5cbc082fddd0851bd18fedfcec9f9",
+    "tools/native-spike/testdata/openbsd-7.9/pf-info.txt": "99944dc6930d2494cab43061b3fdc9842a3e3e5e7d93225b442f0df868b9c493",
+    "tools/native-spike/testdata/openbsd-7.9/pf-labels.txt": "0b98884e78e365104b0af7527351ed870463dc339e33faa8cfe65979000d2e90",
+    "tools/native-spike.py": "9dd284197dea533fe736c4e7dd8ca926ee1b4883282e6854ef3a86bb02f9a1ed",
+    "tools/native-services/probe.c": "479a25f78b4f335a6d6fe4f5757cc978fd801a8a2481cb62b6c49e1e3ff98909",
+    "tools/native-services.py": "2dfa1f10411bbf52b2df123f906aa923d7cef49d664847c4b4640f33707d4840",
+    "tools/native-vm.json": "00963f8d1c29ab84d33614e455735cd67b9582958c2dee02d258a0d7f736955e",
+    "go.mod": "e91e63d194ad25056fcd6da3aed8e8ba33a713a502525a1f61746a571be10a85",
+    ".go-version": "a8844fbc8c3eb51c26ed00aec4cd5a5a9d647f849c6ead07bcc83ed24c4a7718",
+    "tools/go.sh": "877359491721f8dfbc1e28bea2e27581ae226ac1d140380682f35686a773fdf8",
+    "tools/go-artifacts.json": "b8ae96b80dc1cce4162235a2203b79ae5d50da83190dac947cf4a33ac31723e5"
+  },
+  "go_binary_sha256": "27f242959157488d6ab9bf9d378e3cc6fd543fba2543fa7af539f5085cba9d65",
+  "vm": {
+    "os": "OpenBSD",
+    "release": "7.9",
+    "arch": "amd64",
+    "baseline_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062",
+    "qemu": "QEMU emulator version 11.1.1",
+    "host_arch": "arm64",
+    "acceleration": "TCG",
+    "cpu": 4,
+    "memory_mib": 4096,
+    "network": "isolated-user-network-loopback-ssh",
+    "host_mounts": false
+  },
+  "patches": [
+    "001_xserver",
+    "002_smtpd",
+    "003_vmd",
+    "004_elf",
+    "005_sysv",
+    "006_nfs",
+    "007_ipsec",
+    "008_npppd",
+    "009_iked",
+    "010_ifioctl",
+    "011_nipledge",
+    "012_kernproc",
+    "013_ttyioctl",
+    "014_expat"
+  ],
+  "compiler_version": [
+    "OpenBSD clang version 19.1.7",
+    "Target: amd64-unknown-openbsd7.9",
+    "Thread model: posix",
+    "InstalledDir: /usr/bin"
+  ],
+  "service_native_sha256": {
+    "/home/arxwall-services/probe": "c19f998dd8052b8692277b3d8865177b0e773fdff250a0a7ae6731e4b7ef74d9",
+    "/bin/ps": "afd77007d5bc79f5f905ed0be5271ddbcf53ff3b020873f91263e1c6d4da2b5e",
+    "/usr/include/sys/sysctl.h": "f7b6e6f36cf847837cd415a6b7ac8a241cc53eb4dfd0ec5620dde6fa6783fbe2",
+    "/usr/include/sys/proc.h": "0d6de30b2e871cad48aff057d189ed9a50b9f86992d443b3792dbf2ffec1d272",
+    "/etc/rc.d/rc.subr": "82a01e21cb05edd876dafab6347bd995f4d9b0b7366fb25316ebe60d25eebcef",
+    "/usr/sbin/rcctl": "9052558023c181bd8bae8b8a28cc6e77a09be4318e645bdfcd0d988936810608",
+    "/bsd": "3a9d648f2e3fc2e8cbd0d584a2c15f9091de68b63092f9f6fe93eb95ed8d9d08"
+  },
+  "service_outcomes": [
+    {
+      "cross_uid_snapshot": true,
+      "stopped_and_zombie_distinguished": true,
+      "short_read_rejected": true,
+      "stdio_ps_locked_unveil": true
+    },
+    {
+      "fixed_ps_cross_uid": true,
+      "ps_agrees_with_kernel_fixture": true,
+      "accounting_name_is_not_service_identity": true
+    }
+  ],
+  "service_baseline": "accounting-name set; no rc script evaluation or health assertion",
+  "service_primitive_passed": true,
+  "observation_snapshot_unchanged": true,
+  "bootstrap_key_rejected": true,
+  "vm_teardown": true,
+  "baseline_unchanged": true,
+  "snapshot_comparisons": {
+    "config-files": {
+      "before_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "after_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "unchanged": true
+    },
+    "pf-rules": {
+      "before_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "after_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "unchanged": true
+    },
+    "forwarding": {
+      "before_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "after_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "unchanged": true
+    },
+    "routes": {
+      "before_sha256": "f674b83d81541b7685d52ba321f745a11cde15fc499734a1cbd55c158f1ab2d2",
+      "after_sha256": "a2c18889880b8d1790d4cfa7aa3481677b1c7ffc333b5bb2267f006ae01c4af3",
+      "unchanged": false,
+      "topology_unchanged": true
+    },
+    "services": {
+      "before_sha256": "bf9c1c055d206b12816611882c117264239be792b333726c7b1d7ceb7cafeca2",
+      "after_sha256": "bf9c1c055d206b12816611882c117264239be792b333726c7b1d7ceb7cafeca2",
+      "unchanged": true
+    }
+  },
+  "failed_attempts": [
+    {
+      "source_revision": "762418e56c754e4bce48c4eb2fb9bb3676895334",
+      "phase": "compile",
+      "outcome": "failed",
+      "reason": "signal definitions must precede sys/proc.h"
+    },
+    {
+      "source_revision": "bc60d8faead550129989c6e38146df32dab1b3d6",
+      "phase": "fixture-readiness",
+      "outcome": "failed",
+      "reason": "incorrect SZOMB snapshot predicate; no diagnostic assertion location yet"
+    },
+    {
+      "source_revision": "0e1a9385b2bcfbd32c8da59781a55188cfa74fff",
+      "phase": "fixture-readiness",
+      "outcome": "failed",
+      "assertion": "service-probe assertion line 113 errno 0",
+      "reason": "same incorrect SZOMB predicate; corrected to SDEAD plus PS_ZOMBIE"
+    }
+  ],
+  "host_checks": [
+    "make check lint test secrets go-check: passed",
+    "70 Python guard tests: passed",
+    "CGO on/off Go tests/vet/fmt and OpenBSD pure-Go cross-builds: passed",
+    "four synthetic proposal vector consistency checks: passed",
+    "SSH signature and DCO verification: passed"
+  ],
+  "not_qualified": [
+    "product collector/parser/cache/API/CLI",
+    "all twelve real daemon implementations",
+    "service identity/functional health/configured enablement",
+    "production confinement or installed startup",
+    "sustained process churn/maximum population and numeric resource budgets",
+    "dual-stack forwarding continuity",
+    "Console/browser/accessibility and independent Conformance",
+    "hardware or overall M1 acceptance"
+  ]
+}
