@@ -1,4 +1,4 @@
-.PHONY: tools go-toolchain check lint test secrets go-check go-race go-fuzz native-spike-build native-spike native-bindings native-helper native-inventory native-cache native-management native-startup native-pf build hooks
+.PHONY: tools go-toolchain check lint test secrets go-check go-race go-fuzz native-spike-build native-spike native-bindings native-helper native-inventory native-cache native-management native-startup native-pf native-rules build hooks
 
 tools:
 	python3 tools/bootstrap-tools.py
@@ -72,7 +72,11 @@ native-startup: native-spike-build
 native-pf: native-spike-build
 	python3 tools/native-pf.py
 
+native-rules: native-spike-build
+	python3 tools/native-rules.py
+
 go-fuzz:
+	sh tools/go.sh test ./internal/platform/openbsd -run '^$$' -fuzz FuzzPFRules -fuzztime 5s
 	sh tools/go.sh test ./internal/management -run '^$$' -fuzz FuzzHistorySelectors -fuzztime 5s
 	sh tools/go.sh test ./internal/observation -run '^$$' -fuzz FuzzTrafficDifference -fuzztime 5s
 	sh tools/go.sh test ./internal/pfhelper -run '^$$' -fuzz FuzzDecodeRequest -fuzztime 5s

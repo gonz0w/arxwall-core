@@ -22,8 +22,15 @@ int main(void) {
 	if (ioctl(fd, DIOCGETSTATUS, &before)) return 1;
 	/* The kernel's read-descriptor gate must reject this before mutation. */
 	if (ioctl(fd, DIOCSTOP, NULL) != -1 || errno != EACCES) return 1;
+	/* Even the nominal read ioctl must reject its counter-clearing action. */
+	struct pfioc_rule pr;
+	memset(&pr, 0, sizeof(pr));
+	if (ioctl(fd, DIOCGETRULES, &pr) == -1) return 1;
+	pr.action = PF_GET_CLR_CNTR;
+	if (ioctl(fd, DIOCGETRULE, &pr) != -1 || errno != EACCES) return 1;
+	if (ioctl(fd, DIOCXEND, &pr.ticket) == -1) return 1;
 	if (ioctl(fd, DIOCGETSTATUS, &after) || before.running != after.running) return 1;
 	close(fd);
-	puts("{\"readonly_mutation_denied\":true,\"enabled_unchanged\":true}");
+	puts("{\"readonly_mutation_denied\":true,\"counter_clear_denied\":true,\"enabled_unchanged\":true}");
 	return 0;
 }
