@@ -27,7 +27,7 @@ ASSERTIONS = (
 
 def source_files():
     directories = [ROOT / 'cmd/arxwall-rule-worker', ROOT / 'tools/native-supervised-fixture']
-    files = [ROOT / 'native/pfrule/launcher.c']
+    files = [ROOT / ('native/pfrule/' + name) for name in ('launcher.c', 'launch.c', 'launch.h')]
     for directory in directories:
         if directory.is_symlink() or directory.parent.is_symlink():
             raise ValueError('symlinked supervision source directory')
@@ -64,7 +64,7 @@ class SupervisionExperiment(STARTUP.StartupExperiment):
         VM.required(config, 'install -d -m 755 /home/arxwall-binding; install -d -m 700 /home/arxwall-binding/src')
         VM.required(config, 'tar -xf - -C /home/arxwall-binding/src', source_archive())
         VM.required(config, 'tar -xf - -C /home/arxwall-binding/src', STARTUP.source_archive())
-        VM.required(config, 'set -eu; cd /home/arxwall-binding/src; cc -Wall -Wextra -Werror -fsyntax-only native/pfrule/launcher.c native/pfrule/startup.c; cc -Wall -Wextra -Werror -fsyntax-only -DARX_RULE_STARTUP_TEST native/pfrule/launcher.c native/pfrule/startup.c')
+        VM.required(config, 'set -eu; cd /home/arxwall-binding/src; cc -Wall -Wextra -Werror -fsyntax-only native/pfrule/launcher.c native/pfrule/launch.c native/pfrule/startup.c; cc -Wall -Wextra -Werror -fsyntax-only -DARX_RULE_STARTUP_TEST native/pfrule/launcher.c native/pfrule/launch.c native/pfrule/startup.c')
         super().prepare(config, report)
         report['kind'] = 'native-fixed-one-shot-rule-supervision-not-service-transport-or-m1-acceptance'
         script = '''set -eu
@@ -78,8 +78,8 @@ go build -trimpath -buildvcs=false -ldflags='-linkmode external -extldflags "-st
 for mode in 1 2 3 4 5 6 7; do
  go build -trimpath -buildvcs=false -ldflags="-X main.fixtureMode=$mode -linkmode external -extldflags '-static'" -o /home/arxwall-supervision/fixture-$mode ./tools/native-supervised-fixture
 done
-cc -Wall -Wextra -Werror -O2 -DARX_RULE_STARTUP_TEST -o /home/arxwall-supervision/launcher native/pfrule/launcher.c native/pfrule/startup.c
-cc -Wall -Wextra -Werror -O2 -o /home/arxwall-supervision/production-launcher native/pfrule/launcher.c native/pfrule/startup.c
+cc -Wall -Wextra -Werror -O2 -DARX_RULE_STARTUP_TEST -o /home/arxwall-supervision/launcher native/pfrule/launcher.c native/pfrule/launch.c native/pfrule/startup.c
+cc -Wall -Wextra -Werror -O2 -o /home/arxwall-supervision/production-launcher native/pfrule/launcher.c native/pfrule/launch.c native/pfrule/startup.c
 cc -Wall -Wextra -Werror -O2 -pthread -o /home/arxwall-supervision/signal-profile tools/native-helper/supervision-signals.c
 chmod 555 /home/arxwall-supervision/*
 '''

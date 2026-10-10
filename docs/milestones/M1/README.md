@@ -178,3 +178,9 @@ compile-time failure images. Installed services and public rule transport remain
 separate work.
 The [native supervision evidence](../../research/M1/pf-supervision-2026-10-10.md)
 records the fixed foreground component's qualified source and remaining scope.
+
+[ADR 0018](../../adr/0018-connected-pf-rule-transport.md) and the
+[connected transport Test Design](pf-transport-TDD.md) scope caller/request
+verification before PF and complete bounded replies. This connected component
+requires a trusted external dispatcher; listener lifecycle, queue bounds,
+serialization, recovery and public rule views remain open.

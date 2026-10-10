@@ -40,7 +40,8 @@ class NativeRuleSupervisionTests(unittest.TestCase):
             root = Path(directory)
             for name in ('native/pfrule', 'cmd/arxwall-rule-worker', 'tools/native-supervised-fixture'):
                 (root / name).mkdir(parents=True)
-            (root / 'native/pfrule/launcher.c').write_text('/* public */')
+            for name in ('launcher.c', 'launch.c', 'launch.h'):
+                (root / 'native/pfrule' / name).write_text('/* public */')
             for name in ('cmd/arxwall-rule-worker', 'tools/native-supervised-fixture'):
                 (root / name / 'main.go').write_text('// public')
             with patch.object(SUPERVISION, 'ROOT', root):
@@ -53,5 +54,5 @@ class NativeRuleSupervisionTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     SUPERVISION.source_archive()
             with tarfile.open(fileobj=io.BytesIO(data)) as archive:
-                self.assertEqual(set(archive.getnames()), {'native/pfrule/launcher.c',
+                self.assertEqual(set(archive.getnames()), {'native/pfrule/launcher.c', 'native/pfrule/launch.c', 'native/pfrule/launch.h',
                     'cmd/arxwall-rule-worker/main.go', 'tools/native-supervised-fixture/main.go'})

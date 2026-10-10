@@ -1,4 +1,4 @@
-.PHONY: tools go-toolchain check lint test secrets go-check go-race go-fuzz native-spike-build native-spike native-bindings native-helper native-inventory native-cache native-management native-startup native-pf native-rules native-worker native-go-worker native-worker-startup native-rule-supervision build hooks
+.PHONY: tools go-toolchain check lint test secrets go-check go-race go-fuzz native-spike-build native-spike native-bindings native-helper native-inventory native-cache native-management native-startup native-pf native-rules native-worker native-go-worker native-worker-startup native-rule-supervision native-rule-transport build hooks
 
 tools:
 	python3 tools/bootstrap-tools.py
@@ -80,6 +80,9 @@ native-worker: native-spike-build
 
 native-go-worker: native-spike-build
 	python3 tools/native-go-worker.py
+
+native-rule-transport: native-spike-build
+	python3 tools/native-rule-transport.py
 
 native-rule-supervision: native-spike-build
 	python3 tools/native-rule-supervision.py

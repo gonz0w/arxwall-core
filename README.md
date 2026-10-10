@@ -91,6 +91,11 @@ complete bounded output, successful exit and resolved group cleanup before facts
 Service packaging, recovery policy and caller-verified transport remain open.
 The [native supervision evidence](docs/research/M1/pf-supervision-2026-10-10.md)
 records eight passing groups, the rejected initial candidate and exact tested inputs.
+The [connected rule transport](docs/adr/0018-connected-pf-rule-transport.md)
+and [Test Design](docs/milestones/M1/pf-transport-TDD.md) add fixed caller/request
+admission before PF and a bounded connected Go client. `make native-rule-transport`
+checks the component plus all preceding worker/helper gates. Listener/service
+lifecycle, recovery and public rule integration remain subsequent work.
 The [counter history evidence](docs/research/M1/counter-history-2026-10-09.md)
 qualifies the bounded internal history cache with exact deltas and explicit gaps
 using synthetic observations on native OpenBSD. Public history transport was
