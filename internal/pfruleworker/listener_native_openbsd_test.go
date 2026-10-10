@@ -370,7 +370,7 @@ func TestNativeRuleListenerReads(t *testing.T) {
 		t.Fatal("persistent parent not pledged", err)
 	}
 	// Intentionally relax this test socket to get wrong credentials past mode checks.
-	if os.Chmod(listenerSocket, 0666) != nil {
+	if os.Chmod(listenerSocketDir, 0711) != nil || os.Chmod(listenerSocket, 0666) != nil {
 		t.Fatal("peer fixture mode")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
@@ -386,7 +386,7 @@ func TestNativeRuleListenerReads(t *testing.T) {
 		}
 	}
 	cancel()
-	if os.Chmod(listenerSocket, 0660) != nil {
+	if os.Chmod(listenerSocketDir, 0710) != nil || os.Chmod(listenerSocket, 0660) != nil {
 		t.Fatal("restore socket mode")
 	}
 	before := oracle(t)

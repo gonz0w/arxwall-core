@@ -24,7 +24,8 @@ Operator-provisioned fixed paths are:
 
 Walk root-owned non-writable ancestors through no-follow directory descriptors.
 The final socket directory alone has the specified caller group/mode. Bind
-relative to its held descriptor, validate the created socket, then close outside
+relative to its held descriptor, require the inherited directory group and validate
+the created socket, then close outside
 directory/image handles. Take nonblocking exclusive flock on the existing state
 inode for the whole listener lifetime; refuse any existing socket, including a
 stale one. Never unlink a socket automatically. Parent keeps only the regular

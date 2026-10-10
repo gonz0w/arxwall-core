@@ -9,7 +9,7 @@ Design: [ADR 0019](../../adr/0019-fixed-rule-listener-dispatch.md).
 | RL-02 exclusive lifetime | A second listener cannot acquire state ownership; existing/stale socket never replaced; socket/state remain operator-owned after exit |
 | RL-03 narrow persistent parent | Static C parent locks unveil and pledge; independent process/descriptor checks show no PF/owner-jail capability in parent; child receives accepted socket only, closes state/listener, fixed fresh exec succeeds under inherited confinement |
 | RL-04 actual serial reads | Permitted non-root Go connected client completes repeated and overlapping actual reads; independent PF bounds match; marker is reset only after child success/reap, at most one child dispatch, no worker survivors |
-| RL-05 unauthorized refusal | Wrong UID/GID is denied at socket permissions or kernel credentials; deliberately permissive test socket reaches peer check and neither marks state nor launches a child |
+| RL-05 unauthorized refusal | Wrong UID/GID is denied at socket permissions or kernel credentials; deliberately permissive test directory/socket reaches peer check and neither marks state nor launches a child |
 | RL-06 graceful stop | Idle SIGTERM exits cleanly; active SIGTERM waits for successful completion then stops; socket remains and state is empty after success |
 | RL-07 fail-stop and interlock | Authorized invalid/ancillary/stalled requests, failed worker and dispatch timeout emit no facts; nonempty state persists and subsequent starts refuse even after lock release and socket removal |
 | RL-08 interrupted ownership | Kill parent during a held dispatch; state stays nonempty and restart refuses; independent fixture controller reconciles/reaps survivors before explicit reset; no automatic replacement |

@@ -103,7 +103,7 @@ int main(int argc, char **argv) {
  (void)umask(077);
  require(!bind(listener,(struct sockaddr *)&address,address.sun_len));
  require(!fstatat(state.directory,"read.sock",&before,AT_SYMLINK_NOFOLLOW) && S_ISSOCK(before.st_mode) &&
-     !before.st_uid && !before.st_gid && before.st_nlink == 1);
+     !before.st_uid && before.st_gid == 65534 && before.st_nlink == 1);
  require(!fchownat(state.directory,"read.sock",0,65534,AT_SYMLINK_NOFOLLOW) &&
      !fchmodat(state.directory,"read.sock",0660,0) &&
      !fstatat(state.directory,"read.sock",&after,AT_SYMLINK_NOFOLLOW) &&
