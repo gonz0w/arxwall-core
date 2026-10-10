@@ -11,8 +11,9 @@ type PFStatus struct {
 	StateCount uint64 `json:"state_count"`
 }
 
-// PFReader owns a close-on-exec, read-only descriptor opened at the fixed /dev/pf
-// path. No caller can provide a descriptor, ioctl number, flags or raw structure.
+// PFReader owns a close-on-exec, read-only descriptor from the fixed /dev/pf
+// path or the fixed validated one-shot startup handoff. No caller can choose
+// a descriptor, ioctl number, flags or raw structure.
 type PFReader struct {
 	mu     sync.Mutex
 	fd     int
