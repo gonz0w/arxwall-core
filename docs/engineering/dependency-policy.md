@@ -22,6 +22,17 @@ third-party code/licenses/hashes in NOTICE and an inventory. Release preparation
 includes a dependency inventory and vulnerability review; a clean scanner alone
 is insufficient acceptance.
 
+The [dashboard roadmap](../milestones/dashboard-roadmap.md) selects uPlot for
+future Console time-series enhancement. Selection is settled; no library or
+asset is installed by this planning change. Before implementation, approve the
+scoped PRD/EDD/Test Design and applicable dependency/integration ADR, pin an exact
+upstream JS/CSS distribution with source/version/hashes, retain its MIT copyright
+and license notices, and record inventory, advisory review and upgrade/removal.
+Use local serving and a small project-owned adapter; qualify existing CSP,
+authentication, no-JS semantics and repeated HTMX cleanup. No runtime CDN, Node
+requirement, second chart engine, framework, UI kit or animation library follows
+from selection. HTML/CSS and bounded server-generated SVG cover other visuals.
+
 M1 native research uses the existing QEMU 11.1.1 host installation and the
 checksum-pinned OpenBSD 7.9 builder image recorded in `tools/native-vm.json`.
 [Provenance](../../tools/native-vm-provenance.json) records the inspected FWS
