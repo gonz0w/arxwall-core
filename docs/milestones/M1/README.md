@@ -51,6 +51,19 @@ cache and public API/CLI under [ADR 0010](../../adr/0010-pf-cache-management.md)
 [PF composition Test Design](pf-composition-TDD.md). Console PF views, rule
 counters and full independent forwarding acceptance remain subsequent work.
 
+[ADR 0013](../../adr/0013-pf-labelled-rule-reader.md) and the
+[rule reader Test Design](pf-rules-TDD.md) isolate the next native capability:
+bounded labelled main-ruleset counters, with explicit read scope and ticket
+cleanup. This component does not extend the aggregate helper protocol or public
+API. OpenBSD's `pf` pledge excludes these reads, so production transport requires
+a separately reviewed worker/broker with a bounded pre-pledge collection phase.
+Nested anchors, counter history and complete M1 acceptance remain open.
+
+[Native rule reader evidence](../../research/M1/pf-rules-2026-10-10.md) records
+four passing groups at the signed candidate, including independent counters,
+repeated ticket reads and the native pledge incompatibility. The earlier failed
+pledged-read candidate is explicitly excluded from qualification.
+
 [PF composition evidence](../../research/M1/pf-composition-2026-10-08.md) records
 the passing native client, protocol, public management and independent
 helper/cache/API/CLI probe groups. The same Core process recovers after the owned
