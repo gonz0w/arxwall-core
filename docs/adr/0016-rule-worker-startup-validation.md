@@ -19,7 +19,8 @@ Only root on OpenBSD 7.9 AMD64 can prepare startup. Walk each ancestor from `/`
 with directory-relative [openat](https://man.openbsd.org/OpenBSD-7.9/open.2),
 O_DIRECTORY, O_NOFOLLOW and O_CLOEXEC. Every directory must be owned by UID/GID
 zero and refuse group/other write and special mode bits; sticky writable test
-parents are deliberately outside this profile. The jail contains exactly one
+parents are deliberately outside this profile. The jail itself is mode 0755 or
+0555 so the permanently dropped worker can search it. It contains exactly one
 regular, single-link, root-owned `/worker`, mode 0555. Refuse symlinks, devices,
 FIFOs, hard links, libraries, configuration and additional names. Inspect type
 without following links before opening, compare the opened inode and metadata,

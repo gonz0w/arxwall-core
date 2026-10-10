@@ -145,7 +145,9 @@ int arx_rule_startup_open(struct arx_rule_startup *state) {
 	if (close(dir)) { dir = -1; goto fail; }
 	dir = -1;
 	state->jail = directory(JAIL);
-	if (state->jail == -1 || !contents(state->jail) || !worker(state->jail)) goto fail;
+	if (state->jail == -1 || fstat(state->jail, &after) ||
+	    ((after.st_mode & 07777) != 0755 && (after.st_mode & 07777) != 0555) ||
+	    !contents(state->jail) || !worker(state->jail)) goto fail;
 	return 0;
 fail:
 	if (dir >= 0) (void)close(dir);
@@ -154,7 +156,10 @@ fail:
 }
 
 int arx_rule_startup_enter(struct arx_rule_startup *state) {
-	if (state->jail < 0 || state->owner < 0 || !contents(state->jail) || !worker(state->jail) ||
+	struct stat st;
+	if (state->jail < 0 || state->owner < 0 || fstat(state->jail, &st) || st.st_uid || st.st_gid ||
+	    ((st.st_mode & 07777) != 0755 && (st.st_mode & 07777) != 0555) ||
+	    !contents(state->jail) || !worker(state->jail) ||
 	    fchdir(state->jail) || chroot(".") || chdir("/")) return -1;
 	int fd = state->jail;
 	state->jail = -1;

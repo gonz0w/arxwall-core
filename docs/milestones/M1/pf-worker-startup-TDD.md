@@ -6,7 +6,7 @@ qualification, not service or complete M1 acceptance.
 
 | ID | Exercise | Required result |
 |---|---|---|
-| RULE-STARTUP-01 | Wrong ancestor/jail/worker ownership, group/special/write modes, ancestor/jail/worker symlinks, hard links, FIFO/directory/missing worker, extra jail name, unsafe/missing/nonempty lock | Immediate refusal; no executable invocation or acquired state; no descriptor growth |
+| RULE-STARTUP-01 | Wrong ancestor/jail/worker ownership, group/special/write/unsearchable-jail modes, ancestor/jail/worker symlinks, hard links, FIFO/directory/missing worker, extra jail name, unsafe/missing/nonempty lock | Immediate refusal; no executable invocation or acquired state; no descriptor growth |
 | RULE-STARTUP-02 | Actual static worker; interpreter/dynamic header, out-of-file header offset, wrong machine, invalid entry | Correct static ELF accepted; all modified shapes refused with bounded reads |
 | RULE-STARTUP-03 | Another process tries ownership; closes its inherited lock reference; parent still holds; clean parent release; repeated refusals | Nonblocking refusal while owned, child close does not unlock parent, later reacquisition works; all failure paths preserve descriptor count; non-root preparation denied |
 | RULE-STARTUP-04 | Original held jail renamed, empty directory installed at old name; validated entry, fixed capability/IDs/limits/env, actual static Go execution | Selected descriptor supplies jail; no outside directory descriptor; canonical frame and exact counters match independent before/after pfctl |

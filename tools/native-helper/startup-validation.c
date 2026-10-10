@@ -52,8 +52,8 @@ static void mutate_header(off_t offset, const void *value, size_t size) {
 int main(void) {
 	struct arx_rule_startup state;
 	struct rlimit files = {128, 128}, core = {0, 0}, processes = {32, 32};
-	Elf64_Ehdr eh;
-	Elf64_Phdr ph;
+	Elf64_Ehdr eh = {0};
+	Elf64_Phdr ph = {0};
 	int fd, output[2];
 	pid_t child;
 	char frame[512 * 1024 + 1];
@@ -76,6 +76,7 @@ int main(void) {
 	require(!chmod(BASE, 0775)); refused(); require(!chmod(BASE, 0755));
 	require(!chown(BASE, 32765, 0)); refused(); require(!chown(BASE, 0, 0));
 	require(!chmod(JAIL, 01755)); refused(); require(!chmod(JAIL, 0755));
+	require(!chmod(JAIL, 0700)); refused(); require(!chmod(JAIL, 0755));
 	require(!chown(JAIL, 0, 32765)); refused(); require(!chown(JAIL, 0, 0));
 	require(!rename(JAIL, BASE "/moved") && !symlink("moved", JAIL)); refused();
 	require(!unlink(JAIL) && !rename(BASE "/moved", JAIL));
