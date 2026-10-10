@@ -59,6 +59,11 @@ API. OpenBSD's `pf` pledge excludes these reads, so production transport require
 a separately reviewed worker/broker with a bounded pre-pledge collection phase.
 Nested anchors, counter history and complete M1 acceptance remain open.
 
+[Native rule reader evidence](../../research/M1/pf-rules-2026-10-10.md) records
+four passing groups at the signed candidate, including independent counters,
+repeated ticket reads and the native pledge incompatibility. The earlier failed
+pledged-read candidate is explicitly excluded from qualification.
+
 [PF composition evidence](../../research/M1/pf-composition-2026-10-08.md) records
 the passing native client, protocol, public management and independent
 helper/cache/API/CLI probe groups. The same Core process recovers after the owned
