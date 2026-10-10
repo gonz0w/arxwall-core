@@ -167,6 +167,11 @@ and unchanged base/teardown checks.
 and [independent rule composition](https://github.com/gonz0w/arxwall-conformance/blob/main/docs/research/M1/rule-conformance-2026-10-10.md)
 now provide scoped API/CLI/HTML and missing/stale/paging/restart evidence. Historical
 checkpoint limitations above remain attached to their named candidates. Complete
-M1 acceptance remains open. Next dashboard design review is the
-[one-interface traffic packet](docs/milestones/M1/traffic-dashboard/README.md);
-no enhanced-chart assets are installed by that proposal.
+M1 acceptance is tracked in [Core issue #2](https://github.com/gonz0w/arxwall-core/issues/2).
+The [one-interface traffic packet](docs/milestones/M1/traffic-dashboard/README.md)
+is reviewed in [PR23](https://github.com/gonz0w/arxwall-core/pull/23);
+implementation and remaining qualification are in the GitHub queue.
+
+Live work is tracked in the [shared GitHub project](https://github.com/users/gonz0w/projects/1)
+and [roadmap index](https://github.com/gonz0w/arxwall-core/blob/main/docs/milestones/github-roadmap-index.md).
+Reviewed specifications and candidate-specific evidence remain in Git.

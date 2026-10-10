@@ -29,3 +29,7 @@
 13. Follow the BSD Classic UI baseline: semantic HTML5, Go templates, project CSS,
     local pinned HTMX, keyboard/no-JS/light-dark and reduced-motion behavior.
 14. Do not spawn agents unless the user explicitly requests parallel agent work.
+15. Use GitHub issues/project for live work. Inspect open PRs and unblocked Ready
+    issues on continue; select the highest-priority coherent authorized action.
+    Link design/requirements and actual evidence; keep issue labels, Project Status
+    and PR references current. Merged components do not close phase acceptance.

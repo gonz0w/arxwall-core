@@ -18,3 +18,10 @@ synthetic fixtures and preserve copied source licenses/notices.
 Design documents move from proposed to reviewed/accepted through an identified
 maintainer decision/PR. Implementation and native validation statuses remain
 separate. Do not describe a draft or cross-build as a supported firewall feature.
+
+Use the [GitHub development workflow](docs/engineering/github-workflow.md) and
+[shared project](https://github.com/users/gonz0w/projects/1) for live issue,
+priority, dependency and milestone tracking. Start with a bounded issue and link
+its reviewed design and acceptance criteria in the PR. Keep issue state, workflow
+label and Project Status consistent; merging a component does not close a broader
+acceptance gate.

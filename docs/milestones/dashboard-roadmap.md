@@ -10,7 +10,10 @@ changes no runtime behavior and grants no new support status. Current Console
 traffic uses bounded server-generated SVG and exact-value tables. Implementation
 requires a maintainer-approved scoped PRD, EDD, Test Design and applicable ADR.
 The [slice A packet](M1/traffic-dashboard/README.md) now supplies concrete proposed
-selection, arithmetic, asset and acceptance decisions; review remains pending.
+selection, arithmetic, asset and acceptance decisions, reviewed in
+[Core PR23](https://github.com/gonz0w/arxwall-core/pull/23). Implementation and
+remaining CSP/browser/native acceptance are tracked in the
+[GitHub roadmap index](github-roadmap-index.md).
 
 Arxwall targets OpenBSD, initially 7.9 AMD64. macOS/Linux development checks and
 cross-builds do not qualify a firewall appliance. Core owns product requirements,
