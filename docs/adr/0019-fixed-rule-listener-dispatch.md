@@ -1,8 +1,9 @@
 # ADR 0019: Fixed foreground rule listener and serialized dispatch
 
-Status: Proposed implementation component. Date: 2026-10-10.
+Status: Proposed decision; foreground implementation component qualified. Date: 2026-10-10.
 Related: [connected transport](0018-connected-pf-rule-transport.md),
 [Test Design](../milestones/M1/pf-listener-TDD.md).
+Evidence: [native component results](../research/M1/pf-listener-2026-10-10.md).
 
 ## Fixed listener and ownership
 

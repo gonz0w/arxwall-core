@@ -103,6 +103,10 @@ and [Test Design](docs/milestones/M1/pf-listener-TDD.md) scope safe fixed socket
 ownership, serialized fresh execution and a persistent dispatch interlock.
 `make native-rule-listener` checks this component and all preceding native gates.
 Installed services/accounts, automatic recovery and public rule views remain open.
+The [native listener evidence](docs/research/M1/pf-listener-2026-10-10.md)
+records ten passing groups, serialized actual reads and retained process-death
+interlocks at the final signed candidate. It does not qualify installed services,
+automated recovery or power-loss durability.
 The [counter history evidence](docs/research/M1/counter-history-2026-10-09.md)
 qualifies the bounded internal history cache with exact deltas and explicit gaps
 using synthetic observations on native OpenBSD. Public history transport was
