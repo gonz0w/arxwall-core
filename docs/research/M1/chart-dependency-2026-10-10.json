@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "date": "2026-10-10",
+  "status": "research-only-csp-acceptance-pending",
+  "base_revisions": {
+    "arxwall-core": "53f5996813be7e5e889e6f535e9083e01f52db3f",
+    "arxwall-console": "c0164fcf467ee51c2bedeb0fb8b6ac37a78166a5",
+    "arxwall-conformance": "6341bf07ed9d41fe69fe61cd9fccc00c774f35b9"
+  },
+  "host": {
+    "os": "darwin",
+    "architecture": "arm64",
+    "node_version": "26.8.1"
+  },
+  "pins": {
+    "version": "1.6.32",
+    "revision": "e995b061e9fc5476a6d862cd2fb2ebc7452ca012",
+    "assets": {
+      "uPlot.iife.min.js": {
+        "bytes": 51081,
+        "sha256": "19c8d4c6ad88929a79f4ae49d6f7161566dfd0ba3d15cc495e974f787eb78f1f"
+      },
+      "uPlot.min.css": {
+        "bytes": 1857,
+        "sha256": "df630c6a8d6f8eeaff264b50f73ce5b114f646ffd9a0bb74f049b0a00135fa04"
+      },
+      "LICENSE": {
+        "bytes": 1078,
+        "sha256": "8f989229699b4fe2f1a0432d0e9edc338a8a911e250e2d1b01ecd770a5f5b1bd"
+      }
+    }
+  },
+  "research_source_sha256": {
+    "tools/chart-csp-spike/README.md": "c5d3c5d62dd6cf43ed089a45d893f516862ea48a0405670c0869007520845b14",
+    "tools/chart-csp-spike/pins.json": "889fd7cd3e47bf77dc530134a31d7d7317c3dc564efc08c481332b23ea74dbf0",
+    "tools/chart-csp-spike/probe.js": "af265b2bf982b8f70a7737b9a889192125ee5ec6b95233d0f89059cb61c9110b",
+    "tools/chart-csp-spike/server.cjs": "a48a9408120206aebe513b36dfa789b8e4e83f6031a36529683bb76eb8a9f329"
+  },
+  "inspected_upstream_sha256": {
+    "dom.js": "71ba3f8014bad1855c308594257dc9c71e12f3de8da89228e003b12f543954a7",
+    "uPlot.js": "9f7a7c229c696f3ef1e6212db339cd19cb90ccf05cfaa8e67d53eefa40d2ed67"
+  },
+  "advisory_query": {
+    "database": "OSV",
+    "endpoint": "https://api.osv.dev/v1/query",
+    "package": {
+      "name": "uplot",
+      "ecosystem": "npm"
+    },
+    "version": "1.6.32",
+    "matching_ids": [],
+    "response_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+  },
+  "probe": {
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
+    "device_pixel_ratio": 2,
+    "checks": {
+      "non_executable_data": true,
+      "initialization": true,
+      "canvas_painted": true,
+      "resize": true,
+      "destruction": true,
+      "repeated_root_cleanup": true,
+      "eval_blocked": true,
+      "inline_script_blocked": true,
+      "style_attribute_blocked": true,
+      "negative_control_events": true,
+      "no_library_csp_violation": false
+    },
+    "violations": [
+      {
+        "directive": "style-src-elem",
+        "blocked": "inline",
+        "source": "",
+        "line": 135
+      },
+      {
+        "directive": "script-src",
+        "blocked": "eval",
+        "source": "loopback/probe.js",
+        "line": 37
+      },
+      {
+        "directive": "script-src-elem",
+        "blocked": "inline",
+        "source": "loopback/probe.js",
+        "line": 40
+      },
+      {
+        "directive": "style-src-attr",
+        "blocked": "inline",
+        "source": "loopback/probe.js",
+        "line": 43
+      }
+    ],
+    "passed": false
+  },
+  "chart_free_baseline": {
+    "baseline_violations": [
+      {
+        "directive": "style-src-elem",
+        "blocked": "inline",
+        "source": "",
+        "line": 135
+      }
+    ]
+  },
+  "limits": [
+    "synthetic data only",
+    "no authenticated Console integration",
+    "no correct interval renderer assertion",
+    "DOM roots only, not retained heap/listeners",
+    "no real HTMX swap qualification",
+    "unexplained baseline style violation retained",
+    "no Safari/Firefox acceptance",
+    "no native or appliance acceptance"
+  ],
+  "cleanup": {
+    "owned_tab_closed": true,
+    "owned_server_stopped": true,
+    "loopback_refused_after_stop": true
+  }
+}

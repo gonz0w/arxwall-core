@@ -41,6 +41,13 @@ This is documentation only: current SVG/manual HTMX behavior and support evidenc
 are unchanged. Approve each scoped PRD/EDD/Test Design and applicable ADR before
 implementation; no collector, dependency asset or service is introduced here.
 
+The [slice A implementation packet](M1/traffic-dashboard/README.md) now proposes
+the exact asset pin, one-interface window/interval controls, honest aggregation
+and browser/native acceptance gates. Scoped public labelled-rule snapshots have
+Core/Console/independent composition evidence; attribution/history remains later
+work. M1 still needs base-service observations, complete failure/resource/native
+forwarding and full UI acceptance before its overall exit gate can close.
+
 ## Basic setup acceptance
 
 The [basic gateway defaults](../product/base-profile.md) are a required release

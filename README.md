@@ -146,6 +146,7 @@ Maintainer review and merge are deliberate; agents do not merge PRs.
 - [UI baseline](docs/ui/baseline.md)
 - [Dashboard roadmap](docs/milestones/dashboard-roadmap.md)
 - [Dashboard design and acceptance targets](docs/ui/dashboard-design.md)
+- [One-interface traffic implementation packet](docs/milestones/M1/traffic-dashboard/README.md)
 - [Decisions](docs/adr/0001-program-boundaries.md)
 
 The [cached public rule observations design](docs/adr/0020-pf-rule-observations.md),
@@ -161,3 +162,11 @@ installed services and full M1 acceptance remain subsequent work.
 records fifteen passing groups at the corrected signed candidate, exact source
 inputs, the rejected equal-counter oracle attempt, retained failure interlocks
 and unchanged base/teardown checks.
+
+[Console rule views](https://github.com/gonz0w/arxwall-console/blob/main/docs/research/M1/console-rules-2026-10-10.md)
+and [independent rule composition](https://github.com/gonz0w/arxwall-conformance/blob/main/docs/research/M1/rule-conformance-2026-10-10.md)
+now provide scoped API/CLI/HTML and missing/stale/paging/restart evidence. Historical
+checkpoint limitations above remain attached to their named candidates. Complete
+M1 acceptance remains open. Next dashboard design review is the
+[one-interface traffic packet](docs/milestones/M1/traffic-dashboard/README.md);
+no enhanced-chart assets are installed by that proposal.
