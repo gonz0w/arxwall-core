@@ -69,6 +69,12 @@ the passing native client, protocol, public management and independent
 helper/cache/API/CLI probe groups. The same Core process recovers after the owned
 helper is stopped and restarted. This remains explicit development composition.
 
+[ADR 0014](../../adr/0014-pf-rule-worker-boundary.md) and the
+[worker architecture Test Design](pf-worker-TDD.md) isolate fixed exec, an
+exec-persistent jail, capability handoff and whole-process deadline/output limits.
+The disposable experiment uses static base-C primitives only; Go/CGo startup,
+production broker/transport and public integration remain separate increments.
+
 ## Decisions to resolve in the native spike
 
 OpenBSD command output variability, counter widths/reset behavior, privileges

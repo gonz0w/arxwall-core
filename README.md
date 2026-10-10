@@ -63,6 +63,11 @@ separately reviewed worker/broker and cannot run in the current pledged helper.
 The [native rule reader evidence](docs/research/M1/pf-rules-2026-10-10.md)
 records the qualified component, the independently verified pledge limitation
 and the unchanged existing helper boundary.
+The [fixed rule worker architecture](docs/adr/0014-pf-rule-worker-boundary.md)
+and [Test Design](docs/milestones/M1/pf-worker-TDD.md) explore an exec-persistent
+jail, clean capability handoff and bounded supervision. `make native-worker`
+exercises static base-C primitives and all existing rule/helper regressions.
+It is not a product broker or Go/CGo jail qualification.
 The [counter history evidence](docs/research/M1/counter-history-2026-10-09.md)
 qualifies the bounded internal history cache with exact deltas and explicit gaps
 using synthetic observations on native OpenBSD. Public history transport was
