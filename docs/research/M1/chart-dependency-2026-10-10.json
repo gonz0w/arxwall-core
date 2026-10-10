@@ -10,7 +10,7 @@
   "host": {
     "os": "darwin",
     "architecture": "arm64",
-    "node_version": "26.8.1"
+    "node_version": "24.19.0"
   },
   "pins": {
     "version": "1.6.32",

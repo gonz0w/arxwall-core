@@ -39,7 +39,7 @@ its exact source remains unidentified. Preserve it as an unresolved baseline
 event, do not discard it or report a complete CSP pass. No policy was relaxed.
 
 The machine receipt records browser-advertised Chrome 154.0.0.0 in the Codex
-in-app browser, device-pixel ratio 2, host darwin/arm64 and Node 26.8.1. The browser
+in-app browser, device-pixel ratio 2, host darwin/arm64 and fixture Node 24.19.0. The browser
 UA's platform wording is not a host architecture measurement. Exact Safari/
 Firefox and independent Chromium distribution acceptance remain unexercised.
 Full integration must capture early-load and chart-phase violations separately
