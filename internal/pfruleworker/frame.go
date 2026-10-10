@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 // Package pfruleworker owns a one-shot PF rule result boundary. It is private
-// process output, not an authenticated transport or the management API.
+// process output and a connected local read component, not the management API.
 package pfruleworker
 
 import (
