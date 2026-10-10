@@ -29,10 +29,14 @@ static void cleanup(void)
 	}
 }
 
-static void require(int ok)
+static void check(int ok, int line)
 {
-	if (!ok) exit(1);
+	if (!ok) {
+		fprintf(stderr, "service-probe assertion line %d errno %d\n", line, errno);
+		exit(1);
+	}
 }
+#define require(ok) check((ok), __LINE__)
 
 static void drop(void)
 {

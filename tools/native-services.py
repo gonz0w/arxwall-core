@@ -4,6 +4,7 @@
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 
@@ -62,6 +63,12 @@ class ServiceExperiment:
         # Store only the expected bounded boolean outcomes, never native inventory.
         passed = rc == 0 and not err and results == EXPECTED
         report['probes']['service-primitive'] = {'exit': rc, 'passed': passed}
+        if not passed:
+            # Bounded assertion locations/errno only, never arbitrary stderr.
+            diagnostics = err.decode(errors='replace').splitlines()
+            report['probes']['service-primitive']['assertions'] = [
+                line for line in diagnostics[:2]
+                if re.fullmatch(r'service-probe assertion line [0-9]{1,4} errno [0-9]{1,4}', line)]
         report['service_primitive_passed'] = passed
         if passed:
             report['service_outcomes'] = results
