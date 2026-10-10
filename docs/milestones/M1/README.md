@@ -74,6 +74,8 @@ helper is stopped and restarted. This remains explicit development composition.
 exec-persistent jail, capability handoff and whole-process deadline/output limits.
 The disposable experiment uses static base-C primitives only; Go/CGo startup,
 production broker/transport and public integration remain separate increments.
+[Native worker evidence](../../research/M1/pf-worker-2026-10-10.md) records all
+five probe groups passing and the explicit limits of the C experiment.
 
 ## Decisions to resolve in the native spike
 

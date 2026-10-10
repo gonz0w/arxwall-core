@@ -68,6 +68,8 @@ and [Test Design](docs/milestones/M1/pf-worker-TDD.md) explore an exec-persisten
 jail, clean capability handoff and bounded supervision. `make native-worker`
 exercises static base-C primitives and all existing rule/helper regressions.
 It is not a product broker or Go/CGo jail qualification.
+The [native worker architecture evidence](docs/research/M1/pf-worker-2026-10-10.md)
+records the qualified C primitives and explicit remaining startup/transport work.
 The [counter history evidence](docs/research/M1/counter-history-2026-10-09.md)
 qualifies the bounded internal history cache with exact deltas and explicit gaps
 using synthetic observations on native OpenBSD. Public history transport was
