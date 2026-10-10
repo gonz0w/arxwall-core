@@ -176,3 +176,5 @@ and [Test Design](pf-supervision-TDD.md) scope the next bounded native component
 `make native-rule-supervision` includes all prior worker/startup gates and seven
 compile-time failure images. Installed services and public rule transport remain
 separate work.
+The [native supervision evidence](../../research/M1/pf-supervision-2026-10-10.md)
+records the fixed foreground component's qualified source and remaining scope.

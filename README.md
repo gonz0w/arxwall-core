@@ -89,6 +89,8 @@ and [Test Design](docs/milestones/M1/pf-supervision-TDD.md) connect the validate
 C entry to a static dual-role Go/CGo image. `make native-rule-supervision` checks
 complete bounded output, successful exit and resolved group cleanup before facts.
 Service packaging, recovery policy and caller-verified transport remain open.
+The [native supervision evidence](docs/research/M1/pf-supervision-2026-10-10.md)
+records eight passing groups, the rejected initial candidate and exact tested inputs.
 The [counter history evidence](docs/research/M1/counter-history-2026-10-09.md)
 qualifies the bounded internal history cache with exact deltas and explicit gaps
 using synthetic observations on native OpenBSD. Public history transport was
