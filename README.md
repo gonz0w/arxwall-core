@@ -75,6 +75,8 @@ and [Test Design](docs/milestones/M1/pf-go-worker-TDD.md) add fixed inherited PF
 ownership and a bounded canonical private frame. `make native-go-worker` tests
 static native startup, actual counters and group/deadline/resource failure fixtures.
 It does not install a production supervisor or expose rule counters publicly.
+The [native Go worker evidence](docs/research/M1/pf-go-worker-2026-10-10.md)
+records the qualified static startup/counter/failure boundary and remaining work.
 The [counter history evidence](docs/research/M1/counter-history-2026-10-09.md)
 qualifies the bounded internal history cache with exact deltas and explicit gaps
 using synthetic observations on native OpenBSD. Public history transport was

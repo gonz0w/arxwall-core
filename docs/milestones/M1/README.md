@@ -82,6 +82,8 @@ five probe groups passing and the explicit limits of the C experiment.
 canonical private frame, with static native Go/CGo jail startup and same-group
 process/resource cleanup qualification. Production supervision/admission and
 public integration remain separate increments.
+[Native Go worker evidence](../../research/M1/pf-go-worker-2026-10-10.md) records
+six passing groups, exact counters and the explicit production/adversarial limits.
 
 ## Decisions to resolve in the native spike
 
