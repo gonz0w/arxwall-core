@@ -29,6 +29,18 @@ M2 begins with the recovery journal/supervisor design and its failure tests befo
 network mutation endpoints. Interface and daemon changes extend that transaction
 in M3; they do not reuse PF reload evidence as proof of whole-system rollback.
 
+## Dashboard planning
+
+The [dashboard roadmap](dashboard-roadmap.md) and
+[design/acceptance targets](../ui/dashboard-design.md) select uPlot for future
+time-series enhancement within the BSD Classic interface. Start with one
+interface's existing public history, exact table and full-page/no-JS equivalent.
+Comparison, rule attribution, policy/exposure, flow/log, VPN and recovery views
+depend on their owning milestone's public contracts and qualification.
+This is documentation only: current SVG/manual HTMX behavior and support evidence
+are unchanged. Approve each scoped PRD/EDD/Test Design and applicable ADR before
+implementation; no collector, dependency asset or service is introduced here.
+
 ## Basic setup acceptance
 
 The [basic gateway defaults](../product/base-profile.md) are a required release

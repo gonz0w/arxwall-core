@@ -6,6 +6,13 @@ this packet is submitted for review and does not assert native qualification.
 
 Read [PRD](PRD.md), [EDD](EDD.md), and [Test Design](TDD.md).
 
+The [dashboard roadmap](../dashboard-roadmap.md) and
+[design/acceptance targets](../../ui/dashboard-design.md) plan subsequent uPlot
+enhancement of the existing public per-interface history. Current Console SVG
+and manual reload remain unchanged. A scoped approved PRD/EDD/Test Design and
+applicable ADR must precede assets or implementation; private rule components
+do not provide public dashboard evidence.
+
 The public history transport increment follows
 [ADR 0012](../../adr/0012-history-management.md),
 [history contract](../../contracts/history-v1.md) and
