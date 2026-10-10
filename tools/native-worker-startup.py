@@ -58,7 +58,7 @@ class StartupExperiment(GO_WORKER.GoWorkerExperiment):
         VM.required(config, 'install -d -m 755 /home/arxwall-binding; install -d -m 700 /home/arxwall-binding/src')
         VM.required(config, 'tar -xf - -C /home/arxwall-binding/src', source_archive())
         VM.required(config, 'tar -xf - -C /home/arxwall-binding/src', GO_WORKER.WORKER.RULES.HELPER.helper_archive())
-        VM.required(config, 'cd /home/arxwall-binding/src; cc -Wall -Wextra -Werror -fsyntax-only -DARX_RULE_STARTUP_TEST tools/native-helper/startup-validation.c native/pfrule/startup.c; cc -Wall -Wextra -Werror -fsyntax-only native/pfrule/startup.c')
+        VM.required(config, 'set -eu; cd /home/arxwall-binding/src; cc -Wall -Wextra -Werror -fsyntax-only -DARX_RULE_STARTUP_TEST tools/native-helper/startup-validation.c native/pfrule/startup.c; cc -Wall -Wextra -Werror -fsyntax-only native/pfrule/startup.c')
         super().prepare(config, report)
         VM.required(config, 'tar -xf - -C /home/arxwall-binding/src', source_archive())
         report['kind'] = 'native-rule-worker-startup-component-not-service-or-m1-acceptance'
