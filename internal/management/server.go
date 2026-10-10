@@ -276,7 +276,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	resource := strings.TrimPrefix(path, "/api/v1/observations/current")
 	switch resource {
-	case "", "/interfaces", "/counters", "/routes", "/pf", "/history", "/pf-rules":
+	case "", "/interfaces", "/counters", "/routes", "/pf", "/history", "/pf-rules", "/services":
 	default:
 		deny(w, 404, "not_found", "Resource not found.")
 		return
@@ -291,6 +291,12 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	paged := resource == "/interfaces" || resource == "/counters" || resource == "/routes" || resource == "/pf-rules"
 	sel, err := selectPage(r.URL.RawQuery, resource, paged)
+	if resource == "/services" {
+		sel, err = selectServices(r.URL.RawQuery)
+		if r.URL.ForceQuery {
+			err = errQuery
+		}
+	}
 	if err != nil {
 		deny(w, 400, "invalid_query", "Query refused.")
 		return
@@ -353,6 +359,8 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.routes(w, v, sel, resource)
 	case "/pf-rules":
 		h.rulePage(w, v, sel, resource)
+	case "/services":
+		send(w, 200, servicesOf(v))
 	case "/pf":
 		send(w, 200, struct {
 			Version     int       `json:"version"`

@@ -1,6 +1,6 @@
 # ADR 0022: bounded base-service process presence
 
-Status: Proposed for maintainer review. Date: 2026-10-10.
+Status: Design reviewed in [Core PR75](https://github.com/gonz0w/arxwall-core/pull/75) (merged 2026-10-10). Date: 2026-10-10.
 Related: [M1 service packet](../milestones/M1/services/README.md),
 [inventory boundary](0006-unprivileged-inventory.md),
 [public contract proposal](../contracts/services-v1.md).

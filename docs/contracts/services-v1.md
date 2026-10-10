@@ -1,6 +1,8 @@
 # Base-service process observations v1
 
-Status: Proposed; no runtime endpoint delivered by this packet.
+Status: Design reviewed in [Core PR75](https://github.com/gonz0w/arxwall-core/pull/75);
+Core #74 implements the runtime candidate. Native qualification is recorded
+separately from design review.
 Related: [management v1](management-v1.md),
 [ADR 0022](../adr/0022-base-service-presence.md),
 [service packet](../milestones/M1/services/README.md).
@@ -9,7 +11,7 @@ Vectors: [synthetic examples](services-v1-examples.json).
 Authenticated `GET /api/v1/observations/current/services` returns one cached
 service section. It permits only optional exact `generation`, using management
 v1 authentication, authority, body/method/path and query rejection rules.
-`limit`, `cursor`, name/PID/probe selectors, duplicate/unknown/empty query values
+`limit`, `cursor`, name/PID/probe selectors, duplicate/unknown/empty query values or separators
 are rejected before cache access. No request executes a native operation.
 Pending returns 503 `observation_pending`, expired generation 410
 `generation_expired`; other errors retain existing management v1 names/shape.

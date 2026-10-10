@@ -75,12 +75,19 @@ type Route struct {
 	Interface        string
 }
 
+// Service counts accounting names, not authenticated daemon identities or health.
+type Service struct {
+	Name                                                 string
+	ObservedProcesses, StoppedProcesses, ZombieProcesses uint32
+}
+
 type Snapshot struct {
 	OS           Section[OS]
 	Interfaces   Section[[]Interface]
 	Counters     Section[[]Counter]
 	IPv4Routes   Section[[]Route]
 	IPv6Routes   Section[[]Route]
+	Services     Section[[]Service]
 	PF           Section[PFStatus]        // Populated only by the scheduler's helper client.
 	PFRules      Section[openbsd.PFRules] // Populated only by the scheduler.
 	RoutingTable uint32                   // This increment reads table zero only.

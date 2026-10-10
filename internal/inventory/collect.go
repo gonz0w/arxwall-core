@@ -13,10 +13,12 @@ var countersRead = command{"/usr/bin/netstat", []string{"-inb"}}
 var ipv4Read = command{"/usr/bin/netstat", []string{"-rn", "-T", "0", "-f", "inet"}}
 var ipv6Read = command{"/usr/bin/netstat", []string{"-rn", "-T", "0", "-f", "inet6"}}
 
+var servicesRead = command{"/bin/ps", []string{"-A", "-o", "state=,ucomm="}}
+
 type runner func(context.Context, command, time.Duration, int) execution
 
-// Collect performs five sequential fixed reads with a shared fifteen-second
-// context. Call from the future collection scheduler, never an HTTP handler.
+// Collect performs six sequential fixed reads with a shared fifteen-second
+// context. Call from the collection scheduler, never an HTTP handler.
 // OpenBSD 7.9 AMD64 and a non-root process are required. No files or host network
 // settings are changed. This component does not install a confinement policy.
 func Collect(ctx context.Context) Snapshot {
@@ -51,6 +53,7 @@ func collect(parent context.Context, run runner, profile Status) Snapshot {
 		s.Counters = Section[[]Counter]{Status: profile, Started: now, Completed: now}
 		s.IPv4Routes = Section[[]Route]{Status: profile, Started: now, Completed: now}
 		s.IPv6Routes = Section[[]Route]{Status: profile, Started: now, Completed: now}
+		s.Services = Section[[]Service]{Status: profile, Started: now, Completed: now}
 		return s
 	}
 	ctx, cancel := context.WithTimeout(parent, 15*time.Second)
@@ -70,11 +73,13 @@ func collect(parent context.Context, run runner, profile Status) Snapshot {
 		s.Counters = Section[[]Counter]{Status: status, Started: now, Completed: now}
 		s.IPv4Routes = Section[[]Route]{Status: status, Started: now, Completed: now}
 		s.IPv6Routes = Section[[]Route]{Status: status, Started: now, Completed: now}
+		s.Services = Section[[]Service]{Status: status, Started: now, Completed: now}
 		return s
 	}
 	s.Interfaces = readSection(ctx, run, interfacesRead, parseInterfaces)
 	s.Counters = readSection(ctx, run, countersRead, parseCounters)
 	s.IPv4Routes = readSection(ctx, run, ipv4Read, func(b []byte) ([]Route, error) { return parseRoutes(b, 4) })
 	s.IPv6Routes = readSection(ctx, run, ipv6Read, func(b []byte) ([]Route, error) { return parseRoutes(b, 6) })
+	s.Services = readSection(ctx, run, servicesRead, parseServices)
 	return s
 }

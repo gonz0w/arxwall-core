@@ -1,6 +1,6 @@
 # Base-service observation Test Design
 
-Status: Proposed for maintainer review. Date: 2026-10-10.
+Status: Design reviewed in [Core PR75](https://github.com/gonz0w/arxwall-core/pull/75) (merged 2026-10-10). Date: 2026-10-10.
 Traceability: [SVC-001–SVC-006](README.md), M1-001–M1-005, M1-007, M1-009;
 EW-005, EW-009, EW-010, EW-014. Contract: [services v1](../../../contracts/services-v1.md).
 

@@ -1,15 +1,15 @@
 # Base-service observation implementation packet
 
-Status: Proposed for maintainer review. Owner: Cam. Date: 2026-10-10.
+Status: Design reviewed in [Core PR75](https://github.com/gonz0w/arxwall-core/pull/75) (merged 2026-10-10). Owner: Cam. Date: 2026-10-10.
 Tracks [Core #42](https://github.com/gonz0w/arxwall-core/issues/42), with
 [design review #73](https://github.com/gonz0w/arxwall-core/issues/73) and
 [runtime delivery #74](https://github.com/gonz0w/arxwall-core/issues/74).
 Related: [M1 PRD](../PRD.md), [M1 EDD](../EDD.md),
 [ADR 0022](../../../adr/0022-base-service-presence.md),
-[proposed contract](../../../contracts/services-v1.md).
+[reviewed contract](../../../contracts/services-v1.md).
 
-This packet defines a passive local process-presence slice. It changes no product
-runtime. Review/merge is the implementation decision;
+This packet defines the reviewed passive local process-presence slice. Runtime
+implementation follows in Core #74;
 [native primitive evidence](../../../research/M1/services-primitive-2026-10-10.md)
 qualifies only its identified research candidate. Full service health remains a
 larger outcome than this slice and must not be silently declared complete.
@@ -54,7 +54,7 @@ Routing daemons and third-party applications require an explicit later scope PR.
 
 ## Collection and interpretation
 
-Propose the existing non-root OpenBSD 7.9 AMD64 profile gate and runner, with a
+Use the existing non-root OpenBSD 7.9 AMD64 profile gate and runner, with a
 sixth fixed read after the existing network reads: `/bin/ps`, arguments `-A`,
 `-o`, `state=,ucomm=`. No shell, inherited user environment, stdin or caller
 parameter. Command deadline 3 seconds, combined output 4 MiB, shared generation
@@ -84,7 +84,7 @@ No wider privilege or confinement claim follows from this packet. Inspect exact
 when the profile/format changes. No preflight per-service executable or config
 lookup, account database lookup, user-configured probe or new helper operation.
 
-## Cache and consumer integration after review
+## Cache and consumer integration
 
 Add one independently timestamped service section with deep-copy ownership,
 bounded row/name/count validation and deadline projection. It follows the
@@ -112,7 +112,7 @@ source times and missing/stale indicators; no green health badge from presence.
    full-page/fragment presentation through the public
    contract, including explicit unsupported/missing/stale and unknown health.
 
-Implementation starts after packet review. Primitive research is not an API,
+Packet review cleared the Core #74 implementation dependency. Primitive research is not an API,
 cache or application resource test. M1 forwarding continuity, production
 confinement, hardware and appliance cutover remain separate. If M1's advertised
 base-service health requirement needs active functional health/enablement, a
