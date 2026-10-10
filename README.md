@@ -70,6 +70,11 @@ exercises static base-C primitives and all existing rule/helper regressions.
 It is not a product broker or Go/CGo jail qualification.
 The [native worker architecture evidence](docs/research/M1/pf-worker-2026-10-10.md)
 records the qualified C primitives and explicit remaining startup/transport work.
+The [jailed Go/CGo rule collector](docs/adr/0015-jailed-go-pf-rule-worker.md)
+and [Test Design](docs/milestones/M1/pf-go-worker-TDD.md) add fixed inherited PF
+ownership and a bounded canonical private frame. `make native-go-worker` tests
+static native startup, actual counters and group/deadline/resource failure fixtures.
+It does not install a production supervisor or expose rule counters publicly.
 The [counter history evidence](docs/research/M1/counter-history-2026-10-09.md)
 qualifies the bounded internal history cache with exact deltas and explicit gaps
 using synthetic observations on native OpenBSD. Public history transport was
