@@ -2,12 +2,12 @@
  * Research-only process snapshot experiment; never a product service helper.
  */
 #include <sys/types.h>
+#include <signal.h>
 #include <sys/sysctl.h>
 #include <sys/proc.h>
 #include <sys/wait.h>
 #include <errno.h>
 #include <grp.h>
-#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
