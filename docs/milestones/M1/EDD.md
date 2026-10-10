@@ -24,8 +24,11 @@ Reject rather than guess when native formats are unsupported or malformed.
 
 Collectors permit native reads for OS/host summaries, interface/address/counter
 inventory, routes, PF aggregate status and labeled counters, and allowlisted base
-service health. Read only; exclude PF reload/flush, ifconfig mutation, route change,
-rcctl enable/start/stop, sysctl writes and filesystem configuration changes.
+service health. The [proposed service-presence packet](services/README.md) defines
+an initial passive slice with explicitly unknown health/enablement; it does not
+by itself satisfy functional health. Read only; exclude PF reload/flush, ifconfig
+mutation, route change, rcctl enable/start/stop, sysctl writes and filesystem
+configuration changes.
 
 ## Proposed public read contract
 

@@ -60,6 +60,11 @@ native-helper: native-spike-build
 native-inventory: native-spike-build
 	python3 tools/native-inventory.py
 
+native-services: native-spike-build
+	python3 tools/native-services.py
+
+.PHONY: native-services
+
 native-cache: native-spike-build
 	python3 tools/native-cache.py
 
