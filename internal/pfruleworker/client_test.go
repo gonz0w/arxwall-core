@@ -176,3 +176,44 @@ func transportTempDir(t *testing.T) string {
 	t.Cleanup(func() { _ = os.RemoveAll(path) })
 	return path
 }
+
+func TestConnectedCancellationDuringReply(t *testing.T) {
+	path := filepath.Join(transportTempDir(t), "socket")
+	listener, err := net.ListenUnix("unix", &net.UnixAddr{Name: path, Net: "unix"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	client, err := net.DialUnix("unix", nil, &net.UnixAddr{Name: path, Net: "unix"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	server, err := listener.AcceptUnix()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer server.Close()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() {
+		_ = server.SetDeadline(time.Now().Add(2 * time.Second))
+		request, err := io.ReadAll(io.LimitReader(server, 129))
+		if err != nil || string(request) != Request {
+			done <- errors.New("cancellation fixture request")
+			cancel()
+			return
+		}
+		_, err = server.Write([]byte(`{"version":1`))
+		cancel() // Cancel while a partial reply remains open; EOF is not supplied.
+		done <- err
+	}()
+	facts, err := readConnected(ctx, client, func(*net.UnixConn) (openbsd.Identity, error) { return openbsd.Identity{}, nil })
+	if !errors.Is(err, context.Canceled) || facts.Counters != nil || facts.Scope != "" {
+		t.Fatal("canceled partial reply acquired facts", err)
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+}

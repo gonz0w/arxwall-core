@@ -60,5 +60,7 @@ int arx_rule_admit(void) {
   if (used > sizeof(expected)-1 || memcmp(request,expected,used)) return 71;
  }
  if (used != sizeof(expected)-1 || fcntl(3,F_SETFL,flags & ~O_NONBLOCK)) return 71;
+ // EOF can arrive at the poll boundary; completion must still be in budget.
+ if (now() >= deadline) return 72;
  return 0;
 }

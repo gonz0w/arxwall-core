@@ -16,7 +16,7 @@ SPEC.loader.exec_module(SUPERVISION)
 VM = SUPERVISION.VM
 REPORT = ROOT / '.tools/native-rule-transport-report.json'
 FAILURE = ROOT / '.tools/native-rule-transport-failure.json'
-TESTS = ('TestNativeRuleTransport', 'TestNativeConnectedClientBoundary', 'TestConnectedStreamBoundsAndEOF')
+TESTS = ('TestNativeRuleTransport', 'TestNativeConnectedClientBoundary', 'TestConnectedStreamBoundsAndEOF', 'TestConnectedCancellationDuringReply')
 ASSERTIONS = (
     'RULE-TRANSPORT-01 exact fragmented request and peer/FD/ancillary/deadline refusals before PF passed',
     'RULE-TRANSPORT-02 native root peer, actual fixed worker and independent counters matched after cleanup',
@@ -84,7 +84,7 @@ chmod 555 /home/arxwall-transport/*
 
     def probe(self, config, report):
         super().probe(config, report)
-        rc, out, err = VM.remote(config, '/home/arxwall-go-worker/worker.test -test.v -test.run="^(TestNativeRuleTransport|TestNativeConnectedClientBoundary|TestConnectedStreamBoundsAndEOF)$" -rule-transport-fixture=true -test.timeout=180s', timeout=200)
+        rc, out, err = VM.remote(config, '/home/arxwall-go-worker/worker.test -test.v -test.run="^(TestNativeRuleTransport|TestNativeConnectedClientBoundary|TestConnectedStreamBoundsAndEOF|TestConnectedCancellationDuringReply)$" -rule-transport-fixture=true -test.timeout=180s', timeout=200)
         report['probes']['rule-transport'] = {'exit': rc, 'stdout': out.decode(), 'stderr': err.decode()}
         print('Connected caller admission, native counters and client boundary: exit ' + str(rc), flush=True)
 
