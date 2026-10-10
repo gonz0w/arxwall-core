@@ -56,7 +56,10 @@ The [labelled PF rule reader design](docs/adr/0013-pf-labelled-rule-reader.md)
 and [Test Design](docs/milestones/M1/pf-rules-TDD.md) scope a subsequent native
 component. `make native-rules` exercises fixed main-ruleset reads, ticket cleanup,
 read-only mutation refusal and independent counters in the disposable VM. Its
-private helper transport and public views remain subsequent work.
+private helper transport and public views remain subsequent work. Rule reads are
+blocked by OpenBSD's `pf` pledge; the native component collects after privilege
+drop and empty unveil, before closing PF and pledging for output. It requires a
+separately reviewed worker/broker and cannot run in the current pledged helper.
 The [counter history evidence](docs/research/M1/counter-history-2026-10-09.md)
 qualifies the bounded internal history cache with exact deltas and explicit gaps
 using synthetic observations on native OpenBSD. Public history transport was

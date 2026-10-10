@@ -55,7 +55,9 @@ counters and full independent forwarding acceptance remain subsequent work.
 [rule reader Test Design](pf-rules-TDD.md) isolate the next native capability:
 bounded labelled main-ruleset counters, with explicit read scope and ticket
 cleanup. This component does not extend the aggregate helper protocol or public
-API. Nested anchors, counter history and complete M1 acceptance remain open.
+API. OpenBSD's `pf` pledge excludes these reads, so production transport requires
+a separately reviewed worker/broker with a bounded pre-pledge collection phase.
+Nested anchors, counter history and complete M1 acceptance remain open.
 
 [PF composition evidence](../../research/M1/pf-composition-2026-10-08.md) records
 the passing native client, protocol, public management and independent

@@ -41,9 +41,13 @@ type PFRules struct {
 	Counters []PFRuleCounter `json:"counters"`
 }
 
-// ReadRules returns only labelled main rules. Failures never return partial facts.
-// The enclosing helper must supply its process watchdog when exposing this read.
-func (reader *PFReader) ReadRules() (PFRules, error) {
+// ReadRulesBeforePledge returns only labelled main rules, without partial facts.
+// OpenBSD's pf pledge does not allow the required rule-read ioctls. This method
+// belongs only in a fixed, short-lived collection phase after privilege drop and
+// empty unveil, BEFORE pledge. Close the descriptor before pledging and handing
+// off results. Never call this from the existing permanently pledged helper.
+// A future dedicated worker/broker must also enforce a process deadline.
+func (reader *PFReader) ReadRulesBeforePledge() (PFRules, error) {
 	if reader == nil {
 		return PFRules{}, ErrInvalidInput
 	}

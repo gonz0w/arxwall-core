@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 
@@ -30,6 +31,7 @@ func TestNativePFRuleCounters(t *testing.T) {
 		t.Fatal("requires isolated fixture controller")
 	}
 	before := independentRuleCounters(t)
+	assertNestedRuleFixture(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "/home/arxwall-helper/launcher", "-test.run=^TestNativePFRulesChild$", "-test.v", "-test.timeout=80s")
@@ -38,6 +40,7 @@ func TestNativePFRuleCounters(t *testing.T) {
 		t.Fatalf("confined reader failed: %v\n%s", err, out)
 	}
 	after := independentRuleCounters(t)
+	assertNestedRuleFixture(t)
 	var actual openbsd.PFRules
 	found := false
 	for _, line := range strings.Split(string(out), "\n") {
@@ -66,7 +69,15 @@ func TestNativePFRuleCounters(t *testing.T) {
 		t.Fatal("nonzero traffic fixture missing")
 	}
 	t.Log("RULE-01 independent numbered counters and scope matched")
-	t.Log("RULE-02 repeated confined reads and concurrent close passed")
+	t.Log("RULE-02 repeated dropped-unveiled reads and concurrent close passed")
+}
+
+func assertNestedRuleFixture(t *testing.T) {
+	t.Helper()
+	out, err := exec.Command("/sbin/pfctl", "-a", "arx-test", "-s", "labels").Output()
+	if err != nil || !strings.HasPrefix(strings.TrimSpace(string(out)), "nested only ") {
+		t.Fatal("independent nested fixture missing")
+	}
 }
 
 func counterValues(row openbsd.PFRuleCounter) []uint64 {
@@ -127,20 +138,23 @@ func TestNativePFRulesChild(t *testing.T) {
 	if err := openbsd.DropPrivileges(32766, 32766); err != nil {
 		t.Fatal(err)
 	}
+	if err := syscall.Setuid(0); !errors.Is(err, syscall.EPERM) {
+		t.Fatal("root regained")
+	}
 	if err := openbsd.Unveil("/dev/pf", ""); err != nil {
 		t.Fatal(err)
 	}
 	if err := openbsd.LockUnveil(); err != nil {
 		t.Fatal(err)
 	}
-	if err := openbsd.Pledge("stdio unix recvfd pf", nil); err != nil {
-		t.Fatal(err)
+	if _, err := os.ReadFile("/etc/hosts"); !errors.Is(err, syscall.ENOENT) {
+		t.Fatal("empty unveil not effective")
 	}
 	var wg sync.WaitGroup
 	for range 8 {
 		wg.Go(func() {
 			for range 32 {
-				if _, err := closing.ReadRules(); err != nil && !errors.Is(err, openbsd.ErrInvalidInput) {
+				if _, err := closing.ReadRulesBeforePledge(); err != nil && !errors.Is(err, openbsd.ErrInvalidInput) {
 					t.Error("concurrent owned read", err)
 					return
 				}
@@ -151,18 +165,29 @@ func TestNativePFRulesChild(t *testing.T) {
 		t.Fatal(err)
 	}
 	wg.Wait()
-	if _, err := closing.ReadRules(); !errors.Is(err, openbsd.ErrInvalidInput) {
+	if _, err := closing.ReadRulesBeforePledge(); !errors.Is(err, openbsd.ErrInvalidInput) {
 		t.Fatal("closed reader remained usable")
 	}
 	var facts openbsd.PFRules
 	for range 1024 {
-		facts, err = reader.ReadRules()
+		facts, err = reader.ReadRulesBeforePledge()
 		if err != nil {
 			t.Fatal("ticket reuse failed", err)
 		}
 	}
 	if _, err := reader.ReadStatus(); err != nil {
 		t.Fatal("aggregate read broke after rule reads", err)
+	}
+	if err := reader.Close(); err != nil {
+		t.Fatal(err)
+	}
+	// The capability is gone before the output phase. The existing aggregate
+	// transport helper's pledge is unchanged; it cannot run this collection.
+	if err := openbsd.Pledge("stdio", nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := reader.ReadRulesBeforePledge(); !errors.Is(err, openbsd.ErrInvalidInput) {
+		t.Fatal("PF capability survived output-phase transition")
 	}
 	data, err := json.Marshal(facts)
 	if err != nil {

@@ -25,7 +25,7 @@ HELPER_TESTS = ['TestNativePFHelper', 'TestNativePermanentPrivilegeDrop',
                 'TestIdleConnectionHasBoundedDeadline', 'TestWatchdogKillsStalledHelper',
                 'TestDescriptorCleanupErrorsAreFatalAndStillCloseOtherRights']
 RULE_ASSERTIONS = ['RULE-01 independent numbered counters and scope matched',
-                   'RULE-02 repeated confined reads and concurrent close passed']
+                   'RULE-02 repeated dropped-unveiled reads and concurrent close passed']
 
 
 def named_passes(probe, names):
@@ -47,7 +47,7 @@ def qualified(report):
             all(assertion in rules.get('stdout', '') for assertion in RULE_ASSERTIONS) and
             probes['readonly-descriptor'].get('exit') == 0 and
             all(readonly.get(key) is True for key in ('readonly_mutation_denied',
-                'counter_clear_denied', 'enabled_unchanged')) and
+                'counter_clear_denied', 'enabled_unchanged', 'pf_pledge_rule_read_denied')) and
             all(report.get(key) is True for key in ('observation_snapshot_unchanged',
                 'bootstrap_key_rejected', 'vm_teardown', 'baseline_unchanged', 'source_inputs_unchanged',
                 'fixture_prepared_before_baseline')))

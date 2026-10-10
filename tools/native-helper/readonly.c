@@ -30,7 +30,12 @@ int main(void) {
 	if (ioctl(fd, DIOCGETRULE, &pr) != -1 || errno != EACCES) return 1;
 	if (ioctl(fd, DIOCXEND, &pr.ticket) == -1) return 1;
 	if (ioctl(fd, DIOCGETSTATUS, &after) || before.running != after.running) return 1;
+	/* Diagnostic error mode turns the otherwise fatal missing-promise operation
+	 * into ENOSYS. The production aggregate helper does not use error mode. */
+	if (pledge("stdio pf error", NULL) == -1) return 1;
+	memset(&pr, 0, sizeof(pr));
+	if (ioctl(fd, DIOCGETRULES, &pr) != -1 || errno != ENOSYS) return 1;
 	close(fd);
-	puts("{\"readonly_mutation_denied\":true,\"counter_clear_denied\":true,\"enabled_unchanged\":true}");
+	puts("{\"readonly_mutation_denied\":true,\"counter_clear_denied\":true,\"enabled_unchanged\":true,\"pf_pledge_rule_read_denied\":true}");
 	return 0;
 }

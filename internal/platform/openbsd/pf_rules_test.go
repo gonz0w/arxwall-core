@@ -108,7 +108,7 @@ func TestPFRulesBudgets(t *testing.T) {
 
 func TestPFRulesOwnedDescriptorRefusals(t *testing.T) {
 	for _, reader := range []*PFReader{nil, {}, {opened: true, fd: -1}} {
-		if _, err := reader.ReadRules(); !errors.Is(err, ErrInvalidInput) {
+		if _, err := reader.ReadRulesBeforePledge(); !errors.Is(err, ErrInvalidInput) {
 			t.Fatal(err)
 		}
 	}

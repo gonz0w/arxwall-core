@@ -21,7 +21,8 @@ class NativeRulesTests(unittest.TestCase):
                             'helper-tests': passed(RULES.HELPER_TESTS),
                             'labelled-rules': passed(['TestNativePFRuleCounters']),
                             'readonly-descriptor': {'exit': 0, 'stdout': json.dumps(dict.fromkeys(
-                                ('readonly_mutation_denied', 'counter_clear_denied', 'enabled_unchanged'), True))}}
+                                ('readonly_mutation_denied', 'counter_clear_denied', 'enabled_unchanged',
+                                 'pf_pledge_rule_read_denied'), True))}}
         report['probes']['labelled-rules']['stdout'] += '\n' + '\n'.join(RULES.RULE_ASSERTIONS)
         return report
 

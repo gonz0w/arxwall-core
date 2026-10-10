@@ -11,7 +11,7 @@ import (
 
 func TestPFRulesUnavailable(t *testing.T) {
 	reader := &PFReader{fd: 42, opened: true}
-	if _, err := reader.ReadRules(); !errors.Is(err, ErrUnavailable) {
+	if _, err := reader.ReadRulesBeforePledge(); !errors.Is(err, ErrUnavailable) {
 		t.Fatal(err)
 	}
 	if reader.fd != 42 {
