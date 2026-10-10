@@ -10,8 +10,10 @@ The [dashboard roadmap](../dashboard-roadmap.md) and
 [design/acceptance targets](../../ui/dashboard-design.md) plan subsequent uPlot
 enhancement of the existing public per-interface history. Current Console SVG
 and manual reload remain unchanged. A scoped approved PRD/EDD/Test Design and
-applicable ADR must precede assets or implementation; private rule components
-do not provide public dashboard evidence.
+applicable ADR must precede assets or implementation. The
+[traffic dashboard packet](traffic-dashboard/README.md) proposes those concrete
+slice A decisions for review. Scoped public rule/Console/independent composition
+is now recorded below; private components alone do not establish that evidence.
 
 The public history transport increment follows
 [ADR 0012](../../adr/0012-history-management.md),
@@ -215,3 +217,21 @@ installed services and full M1 acceptance remain subsequent work.
 records fifteen passing groups at the corrected signed candidate, exact source
 inputs, the rejected equal-counter oracle attempt, retained failure interlocks
 and unchanged base/teardown checks.
+
+## Current integrated read checkpoint
+
+[Console labelled-rule views](https://github.com/gonz0w/arxwall-console/blob/main/docs/research/M1/console-rules-2026-10-10.md)
+and [independent rule composition](https://github.com/gonz0w/arxwall-conformance/blob/main/docs/research/M1/rule-conformance-2026-10-10.md)
+now cover exact API/CLI/HTML counters, pinned paging, missing/stale facts, owned
+listener outage/restart/interlock and Core restart expiry at their named candidates.
+The independent receipt records 26 component tests, 16 ordinary composition
+checks and nine rule checks. It explicitly excludes three failed earlier
+candidates and does not requalify the older aggregate-helper seven-group suite.
+
+Current read views include inventory, aggregate PF, labelled main-ruleset rule
+snapshots, counter history/SVG and manual HTMX reload. Older checkpoint paragraphs
+above describe their historical scope, not present capability absence. Base-service
+health, complete native failure/stress/resource coverage, independent dual-stack
+forwarding, full browser/accessibility and overall M1 acceptance remain open.
+Installed-service/appliance/release qualification is separate. No live appliance
+cutover follows from the completed read increments.
