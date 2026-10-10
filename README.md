@@ -121,4 +121,6 @@ Maintainer review and merge are deliberate; agents do not merge PRs.
 - [Compatibility and evidence](docs/compatibility/matrix.md)
 - [Dependency policy](docs/engineering/dependency-policy.md)
 - [UI baseline](docs/ui/baseline.md)
+- [Dashboard roadmap](docs/milestones/dashboard-roadmap.md)
+- [Dashboard design and acceptance targets](docs/ui/dashboard-design.md)
 - [Decisions](docs/adr/0001-program-boundaries.md)

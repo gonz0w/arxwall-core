@@ -14,6 +14,7 @@ Updated: 2026-10-08. “Target” means planned qualification, not current suppo
 | Other architectures | OpenBSD ARM64 after independent qualification | Not claimed |
 | Development | Python 3.14.7, Go 1.27.1; macOS ARM64/Linux tool artifacts | Foundation, CGo/pure-Go/race/fuzz/cross-build and host CLI lifecycle checks; host checks do not qualify native support |
 | UI | Safari, Firefox, Chromium; keyboard/no-JS; WCAG 2.2 AA target | Exact versions and manual evidence required in M1 |
+| Dashboard enhancement (planning, 2026-10-10) | Locally pinned uPlot within the BSD Classic Console; existing OpenBSD 7.9 AMD64 profile | [Roadmap](../milestones/dashboard-roadmap.md) and [DASH acceptance targets](../ui/dashboard-design.md) only; no assets or new qualification. Existing [history composition](https://github.com/gonz0w/arxwall-conformance/blob/main/docs/research/M1/history-conformance-2026-10-09.md) and [manual reload receipt](https://github.com/gonz0w/arxwall-console/blob/main/docs/research/M1/console-htmx-2026-10-10.md) qualify their scoped candidates, not uPlot/CSP execution, lifecycle budgets, all-browser/accessibility, performance or hardware support |
 | Gateway | Routed dual-stack AMD64 | Native enforcement and performance pending |
 | Bridging | Optional profile | PF SYN-proxy restrictions and forwarding path need qualification |
 | WAN | Static and DHCPv4; IPv6 RA/SLAAC/PD profiles | ISP profile unknown; PPPoE and multi-WAN need scoped designs |

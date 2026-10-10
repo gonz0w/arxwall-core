@@ -95,6 +95,12 @@ M1 uses server-rendered SVG counter trends with equivalent textual/table data.
 Follow the [UI baseline](../../ui/baseline.md). A clearly labeled fixture mode
 supports local development but cannot imply native observation.
 
+The subsequent [dashboard roadmap](../dashboard-roadmap.md) selects uPlot for
+future enhancement while preserving full-page/no-JS evidence and exact tables.
+Its [design targets](../../ui/dashboard-design.md) require a scoped approved
+PRD/EDD/Test Design and applicable integration ADR. This planning reference does
+not replace current SVG behavior or extend public history selectors/authority.
+
 Run explicitly on disposable VMs without installing/enabling persistent services
 for M1 acceptance. Package/service identities, init scripts, daemon startup,
 durable storage and upgrades get later designs. Narrow pledge/unveil policies
