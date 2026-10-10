@@ -15,6 +15,7 @@ REPORT = ROOT / '.tools/native-management-report.json'
 FAILURE = ROOT / '.tools/native-management-failure.json'
 BINARY = ROOT / '.tools/build/management-test-openbsd-amd64'
 EXAMPLES = ROOT / 'docs/contracts/management-v1-examples.json'
+ALL_EXAMPLES = ('management-v1-examples.json', 'history-v1-examples.json', 'pf-rules-v1-examples.json')
 
 
 class ManagementExperiment:
@@ -22,8 +23,8 @@ class ManagementExperiment:
         files = [ROOT / 'go.mod', Path(__file__)]
         if any(path.is_symlink() for path in (ROOT / 'docs', EXAMPLES.parent, EXAMPLES)):
             raise ValueError('symlinked public example input')
-        files.append(EXAMPLES)
-        for directory in ('internal/management', 'internal/observation', 'internal/inventory'):
+        files.extend(EXAMPLES.parent / name for name in ALL_EXAMPLES)
+        for directory in ('internal/management', 'internal/observation', 'internal/inventory', 'internal/pfhelper', 'internal/pfruleworker', 'internal/platform/openbsd'):
             path = ROOT / directory
             if path.is_symlink() or (ROOT / 'internal').is_symlink():
                 raise ValueError('symlinked management source directory')
@@ -48,10 +49,13 @@ class ManagementExperiment:
             raise ValueError('guest management binary integrity failure')
         VM.required(config, 'chmod 555 /home/arxwall-management/management.test')
         VM.required(config, 'install -d -m 755 /home/arxwall-management/internal/management /home/arxwall-management/docs/contracts')
-        VM.required(config, 'cat > /home/arxwall-management/docs/contracts/management-v1-examples.json', EXAMPLES.read_bytes())
-        VM.required(config, 'chmod 644 /home/arxwall-management/docs/contracts/management-v1-examples.json')
-        if VM.required(config, 'sha256 -q /home/arxwall-management/docs/contracts/management-v1-examples.json').decode().strip() != VM.digest(EXAMPLES):
-            raise ValueError('guest contract example integrity failure')
+        for name in ALL_EXAMPLES:
+            path = EXAMPLES.parent / name
+            destination = '/home/arxwall-management/docs/contracts/' + name
+            VM.required(config, 'cat > ' + destination, path.read_bytes())
+            VM.required(config, 'chmod 644 ' + destination)
+            if VM.required(config, 'sha256 -q ' + destination).decode().strip() != VM.digest(path):
+                raise ValueError('guest contract example integrity failure')
         report['kernel_sha256'] = VM.required(config, 'sha256 -q /bsd').decode().strip()
 
     def probe(self, config, report):

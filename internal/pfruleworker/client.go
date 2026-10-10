@@ -25,7 +25,7 @@ var (
 
 // ReadConnected consumes and closes one already-connected Unix stream. It
 // verifies root peer authority before sending the fixed request. Dial/listener
-// namespace ownership and serialized dispatch belong to a later broker design.
+// namespace ownership and serialized dispatch belong to the fixed listener.
 // It never starts a native process, retries or accepts an operation selector.
 func ReadConnected(ctx context.Context, conn *net.UnixConn) (facts openbsd.PFRules, result error) {
 	if conn == nil {

@@ -101,5 +101,6 @@ func cloneView(v View) View {
 	v.IPv4Routes.Facts = cloneRoutes(v.IPv4Routes.Facts)
 	v.IPv6Routes.Facts = cloneRoutes(v.IPv6Routes.Facts)
 	v.PF.Facts = clonePointer(v.PF.Facts)
+	v.PFRules.Facts = cloneRules(v.PFRules.Facts)
 	return v
 }

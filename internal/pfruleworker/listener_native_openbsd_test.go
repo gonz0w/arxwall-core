@@ -622,3 +622,68 @@ func TestNativeRuleListenerInterlock(t *testing.T) {
 	t.Log("RULE-LISTENER-06 active graceful stop and fresh static exec profile passed")
 	t.Log("RULE-LISTENER-07 parent death retained interlock with live child; explicit fixture reconciliation preceded restart")
 }
+
+func TestNativeFixedRuleNamespace(t *testing.T) {
+	if !*listenerFixture {
+		t.Skip("prepared disposable namespace fixture")
+	}
+	if os.Getuid() != 0 {
+		t.Fatal("requires disposable root controller")
+	}
+	for _, mode := range []string{"valid", "directory-mode", "directory-group", "directory-owner", "socket-mode", "socket-group", "socket-owner", "socket-symlink", "directory-symlink", "regular", "absent"} {
+		t.Run(mode, func(t *testing.T) {
+			listenerReset(t)
+			l, err := net.ListenUnix("unix", &net.UnixAddr{Name: listenerSocket, Net: "unix"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			l.SetUnlinkOnClose(false)
+			defer l.Close()
+			if os.Chown(listenerSocket, 0, 65534) != nil || os.Chmod(listenerSocket, 0660) != nil {
+				t.Fatal("socket fixture")
+			}
+			switch mode {
+			case "directory-mode":
+				_ = os.Chmod(listenerSocketDir, 0770)
+			case "directory-group":
+				_ = os.Chown(listenerSocketDir, 0, 0)
+			case "directory-owner":
+				_ = os.Chown(listenerSocketDir, 65534, 65534)
+			case "socket-mode":
+				_ = os.Chmod(listenerSocket, 0666)
+			case "socket-group":
+				_ = os.Chown(listenerSocket, 0, 0)
+			case "socket-owner":
+				_ = os.Chown(listenerSocket, 65534, 65534)
+			case "socket-symlink":
+				_ = os.Remove(listenerSocket)
+				_ = os.Symlink(listenerFixtureDir+"/sentinel", listenerSocket)
+			case "directory-symlink":
+				_ = os.Remove(listenerSocket)
+				_ = os.Remove(listenerSocketDir)
+				_ = os.Symlink(listenerFixtureDir, listenerSocketDir)
+			case "regular":
+				_ = os.Remove(listenerSocket)
+				_ = os.WriteFile(listenerSocket, []byte("fixture"), 0660)
+				_ = os.Chown(listenerSocket, 0, 65534)
+			case "absent":
+				_ = os.Remove(listenerSocket)
+			}
+			err = inspectListener(listenerSocket)
+			if mode == "valid" && err != nil {
+				t.Fatal("safe namespace refused", err)
+			}
+			if mode == "absent" && !errors.Is(err, ErrTransport) {
+				t.Fatal("absence status")
+			}
+			if mode != "valid" && mode != "absent" && !errors.Is(err, ErrPeer) {
+				t.Fatal("unsafe namespace admitted", err)
+			}
+		})
+	}
+	listenerReset(t)
+	broker := listenerStart(t)
+	_ = broker.Process.Signal(syscall.SIGTERM)
+	listenerExit(t, broker, 0)
+	t.Log("RULE-VIEW-01 fixed profile and namespace refusal boundary passed")
+}

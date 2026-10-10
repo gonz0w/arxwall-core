@@ -147,3 +147,12 @@ Maintainer review and merge are deliberate; agents do not merge PRs.
 - [Dashboard roadmap](docs/milestones/dashboard-roadmap.md)
 - [Dashboard design and acceptance targets](docs/ui/dashboard-design.md)
 - [Decisions](docs/adr/0001-program-boundaries.md)
+
+The [cached public rule observations design](docs/adr/0020-pf-rule-observations.md),
+[contract](docs/contracts/pf-rules-v1.md) and
+[Test Design](docs/milestones/M1/pf-rule-observations-TDD.md) connect the fixed
+foreground listener to Core's shared cache and authenticated API/CLI. Explicit
+`--pf-rules` selects the fixed reader; scope, exact counter strings and missing/
+stale facts remain visible. `make native-rule-observations` requires actual
+listener/cache/API/CLI agreement plus all prior listener gates. Console views,
+installed services and full M1 acceptance remain subsequent work.

@@ -59,14 +59,15 @@ func pfOf(v observation.Section[inventory.PFStatus]) pfSection {
 }
 
 type summary struct {
-	Version     int        `json:"version"`
-	Observation metadata   `json:"observation"`
-	OS          osSection  `json:"os"`
-	Interfaces  section    `json:"interfaces"`
-	Counters    section    `json:"counters"`
-	IPv4Routes  section    `json:"ipv4_routes"`
-	IPv6Routes  section    `json:"ipv6_routes"`
-	PF          *pfSection `json:"pf,omitempty"`
+	Version     int           `json:"version"`
+	Observation metadata      `json:"observation"`
+	OS          osSection     `json:"os"`
+	Interfaces  section       `json:"interfaces"`
+	Counters    section       `json:"counters"`
+	IPv4Routes  section       `json:"ipv4_routes"`
+	IPv6Routes  section       `json:"ipv6_routes"`
+	PF          *pfSection    `json:"pf,omitempty"`
+	PFRules     *rulesSection `json:"pf_rules,omitempty"`
 }
 type address struct {
 	IP           string `json:"ip"`
@@ -138,13 +139,17 @@ func count[T any](facts *[]T) int {
 	}
 	return len(*facts)
 }
-func summarize(v observation.View, pfConfigured bool) summary {
+func summarize(v observation.View, pfConfigured, rulesConfigured bool) summary {
 	s := summary{Version: 1, Observation: meta(v), OS: osSection{section: sectionOf(v.OS, 1)},
 		Interfaces: sectionOf(v.Interfaces, count(v.Interfaces.Facts)), Counters: sectionOf(v.Counters, count(v.Counters.Facts)),
 		IPv4Routes: sectionOf(v.IPv4Routes, count(v.IPv4Routes.Facts)), IPv6Routes: sectionOf(v.IPv6Routes, count(v.IPv6Routes.Facts))}
 	if pfConfigured {
 		pf := pfOf(v.PF)
 		s.PF = &pf
+	}
+	if rulesConfigured {
+		rules := rulesOf(v.PFRules)
+		s.PFRules = &rules
 	}
 	if f := v.OS.Facts; f != nil {
 		s.OS.Facts = &osFacts{f.Name, f.Release, f.Architecture}

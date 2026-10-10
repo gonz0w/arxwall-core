@@ -93,3 +93,20 @@ cleanup and limited no-change snapshots. This supplies a test entry, not a
 packaged privileged executable, service installer or live-appliance instructions.
 See [ADR 0010](../adr/0010-pf-cache-management.md) and its
 [test design](../milestones/M1/pf-composition-TDD.md).
+
+## Fixed PF rule observations
+
+On the scoped OpenBSD 7.9 AMD64 CGo profile, real/effective UID/GID65534 can
+explicitly select `serve --development --pf-rules`. This reads the operator-started
+ADR 0019 foreground listener at `/var/run/arxwall-rule-read/read.sock`. There is
+no runtime socket override, automatic listener startup or interlock repair.
+Aggregate `--pf-helper-socket` is independently optional. Account/service setup
+is not supplied by this development increment.
+
+Use `arxwallctl --state-dir ABS [--generation ID] [--limit N] pf-rules` for one
+cached public page, or use its returned cursor. Follow the
+[rule observations contract](../contracts/pf-rules-v1.md) for scope, decimal
+counter precision and missing/stale semantics. Configured capability does not
+mean listener health. Reconciliation remains explicit operator authority.
+The `arxrulefixture` build tag selects a literal disposable `/home` socket only;
+it must not be used for product builds.

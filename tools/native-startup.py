@@ -18,6 +18,7 @@ VM = BINDING.VM
 REPORT = ROOT / '.tools/native-startup-report.json'
 FAILURE = ROOT / '.tools/native-startup-failure.json'
 EXAMPLES = Path('docs/contracts/management-v1-examples.json')
+RULE_EXAMPLES = Path('docs/contracts/pf-rules-v1-examples.json')
 HISTORY_EXAMPLES = Path('docs/contracts/history-v1-examples.json')
 CLI_CHECKS = {
     'explicit-bootstrap-and-observation', 'independent-http-authentication',
@@ -27,12 +28,12 @@ CLI_CHECKS = {
 }
 DIRECTORIES = ('cmd/arxwall-core', 'cmd/arxwallctl', 'internal/commands',
                'internal/management', 'internal/observation', 'internal/inventory',
-               'internal/pfhelper', 'internal/platform/openbsd',
+               'internal/pfhelper', 'internal/pfruleworker', 'internal/platform/openbsd',
                'tools/native-startup')
 
 
 def source_files():
-    files = [ROOT / 'go.mod', ROOT / EXAMPLES, ROOT / HISTORY_EXAMPLES]
+    files = [ROOT / 'go.mod', ROOT / EXAMPLES, ROOT / HISTORY_EXAMPLES, ROOT / RULE_EXAMPLES]
     for directory in (*DIRECTORIES, str(EXAMPLES.parent)):
         relative = Path(directory)
         if any((ROOT / parent).is_symlink() for parent in (relative, *relative.parents)):

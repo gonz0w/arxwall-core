@@ -38,6 +38,7 @@ type fixtureProvider struct {
 	reads, refreshes int
 	result           observation.RefreshResult
 	pfConfigured     bool
+	rulesConfigured  bool
 	history          observation.TrafficHistory
 	historyReads     int
 }
@@ -57,6 +58,8 @@ func (f *fixtureProvider) Traffic(id observation.ID, name string) (observation.T
 	}
 	return f.history, nil
 }
+
+func (f *fixtureProvider) PFRulesConfigured() bool { return f.rulesConfigured }
 
 func (f *fixtureProvider) PFConfigured() bool { return f.pfConfigured }
 
