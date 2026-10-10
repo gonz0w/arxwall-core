@@ -1,6 +1,7 @@
 # Arxwall development roadmap
 
-Status: Proposed sequencing. Owner: Cam. Date: 2026-10-08.
+Status: Capability sequencing; live tracking in GitHub. Owner: Cam.
+Sequencing date: 2026-10-08. Tracking migration: 2026-10-10.
 Milestones are capability gates, not delivery-date promises. Later milestones get
 their own detailed PRD, EDD and Test Design before behavior implementation.
 
@@ -16,6 +17,15 @@ their own detailed PRD, EDD and Test Design before behavior implementation.
 | M7 Public appliance release | Guided first setup, installer, backup/update/recovery, hardware matrix and staged OPNsense migration | BASE-01–BASE-14 and exact release candidate/native-appliance acceptance |
 | M8 IDS and IPS | Separately reviewed native-compatible detection/prevention engine | Detection fixtures, false-positive handling, throughput and failure policy |
 | M9 Integrations | Select NAS/FWS/DNS integrations and narrowly reviewed external applications | Failure isolation, permissions, upgrade/removal and provenance |
+
+## Live work tracking
+
+The [shared project](https://github.com/users/gonz0w/projects/1) and
+[GitHub roadmap index](github-roadmap-index.md) own task status, priority and
+dependencies across the three repositories. The
+[development workflow](../engineering/github-workflow.md) defines pickup, review
+and acceptance. This document retains capability order and design constraints;
+it is not a second progress checklist.
 
 ## First development sequence
 
@@ -37,12 +47,12 @@ time-series enhancement within the BSD Classic interface. Start with one
 interface's existing public history, exact table and full-page/no-JS equivalent.
 Comparison, rule attribution, policy/exposure, flow/log, VPN and recovery views
 depend on their owning milestone's public contracts and qualification.
-This is documentation only: current SVG/manual HTMX behavior and support evidence
-are unchanged. Approve each scoped PRD/EDD/Test Design and applicable ADR before
-implementation; no collector, dependency asset or service is introduced here.
+The roadmap introduces no runtime capability. Review each scoped PRD/EDD/Test
+Design and applicable ADR before implementation; GitHub tracks its delivery and
+acceptance separately.
 
-The [slice A implementation packet](M1/traffic-dashboard/README.md) now proposes
-the exact asset pin, one-interface window/interval controls, honest aggregation
+The [slice A implementation packet](M1/traffic-dashboard/README.md) defines
+the reviewed asset pin, one-interface window/interval controls, honest aggregation
 and browser/native acceptance gates. Scoped public labelled-rule snapshots have
 Core/Console/independent composition evidence; attribution/history remains later
 work. M1 still needs base-service observations, complete failure/resource/native

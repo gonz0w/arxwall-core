@@ -170,3 +170,7 @@ checkpoint limitations above remain attached to their named candidates. Complete
 M1 acceptance remains open. Next dashboard design review is the
 [one-interface traffic packet](docs/milestones/M1/traffic-dashboard/README.md);
 no enhanced-chart assets are installed by that proposal.
+
+Live work is tracked in the [shared GitHub project](https://github.com/users/gonz0w/projects/1)
+and [roadmap index](https://github.com/gonz0w/arxwall-core/blob/main/docs/milestones/github-roadmap-index.md).
+Reviewed specifications and candidate-specific evidence remain in Git.
