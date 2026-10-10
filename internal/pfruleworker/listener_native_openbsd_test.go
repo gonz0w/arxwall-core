@@ -400,13 +400,26 @@ func TestNativeRuleListenerReads(t *testing.T) {
 		if len(fields) <= column {
 			continue
 		}
-		fd, err := strconv.Atoi(fields[column])
-		if err == nil {
-			descriptors[fd] = true
-		}
 		if strings.Contains(line, "/dev/pf") {
 			t.Fatal("PF capability in persistent parent")
 		}
+		token := fields[column]
+		if token == "text" || token == "wd" || token == "root" {
+			continue
+		}
+		// OpenBSD fstat appends '*' immediately after a socket FD number.
+		fd, err := strconv.Atoi(strings.TrimSuffix(token, "*"))
+		if err != nil || fd < 0 || fd > 4 || descriptors[fd] {
+			t.Fatalf("unexpected parent descriptor token %q", token)
+		}
+		if fd == 4 {
+			if token != "4*" || len(fields) <= column+2 || fields[column+1] != "unix" || fields[column+2] != "stream" {
+				t.Fatal("unexpected listener socket descriptor profile")
+			}
+		} else if token != strconv.Itoa(fd) {
+			t.Fatal("socket capability outside fixed listener slot")
+		}
+		descriptors[fd] = true
 	}
 	if len(descriptors) != 5 {
 		t.Fatal("outside descriptor in parent")
