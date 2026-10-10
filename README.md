@@ -96,6 +96,8 @@ and [Test Design](docs/milestones/M1/pf-transport-TDD.md) add fixed caller/reque
 admission before PF and a bounded connected Go client. `make native-rule-transport`
 checks the component plus all preceding worker/helper gates. Listener/service
 lifecycle, recovery and public rule integration remain subsequent work.
+The [native connected transport evidence](docs/research/M1/pf-transport-2026-10-10.md)
+records nine passing groups, actual counters and explicit component limits.
 The [counter history evidence](docs/research/M1/counter-history-2026-10-09.md)
 qualifies the bounded internal history cache with exact deltas and explicit gaps
 using synthetic observations on native OpenBSD. Public history transport was

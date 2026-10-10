@@ -184,3 +184,8 @@ records the fixed foreground component's qualified source and remaining scope.
 verification before PF and complete bounded replies. This connected component
 requires a trusted external dispatcher; listener lifecycle, queue bounds,
 serialization, recovery and public rule views remain open.
+
+[Native connected transport evidence](../../research/M1/pf-transport-2026-10-10.md)
+records nine passing groups at the final signed candidate, actual counters,
+ancillary/credential refusals and source/base/teardown checks. It does not
+qualify a production listener, recovery loop or public rule consumer.
