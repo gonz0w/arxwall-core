@@ -19,8 +19,17 @@ Operator-provisioned fixed paths are:
 - `/var/db/arxwall-rule`: root:root, mode 0700; existing `dispatch.state` must
   be empty, root:root, regular single-link mode 0600. Never create/replace it.
 - `/usr/libexec/arxwall-rule-read`: root:root regular single-link mode 0555,
-  bounded static AMD64 ELF, with root-owned safe ancestors. It is ADR 0018's
+  bounded static PIE AMD64 ELF, with root-owned safe ancestors. It is ADR 0018's
   fixed connected C entry linked statically with base libc.
+
+Keep OpenBSD's static C PIE build profile: require ET_DYN, executable entry/load
+bounds, no PT_INTERP, one bounded and terminated self-relocation table, and no
+DT_NEEDED, auxiliary/filter library dependency or text-relocation tag. This is a
+separate fixed C-image profile; the previous Go worker still requires ET_EXEC and
+rejects all PT_DYNAMIC metadata. Neither shape check establishes provenance;
+root ownership, immutable running files and the recorded build remain trusted.
+The [OpenBSD PIE design](https://www.openbsd.org/papers/asiabsdcon2015-pie-paper.pdf)
+explains its address-randomization rationale. No non-PIE override is introduced.
 
 Walk root-owned non-writable ancestors through no-follow directory descriptors.
 The final socket directory alone has the specified caller group/mode. Bind

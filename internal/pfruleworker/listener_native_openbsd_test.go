@@ -6,6 +6,7 @@ package pfruleworker
 import (
 	"bytes"
 	"context"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -183,6 +184,52 @@ func listenerInstall(t *testing.T, source string) {
 	}
 }
 
+func listenerBadELF(t *testing.T, mode string) {
+	t.Helper()
+	data, err := os.ReadFile(listenerImage)
+	if err != nil || len(data) < 64 {
+		t.Fatal("read static PIE fixture", err)
+	}
+	if mode == "type" {
+		binary.LittleEndian.PutUint16(data[16:], 2)
+	} else {
+		offset := binary.LittleEndian.Uint64(data[32:])
+		count := binary.LittleEndian.Uint16(data[56:])
+		found := false
+		for i := uint16(0); i < count; i++ {
+			ph := offset + uint64(i)*56
+			if ph+56 > uint64(len(data)) {
+				t.Fatal("fixture header bounds")
+			}
+			if binary.LittleEndian.Uint32(data[ph:]) != 2 {
+				continue
+			}
+			found = true
+			switch mode {
+			case "interpreter":
+				binary.LittleEndian.PutUint32(data[ph:], 3)
+			case "dependency":
+				start := binary.LittleEndian.Uint64(data[ph+8:])
+				if start+16 > uint64(len(data)) {
+					t.Fatal("fixture dynamic bounds")
+				}
+				binary.LittleEndian.PutUint64(data[start:], 1)
+			case "dynamic-bounds":
+				binary.LittleEndian.PutUint64(data[ph+32:], ^uint64(0))
+			default:
+				t.Fatal("unknown fixture mutation")
+			}
+			break
+		}
+		if !found {
+			t.Fatal("missing static PIE metadata")
+		}
+	}
+	if os.Chmod(listenerImage, 0600) != nil || os.WriteFile(listenerImage, data, 0600) != nil || os.Chmod(listenerImage, 0555) != nil {
+		t.Fatal("write static PIE refusal fixture")
+	}
+}
+
 func listenerExit(t *testing.T, command *exec.Cmd, code int) {
 	t.Helper()
 	err := command.Wait()
@@ -282,6 +329,10 @@ func TestNativeRuleListenerNamespace(t *testing.T) {
 			_ = os.WriteFile(listenerImage, []byte("invalid ELF"), 0555)
 			_ = os.Chmod(listenerImage, 0555)
 		}},
+		{"image-non-pie", func() { listenerBadELF(t, "type") }},
+		{"image-interpreter", func() { listenerBadELF(t, "interpreter") }},
+		{"image-library-dependency", func() { listenerBadELF(t, "dependency") }},
+		{"image-dynamic-bounds", func() { listenerBadELF(t, "dynamic-bounds") }},
 		{"image-ancestor-write", func() { _ = os.Chmod(listenerBinDir, 0775) }},
 	}
 	for _, item := range cases {

@@ -5,7 +5,7 @@ Design: [ADR 0019](../../adr/0019-fixed-rule-listener-dispatch.md).
 
 | Requirement | Acceptance |
 | --- | --- |
-| RL-01 fixed safe namespace | Native refusal fixtures: missing/unsafe/symlinked/group-write socket and state directories, existing regular/symlink/socket entry, missing/unsafe/hard-linked/non-regular state, nonempty/corrupt state and invalid child image refuse before listening; no entry replaced |
+| RL-01 fixed safe namespace | Native refusal fixtures: missing/unsafe/symlinked/group-write socket and state directories, existing regular/symlink/socket entry, missing/unsafe/hard-linked/non-regular state, nonempty/corrupt state and invalid child image refuse before listening; non-PIE/interpreter/library-dependency/dynamic-bounds mutations refused; no entry replaced |
 | RL-02 exclusive lifetime | A second listener cannot acquire state ownership; existing/stale socket never replaced; socket/state remain operator-owned after exit |
 | RL-03 narrow persistent parent | Static C parent locks unveil and pledge; independent process/descriptor checks show no PF/owner-jail capability in parent; child receives accepted socket only, closes state/listener, fixed fresh exec succeeds under inherited confinement |
 | RL-04 actual serial reads | Permitted non-root Go connected client completes repeated and overlapping actual reads; independent PF bounds match; marker is reset only after child success/reap, at most one child dispatch, no worker survivors |
@@ -29,3 +29,9 @@ show retained interlock/refused restart and independently reconcile the tested
 owned processes before continuing. Physical power loss, media error, reboot and
 full hostile containment remain unqualified. Named test/assertion omissions,
 changed selected inputs or failed/skipped prior gates fail qualification.
+
+The base-C images use the native static PIE profile, with bounded relocation
+metadata and no interpreter/library dependency. Host ELF regressions reject
+dependency tags, missing termination and malformed bounds. Native mutations
+exercise the C startup validator; all prior strict Go ET_EXEC refusals must still
+pass. The listener's ELF preflight runs before the expensive cold Go build.

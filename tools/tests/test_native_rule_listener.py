@@ -3,6 +3,7 @@
 import importlib.util
 import io
 from pathlib import Path
+import struct
 import tarfile
 import tempfile
 import unittest
@@ -17,6 +18,25 @@ FIXTURE.loader.exec_module(TESTS)
 
 
 class NativeRuleListenerTests(unittest.TestCase):
+    def test_static_pie_refuses_loader_dependencies_and_malformed_tables(self):
+        data = bytearray(512)
+        data[:7] = b'\x7fELF\x02\x01\x01'
+        struct.pack_into('<HHIQQ', data, 16, 3, 62, 1, 256, 64)
+        struct.pack_into('<HHH', data, 52, 64, 56, 2)
+        struct.pack_into('<IIQQQQQQ', data, 64, 1, 5, 0, 0, 0, 512, 512, 4096)
+        struct.pack_into('<IIQQQQQQ', data, 120, 2, 6, 288, 288, 0, 32, 32, 8)
+        struct.pack_into('<qQqQ', data, 288, 7, 0, 0, 0)
+        self.assertTrue(LISTENER.static_pie_amd64_elf(data))
+        for offset, fmt, value in ((16, '<H', 2), (18, '<H', 183), (24, '<Q', 1024),
+                                   (32, '<Q', (1 << 64) - 1), (120, '<I', 3),
+                                   (152, '<Q', 8193), (288, '<q', 1), (288, '<q', 22),
+                                   (288, '<q', 0x7ffffffd), (288, '<q', 0x7fffffff),
+                                   (304, '<q', 7)):
+            changed = bytearray(data)
+            struct.pack_into(fmt, changed, offset, value)
+            self.assertFalse(LISTENER.static_pie_amd64_elf(changed))
+        self.assertFalse(LISTENER.static_pie_amd64_elf(data[:200]))
+
     def test_every_new_and_previous_outcome_required(self):
         report = TESTS.NativeRuleSupervisionTests().receipt()
         transport = LISTENER.TRANSPORT

@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import struct
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,43 @@ ASSERTIONS = (
     'RULE-LISTENER-05 failed/stalled dispatches and parent timeout retained interlock and refused restart',
     'RULE-LISTENER-06 active graceful stop and fresh static exec profile passed',
     'RULE-LISTENER-07 parent death retained interlock with live child; explicit fixture reconciliation preceded restart')
+
+
+def static_pie_amd64_elf(data):
+    """Bounded static C PIE profile; the prior Go ET_EXEC validator is unchanged."""
+    if not 64 <= len(data) <= 64 * 1024 * 1024 or data[:7] != b'\x7fELF\x02\x01\x01':
+        return False
+    kind, machine, version, entry, offset = struct.unpack_from('<HHIQQ', data, 16)
+    header, size, count = struct.unpack_from('<HHH', data, 52)
+    if (kind, machine, version, header, size) != (3, 62, 1, 64, 56) or not 1 <= count <= 128:
+        return False
+    if offset < 64 or offset + size * count > len(data):
+        return False
+    executable = False
+    dynamic = 0
+    for index in range(count):
+        kind, flags, start, address, _, files, memory, _ = struct.unpack_from('<IIQQQQQQ', data, offset + size * index)
+        if kind == 3 or start > len(data) or files > len(data) - start:
+            return False
+        if kind == 1:
+            if files > memory or address + memory > (1 << 64) - 1:
+                return False
+            executable |= bool(flags & 1 and address <= entry < address + memory)
+        if kind == 2:
+            dynamic += 1
+            if dynamic != 1 or not files or files % 16 or files > 512 * 16 or files > memory:
+                return False
+            terminated = False
+            for item in range(start, start + files, 16):
+                tag = struct.unpack_from('<q', data, item)[0]
+                if tag == 0:
+                    terminated = True
+                    break
+                if tag in (1, 22, 0x7ffffffd, 0x7fffffff):
+                    return False
+            if not terminated:
+                return False
+    return executable and dynamic == 1
 
 
 def source_files():
@@ -69,7 +107,10 @@ cc -Wall -Wextra -Werror -fsyntax-only -DARX_RULE_LISTENER_TEST native/pfrule/li
 for mode in 1 2 3; do
  cc -Wall -Wextra -Werror -fsyntax-only -DFIXTURE_MODE=$mode tools/native-helper/listener-child.c
 done
+cc -Wall -Wextra -Werror -O2 -static -DARX_RULE_LISTENER_TEST -o /home/arxwall-binding/listener-preflight native/pfrule/listener.c native/pfrule/startup.c
 ''')
+        if not static_pie_amd64_elf(VM.required(config, 'cat /home/arxwall-binding/listener-preflight', timeout=60)):
+            raise ValueError('base-C static PIE profile failed before cold Go build')
         super().prepare(config, report)
         report['kind'] = 'native-fixed-foreground-rule-listener-dispatch-interlock-not-installed-service-or-public-m1-acceptance'
         VM.required(config, '''set -eu
@@ -93,10 +134,10 @@ printf 'public fixture\n' > /home/arxwall-listener-fixtures/sentinel
 ''', timeout=120)
         programs = ['/home/arxwall-listener-fixtures/' + name for name in
                     ('listener', 'production-listener', 'read.original', 'production-read', 'child-1', 'child-2', 'child-3')]
-        report['listener_static_amd64_elf'] = all(TRANSPORT.SUPERVISION.STARTUP.GO_WORKER.static_amd64_elf(
+        report['listener_static_amd64_elf'] = all(static_pie_amd64_elf(
             VM.required(config, 'cat ' + program, timeout=60)) for program in programs)
         if not report['listener_static_amd64_elf']:
-            raise ValueError('listener/entry fixture has an interpreter or dynamic segment')
+            raise ValueError('listener/entry fixture is not bounded static PIE without library dependencies')
         files = programs + ['/usr/include/sys/socket.h', '/usr/include/sys/wait.h', '/usr/include/unistd.h',
                             '/usr/include/fcntl.h', '/usr/bin/fstat']
         hashes = VM.required(config, 'sha256 -q ' + ' '.join(files)).decode().splitlines()
