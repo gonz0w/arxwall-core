@@ -156,3 +156,8 @@ foreground listener to Core's shared cache and authenticated API/CLI. Explicit
 stale facts remain visible. `make native-rule-observations` requires actual
 listener/cache/API/CLI agreement plus all prior listener gates. Console views,
 installed services and full M1 acceptance remain subsequent work.
+
+[Native public rule evidence](docs/research/M1/pf-rule-observations-2026-10-10.md)
+records fifteen passing groups at the corrected signed candidate, exact source
+inputs, the rejected equal-counter oracle attempt, retained failure interlocks
+and unchanged base/teardown checks.

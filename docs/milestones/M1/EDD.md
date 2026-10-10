@@ -40,7 +40,8 @@ or compatibility with another project's API is implied.
 | GET /api/v1/observations/current/counters | Separate raw counter page with its own read interval; no interface lifetime inference |
 | GET /api/v1/observations/current/history | Required cached interface and optional exact generation; bounded raw samples/deltas and explicit continuity gaps under history v1 |
 | GET /api/v1/observations/current/routes | Bounded route list |
-| GET /api/v1/observations/current/pf | Aggregate PF status and bounded labeled counters; no raw rules/secrets |
+| GET /api/v1/observations/current/pf | Aggregate PF status; no raw rules/secrets |
+| GET /api/v1/observations/current/pf-rules | Independently timed labelled main-ruleset counter page and explicit scope under rule observations v1 |
 | POST /api/v1/refresh | Request a coalesced observation; never mutate the host |
 
 Exact JSON names/types, pagination, authentication transport between Console/Core,
@@ -50,7 +51,10 @@ The scoped [management v1 contract](../../contracts/management-v1.md) defines th
 first implemented backend boundary. It serves interface and counter facts in
 separate pages to preserve distinct collection intervals. Browser sessions remain
 Console's boundary. Aggregate PF transport composition is scoped by
-[ADR 0010](../../adr/0010-pf-cache-management.md). PF rule counters remain open.
+[ADR 0010](../../adr/0010-pf-cache-management.md). [ADR 0020](../../adr/0020-pf-rule-observations.md) and the
+[rule observations contract](../../contracts/pf-rules-v1.md) add explicit fixed
+listener composition and separate cached rule pages. Console consumption remains
+subsequent work.
 GET operations require authentication, including status. Refresh requires the
 same authorization and request protections as other authenticated operations.
 
