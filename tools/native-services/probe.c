@@ -60,7 +60,7 @@ static int scan(void)
 		if (strcmp(p->p_comm, "arxsvcprobe")) continue;
 		count++;
 		stopped += p->p_stat == SSTOP;
-		zombies += p->p_stat == SZOMB;
+		zombies += p->p_stat == SDEAD;
 	}
 	require(count == 4 && stopped == 1 && zombies == 1);
 	/* A deliberately undersized read must not be interpreted as complete. */
@@ -107,7 +107,8 @@ int main(int argc, char **argv)
 			struct kinfo_proc p;
 			size_t size = sizeof(p);
 			require(!sysctl(mib, 6, &p, &size, NULL, 0));
-			ready += size == sizeof(p) && !strcmp(p.p_comm, "arxsvcprobe") && (i != 3 || p.p_stat == SZOMB);
+			ready += size == sizeof(p) && !strcmp(p.p_comm, "arxsvcprobe") &&
+			    (i != 3 || (p.p_stat == SDEAD && (p.p_psflags & PS_ZOMBIE)));
 		}
 		if (ready == 4) break;
 		require(retry < 100);

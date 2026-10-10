@@ -28,6 +28,15 @@ class NativeServiceTests(unittest.TestCase):
             SERVICES.ServiceExperiment().probe(Path('/fixture/config'), report)
         self.assertTrue(report['service_primitive_passed'])
 
+    def test_only_bounded_assertion_locations_survive_failure(self):
+        report = {'probes': {}}
+        diagnostic = b'service-probe assertion line 113 errno 0\nprivate fixture\n'
+        with patch.object(SERVICES.VM, 'remote', return_value=(1, b'', diagnostic)):
+            SERVICES.ServiceExperiment().probe(Path('/fixture/config'), report)
+        self.assertEqual(report['probes']['service-primitive']['assertions'],
+                         ['service-probe assertion line 113 errno 0'])
+        self.assertNotIn('private fixture', str(report))
+
     def test_symlinked_source_or_parent_cannot_transfer_private_data(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
