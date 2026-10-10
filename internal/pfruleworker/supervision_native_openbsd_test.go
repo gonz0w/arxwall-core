@@ -25,6 +25,10 @@ func TestNativeRuleSupervision(t *testing.T) {
 	if os.Geteuid() != 0 {
 		t.Fatal("requires root fixture controller")
 	}
+	profile, err := exec.Command("/home/arxwall-supervision/signal-profile").Output()
+	if err != nil || string(profile) != "reserved-thread-signal-refused\n" {
+		t.Fatal("unexpected libc reserved-signal profile", err)
+	}
 	const jailWorker = "/home/arxwall-startup/jail/worker"
 	install := func(source string) {
 		t.Helper()

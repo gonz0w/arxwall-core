@@ -80,6 +80,7 @@ for mode in 1 2 3 4 5 6 7; do
 done
 cc -Wall -Wextra -Werror -O2 -DARX_RULE_STARTUP_TEST -o /home/arxwall-supervision/launcher native/pfrule/launcher.c native/pfrule/startup.c
 cc -Wall -Wextra -Werror -O2 -o /home/arxwall-supervision/production-launcher native/pfrule/launcher.c native/pfrule/startup.c
+cc -Wall -Wextra -Werror -O2 -pthread -o /home/arxwall-supervision/signal-profile tools/native-helper/supervision-signals.c
 chmod 555 /home/arxwall-supervision/*
 '''
         print('Building fixed foreground supervisor and seven compile-time failure images.', flush=True)
@@ -89,6 +90,7 @@ chmod 555 /home/arxwall-supervision/*
         if not report['supervised_static_amd64_elf']:
             raise ValueError('supervised entry has an interpreter or dynamic segment')
         files = ['/home/arxwall-supervision/worker.original', '/home/arxwall-supervision/launcher',
+                 '/home/arxwall-supervision/signal-profile',
                  '/home/arxwall-supervision/production-launcher', '/usr/include/sys/wait.h',
                  '/usr/include/pthread.h', '/usr/include/signal.h']
         files += ['/home/arxwall-supervision/fixture-' + str(mode) for mode in range(1, 8)]

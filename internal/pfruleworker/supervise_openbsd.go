@@ -66,7 +66,9 @@ static int arx_session_run(struct arx_session *result) {
 		if (sigemptyset(&action.sa_mask)) _exit(71);
 		action.sa_handler = SIG_DFL;
 		for (int sig = 1; sig < NSIG; sig++) {
-			if (sig == SIGKILL || sig == SIGSTOP) continue;
+			// SIGTHR belongs to libc thread cancellation; its wrapper rejects
+			// application sigaction, even a query. It is not a Go handler.
+			if (sig == SIGKILL || sig == SIGSTOP || sig == SIGTHR) continue;
 			if (sigaction(sig, NULL, &original)) _exit(71);
 			if (original.sa_handler != SIG_DFL && original.sa_handler != SIG_IGN && sigaction(sig, &action, NULL)) _exit(71);
 		}

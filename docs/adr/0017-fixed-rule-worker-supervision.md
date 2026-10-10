@@ -31,7 +31,8 @@ before descriptor operations. No HTTP caller can select native options.
 
 Base libc performs the fork/exec lifecycle inside CGo. Block signals on the
 calling thread around [fork](https://man.openbsd.org/OpenBSD-7.9/fork.2).
-The child resets caught handlers before restoring the mask, establishes a new
+The child resets caught handlers before restoring the mask, preserving libc's
+reserved [SIGTHR](https://man.openbsd.org/OpenBSD-7.9/sigaction.2), establishes a new
 session/group, connects blocking stdout to a private pipe, closes descriptors
 from 4 upward (including its owner-lock reference and Go runtime handles), and
 executes only `/worker` with the fixed collector role/environment. It calls no Go
