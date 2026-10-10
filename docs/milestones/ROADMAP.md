@@ -53,10 +53,10 @@ acceptance separately.
 
 The [slice A implementation packet](M1/traffic-dashboard/README.md) defines
 the reviewed asset pin, one-interface window/interval controls, honest aggregation
-and browser/native acceptance gates. Scoped public labelled-rule snapshots have
-Core/Console/independent composition evidence; attribution/history remains later
-work. M1 still needs base-service observations, complete failure/resource/native
-forwarding and full UI acceptance before its overall exit gate can close.
+and browser/native acceptance gates. The
+[M1 acceptance tracker](https://github.com/gonz0w/arxwall-core/issues/2) owns
+remaining work and links scoped Core/Console/independent evidence. Attribution,
+policy identity and domain history retain their owning design boundaries.
 
 ## Basic setup acceptance
 
