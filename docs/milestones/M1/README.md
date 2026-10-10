@@ -170,3 +170,11 @@ inventory/cache/API/CLI flow as nobody on disposable OpenBSD, independent HTTP
 authentication and interface-name checks, actual signal shutdown/restart expiry
 and limited unchanged-config comparisons. Full appliance startup/confinement and
 complete M1 acceptance remain open.
+
+The [fixed foreground rule supervisor](../../adr/0017-fixed-rule-worker-supervision.md)
+and [Test Design](pf-supervision-TDD.md) scope the next bounded native component.
+`make native-rule-supervision` includes all prior worker/startup gates and seven
+compile-time failure images. Installed services and public rule transport remain
+separate work.
+The [native supervision evidence](../../research/M1/pf-supervision-2026-10-10.md)
+records the fixed foreground component's qualified source and remaining scope.

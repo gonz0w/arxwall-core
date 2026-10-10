@@ -2,7 +2,7 @@
 """The public source digest exception must not suppress actual secret findings."""
 from pathlib import Path
 import json
-import secrets
+import random
 import subprocess
 import tempfile
 import unittest
@@ -34,7 +34,11 @@ class ReceiptScanTests(unittest.TestCase):
                 return result.returncode
 
             self.assertEqual(scan(), 0)
-            receipt.write_text(line + 'api_key = "' + secrets.token_hex(32) + '"\n')
+            # Each hex symbol occurs four times: entropy stays at 4 bits/symbol.
+            # An unconstrained random hex token can fall below the scanner's
+            # threshold and intermittently pass scanning despite this assertion.
+            marker = ''.join(random.SystemRandom().sample('0123456789abcdef' * 4, 64))
+            receipt.write_text(line + 'api_key = "' + marker + '"\n')
             self.assertEqual(scan(), 1)
             receipt.write_text('')
             (root / 'elsewhere.json').write_text(line)
