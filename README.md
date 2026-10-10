@@ -82,6 +82,8 @@ and [Test Design](docs/milestones/M1/pf-worker-startup-TDD.md) add fixed root-ow
 jail/executable checks and nonblocking supervisor ownership. `make native-worker-startup`
 exercises refusal fixtures, descriptor-selected jail entry and actual Go counters;
 production supervision, recovery policy and caller transport remain subsequent work.
+The [native startup evidence](docs/research/M1/pf-worker-startup-2026-10-10.md)
+records seven passing probe groups, refusal/ownership checks and remaining scope.
 The [counter history evidence](docs/research/M1/counter-history-2026-10-09.md)
 qualifies the bounded internal history cache with exact deltas and explicit gaps
 using synthetic observations on native OpenBSD. Public history transport was
