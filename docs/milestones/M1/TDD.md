@@ -24,6 +24,10 @@ TDD means Test Design Document; the implementation workflow uses behavioral test
 
 ## Levels and fixtures
 
+The [proposed service-presence Test Design](services/TDD.md) scopes passive
+process observations separately from functional health and configured intent.
+Its primitive experiment does not close the native/component acceptance rows.
+
 Unit tests cover parser boundaries, counter calculations, cache lifecycle,
 validation, escaping, session protections and generation/error semantics.
 Property/fuzz tests target native parsers and untrusted contract fields, with

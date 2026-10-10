@@ -147,6 +147,7 @@ Maintainer review and merge are deliberate; agents do not merge PRs.
 - [Dashboard roadmap](docs/milestones/dashboard-roadmap.md)
 - [Dashboard design and acceptance targets](docs/ui/dashboard-design.md)
 - [One-interface traffic implementation packet](docs/milestones/M1/traffic-dashboard/README.md)
+- [Proposed base-service process observation packet](docs/milestones/M1/services/README.md)
 - [Decisions](docs/adr/0001-program-boundaries.md)
 
 The [cached public rule observations design](docs/adr/0020-pf-rule-observations.md),
