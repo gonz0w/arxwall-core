@@ -92,6 +92,13 @@ public integration remain separate increments.
 [Native Go worker evidence](../../research/M1/pf-go-worker-2026-10-10.md) records
 six passing groups, exact counters and the explicit production/adversarial limits.
 
+[ADR 0016](../../adr/0016-rule-worker-startup-validation.md) and the
+[startup validation Test Design](pf-worker-startup-TDD.md) implement fixed jail,
+static executable and exclusive-owner checks before runtime startup. Production
+supervision/recovery, caller transport and public integration remain separate work.
+[Native startup evidence](../../research/M1/pf-worker-startup-2026-10-10.md) records
+all seven probe groups, static actual Go execution and scoped no-change checks.
+
 ## Decisions to resolve in the native spike
 
 OpenBSD command output variability, counter widths/reset behavior, privileges
