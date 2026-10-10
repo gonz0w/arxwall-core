@@ -22,7 +22,7 @@ REQUIRED = (
     ".github/workflows/repository.yml", "docs/templates/TDD_TEMPLATE.md",
 )
 EXCLUDED = {".git", ".tools", "__pycache__"}
-TEXT_SUFFIXES = {".md", ".py", ".sh", ".c", ".yml", ".yaml", ".json", ".txt", ".toml", ".go", ".mod", ".sum"}
+TEXT_SUFFIXES = {".md", ".py", ".sh", ".c", ".h", ".yml", ".yaml", ".json", ".txt", ".toml", ".go", ".mod", ".sum"}
 errors = []
 
 

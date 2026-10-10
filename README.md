@@ -77,6 +77,11 @@ static native startup, actual counters and group/deadline/resource failure fixtu
 It does not install a production supervisor or expose rule counters publicly.
 The [native Go worker evidence](docs/research/M1/pf-go-worker-2026-10-10.md)
 records the qualified static startup/counter/failure boundary and remaining work.
+The [pre-runtime startup validation](docs/adr/0016-rule-worker-startup-validation.md)
+and [Test Design](docs/milestones/M1/pf-worker-startup-TDD.md) add fixed root-owned
+jail/executable checks and nonblocking supervisor ownership. `make native-worker-startup`
+exercises refusal fixtures, descriptor-selected jail entry and actual Go counters;
+production supervision, recovery policy and caller transport remain subsequent work.
 The [counter history evidence](docs/research/M1/counter-history-2026-10-09.md)
 qualifies the bounded internal history cache with exact deltas and explicit gaps
 using synthetic observations on native OpenBSD. Public history transport was
