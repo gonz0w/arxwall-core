@@ -77,7 +77,7 @@ int main(int argc, char **argv) {
  struct stat before,after;
  sigset_t mask;
  uid_t ru,eu,su;gid_t rg,eg,sg;
- int null, listener;
+ int null, listener, directory;
  (void)argv;
  require(argc == 1 && !getuid() && !geteuid() && !getgid() && !getegid());
  closefrom(3);
@@ -91,6 +91,11 @@ int main(int argc, char **argv) {
  require(!sigaction(SIGINT,&action,NULL) && !sigaction(SIGTERM,&action,NULL));
  action.sa_handler = SIG_DFL;require(!sigaction(SIGCHLD,&action,NULL));
  require(!arx_rule_listener_open(&state));
+ // The path walk may return namespace at 3 and journal at 4. Preserve it
+ // above both final slots before dup2 can replace either startup handle.
+ directory = fcntl(state.directory,F_DUPFD_CLOEXEC,5);
+ require(directory >= 5 && !close(state.directory));
+ state.directory = directory;
  // Put the journal at 3 before creating the listener at 4; keep namespace held.
  require(dup2(state.journal,3) == 3);
  if (state.journal != 3) require(!close(state.journal));
