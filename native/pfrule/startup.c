@@ -55,43 +55,59 @@ static int bytes(int fd, void *data, size_t count, off_t offset) {
 
 /* Bounded native ELF inspection before any worker runtime is executed. This
  * validates a static executable's shape, not a signature or trusted provenance. */
-static int executable(int fd, const struct stat *st) {
+/* Static PIE carries self-relocation metadata, but no interpreter or library
+ * dependency. This profile is only for the new base-C connected entry. */
+static int relocations(int fd, const Elf64_Phdr *ph) {
+	Elf64_Dyn item;
+	if (!ph->p_filesz || ph->p_filesz % sizeof(item) ||
+	    ph->p_filesz > 512 * sizeof(item) || ph->p_filesz > ph->p_memsz) return 0;
+	for (uint64_t offset = 0; offset < ph->p_filesz; offset += sizeof(item)) {
+		if (!bytes(fd, &item, sizeof(item), (off_t)(ph->p_offset + offset))) return 0;
+		if (item.d_tag == DT_NULL) return 1;
+		if (item.d_tag == DT_NEEDED || item.d_tag == DT_TEXTREL ||
+		    item.d_tag == 0x7ffffffd || item.d_tag == 0x7fffffff) return 0; /* AUXILIARY/FILTER */
+	}
+	return 0;
+}
+
+static int executable(int fd, const struct stat *st, int pie) {
 	Elf64_Ehdr eh;
 	Elf64_Phdr ph;
 	uint64_t total = (uint64_t)st->st_size;
-	int load = 0, entry = 0;
+	int load = 0, entry = 0, dynamic = 0;
 	if (total < sizeof(eh) || total > 64 * 1024 * 1024 || !bytes(fd, &eh, sizeof(eh), 0) ||
 	    memcmp(eh.e_ident, ELFMAG, SELFMAG) || eh.e_ident[EI_CLASS] != ELFCLASS64 ||
 	    eh.e_ident[EI_DATA] != ELFDATA2LSB || eh.e_ident[EI_VERSION] != EV_CURRENT ||
-	    eh.e_version != EV_CURRENT || eh.e_type != ET_EXEC || eh.e_machine != EM_X86_64 ||
+	    eh.e_version != EV_CURRENT || eh.e_type != (pie ? ET_DYN : ET_EXEC) || eh.e_machine != EM_X86_64 ||
 	    eh.e_ehsize != sizeof(eh) || eh.e_phentsize != sizeof(ph) || !eh.e_phnum || eh.e_phnum > 128 ||
 	    eh.e_phoff < sizeof(eh) || eh.e_phoff > total ||
 	    (uint64_t)eh.e_phnum * sizeof(ph) > total - eh.e_phoff) return 0;
 	for (unsigned i = 0; i < eh.e_phnum; i++) {
 		if (!bytes(fd, &ph, sizeof(ph), (off_t)(eh.e_phoff + i * sizeof(ph))) ||
-		    ph.p_type == PT_INTERP || ph.p_type == PT_DYNAMIC || ph.p_offset > total ||
+		    ph.p_type == PT_INTERP || ph.p_offset > total ||
 		    ph.p_filesz > total - ph.p_offset) return 0;
+		if (ph.p_type == PT_DYNAMIC && (!pie || ++dynamic != 1 || !relocations(fd, &ph))) return 0;
 		if (ph.p_type == PT_LOAD) {
 			if (ph.p_filesz > ph.p_memsz || ph.p_memsz > UINT64_MAX - ph.p_vaddr) return 0;
 			load = 1;
 			if ((ph.p_flags & PF_X) && eh.e_entry >= ph.p_vaddr && eh.e_entry - ph.p_vaddr < ph.p_memsz) entry = 1;
 		}
 	}
-	return load && entry;
+	return load && entry && (!pie || dynamic == 1);
 }
 
-static int worker(int jail) {
+static int image(int jail, const char *name, int pie) {
 	struct stat before, after;
 	int fd, valid;
 	/* Refuse FIFO/device before opening it. Ancestors prevent non-root replacement. */
-	if (fstatat(jail, "worker", &before, AT_SYMLINK_NOFOLLOW) ||
+	if (fstatat(jail, name, &before, AT_SYMLINK_NOFOLLOW) ||
 	    !S_ISREG(before.st_mode) || before.st_uid || before.st_gid ||
 	    (before.st_mode & 07777) != 0555 || before.st_nlink != 1) return 0;
-	fd = openat(jail, "worker", O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK);
+	fd = openat(jail, name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK);
 	if (fd == -1) return 0;
 	valid = !fstat(fd, &after) && before.st_dev == after.st_dev && before.st_ino == after.st_ino &&
 	    before.st_mode == after.st_mode && before.st_uid == after.st_uid && before.st_gid == after.st_gid &&
-	    before.st_nlink == after.st_nlink && before.st_size == after.st_size && executable(fd, &after);
+	    before.st_nlink == after.st_nlink && before.st_size == after.st_size && executable(fd, &after, pie);
 	if (close(fd)) valid = 0;
 	return valid;
 }
@@ -147,7 +163,7 @@ int arx_rule_startup_open(struct arx_rule_startup *state) {
 	state->jail = directory(JAIL);
 	if (state->jail == -1 || fstat(state->jail, &after) ||
 	    ((after.st_mode & 07777) != 0755 && (after.st_mode & 07777) != 0555) ||
-	    !contents(state->jail) || !worker(state->jail)) goto fail;
+	    !contents(state->jail) || !image(state->jail, "worker", 0)) goto fail;
 	return 0;
 fail:
 	if (dir >= 0) (void)close(dir);
@@ -159,11 +175,67 @@ int arx_rule_startup_enter(struct arx_rule_startup *state) {
 	struct stat st;
 	if (state->jail < 0 || state->owner < 0 || fstat(state->jail, &st) || st.st_uid || st.st_gid ||
 	    ((st.st_mode & 07777) != 0755 && (st.st_mode & 07777) != 0555) ||
-	    !contents(state->jail) || !worker(state->jail) ||
+	    !contents(state->jail) || !image(state->jail, "worker", 0) ||
 	    fchdir(state->jail) || chroot(".") || chdir("/")) return -1;
 	int fd = state->jail;
 	state->jail = -1;
 	/* No outside directory descriptor/cwd survives. Parent retains only the
  * regular lock capability; every child must close it before exec. */
 	return close(fd);
+}
+
+#ifdef ARX_RULE_LISTENER_TEST
+#define LISTENER_PARENT "/home"
+#define LISTENER_LEAF "arxwall-listener-socket"
+#define LISTENER_STATE "/home/arxwall-listener-state"
+#define LISTENER_BIN "/home/arxwall-listener-bin"
+#else
+#define LISTENER_PARENT "/var/run"
+#define LISTENER_LEAF "arxwall-rule-read"
+#define LISTENER_STATE "/var/db/arxwall-rule"
+#define LISTENER_BIN "/usr/libexec"
+#endif
+
+const char *arx_rule_listener_program(void) {
+ return LISTENER_BIN "/arxwall-rule-read";
+}
+
+int arx_rule_listener_open(struct arx_rule_listener *state) {
+ struct utsname host;
+ struct stat before,after;
+ int dir = -1;
+ state->journal = state->directory = -1;
+#if !defined(__OpenBSD__) || !defined(__amd64__)
+ return -1;
+#endif
+ if (getuid() || geteuid() || getgid() || getegid() || uname(&host) ||
+     strcmp(host.sysname,"OpenBSD") || strcmp(host.release,"7.9") || strcmp(host.machine,"amd64")) goto fail;
+ dir = directory(LISTENER_BIN);
+ if (dir == -1 || !image(dir,"arxwall-rule-read",1) || close(dir)) goto fail;
+ dir = directory(LISTENER_STATE);
+ if (dir == -1 || fstat(dir,&before) || (before.st_mode & 07777) != 0700 ||
+     fstatat(dir,"dispatch.state",&before,AT_SYMLINK_NOFOLLOW) ||
+     !S_ISREG(before.st_mode) || before.st_uid || before.st_gid ||
+     (before.st_mode & 07777) != 0600 || before.st_nlink != 1 || before.st_size) goto fail;
+ state->journal = openat(dir,"dispatch.state",O_RDWR|O_NOFOLLOW|O_CLOEXEC|O_NONBLOCK);
+ if (state->journal == -1 || fstat(state->journal,&after) || before.st_dev != after.st_dev ||
+     before.st_ino != after.st_ino || before.st_mode != after.st_mode || after.st_uid || after.st_gid ||
+     after.st_nlink != 1 || after.st_size || flock(state->journal,LOCK_EX|LOCK_NB) ||
+     fstat(state->journal,&after) || after.st_size) goto fail;
+ if (close(dir)) {dir = -1;goto fail;}
+ dir = directory(LISTENER_PARENT);
+ if (dir == -1) goto fail;
+ state->directory = openat(dir,LISTENER_LEAF,O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
+ if (state->directory == -1 || fstat(state->directory,&after) || !S_ISDIR(after.st_mode) ||
+     after.st_uid || after.st_gid != 65534 || (after.st_mode & 07777) != 0710) goto fail;
+ errno = 0;
+ if (!fstatat(state->directory,"read.sock",&after,AT_SYMLINK_NOFOLLOW) || errno != ENOENT) goto fail;
+ if (close(dir)) {dir = -1;goto fail;}
+ return 0;
+fail:
+ if (dir >= 0) (void)close(dir);
+ if (state->journal >= 0) (void)close(state->journal);
+ if (state->directory >= 0) (void)close(state->directory);
+ state->journal = state->directory = -1;
+ return -1;
 }

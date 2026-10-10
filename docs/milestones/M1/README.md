@@ -189,3 +189,15 @@ serialization, recovery and public rule views remain open.
 records nine passing groups at the final signed candidate, actual counters,
 ancillary/credential refusals and source/base/teardown checks. It does not
 qualify a production listener, recovery loop or public rule consumer.
+
+[ADR 0019](../../adr/0019-fixed-rule-listener-dispatch.md) and the
+[listener Test Design](pf-listener-TDD.md) add an explicitly started fixed
+foreground listener with serialized child dispatch and an operator-reconciled
+persistent interlock. Service installation, account provisioning, automatic
+recovery and public rule integration remain subsequent work.
+
+[Native listener evidence](../../research/M1/pf-listener-2026-10-10.md) records all
+ten native groups passing, overlapping actual reads, namespace/peer refusals,
+graceful stop and retained interlocks after timeout or parent death. Exact inputs,
+rejected candidates, unchanged comparisons and teardown are recorded separately
+from unqualified installed-service, automated-recovery and power-loss behavior.
