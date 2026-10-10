@@ -37,6 +37,7 @@ type provider interface {
 	Traffic(observation.ID, string) (observation.TrafficHistory, error)
 	Refresh() observation.RefreshResult
 	PFConfigured() bool
+	PFRulesConfigured() bool
 }
 type Server struct {
 	http     *http.Server
@@ -270,12 +271,12 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			Stopped      bool            `json:"stopped"`
 			Observation  *metadata       `json:"observation"`
 			Capabilities map[string]bool `json:"implemented"`
-		}{1, err != nil, v.Collecting, v.Stopped, m, map[string]bool{"inventory": true, "pf": h.source.PFConfigured(), "counter_history": true}})
+		}{1, err != nil, v.Collecting, v.Stopped, m, map[string]bool{"inventory": true, "pf": h.source.PFConfigured(), "counter_history": true, "pf_rules": h.source.PFRulesConfigured()}})
 		return
 	}
 	resource := strings.TrimPrefix(path, "/api/v1/observations/current")
 	switch resource {
-	case "", "/interfaces", "/counters", "/routes", "/pf", "/history":
+	case "", "/interfaces", "/counters", "/routes", "/pf", "/history", "/pf-rules":
 	default:
 		deny(w, 404, "not_found", "Resource not found.")
 		return
@@ -288,7 +289,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.history(w, r.URL.RawQuery)
 		return
 	}
-	paged := resource == "/interfaces" || resource == "/counters" || resource == "/routes"
+	paged := resource == "/interfaces" || resource == "/counters" || resource == "/routes" || resource == "/pf-rules"
 	sel, err := selectPage(r.URL.RawQuery, resource, paged)
 	if err != nil {
 		deny(w, 400, "invalid_query", "Query refused.")
@@ -296,6 +297,10 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if resource == "/pf" && !h.source.PFConfigured() {
 		deny(w, 501, "not_implemented", "PF management integration is not implemented.")
+		return
+	}
+	if resource == "/pf-rules" && !h.source.PFRulesConfigured() {
+		deny(w, 501, "not_implemented", "PF rule integration is not configured.")
 		return
 	}
 	v, err := h.source.Read(sel.id)
@@ -313,7 +318,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	switch resource {
 	case "":
-		send(w, 200, summarize(v, h.source.PFConfigured()))
+		send(w, 200, summarize(v, h.source.PFConfigured(), h.source.PFRulesConfigured()))
 	case "/interfaces":
 		values := []iface{}
 		if v.Interfaces.Facts != nil {
@@ -346,6 +351,8 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		send(w, 200, listResponse[counter]{1, meta(v), sectionOf(v.Counters, len(values)), page})
 	case "/routes":
 		h.routes(w, v, sel, resource)
+	case "/pf-rules":
+		h.rulePage(w, v, sel, resource)
 	case "/pf":
 		send(w, 200, struct {
 			Version     int       `json:"version"`

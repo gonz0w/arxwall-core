@@ -76,7 +76,7 @@ func (c *Client) Request(ctx context.Context, operation string, query url.Values
 		path, method = "/api/v1/refresh", http.MethodPost
 	case "current":
 		path = "/api/v1/observations/current"
-	case "interfaces", "counters", "routes", "pf", "history":
+	case "interfaces", "counters", "routes", "pf", "pf-rules", "history":
 		resource = "/" + operation
 		path = "/api/v1/observations/current" + resource
 	default:

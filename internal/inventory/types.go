@@ -4,7 +4,10 @@
 // These internal types are not the public management wire contract.
 package inventory
 
-import "time"
+import (
+	"github.com/gonz0w/arxwall-core/internal/platform/openbsd"
+	"time"
+)
 
 type Status string
 
@@ -78,6 +81,7 @@ type Snapshot struct {
 	Counters     Section[[]Counter]
 	IPv4Routes   Section[[]Route]
 	IPv6Routes   Section[[]Route]
-	PF           Section[PFStatus] // Populated only by the scheduler's helper client.
-	RoutingTable uint32            // This increment reads table zero only.
+	PF           Section[PFStatus]        // Populated only by the scheduler's helper client.
+	PFRules      Section[openbsd.PFRules] // Populated only by the scheduler.
+	RoutingTable uint32                   // This increment reads table zero only.
 }

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/gonz0w/arxwall-core/internal/inventory"
+	"github.com/gonz0w/arxwall-core/internal/platform/openbsd"
 )
 
 const (
@@ -59,6 +60,7 @@ type View struct {
 	Counters                 Section[[]inventory.Counter]
 	IPv4Routes, IPv6Routes   Section[[]inventory.Route]
 	PF                       Section[inventory.PFStatus]
+	PFRules                  Section[openbsd.PFRules]
 	RoutingTable             uint32
 }
 
@@ -79,6 +81,7 @@ type Cache struct {
 	queue                    chan struct{}
 	collect                  source
 	pf                       func(context.Context) inventory.Section[inventory.PFStatus]
+	rules                    func(context.Context) inventory.Section[openbsd.PFRules]
 	now                      func() time.Time
 	generations              []View
 	history                  []trafficFrame
@@ -154,6 +157,12 @@ func (c *Cache) runLoop(ctx context.Context, ticks <-chan time.Time) error {
 			now := c.now()
 			snapshot.PF = failedSection[inventory.PFStatus](inventory.NotCollected, now, now)
 		}
+		if c.rules != nil {
+			snapshot.PFRules = c.rules(attempt)
+		} else {
+			now := c.now()
+			snapshot.PFRules = failedSection[openbsd.PFRules](inventory.NotCollected, now, now)
+		}
 		completed := c.now()
 		err := attempt.Err()
 		cutoff, _ := attempt.Deadline()
@@ -167,6 +176,7 @@ func (c *Cache) runLoop(ctx context.Context, ticks <-chan time.Time) error {
 			snapshot.IPv4Routes = timedOut(snapshot.IPv4Routes, cutoff, started, completed)
 			snapshot.IPv6Routes = timedOut(snapshot.IPv6Routes, cutoff, started, completed)
 			snapshot.PF = timedOut(snapshot.PF, cutoff, started, completed)
+			snapshot.PFRules = timedOut(snapshot.PFRules, cutoff, started, completed)
 		} else {
 			snapshot = failedSnapshot(inventory.Canceled, started, completed)
 		}
@@ -229,6 +239,7 @@ func (c *Cache) readLocked(id ID) (View, error) {
 	project(&v.IPv4Routes, v.AsOf)
 	project(&v.IPv6Routes, v.AsOf)
 	project(&v.PF, v.AsOf)
+	project(&v.PFRules, v.AsOf)
 	return v, nil
 }
 
@@ -284,6 +295,7 @@ func (c *Cache) publish(snapshot inventory.Snapshot, start, end time.Time) {
 	v.IPv4Routes = merge(snapshot.IPv4Routes, previous.IPv4Routes, start, end, validRoutes)
 	v.IPv6Routes = merge(snapshot.IPv6Routes, previous.IPv6Routes, start, end, validRoutes)
 	v.PF = merge(snapshot.PF, previous.PF, start, end, func(inventory.PFStatus) bool { return true })
+	v.PFRules = merge(snapshot.PFRules, previous.PFRules, start, end, validRules)
 	// Clone before publishing: neither the source nor a reader owns cached memory.
 	v = cloneView(v)
 	c.appendTraffic(v)
@@ -314,5 +326,6 @@ func failedSnapshot(status inventory.Status, start, end time.Time) inventory.Sna
 		IPv4Routes: failedSection[[]inventory.Route](status, start, end),
 		IPv6Routes: failedSection[[]inventory.Route](status, start, end),
 		PF:         failedSection[inventory.PFStatus](status, start, end),
+		PFRules:    failedSection[openbsd.PFRules](status, start, end),
 	}
 }

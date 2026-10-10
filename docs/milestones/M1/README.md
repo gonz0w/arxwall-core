@@ -201,3 +201,17 @@ ten native groups passing, overlapping actual reads, namespace/peer refusals,
 graceful stop and retained interlocks after timeout or parent death. Exact inputs,
 rejected candidates, unchanged comparisons and teardown are recorded separately
 from unqualified installed-service, automated-recovery and power-loss behavior.
+
+The [cached public rule observations design](../../adr/0020-pf-rule-observations.md),
+[contract](../../contracts/pf-rules-v1.md) and
+[Test Design](../../milestones/M1/pf-rule-observations-TDD.md) connect the fixed
+foreground listener to Core's shared cache and authenticated API/CLI. Explicit
+`--pf-rules` selects the fixed reader; scope, exact counter strings and missing/
+stale facts remain visible. `make native-rule-observations` requires actual
+listener/cache/API/CLI agreement plus all prior listener gates. Console views,
+installed services and full M1 acceptance remain subsequent work.
+
+[Native public rule evidence](../../research/M1/pf-rule-observations-2026-10-10.md)
+records fifteen passing groups at the corrected signed candidate, exact source
+inputs, the rejected equal-counter oracle attempt, retained failure interlocks
+and unchanged base/teardown checks.

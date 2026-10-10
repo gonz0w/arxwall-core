@@ -13,6 +13,7 @@ import (
 	"github.com/gonz0w/arxwall-core/internal/management"
 	"github.com/gonz0w/arxwall-core/internal/observation"
 	"github.com/gonz0w/arxwall-core/internal/pfhelper"
+	"github.com/gonz0w/arxwall-core/internal/pfruleworker"
 )
 
 // Core installs no service and makes no implicit credential or directory.
@@ -26,6 +27,7 @@ func Core(ctx context.Context, args []string, out, diagnostic io.Writer) int {
 	directory := flags.String("state-dir", "", "existing private 0700 directory")
 	address := flags.String("listen", "127.0.0.1:8181", "literal loopback IP:port")
 	development := flags.Bool("development", false, "explicit development-only startup")
+	pfRules := flags.Bool("pf-rules", false, "explicit fixed foreground PF rule listener")
 	pfSocket := flags.String("pf-helper-socket", "", "explicit operator-owned PF read helper socket")
 	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 || *directory == "" || args[0] == "serve" && !*development {
 		fmt.Fprintln(diagnostic, "invalid startup arguments; serve requires --development and --state-dir")
@@ -65,16 +67,27 @@ func Core(ctx context.Context, args []string, out, diagnostic io.Writer) int {
 	}
 	var cache *observation.Cache
 	var err error
+	var pfClient *pfhelper.Client
 	if *pfSocket != "" {
-		client, failure := pfhelper.NewClient(*pfSocket)
+		pfClient, err = pfhelper.NewClient(*pfSocket)
+		if err != nil {
+			fmt.Fprintln(diagnostic, err)
+			return 1
+		}
+	}
+	if *pfRules {
+		rules, failure := pfruleworker.NewListenerClient()
 		if failure != nil {
 			fmt.Fprintln(diagnostic, failure)
 			return 1
 		}
-		cache, err = observation.NewWithPF(client)
+		cache, err = observation.NewWithPFRules(pfClient, rules)
+	} else if pfClient != nil {
+		cache, err = observation.NewWithPF(pfClient)
 	} else {
 		cache, err = observation.New()
 	}
+
 	if err != nil {
 		fmt.Fprintln(diagnostic, "observation startup failed")
 		return 1

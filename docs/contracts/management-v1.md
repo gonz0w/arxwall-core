@@ -9,7 +9,8 @@ product executable, browser login or Console consumer is delivered in this PR.
 The API component has a fixed native collector behind the cache; HTTP reads never
 execute commands. [ADR 0010](../adr/0010-pf-cache-management.md) adds explicit
 aggregate PF composition. [History v1](history-v1.md) adds cached per-interface
-totals/deltas/gaps. PF rule counters remain unimplemented.
+totals/deltas/gaps. [PF rule observations v1](pf-rules-v1.md) adds explicit
+fixed-listener composition and separately paged labelled counters.
 
 ## Transport and authority
 
@@ -54,6 +55,7 @@ the Core credential entirely in its backend, never in HTML, URLs or browser JS.
 | GET `/api/v1/observations/current/routes` | Combined IPv4 then IPv6 page, independent family statuses and a completeness flag |
 | GET `/api/v1/observations/current/pf` | Configured aggregate PF section at the selected generation; otherwise existing 501 `not_implemented` |
 | GET `/api/v1/observations/current/history` | Required interface and optional generation; bounded cached samples with exact totals/deltas and explicit gaps |
+| GET `/api/v1/observations/current/pf-rules` | Configured labelled main-ruleset counter page, scope and independent section status |
 | POST `/api/v1/refresh` | 202 `scheduled` or `coalesced`; requires `X-Arxwall-Request: 1`; no query or body; never changes host configuration |
 
 Status accepts no query. Current accepts optional `generation`; list routes accept
@@ -69,6 +71,9 @@ it does not claim successful collection, rule counters or effective enforcement.
 `implemented.counter_history=true` means history transport exists; actual native
 availability still depends on statuses. History permits its required interface
 and optional generation only, with no limit/cursor.
+`implemented.pf_rules=true` means the fixed rule listener client is configured;
+it does not claim current listener health. Its separate pages use the ordinary
+list selectors and its optional `pf_rules` summary omits rows.
 
 When PF is configured, the summary adds a `pf` section. The PF endpoint returns
 `{version,observation,pf}` with that same section and accepts only optional
@@ -149,7 +154,7 @@ Errors are fixed text with `{version:1,error:{code,message}}`, no request reflec
 | 410 | generation_expired | Generation not retained, including prior cache contexts |
 | 429 | busy / authentication_throttled / refresh_throttled | Bounded admission; throttle responses provide Retry-After |
 | 500 | response_limit | Response encoding/size unavailable |
-| 501 | not_implemented | PF aggregate observer not configured for this instance |
+| 501 | not_implemented | Requested PF observer not configured for this instance |
 | 503 | observation_pending / observation_unavailable / scheduler_stopped | First collection pending, unexpected cache failure, or stopped refresh owner |
 
 Status returns 200 while pending, with observation=null. Ordinary reads return
