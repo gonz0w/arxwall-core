@@ -73,6 +73,7 @@ func TestRuleOwnershipFreshnessMissingEmptyAndDeadline(t *testing.T) {
 		t.Fatal("old attempt mutated")
 	}
 	other := cacheFor(t, nil)
+	other.now = func() time.Time { return now }
 	other.publish(s, now, now)
 	if read(t, other, ID{}).PFRules.State != Missing {
 		t.Fatal("first failure became zero")

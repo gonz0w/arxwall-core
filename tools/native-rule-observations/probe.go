@@ -302,6 +302,30 @@ func pages(ctx context.Context, c *client, v object) error {
 	}
 	return nil
 }
+
+// Management HTTP itself evaluates loopback rules. A separately timed native
+// read must lie between independent monotonic before/after totals, not equal both.
+func withinOracle(before []object, actual []any, after []object) bool {
+	if len(before) != len(actual) || len(after) != len(actual) {
+		return false
+	}
+	for i, value := range actual {
+		row := obj(value)
+		if !equal(row["number"], before[i]["number"]) || !equal(row["number"], after[i]["number"]) ||
+			row["label"] != before[i]["label"] || row["label"] != after[i]["label"] {
+			return false
+		}
+		for _, key := range counterKeys {
+			low, e1 := strconv.ParseUint(text(before[i][key]), 10, 64)
+			got, e2 := strconv.ParseUint(text(row[key]), 10, 64)
+			high, e3 := strconv.ParseUint(text(after[i][key]), 10, 64)
+			if e1 != nil || e2 != nil || e3 != nil || low > got || got > high {
+				return false
+			}
+		}
+	}
+	return true
+}
 func stable(ctx context.Context, c *client, old string) (object, error) {
 	for i := 0; i < 4; i++ {
 		before, err := oracle(ctx)
@@ -325,7 +349,7 @@ func stable(ctx context.Context, c *client, old string) (object, error) {
 		if err != nil {
 			return nil, err
 		}
-		if equal(before, after) && equal(r, before) {
+		if withinOracle(before, r, after) {
 			return page, nil
 		}
 		old = id
@@ -390,9 +414,17 @@ func run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	stage = "oracle-api-cli"
+	stage = "oracle-interval"
 	first, err := stable(ctx, c, generation(summary))
-	if err != nil || compareCLI(ctx, c, state, first) != nil || pages(ctx, c, first) != nil {
+	if err != nil {
+		return failure
+	}
+	stage = "oracle-cli"
+	if compareCLI(ctx, c, state, first) != nil {
+		return failure
+	}
+	stage = "oracle-pages"
+	if pages(ctx, c, first) != nil {
 		return failure
 	}
 	status, err := c.read(ctx, "/api/v1/status", 200)

@@ -2,9 +2,10 @@
 package management
 
 import (
+	"net/http"
+
 	"github.com/gonz0w/arxwall-core/internal/observation"
 	"github.com/gonz0w/arxwall-core/internal/platform/openbsd"
-	"net/http"
 )
 
 type rulesSection struct {

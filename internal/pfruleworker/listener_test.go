@@ -4,9 +4,10 @@ package pfruleworker
 import (
 	"context"
 	"errors"
-	"github.com/gonz0w/arxwall-core/internal/platform/openbsd"
 	"os"
 	"testing"
+
+	"github.com/gonz0w/arxwall-core/internal/platform/openbsd"
 )
 
 func TestFixedListenerProfileAndNilRefusals(t *testing.T) {

@@ -32,7 +32,10 @@ SUITES = {'rule-cache': 'internal/observation', 'rule-management': 'internal/man
 
 
 def source_files():
-    files = STARTUP.source_files() + [ROOT / 'tools/native-rule-observations/probe.go']
+    files = STARTUP.source_files() + sorted((ROOT / 'tools/native-rule-observations').glob('*.go'))
+    probe = ROOT / 'tools/native-rule-observations/probe.go'
+    if probe not in files:
+        raise ValueError('missing rule observation probe')
     for path in files:
         if path.is_symlink() or not path.is_file() or any(
                 (ROOT / parent).is_symlink() for parent in path.relative_to(ROOT).parents):
