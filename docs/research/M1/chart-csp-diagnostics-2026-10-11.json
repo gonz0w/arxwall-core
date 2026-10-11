@@ -1,0 +1,240 @@
+{
+  "date": "2026-10-11",
+  "kind": "partial-synthetic-chart-csp-research-not-browser-acceptance",
+  "baseline": {
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
+    "full_version_list": [
+      {
+        "brand": "Chromium",
+        "version": "154.0.8037.57"
+      },
+      {
+        "brand": "Google Chrome",
+        "version": "154.0.8037.57"
+      },
+      {
+        "brand": "Not A(Brand",
+        "version": "99.0.0.0"
+      }
+    ],
+    "device_pixel_ratio": 2,
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "kind": "chart-free-baseline",
+    "style_diagnostics": {
+      "styles": [
+        {
+          "root_host": "codex-browser-sidebar-comments-root",
+          "characters": 5201,
+          "sha256": "6dc0ad5d4cf7ab8eb20cbc5fb867803f9320a7d6429889324e687d215828185e",
+          "attached_sheet": false,
+          "annotation_selectors": true
+        }
+      ],
+      "truncated": false
+    },
+    "violations": [
+      {
+        "phase": "bootstrap",
+        "directive": "style-src-elem",
+        "blocked": "inline",
+        "source": "",
+        "line": 135,
+        "column": 93904,
+        "disposition": "enforce"
+      }
+    ],
+    "capture_overflow": 0,
+    "passed": false
+  },
+  "chart": {
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
+    "full_version_list": [
+      {
+        "brand": "Chromium",
+        "version": "154.0.8037.57"
+      },
+      {
+        "brand": "Google Chrome",
+        "version": "154.0.8037.57"
+      },
+      {
+        "brand": "Not A(Brand",
+        "version": "99.0.0.0"
+      }
+    ],
+    "device_pixel_ratio": 2,
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "kind": "synthetic-chart-csp",
+    "checks": {
+      "non_executable_data": true,
+      "initialization": true,
+      "canvas_painted": true,
+      "resize": true,
+      "destruction": true,
+      "repeated_root_cleanup": true,
+      "no_pre_control_csp_violation": false,
+      "eval_blocked": true,
+      "inline_script_blocked": true,
+      "style_attribute_blocked": true,
+      "negative_control_events": true,
+      "complete_capture": true,
+      "no_unexpected_csp_violation": false
+    },
+    "violations": [
+      {
+        "phase": "chart",
+        "directive": "style-src-elem",
+        "blocked": "inline",
+        "source": "",
+        "line": 135,
+        "column": 93904,
+        "disposition": "enforce"
+      },
+      {
+        "phase": "negative-controls",
+        "directive": "script-src",
+        "blocked": "eval",
+        "source": "loopback/probe.js",
+        "line": 37,
+        "column": 11,
+        "disposition": "enforce"
+      },
+      {
+        "phase": "negative-controls",
+        "directive": "script-src-elem",
+        "blocked": "inline",
+        "source": "loopback/probe.js",
+        "line": 40,
+        "column": 19,
+        "disposition": "enforce"
+      },
+      {
+        "phase": "negative-controls",
+        "directive": "style-src-attr",
+        "blocked": "inline",
+        "source": "loopback/probe.js",
+        "line": 43,
+        "column": 12,
+        "disposition": "enforce"
+      }
+    ],
+    "style_diagnostics": {
+      "styles": [
+        {
+          "root_host": "codex-browser-sidebar-comments-root",
+          "characters": 5201,
+          "sha256": "6dc0ad5d4cf7ab8eb20cbc5fb867803f9320a7d6429889324e687d215828185e",
+          "attached_sheet": false,
+          "annotation_selectors": true
+        }
+      ],
+      "truncated": false
+    },
+    "capture_overflow": 0,
+    "passed": false
+  },
+  "post_control_markup": {
+    "scripts": [
+      "/capture.js",
+      "/uPlot.iife.min.js",
+      "/probe.js",
+      null
+    ],
+    "stylesheets": [
+      "/uPlot.min.css"
+    ],
+    "inline_style_count": 0,
+    "inline_script_count": 1,
+    "annotation_host_count": 1
+  },
+  "browser_surface": "Codex In-app Browser",
+  "browser_matrix": {
+    "safari": "not executed; unavailable control surface",
+    "firefox": "not executed; unavailable control surface",
+    "standalone_chromium": "not executed; available surface is in-app Chromium"
+  },
+  "gates": {
+    "strict_csp": false,
+    "repository_foundation": true,
+    "optional_research_regressions": 3,
+    "tabs_closed": true
+  },
+  "interpretation": "Likely browser annotation stylesheet: matching chart-free event and identical unattached style in annotation shadow root. Event has empty source; no stack or definitive event-to-node attribution. Never filtered or whitelisted.",
+  "candidate": "574b07af9852ff2b543a9bba3cf4e0ee78c4d68f",
+  "source_inputs": [
+    {
+      "path": "tools/chart-csp-spike/README.md",
+      "sha256": "f1682fbe810f58b2afdd80fe4796e678d31d5bde5a1526d5bc961191dbdafc47"
+    },
+    {
+      "path": "tools/chart-csp-spike/baseline.js",
+      "sha256": "07c2fb131a4eaa4377b138f223db173ae0e29db61179a0664369d78378b82f98"
+    },
+    {
+      "path": "tools/chart-csp-spike/capture.js",
+      "sha256": "147440edfa2a8cef5989b13dfac5454b8550e74fee3de0b6bf5938027a000166"
+    },
+    {
+      "path": "tools/chart-csp-spike/pins.json",
+      "sha256": "889fd7cd3e47bf77dc530134a31d7d7317c3dc564efc08c481332b23ea74dbf0"
+    },
+    {
+      "path": "tools/chart-csp-spike/probe.js",
+      "sha256": "4a9ef91bf49be42851128212e7695ff250a4682e41af01e281d8fa12e986132a"
+    },
+    {
+      "path": "tools/chart-csp-spike/server.cjs",
+      "sha256": "8d78549244136aa4df58aad1d63df40e31ed6bc5034dd89d345b829d4ca75eb3"
+    },
+    {
+      "path": "tools/chart-csp-spike/server.test.cjs",
+      "sha256": "8cf9388d11bc29a5e03302def5b739e0fa2b56326829fbd6cb05f31442c776db"
+    }
+  ],
+  "pins_verified": true,
+  "listeners_closed": true,
+  "host": {
+    "os": "Darwin",
+    "release": "27.0.0",
+    "machine": "arm64",
+    "macos": "27.0"
+  },
+  "node": "v26.8.1",
+  "upstream": {
+    "version": "1.6.32",
+    "revision": "e995b061e9fc5476a6d862cd2fb2ebc7452ca012",
+    "assets": {
+      "uPlot.iife.min.js": {
+        "bytes": 51081,
+        "sha256": "19c8d4c6ad88929a79f4ae49d6f7161566dfd0ba3d15cc495e974f787eb78f1f"
+      },
+      "uPlot.min.css": {
+        "bytes": 1857,
+        "sha256": "df630c6a8d6f8eeaff264b50f73ce5b114f646ffd9a0bb74f049b0a00135fa04"
+      },
+      "LICENSE": {
+        "bytes": 1078,
+        "sha256": "8f989229699b4fe2f1a0432d0e9edc338a8a911e250e2d1b01ecd770a5f5b1bd"
+      }
+    }
+  },
+  "policy": "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  "source_inputs_unchanged": true,
+  "issue": "https://github.com/gonz0w/arxwall-console/issues/15",
+  "remaining": [
+    "all named browser environments",
+    "definitive violation-to-node attribution / clean baseline",
+    "authenticated Console enhancement",
+    "interval rendering and selection",
+    "actual HTMX lifecycle",
+    "accessibility/no-JS/theme matrix",
+    "heap/process/performance budgets",
+    "independent native forwarding/full M1"
+  ]
+}
