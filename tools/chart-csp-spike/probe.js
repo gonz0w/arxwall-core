@@ -2,13 +2,12 @@
 // Deliberate negative CSP controls below are research only, never product code.
 (async function () {
   "use strict";
-  const result = {user_agent: navigator.userAgent, device_pixel_ratio: devicePixelRatio, checks: {}, violations: []};
-  document.addEventListener("securitypolicyviolation", event => result.violations.push({
-    directive: event.effectiveDirective, blocked: event.blockedURI,
-    source: event.sourceFile.replace(location.origin, "loopback"), line: event.lineNumber
-  }));
+  const capture = window.chartCSPResearch;
+  const result = {...await capture.environment(), kind: "synthetic-chart-csp",
+    checks: {}, violations: capture.violations};
   const settled = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   try {
+    capture.setPhase("chart");
     const data = JSON.parse(document.getElementById("chart-data").content.textContent);
     result.checks.non_executable_data = data.x.length === 3 && data.receive[1] === 100;
     const root = document.getElementById("chart");
@@ -31,8 +30,9 @@
     }
     result.checks.repeated_root_cleanup = true;
     await settled();
-    result.checks.no_library_csp_violation = result.violations.length === 0;
+    result.checks.no_pre_control_csp_violation = result.violations.length === 0;
     // Prove the policy is enforced, rather than trusting only the header.
+    capture.setPhase("negative-controls");
     let evalBlocked = false;
     try { new Function("return 1")(); } catch (_) { evalBlocked = true; }
     const inline = document.createElement("script");
@@ -45,8 +45,17 @@
     result.checks.eval_blocked = evalBlocked;
     result.checks.inline_script_blocked = !document.documentElement.dataset.inlineProbe;
     result.checks.style_attribute_blocked = getComputedStyle(styled).position !== "fixed";
-    result.checks.negative_control_events = ["script-src", "script-src-elem", "style-src-attr"].every(
-      directive => result.violations.some(v => v.directive === directive));
+    const expectedControls = new Map([["script-src", "eval"], ["script-src-elem", "inline"], ["style-src-attr", "inline"]]);
+    const controls = result.violations.filter(v => v.phase === "negative-controls" &&
+      expectedControls.get(v.directive) === v.blocked && v.source === "loopback/probe.js" && v.disposition === "enforce");
+    result.checks.negative_control_events = controls.length === 3 && expectedControls.size === new Set(controls.map(v => v.directive)).size;
+    // Matching an environment event never turns a strict-policy failure into PASS.
+    capture.setPhase("diagnostics");
+    result.style_diagnostics = await capture.fingerprintStyles();
+    await settled();
+    result.capture_overflow = capture.overflow();
+    result.checks.complete_capture = result.capture_overflow === 0 && !result.style_diagnostics.truncated;
+    result.checks.no_unexpected_csp_violation = result.violations.length === controls.length;
     result.passed = Object.values(result.checks).every(value => value === true);
   } catch (_) { result.passed = false; result.failure = "synthetic CSP probe failed"; }
   document.getElementById("status").textContent = result.passed ? "PASS: scoped CSP research checks" : "FAIL: scoped CSP research checks";
