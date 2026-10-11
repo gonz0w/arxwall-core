@@ -2,7 +2,7 @@
 
 Status: Design reviewed in [Core PR75](https://github.com/gonz0w/arxwall-core/pull/75);
 Core #74 implements the runtime candidate. Native qualification is recorded
-separately from design review.
+separately from design review: [component receipt](../research/M1/service-observations-2026-10-10.md).
 Related: [management v1](management-v1.md),
 [ADR 0022](../adr/0022-base-service-presence.md),
 [service packet](../milestones/M1/services/README.md).

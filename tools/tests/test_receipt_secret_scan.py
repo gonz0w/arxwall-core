@@ -14,10 +14,11 @@ SCANNER = ROOT / '.tools/bin/gitleaks'
 @unittest.skipUnless(SCANNER.is_file(), 'pinned scanner bootstrap required')
 class ReceiptScanTests(unittest.TestCase):
     def test_exception_requires_exact_path_and_line(self):
-        for name in ('management-2026-10-08.json', 'startup-2026-10-08.json', 'history-management-2026-10-09.json'):
+        for name in ('management-2026-10-08.json', 'startup-2026-10-08.json', 'history-management-2026-10-09.json', 'service-observations-2026-10-10.json'):
             with self.subTest(receipt=name):
                 self.check_receipt(name)
         self.check_receipt('history-management-2026-10-09.json', 'internal/management/credential_symlink_test.go')
+        self.check_receipt('service-observations-2026-10-10.json', 'internal/management/credential_symlink_test.go')
 
     def check_receipt(self, name, source='internal/management/credential.go'):
         evidence = json.loads((ROOT / 'docs/research/M1' / name).read_text())

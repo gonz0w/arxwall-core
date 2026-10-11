@@ -118,3 +118,8 @@ confinement, hardware and appliance cutover remain separate. If M1's advertised
 base-service health requirement needs active functional health/enablement, a
 further reviewed contract/test packet is required; closing presence work alone
 cannot close Core #42 or M1.
+
+The [Core runtime receipt](../../../research/M1/service-observations-2026-10-10.md)
+records the exact signed collector/cache/API/CLI candidate, actual component
+checks, failed test-harness attempts and remaining acceptance. Independent
+Conformance, Console and full M1 gates remain separate.

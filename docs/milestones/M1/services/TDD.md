@@ -34,3 +34,8 @@ Use the reviewed [M1 Test Design](../TDD.md) gates and repository mandatory chec
 Portable race/fuzz and cross-build are required where applicable but never stand
 in for native runtime or independent acceptance. The full M1 forwarding gate and
 functional-health/intent design remain open after this presence slice.
+
+The [Core runtime receipt](../../../research/M1/service-observations-2026-10-10.md)
+records the exact signed collector/cache/API/CLI candidate, actual component
+checks, failed test-harness attempts and remaining acceptance. Independent
+Conformance, Console and full M1 gates remain separate.
