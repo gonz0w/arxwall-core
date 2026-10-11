@@ -2,12 +2,14 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Qualify service runtime only in a disposable pinned OpenBSD guest."""
 import importlib.util
+import hashlib
 import io
 import json
 import os
 import re
 from pathlib import Path
 import subprocess
+import struct
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +19,37 @@ SPEC.loader.exec_module(STARTUP)
 VM = STARTUP.VM
 REPORT = ROOT / '.tools/native-service-observations-report.json'
 FAILURE = ROOT / '.tools/native-service-observations-failure.json'
+
+
+def ps_without_external_dependencies(data):
+    """Bounded audit of this profile's system ps, not a product ELF loader."""
+    if not 64 <= len(data) <= 8 << 20 or data[:7] != b'\x7fELF\x02\x01\x01' or struct.unpack_from('<H', data, 18)[0] != 62:
+        return False
+    offset = struct.unpack_from('<Q', data, 32)[0]
+    size, count = struct.unpack_from('<HH', data, 54)
+    if size != 56 or not 0 < count <= 128 or offset < 64 or offset + size * count > len(data):
+        return False
+    loaded = False
+    for index in range(count):
+        header = struct.unpack_from('<IIQQQQQQ', data, offset + index * size)
+        loaded = loaded or header[0] == 1
+        if header[0] == 3:  # PT_INTERP
+            return False
+        if header[0] == 2:  # PT_DYNAMIC may exist in a static PIE.
+            start, length = header[2], header[5]
+            if length == 0 or length % 16 or start + length > len(data):
+                return False
+            terminated = False
+            for position in range(start, start + length, 16):
+                tag = struct.unpack_from('<qQ', data, position)[0]
+                if tag == 0:
+                    terminated = True
+                    break
+                if tag == 1:  # DT_NEEDED
+                    return False
+            if not terminated:
+                return False
+    return loaded
 
 
 def source_files():
@@ -86,6 +119,11 @@ chmod 555 /home/arxwall-startup/inventory.test /home/arxwall-startup/observation
         if len(hashes) != len(files) or any(not re.fullmatch(r'[0-9a-f]{64}', value) for value in hashes):
             raise ValueError('invalid native service provenance')
         report['services_native_sha256'] = dict(zip(files, hashes, strict=True))
+        binary = VM.required(config, '/bin/cat /bin/ps', timeout=30)
+        if not ps_without_external_dependencies(binary) or hashlib.sha256(binary).hexdigest() != report['services_native_sha256']['/bin/ps']:
+            raise ValueError('unreviewed ps executable dependencies or fingerprint')
+        report['ps_dependency_audit'] = {'passed': True, 'elf_class': 64, 'machine': 'amd64',
+                                         'pt_interp_present': False, 'dt_needed_present': False}
         VM.SNAPSHOTS = dict(VM.SNAPSHOTS, services='/bin/ps -A -o ucomm= | /usr/bin/sort -u')
         report['service_baseline'] = 'accounting-name set; no rc script evaluation or health assertion'
 
@@ -99,7 +137,7 @@ chmod 555 /home/arxwall-startup/inventory.test /home/arxwall-startup/observation
             ('services-root-refusal', '/home/arxwall-startup/inventory.test -test.v -test.run=^TestNativeRootCollectionIsRefused$ -test.timeout=30s', {'TestNativeRootCollectionIsRefused'}),
             ('services-native-collector-fixture', '/home/arxwall-service-observations/fixture inventory', {'TestNativeServiceFixture'}),
             ('services-parser-runner', "cd /home/arxwall-startup/src/internal/inventory; su -m nobody -c '/home/arxwall-startup/inventory.test -test.v -test.run=\"^(" + '|'.join(sorted(inventory_tests)) + ")$\" -test.timeout=90s'", inventory_tests),
-            ('services-cache-ownership-scheduler', "su -m nobody -c '/home/arxwall-startup/observation.test -test.v -test.timeout=90s'", suite_tests('internal/observation')),
+            ('services-cache-ownership-scheduler', "cd /home/arxwall-startup/src/internal/observation; su -m nobody -c '/home/arxwall-startup/observation.test -test.v -test.timeout=90s'", suite_tests('internal/observation')),
         ]
         passed = True
         for name, script, required in scripts:
@@ -116,7 +154,8 @@ chmod 555 /home/arxwall-startup/inventory.test /home/arxwall-startup/observation
 
 
 def qualified(report):
-    return STARTUP.qualified(report) and report.get('service_runtime_tests_passed') is True
+    return (STARTUP.qualified(report) and report.get('service_runtime_tests_passed') is True
+            and report.get('ps_dependency_audit', {}).get('passed') is True)
 
 
 if __name__ == '__main__':
