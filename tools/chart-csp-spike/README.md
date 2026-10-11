@@ -16,6 +16,16 @@ against [pins](pins.json) before opening a socket. No download is automatic.
 node tools/chart-csp-spike/server.cjs .tools/chart-csp-spike
 ```
 
+Optional research-server regressions use only Node's standard library and the
+same ignored pins. They check strict headers, exact routes, early capture order,
+and refusal of tampered/symlinked assets before a socket opens:
+
+```sh
+ARXWALL_CHART_ASSETS=.tools/chart-csp-spike node --test tools/chart-csp-spike/server.test.cjs
+```
+
+These checks are outside required CI and do not qualify browser execution.
+
 Open the printed ephemeral `127.0.0.1` URL in an actual browser. `/` runs bounded
 initialization, painted-canvas, resize, destruction and 100 create/destroy cycles,
 then deliberately blocked eval/inline-script/style-attribute controls. The HTML
@@ -33,3 +43,20 @@ or correct interval plotting; the fixture uses simple synthetic linear data.
 The [implementation packet](../../docs/milestones/M1/traffic-dashboard/README.md)
 requires separate actual Console, interval, CSP, all-browser, no-JS, accessibility
 and resource evidence. No native VM run is implied by this browser research.
+
+The synchronous local `capture.js` runs before any library/style load. Events
+retain delivery phase, directive, blocked value, source, line/column and
+whether enforcement occurred. Delivery phase is not causal attribution: a browser
+annotation event delivered during chart work remains an environment event.
+The result fingerprints bounded inline styles in open shadow roots with SHA-256,
+root host, attached-sheet state and annotation-selector clues, without publishing
+stylesheet bodies. It does not inspect closed roots or supply a violation stack.
+Compare chart-free and chart results; corroboration is an inference, not a
+reason to filter an event. Strict success remains false for any unexpected event.
+
+Capture is bounded to 256 events, 5,000 nodes, sixteen style elements and 32,768
+characters per style; overflow/truncation prevents success. The observation window
+is finite (baseline 500 ms, chart settling plus 200 ms controls/diagnostics), not
+continuous monitoring. Browser-advertised full-version hints are recorded when
+available; null means unavailable. Safari/Firefox/standalone Chromium distribution
+checks require those actual environments, rather than a reduced UA or substitute.

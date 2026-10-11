@@ -177,6 +177,9 @@ Live work is tracked in the [shared GitHub project](https://github.com/users/gon
 and [roadmap index](https://github.com/gonz0w/arxwall-core/blob/main/docs/milestones/github-roadmap-index.md).
 Reviewed specifications and candidate-specific evidence remain in Git.
 
+[Chart CSP diagnostics](docs/research/M1/chart-csp-diagnostics-2026-10-11.md)
+record partial synthetic research and the remaining failed strict/browser gates.
+
 The [base-service process contract](docs/contracts/services-v1.md) adds a fixed
 12-name host-wide process observation section to the existing cache. Development
 CLI `arxwallctl --state-dir ABS services` reads that section, with optional exact

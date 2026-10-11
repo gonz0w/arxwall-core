@@ -1,6 +1,9 @@
 # Chart dependency research — 2026-10-10
 
 Status: Research only; full CSP/integration acceptance pending.
+The [2026-10-11 diagnostics](chart-csp-diagnostics-2026-10-11.md) add early capture
+and evidence of a blocked in-app annotation stylesheet. Strict and all-browser
+acceptance remain open; the historical failed result below is unchanged.
 Related: [ADR 0021](../../adr/0021-traffic-chart-enhancement.md),
 [implementation packet](../../milestones/M1/traffic-dashboard/README.md),
 [reproducible fixture](../../../tools/chart-csp-spike/README.md),
