@@ -1,6 +1,6 @@
 # Base-service observation Test Design
 
-Status: Proposed for maintainer review. Date: 2026-10-10.
+Status: Design reviewed in [Core PR75](https://github.com/gonz0w/arxwall-core/pull/75) (merged 2026-10-10). Date: 2026-10-10.
 Traceability: [SVC-001–SVC-006](README.md), M1-001–M1-005, M1-007, M1-009;
 EW-005, EW-009, EW-010, EW-014. Contract: [services v1](../../../contracts/services-v1.md).
 
@@ -34,3 +34,8 @@ Use the reviewed [M1 Test Design](../TDD.md) gates and repository mandatory chec
 Portable race/fuzz and cross-build are required where applicable but never stand
 in for native runtime or independent acceptance. The full M1 forwarding gate and
 functional-health/intent design remain open after this presence slice.
+
+The [Core runtime receipt](../../../research/M1/service-observations-2026-10-10.md)
+records the exact signed collector/cache/API/CLI candidate, actual component
+checks, failed test-harness attempts and remaining acceptance. Independent
+Conformance, Console and full M1 gates remain separate.

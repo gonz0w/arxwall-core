@@ -63,7 +63,10 @@ native-inventory: native-spike-build
 native-services: native-spike-build
 	python3 tools/native-services.py
 
-.PHONY: native-services
+.PHONY: native-services native-service-observations
+
+native-service-observations: native-spike-build
+	python3 tools/native-service-observations.py
 
 native-cache: native-spike-build
 	python3 tools/native-cache.py
@@ -102,6 +105,7 @@ native-worker-startup: native-spike-build
 	python3 tools/native-worker-startup.py
 
 go-fuzz:
+	sh tools/go.sh test ./internal/inventory -run '^$$' -fuzz FuzzServices -fuzztime 5s
 	sh tools/go.sh test ./internal/pfruleworker -run '^$$' -fuzz FuzzWorkerFrame -fuzztime 5s
 	sh tools/go.sh test ./internal/platform/openbsd -run '^$$' -fuzz FuzzPFRules -fuzztime 5s
 	sh tools/go.sh test ./internal/management -run '^$$' -fuzz FuzzHistorySelectors -fuzztime 5s

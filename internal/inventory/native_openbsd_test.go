@@ -141,7 +141,7 @@ func TestNativeUnprivilegedInventory(t *testing.T) {
 	before6 := independentRouteRows(t, 6)
 	s := Collect(context.Background())
 	after := oracleCounters(t)
-	for _, status := range []Status{s.OS.Status, s.Interfaces.Status, s.Counters.Status, s.IPv4Routes.Status, s.IPv6Routes.Status} {
+	for _, status := range []Status{s.OS.Status, s.Interfaces.Status, s.Counters.Status, s.IPv4Routes.Status, s.IPv6Routes.Status, s.Services.Status} {
 		if status != Ready {
 			t.Fatalf("native section failed: %+v", s)
 		}
@@ -212,7 +212,7 @@ func TestNativeRootCollectionIsRefused(t *testing.T) {
 		t.Skip("root-only negative entry point; separately required by native launcher")
 	}
 	s := Collect(context.Background())
-	if s.OS.Status != PermissionDenied || s.Interfaces.Facts != nil || s.Counters.Facts != nil || s.IPv4Routes.Facts != nil || s.IPv6Routes.Facts != nil {
+	if s.OS.Status != PermissionDenied || s.Interfaces.Facts != nil || s.Counters.Facts != nil || s.IPv4Routes.Facts != nil || s.IPv6Routes.Facts != nil || s.Services.Facts != nil || s.Services.Status != PermissionDenied {
 		t.Fatal("root unexpectedly allowed")
 	}
 }

@@ -76,7 +76,7 @@ func (c *Client) Request(ctx context.Context, operation string, query url.Values
 		path, method = "/api/v1/refresh", http.MethodPost
 	case "current":
 		path = "/api/v1/observations/current"
-	case "interfaces", "counters", "routes", "pf", "pf-rules", "history":
+	case "interfaces", "counters", "routes", "pf", "pf-rules", "history", "services":
 		resource = "/" + operation
 		path = "/api/v1/observations/current" + resource
 	default:
@@ -87,11 +87,15 @@ func (c *Client) Request(ctx context.Context, operation string, query url.Values
 		if raw != "" {
 			return Response{}, ErrClient
 		}
+	} else if operation == "services" {
+		if _, err := selectServices(raw); err != nil {
+			return Response{}, ErrClient
+		}
 	} else if operation == "history" {
 		if _, err := selectHistory(raw); err != nil {
 			return Response{}, ErrClient
 		}
-	} else if _, err := selectPage(raw, resource, operation != "current" && operation != "pf"); err != nil {
+	} else if _, err := selectPage(raw, resource, operation != "current" && operation != "pf" && operation != "services"); err != nil {
 		return Response{}, ErrClient
 	}
 	req, err := http.NewRequestWithContext(ctx, method, "http://"+c.endpoint+path, nil)

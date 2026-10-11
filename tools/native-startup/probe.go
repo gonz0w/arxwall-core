@@ -122,7 +122,7 @@ func waitObservation(binary, directory, endpoint string) (map[string]any, error)
 	return nil, failure
 }
 
-func qualify(core, control string, native bool) error {
+func qualify(core, control string, native, fixture bool) error {
 	if os.Getuid() == 0 || os.Geteuid() == 0 {
 		return failure
 	}
@@ -273,6 +273,9 @@ func qualify(core, control string, native bool) error {
 		return failure
 	}
 	fmt.Println("PASS wire-totals-pf-gap-and-refresh")
+	if err := qualifyServices(httpClient, s.endpoint, strings.TrimSpace(string(token)), control, directory, selected, native, fixture); err != nil {
+		return err
+	}
 	history, err := qualifyHistory(httpClient, s.endpoint, strings.TrimSpace(string(token)), control, directory, native)
 	if err != nil {
 		return err
@@ -298,6 +301,10 @@ func qualify(core, control string, native bool) error {
 		return failure
 	}
 	fmt.Println("PASS signal-shutdown-and-restart-expiry")
+	if result, err := cli(control, directory, s.endpoint, false, "--generation", selected, "services"); err != nil || object(result["error"])["code"] != "generation_expired" {
+		return failure
+	}
+	fmt.Println("PASS services-restart-expiry")
 	if err := expiredHistory(control, directory, s.endpoint, history); err != nil {
 		return err
 	}
@@ -313,8 +320,9 @@ func main() {
 	core := flag.String("core", "", "Core executable")
 	control := flag.String("control", "", "CLI executable")
 	native := flag.Bool("native", false, "require actual OpenBSD 7.9 inventory")
+	fixture := flag.Bool("service-fixture", false, "require controlled relayd accounting names")
 	flag.Parse()
-	if err := qualify(*core, *control, *native); err != nil {
+	if err := qualify(*core, *control, *native, *fixture); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
