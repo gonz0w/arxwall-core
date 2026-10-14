@@ -120,7 +120,7 @@ func TestNativeTransportChild(t *testing.T) {
 			request = append(request, '\n')
 		case "oversized":
 			request = bytes.Repeat([]byte("x"), 129)
-		case "rights", "many-rights":
+		case "rights", "many-rights", "pressure-rights", "kernel-rights":
 			file, err := os.Open(os.DevNull)
 			if err != nil {
 				t.Fatal(err)
@@ -128,6 +128,12 @@ func TestNativeTransportChild(t *testing.T) {
 			defer file.Close()
 			count := 1
 			if mode[4:] == "many-rights" {
+				count = 124
+			}
+			if mode[4:] == "pressure-rights" {
+				count = 125
+			}
+			if mode[4:] == "kernel-rights" {
 				count = 128
 			}
 			fds := make([]int, count)
@@ -136,17 +142,45 @@ func TestNativeTransportChild(t *testing.T) {
 			}
 			rights = syscall.UnixRights(fds...)
 		}
-		if mode[4:] == "fragment" {
-			for _, value := range request {
-				if _, err := conn.Write([]byte{value}); err != nil {
-					t.Fatal(err)
+		// Permitted request cases must demonstrate complete actual sends. Early
+		// authority/type refusals may close before a complete otherwise-valid request.
+		authorized := os.Getuid() == 65534 && os.Geteuid() == 65534 && os.Getgid() == 65534 && os.Getegid() == 65534 && network == "unix"
+		write := func(data, control []byte) (int, int, error) { return conn.WriteMsgUnix(data, control, nil) }
+		if authorized {
+			if mode[4:] == "kernel-rights" {
+				n, oob, err := write(request, rights)
+				if !errors.Is(err, syscall.E2BIG) || n > 0 || oob != 0 {
+					t.Fatal("128-right kernel send boundary", n, oob, err)
 				}
-				time.Sleep(time.Millisecond)
+				// A subsequent exact request must admit: failed kernel send must
+				// not have delivered payload/rights or poisoned this connection.
+				rights = nil
+				fmt.Println("kernel-rights-refused-before-delivery")
 			}
-		} else if len(request) > 0 {
-			_, _, _ = conn.WriteMsgUnix(request, rights, nil)
-		}
-		if mode[4:] != "stall" {
+			if mode[4:] == "fragment" {
+				for _, value := range request {
+					if n, err := conn.Write([]byte{value}); err != nil || n != 1 {
+						t.Fatal("fragment transfer", n, err)
+					}
+					time.Sleep(time.Millisecond)
+				}
+			} else if len(request) > 0 {
+				if err := transportFixtureSend(write, request, rights); err != nil {
+					t.Fatal("request transfer", err)
+				}
+			}
+			if mode[4:] != "stall" {
+				if err := conn.CloseWrite(); err != nil {
+					t.Fatal("request write EOF", err)
+				}
+			}
+		} else {
+			// Keep the request valid: an empty request could hide a missing peer
+			// check. Only the known early-close errors may prevent actual send.
+			err := transportFixtureSend(write, request, nil)
+			if err != nil && !errors.Is(err, syscall.EPIPE) && !errors.Is(err, syscall.ECONNRESET) && !errors.Is(err, syscall.ENOTCONN) {
+				t.Fatal("authority request transfer", err)
+			}
 			_ = conn.CloseWrite()
 		}
 		data, err := io.ReadAll(conn)
@@ -231,7 +265,7 @@ func TestNativeRuleTransport(t *testing.T) {
 		{"raw:exact", 65534, 0}, {"raw:fragment", 65534, 0}, {"raw:empty", 65534, 71},
 		{"raw:version", 65534, 71}, {"raw:operation", 65534, 71}, {"raw:duplicate", 65534, 71},
 		{"raw:trailing", 65534, 71}, {"raw:oversized", 65534, 71}, {"raw:rights", 65534, 71},
-		{"raw:many-rights", 65534, 71}, {"raw:stall", 65534, 72}, {"raw:exact", 32764, 71}, {"raw:wrong-gid", 65534, 71}, {"raw:exact", 0, 71}, {"raw:packet", 65534, 71},
+		{"raw:many-rights", 65534, 71}, {"raw:pressure-rights", 65534, 71}, {"raw:kernel-rights", 65534, 0}, {"raw:stall", 65534, 72}, {"raw:exact", 32764, 71}, {"raw:wrong-gid", 65534, 71}, {"raw:exact", 0, 71}, {"raw:packet", 65534, 71},
 	} {
 		network := "unix"
 		if item.mode == "raw:packet" {
@@ -274,6 +308,9 @@ func TestNativeRuleTransport(t *testing.T) {
 		childErr := child.Wait()
 		cancel()
 		listener.Close()
+		if item.mode == "raw:kernel-rights" && childOutput.String() != "kernel-rights-refused-before-delivery\n" {
+			t.Fatal("kernel refusal evidence missing", childOutput.String())
+		}
 		if code != item.code || childErr != nil || (code == 0 && string(out) != "admitted\n") || (code != 0 && len(out) != 0) {
 			t.Fatalf("admission %s uid %d: code %d want %d child %v %s", item.mode, item.uid, code, item.code, childErr, childOutput.Bytes())
 		}
@@ -310,6 +347,8 @@ func TestNativeRuleTransport(t *testing.T) {
 		}
 	}
 	t.Log("RULE-TRANSPORT-01 exact fragmented request and peer/FD/ancillary/deadline refusals before PF passed")
+	t.Log("RULE-TRANSPORT-05 complete native admission sends for one/124/125 rights refused before PF passed")
+	t.Log("RULE-TRANSPORT-06 native 128-right sender E2BIG followed by exact successful admission passed")
 	before := oracle(t)
 	listener, path := transportListener(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
@@ -389,6 +428,7 @@ func TestNativeConnectedClientBoundary(t *testing.T) {
 		frame := transportFrame(t, mode == "large")
 		ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 		var wg sync.WaitGroup
+		sends := make(chan error, 17)
 		done := make(chan struct{})
 		file, err := os.Open(os.DevNull)
 		if err != nil {
@@ -408,6 +448,9 @@ func TestNativeConnectedClientBoundary(t *testing.T) {
 					_ = conn.SetDeadline(time.Now().Add(10 * time.Second))
 					request, err := io.ReadAll(io.LimitReader(conn, 129))
 					if err != nil || string(request) != Request {
+						if mode == "rights" || mode == "many-rights" {
+							sends <- errors.New("reply fixture request incomplete")
+						}
 						return
 					}
 					data := frame
@@ -431,7 +474,7 @@ func TestNativeConnectedClientBoundary(t *testing.T) {
 						rights = syscall.UnixRights(fds...)
 					}
 					if rights != nil {
-						_, _, _ = conn.WriteMsgUnix(data, rights, nil)
+						sends <- transportFixtureSend(func(data, control []byte) (int, int, error) { return conn.WriteMsgUnix(data, control, nil) }, data, rights)
 					} else {
 						for len(data) > 0 {
 							size := min(len(data), 701)
@@ -451,6 +494,19 @@ func TestNativeConnectedClientBoundary(t *testing.T) {
 		listener.Close()
 		<-done
 		wg.Wait()
+		if mode == "rights" || mode == "many-rights" {
+			close(sends)
+			count := 0
+			for err := range sends {
+				count++
+				if err != nil {
+					t.Error("reply rights transfer", err)
+				}
+			}
+			if count != 17 {
+				t.Errorf("reply rights transfer count %d want 17", count)
+			}
+		}
 		file.Close()
 		cancel()
 		if childErr != nil {
@@ -489,4 +545,5 @@ func TestNativeConnectedClientBoundary(t *testing.T) {
 	}
 	t.Log("RULE-TRANSPORT-03 fragmented large/precise replies, EOF/budget/frame refusals and no ancillary FD leaks passed")
 	t.Log("RULE-TRANSPORT-04 root client and non-root bind-time server refused before request bytes")
+	t.Log("RULE-TRANSPORT-07 all 17 one-right and 17 64-right native replies fully sent and client descriptors restored passed")
 }

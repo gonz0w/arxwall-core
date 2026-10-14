@@ -16,12 +16,15 @@ SPEC.loader.exec_module(SUPERVISION)
 VM = SUPERVISION.VM
 REPORT = ROOT / '.tools/native-rule-transport-report.json'
 FAILURE = ROOT / '.tools/native-rule-transport-failure.json'
-TESTS = ('TestNativeRuleTransport', 'TestNativeConnectedClientBoundary', 'TestConnectedStreamBoundsAndEOF', 'TestConnectedCancellationDuringReply')
+TESTS = ('TestNativeRuleTransport', 'TestNativeConnectedClientBoundary', 'TestConnectedStreamBoundsAndEOF', 'TestConnectedCancellationDuringReply', 'TestTransportFixtureCannotQualifyReceiverFromFailedOrPartialSend')
 ASSERTIONS = (
     'RULE-TRANSPORT-01 exact fragmented request and peer/FD/ancillary/deadline refusals before PF passed',
     'RULE-TRANSPORT-02 native root peer, actual fixed worker and independent counters matched after cleanup',
     'RULE-TRANSPORT-03 fragmented large/precise replies, EOF/budget/frame refusals and no ancillary FD leaks passed',
-    'RULE-TRANSPORT-04 root client and non-root bind-time server refused before request bytes')
+    'RULE-TRANSPORT-04 root client and non-root bind-time server refused before request bytes',
+    'RULE-TRANSPORT-05 complete native admission sends for one/124/125 rights refused before PF passed',
+    'RULE-TRANSPORT-06 native 128-right sender E2BIG followed by exact successful admission passed',
+    'RULE-TRANSPORT-07 all 17 one-right and 17 64-right native replies fully sent and client descriptors restored passed')
 
 
 def source_files():
@@ -84,7 +87,7 @@ chmod 555 /home/arxwall-transport/*
 
     def probe(self, config, report):
         super().probe(config, report)
-        rc, out, err = VM.remote(config, '/home/arxwall-go-worker/worker.test -test.v -test.run="^(TestNativeRuleTransport|TestNativeConnectedClientBoundary|TestConnectedStreamBoundsAndEOF|TestConnectedCancellationDuringReply)$" -rule-transport-fixture=true -test.timeout=180s', timeout=200)
+        rc, out, err = VM.remote(config, '/home/arxwall-go-worker/worker.test -test.v -test.run="^(TestNativeRuleTransport|TestNativeConnectedClientBoundary|TestConnectedStreamBoundsAndEOF|TestConnectedCancellationDuringReply|TestTransportFixtureCannotQualifyReceiverFromFailedOrPartialSend)$" -rule-transport-fixture=true -test.timeout=180s', timeout=200)
         report['probes']['rule-transport'] = {'exit': rc, 'stdout': out.decode(), 'stderr': err.decode()}
         print('Connected caller admission, native counters and client boundary: exit ' + str(rc), flush=True)
 
