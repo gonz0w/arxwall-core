@@ -33,3 +33,6 @@
     issues on continue; select the highest-priority coherent authorized action.
     Link design/requirements and actual evidence; keep issue labels, Project Status
     and PR references current. Merged components do not close phase acceptance.
+    Follow docs/engineering/github-workflow.md: group related acceptance scenarios
+    into one coherent deliverable and PR; inspect existing scope before creating
+    children. Separate security/contract/ownership decisions when review needs it.
