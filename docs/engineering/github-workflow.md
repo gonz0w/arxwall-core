@@ -14,8 +14,38 @@ integration and contracts; Console owns unprivileged presentation; Conformance
 owns independent public/native acceptance. Give each issue acceptance criteria,
 requirement/design links, a milestone, work kind and priority. Use cross-repository
 sub-issues for ownership and native blocked-by relationships for dependencies.
-Split a feature-level backlog item into reviewed implementation slices when it is
-picked up; avoid duplicating the same task across repositories.
+When picking up a feature-level backlog item, define a coherent deliverable that
+can satisfy a useful group of acceptance criteria in one PR. Avoid duplicating
+the same task across repositories.
+
+### Consolidating deliverables
+
+Before creating a child issue, inspect the existing issue's remaining criteria,
+related work and open PRs. Keep related scenarios as checklist items in the same
+issue: a test vector, denial variant, browser case or evidence update does not
+normally need its own issue or PR. Prefer completing an existing bounded issue
+over creating another child for a small part of its scope.
+
+For example, request handling qualification can cover wrong callers, malformed
+requests, descriptor pressure and concurrent requests together. Worker failure
+qualification can cover stalls, noisy output, failed exits, malformed frames,
+descendant cleanup and explicit recovery together. Include the implementation,
+behavioral tests, relevant native/browser evidence and documentation needed to
+review the complete deliverable. Multiple signed commits can share one PR.
+
+Split work when a privilege boundary, public contract, dependency decision,
+recovery policy, repository ownership or independently useful outcome needs its
+own review. Also split when the combined change cannot be reviewed clearly;
+describe the boundary and remaining acceptance rather than setting a PR-size
+quota. Consolidation must preserve security scrutiny, requirement traceability
+and each test's actual scope. A pending dependency or failed gate is not satisfied
+by grouping it with passing work.
+
+Broad acceptance gates may remain parents, with completed components and remaining
+deliverables listed inside them. Before starting an increment, state which
+criteria it will complete and which will remain. If research or a prerequisite
+must be delivered separately, explain the dependency and bounded outcome. Do not
+create a child for each scenario or count a merged prerequisite as phase progress.
 
 Matching M0–M9 milestones are capability gates with no promised dates. Core's
 phase gate coordinates all three repositories. Task percentages are accounting,
@@ -79,6 +109,13 @@ Update issue criteria when scope changes and explain the decision. Keep design
 changes in reviewed Git history. Close scoped completed components with their
 merged PRs/evidence; keep unfinished acceptance separate and open. Reconcile
 Project Status, workflow labels, issue state and milestone state during triage.
+Use a compact evidence table in parent issues: deliverable, issue/PR, tested
+candidate receipt and remaining limits. Link the detailed evidence rather than
+repeating full receipts after every merge. Preserve existing receipt files and
+candidate qualifications; editing the live issue summary does not upgrade them.
+Consolidate duplicate or superseded open issues only after moving every unfinished
+criterion and dependency to a named destination and recording the relationship.
+Do not close unfinished work merely to reduce the issue or PR count.
 The Git roadmap explains capability sequencing; its index contains stable links,
 not a second editable progress checklist.
 
