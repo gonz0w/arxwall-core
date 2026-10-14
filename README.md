@@ -189,3 +189,8 @@ facts, never fresh zero counts. No service-control operation is provided.
 The [native runtime evidence](docs/research/M1/service-observations-2026-10-10.md)
 qualifies the identified Core component candidate and records the remaining
 consumer, resource, forwarding, functional-health and full M1 gates.
+
+The [transport descriptor-send evidence correction](docs/research/M1/transport-rights-evidence-2026-10-14.md)
+qualifies actual request/reply sends, feasible admission pressure and the separate
+kernel send limit at a fresh candidate. Historical 128-right component results
+do not establish delivery; public conformance and full M1 remain separate.
