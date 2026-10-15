@@ -37,7 +37,10 @@ local evidence. Synthetic synced frames remain explicitly synthetic.
 
 - Keep the existing native Core startup/management/CLI suites and their own
   complete required assertions, plus all ntpd client/cache Go Test/Fuzz seeds.
-- C exercises 27 native transport cases, 12 request framing cases and seven
+- Before the Go build, an owned child exercises actual startup initialization:
+  inherited groups, environment, descriptors, signal state and hard resource
+  limits must be reset. The full C suite repeats that case, then exercises
+  27 native transport cases, 12 request framing cases and seven
   confinement attempts. Actual descriptor sends are checked independently of
   kernel receive-policy outcomes; every owned child is reaped. No time/PF write
   is executed to force a preferred result. The seven attempts cover root regain,
@@ -66,7 +69,9 @@ local evidence. Synthetic synced frames remain explicitly synthetic.
 
 Use exact fixed modes and source hashes. Readiness acquisition before injection
 is bounded; do not retry a failed assertion or injected fault inside an attempt.
-Only actual exec.Cmd/child handles authorize signals, never census IDs. Preserve
+Only actual exec.Cmd/child handles authorize signals, never census IDs. A failed
+reader readiness check terminates and reaps its owned child; assertion diagnostics
+contain only a fixed phase and source line, never observed native values. Preserve
 failed candidates/attempts separately. The runner rechecks source/native inputs,
 five exact selected preservation snapshots plus route topology, bootstrap
 refusal, VM teardown and immutable base before a receipt can qualify.

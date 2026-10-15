@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -27,9 +28,12 @@ const fakeSocket = "/var/run/arxwall-ntpd-synthetic.sock"
 var failure = errors.New("native ntpd composition assertion")
 var phase = "entry"
 
+type assertion int
+
 func need(ok bool) {
 	if !ok {
-		panic(failure)
+		_, _, line, _ := runtime.Caller(1)
+		panic(assertion(line))
 	}
 }
 
@@ -151,7 +155,19 @@ func waitReady(c *child) {
 	}
 	need(false)
 }
-func startHelper(path string) *child { census(0, nil); c := launch(path, nil); waitReady(c); return c }
+func startHelper(path string) *child {
+	census(0, nil)
+	c := launch(path, nil)
+	ready := false
+	defer func() {
+		if !ready {
+			c.stop(syscall.SIGKILL)
+		}
+	}()
+	waitReady(c)
+	ready = true
+	return c
+}
 func waitFake(c *child) {
 	until := time.Now().Add(5 * time.Second)
 	for time.Now().Before(until) {
@@ -514,8 +530,11 @@ func synthetic() {
 }
 func main() {
 	defer func() {
-		if recover() != nil {
+		if value := recover(); value != nil {
 			fmt.Fprintln(os.Stderr, "FAIL "+phase)
+			if line, ok := value.(assertion); ok {
+				fmt.Fprintf(os.Stderr, "assertion line %d\n", line)
+			}
 			os.Exit(1)
 		}
 	}()

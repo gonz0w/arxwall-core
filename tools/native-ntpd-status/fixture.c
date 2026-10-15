@@ -30,6 +30,33 @@ static void reap(int expected,int signal_allowed) {
  require((WIFEXITED(status)&&WEXITSTATUS(status)==expected)||
   (signal_allowed && WIFSIGNALED(status)&&WTERMSIG(status)==SIGABRT));
 }
+static void initialization_case(void) {
+ owned=fork();require(owned!=-1);
+ if(!owned) {
+  gid_t group=65533;sigset_t blocked,actual;struct sigaction action;
+  int inherited=open("/dev/null",O_RDWR);require(inherited>=3);
+  require(!setgroups(1,&group)&&!setenv("ARXWALL_FIXTURE_INHERITED","present",1));
+  require(signal(SIGUSR1,SIG_IGN)!=SIG_ERR&&!sigemptyset(&blocked)&&!sigaddset(&blocked,SIGTERM));
+  require(!sigprocmask(SIG_BLOCK,&blocked,NULL));
+  initialize();
+  extern char **environ;
+  require(environ&&!environ[0]&&identity(0));
+  errno=0;require(fcntl(inherited,F_GETFD)==-1&&errno==EBADF);
+  struct stat expected,value;require(!stat("/dev/null",&expected));
+  for(int fd=0;fd<3;fd++)require(!fstat(fd,&value)&&S_ISCHR(value.st_mode)&&value.st_rdev==expected.st_rdev);
+  struct rlimit limit;
+  require(!getrlimit(RLIMIT_NOFILE,&limit)&&limit.rlim_cur==16&&limit.rlim_max==16);
+  require(!getrlimit(RLIMIT_CORE,&limit)&&!limit.rlim_cur&&!limit.rlim_max);
+  require(!getrlimit(RLIMIT_DATA,&limit)&&limit.rlim_cur==8*1024*1024&&limit.rlim_max==8*1024*1024);
+  require(!sigprocmask(SIG_SETMASK,NULL,&actual)&&sigismember(&actual,SIGTERM)==0);
+  require(!sigaction(SIGUSR1,NULL,&action)&&action.sa_handler==SIG_DFL);
+  require(!sigaction(SIGPIPE,NULL,&action)&&action.sa_handler==SIG_IGN);
+  require(!sigaction(SIGTERM,NULL,&action)&&action.sa_handler==stop);
+  require(!sigaction(SIGINT,NULL,&action)&&action.sa_handler==stop);
+  _exit(0);
+ }
+ reap(0,0);
+}
 static void header(unsigned char *data, int kind) {
  struct imsg_hdr h={.type=IMSG_CTL_SHOW_STATUS,.len=NATIVE_FRAME,.pid=1};
  struct ctl_show_status v={.peercnt=3,.valid_peers=2,.synced=1,.stratum=2};
@@ -167,9 +194,10 @@ int main(int argc,char **argv) {
  if(argc!=2||getuid()||geteuid())return 1;
  struct rlimit core={0,0};require(!setrlimit(RLIMIT_CORE,&core));
  require(!atexit(cleanup));signal(SIGPIPE,SIG_IGN);
+ if(!strcmp(argv[1],"initialization-selftest")) {initialization_case();return 0;}
  if(!strcmp(argv[1],"selftest")) {
-  native_cases();admission_cases();confinement_cases();
-  puts("{\"version\":1,\"native_cases\":27,\"admission_cases\":12,\"confinement_cases\":7,\"actual_right_send\":true,\"owned_children_reaped\":true}");return 0;
+  initialization_case();native_cases();admission_cases();confinement_cases();
+  puts("{\"version\":1,\"initialization_cases\":1,\"native_cases\":27,\"admission_cases\":12,\"confinement_cases\":7,\"actual_right_send\":true,\"owned_children_reaped\":true}");return 0;
  }
  const char *modes[]={"synced","unsynced","wrong-operation","wrong-length","fd-mark","peer-id","zero-pid","invalid-synced","invalid-count","nan","infinity","zero-stratum","invalid-constraint","negative-time","truncated","duplicate","eof","stall","rights"};
  for(unsigned i=0;i<sizeof(modes)/sizeof(modes[0]);i++){

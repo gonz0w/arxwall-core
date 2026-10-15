@@ -242,7 +242,8 @@ static void initialize(void) {
  need(!sigemptyset(&action.sa_mask) && !sigemptyset(&mask) && !sigprocmask(SIG_SETMASK,&mask,NULL));
  action.sa_handler = SIG_DFL;
  for (int signal=1; signal<NSIG; signal++) {
-  if (signal != SIGKILL && signal != SIGSTOP) need(!sigaction(signal,&action,NULL));
+  /* OpenBSD reserves SIGTHR for libc thread cancellation; sigaction rejects it. */
+  if (signal != SIGKILL && signal != SIGSTOP && signal != SIGTHR) need(!sigaction(signal,&action,NULL));
  }
  action.sa_handler = SIG_IGN; need(!sigaction(SIGPIPE,&action,NULL));
  action.sa_handler = stop; need(!sigaction(SIGTERM,&action,NULL) && !sigaction(SIGINT,&action,NULL));

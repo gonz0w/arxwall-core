@@ -17,7 +17,7 @@ SPEC.loader.exec_module(M)
 def receipt():
     return dict(kind=M.KIND, working_tree_dirty=False, source_revision='a'*40,
                 bootstrap_key_rejected=True, observation_snapshot_unchanged=True, vm_teardown=True,
-                baseline_unchanged=True, startup_tests_passed=True, ntpd_static_image_dependency_audit=True,
+                baseline_unchanged=True, startup_tests_passed=True, ntpd_static_image_dependency_audit=True, ntpd_initialization_selftest_passed=True,
                 release_manifest_native_signature_verified=True, release_installed_imsg_and_manual_match=True,
                 ntpd_component_passed=True, ntpd_native_predicate_agreement=True, ntpd_component_inputs_unchanged=True,
                 release_source_pins=copy.deepcopy(M.PROTO.SOURCE.PIN), ntpd_component_selftest=dict(M.SELFTEST),

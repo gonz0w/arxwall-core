@@ -42,7 +42,7 @@ NATIVE_KEYS = ('/usr/libexec/arxwall-ntpd-status', *('/home/arxwall-ntpd-status/
                ('reader-fixture', 'fixture', 'kernel-oracle', 'probe', 'request', 'client.test', 'cache.test')),
                '/usr/include/sys/sysctl.h', '/usr/include/sys/proc.h', '/usr/include/sys/pledge.h', '/usr/bin/fstat')
 STARTUP_PROBES = {'startup-root-refusal', 'startup-commands-unprivileged', 'startup-management-unprivileged', 'startup-cli-native-composition'}
-SELFTEST = {'version': 1, 'native_cases': 27, 'admission_cases': 12, 'confinement_cases': 7,
+SELFTEST = {'version': 1, 'initialization_cases': 1, 'native_cases': 27, 'admission_cases': 12, 'confinement_cases': 7,
             'actual_right_send': True, 'owned_children_reaped': True}
 COMPOSITION = {'real-profile-admission-native-api-cli', 'cached-concurrent-pinned-reads',
                'client-timeout-stale-and-resume', 'kill-interlock-explicit-restart-same-core',
@@ -152,6 +152,9 @@ chmod 555 /usr/libexec/arxwall-ntpd-status /home/arxwall-ntpd-status/reader-fixt
         if not static_reader_image(image):
             raise ValueError('reader is not a reviewed dependency-free static image')
         report['ntpd_static_image_dependency_audit'] = True
+        if VM.required(config, '/home/arxwall-ntpd-status/fixture initialization-selftest', timeout=10):
+            raise ValueError('unexpected initialization selftest output')
+        report['ntpd_initialization_selftest_passed'] = True
         super().prepare(config, report)
         VM.required(config, '''set -eu
 cd /home/arxwall-startup/src
@@ -246,7 +249,7 @@ def qualified(value):
             type(value.get('source_revision')) is not str or not re.fullmatch('[0-9a-f]{40}', value['source_revision']):
         return False
     for key in ('bootstrap_key_rejected', 'observation_snapshot_unchanged', 'vm_teardown', 'baseline_unchanged',
-                'startup_tests_passed', 'ntpd_static_image_dependency_audit', 'release_manifest_native_signature_verified',
+                'startup_tests_passed', 'ntpd_static_image_dependency_audit', 'ntpd_initialization_selftest_passed', 'release_manifest_native_signature_verified',
                 'release_installed_imsg_and_manual_match', 'ntpd_component_passed', 'ntpd_native_predicate_agreement',
                 'ntpd_component_inputs_unchanged'):
         if value.get(key) is not True:
