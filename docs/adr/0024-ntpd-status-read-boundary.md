@@ -1,6 +1,6 @@
 # ADR 0024: permanently dropped ntpd status reader
 
-Status: Proposed; requires maintainer review before implementation. Date: 2026-10-15.
+Status: Design reviewed in [Core PR83](https://github.com/gonz0w/arxwall-core/pull/83) (merged 2026-10-15). Runtime/native qualification is separate. Date: 2026-10-15.
 Tracks [Core #42](https://github.com/gonz0w/arxwall-core/issues/42).
 Related: [health requirements](../milestones/M1/service-health/README.md),
 [public contract](../contracts/service-checks-v1.md),

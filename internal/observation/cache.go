@@ -60,6 +60,7 @@ type View struct {
 	Counters                 Section[[]inventory.Counter]
 	IPv4Routes, IPv6Routes   Section[[]inventory.Route]
 	Services                 Section[[]inventory.Service]
+	ServiceChecks            Section[inventory.ServiceCheck]
 	PF                       Section[inventory.PFStatus]
 	PFRules                  Section[openbsd.PFRules]
 	RoutingTable             uint32
@@ -83,6 +84,7 @@ type Cache struct {
 	collect                  source
 	pf                       func(context.Context) inventory.Section[inventory.PFStatus]
 	rules                    func(context.Context) inventory.Section[openbsd.PFRules]
+	checks                   func(context.Context) inventory.Section[inventory.ServiceCheck]
 	now                      func() time.Time
 	generations              []View
 	history                  []trafficFrame
@@ -151,18 +153,38 @@ func (c *Cache) runLoop(ctx context.Context, ticks <-chan time.Time) error {
 		}
 		started := c.now()
 		attempt, cancel := context.WithTimeout(ctx, deadline)
-		snapshot := c.collect(attempt)
-		if c.pf != nil {
+		now := c.now()
+		check := failedSection[inventory.ServiceCheck](inventory.NotCollected, now, now)
+		if c.checks != nil {
+			check = c.checks(attempt)
+		}
+		var snapshot inventory.Snapshot
+		if attempt.Err() != nil {
+			now = c.now()
+			snapshot = failedSnapshot(inventory.Timeout, now, now)
+		} else {
+			snapshot = c.collect(attempt)
+		}
+		snapshot.ServiceChecks = check
+		if c.pf != nil && attempt.Err() == nil {
 			snapshot.PF = c.pf(attempt)
 		} else {
 			now := c.now()
-			snapshot.PF = failedSection[inventory.PFStatus](inventory.NotCollected, now, now)
+			status := inventory.NotCollected
+			if c.pf != nil {
+				status = inventory.Timeout
+			}
+			snapshot.PF = failedSection[inventory.PFStatus](status, now, now)
 		}
-		if c.rules != nil {
+		if c.rules != nil && attempt.Err() == nil {
 			snapshot.PFRules = c.rules(attempt)
 		} else {
 			now := c.now()
-			snapshot.PFRules = failedSection[openbsd.PFRules](inventory.NotCollected, now, now)
+			status := inventory.NotCollected
+			if c.rules != nil {
+				status = inventory.Timeout
+			}
+			snapshot.PFRules = failedSection[openbsd.PFRules](status, now, now)
 		}
 		completed := c.now()
 		err := attempt.Err()
@@ -177,6 +199,7 @@ func (c *Cache) runLoop(ctx context.Context, ticks <-chan time.Time) error {
 			snapshot.IPv4Routes = timedOut(snapshot.IPv4Routes, cutoff, started, completed)
 			snapshot.IPv6Routes = timedOut(snapshot.IPv6Routes, cutoff, started, completed)
 			snapshot.Services = timedOut(snapshot.Services, cutoff, started, completed)
+			snapshot.ServiceChecks = timedOut(snapshot.ServiceChecks, cutoff, started, completed)
 			snapshot.PF = timedOut(snapshot.PF, cutoff, started, completed)
 			snapshot.PFRules = timedOut(snapshot.PFRules, cutoff, started, completed)
 		} else {
@@ -241,6 +264,7 @@ func (c *Cache) readLocked(id ID) (View, error) {
 	project(&v.IPv4Routes, v.AsOf)
 	project(&v.IPv6Routes, v.AsOf)
 	project(&v.Services, v.AsOf)
+	project(&v.ServiceChecks, v.AsOf)
 	project(&v.PF, v.AsOf)
 	project(&v.PFRules, v.AsOf)
 	return v, nil
@@ -298,6 +322,7 @@ func (c *Cache) publish(snapshot inventory.Snapshot, start, end time.Time) {
 	v.IPv4Routes = merge(snapshot.IPv4Routes, previous.IPv4Routes, start, end, validRoutes)
 	v.IPv6Routes = merge(snapshot.IPv6Routes, previous.IPv6Routes, start, end, validRoutes)
 	v.Services = merge(snapshot.Services, previous.Services, start, end, inventory.ValidServices)
+	v.ServiceChecks = merge(snapshot.ServiceChecks, previous.ServiceChecks, start, end, func(inventory.ServiceCheck) bool { return true })
 	v.PF = merge(snapshot.PF, previous.PF, start, end, func(inventory.PFStatus) bool { return true })
 	v.PFRules = merge(snapshot.PFRules, previous.PFRules, start, end, validRules)
 	// Clone before publishing: neither the source nor a reader owns cached memory.
@@ -324,13 +349,14 @@ func timedOut[T any](s inventory.Section[T], cutoff, start, end time.Time) inven
 
 func failedSnapshot(status inventory.Status, start, end time.Time) inventory.Snapshot {
 	return inventory.Snapshot{
-		OS:         failedSection[inventory.OS](status, start, end),
-		Interfaces: failedSection[[]inventory.Interface](status, start, end),
-		Counters:   failedSection[[]inventory.Counter](status, start, end),
-		IPv4Routes: failedSection[[]inventory.Route](status, start, end),
-		IPv6Routes: failedSection[[]inventory.Route](status, start, end),
-		Services:   failedSection[[]inventory.Service](status, start, end),
-		PF:         failedSection[inventory.PFStatus](status, start, end),
-		PFRules:    failedSection[openbsd.PFRules](status, start, end),
+		OS:            failedSection[inventory.OS](status, start, end),
+		Interfaces:    failedSection[[]inventory.Interface](status, start, end),
+		Counters:      failedSection[[]inventory.Counter](status, start, end),
+		IPv4Routes:    failedSection[[]inventory.Route](status, start, end),
+		IPv6Routes:    failedSection[[]inventory.Route](status, start, end),
+		Services:      failedSection[[]inventory.Service](status, start, end),
+		ServiceChecks: failedSection[inventory.ServiceCheck](status, start, end),
+		PF:            failedSection[inventory.PFStatus](status, start, end),
+		PFRules:       failedSection[openbsd.PFRules](status, start, end),
 	}
 }

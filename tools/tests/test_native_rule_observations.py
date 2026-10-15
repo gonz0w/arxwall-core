@@ -52,7 +52,7 @@ class NativeRuleObservationsTests(unittest.TestCase):
             for name in (*OBS.STARTUP.DIRECTORIES, 'docs/contracts', 'tools/native-rule-observations', '.tools'):
                 (root / name).mkdir(parents=True)
             for name in ('go.mod', str(OBS.STARTUP.EXAMPLES), str(OBS.STARTUP.HISTORY_EXAMPLES),
-                         str(OBS.STARTUP.RULE_EXAMPLES), str(OBS.STARTUP.SERVICE_EXAMPLES), 'tools/native-rule-observations/probe.go'):
+                         str(OBS.STARTUP.RULE_EXAMPLES), str(OBS.STARTUP.SERVICE_EXAMPLES), str(OBS.STARTUP.CHECK_EXAMPLES), 'tools/native-rule-observations/probe.go'):
                 (root / name).write_text('public fixture')
             entry = root / 'internal/pfruleworker/listener.go'
             entry.write_text('public collector dependency')

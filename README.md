@@ -197,3 +197,13 @@ The [transport descriptor-send evidence correction](docs/research/M1/transport-r
 qualifies actual request/reply sends, feasible admission pressure and the separate
 kernel send limit at a fresh candidate. Historical 128-right component results
 do not establish delivery; public conformance and full M1 remain separate.
+
+The [fixed ntpd reader](native/ntpd-status/README.md) and
+[named service checks contract](docs/contracts/service-checks-v1.md) implement
+an explicit development `--ntpd-status` collection option. It reads one local
+synchronization predicate through a permanently dropped C reader, never a generic
+service-health verdict. CLI `arxwallctl --state-dir ABS service-checks` reads the
+same cache with optional exact generation. Unconfigured collection is unknown;
+failed later reads retain stale evidence. `make native-ntpd-status` exercises the
+component in the owned isolated VM; it does not enable an installed service or
+qualify complete M1. Independent consumers/forwarding/resource work remains open.

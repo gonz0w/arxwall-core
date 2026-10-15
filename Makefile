@@ -113,6 +113,7 @@ native-worker-startup: native-spike-build
 	python3 tools/native-worker-startup.py
 
 go-fuzz:
+	sh tools/go.sh test ./internal/ntpdstatus -run '^$$' -fuzz FuzzStatusFrame -fuzztime 5s
 	sh tools/go.sh test ./internal/inventory -run '^$$' -fuzz FuzzServices -fuzztime 5s
 	sh tools/go.sh test ./internal/pfruleworker -run '^$$' -fuzz FuzzWorkerFrame -fuzztime 5s
 	sh tools/go.sh test ./internal/platform/openbsd -run '^$$' -fuzz FuzzPFRules -fuzztime 5s
@@ -122,3 +123,7 @@ go-fuzz:
 	sh tools/go.sh test ./internal/pfhelper -run '^$$' -fuzz FuzzDecodeResponse -fuzztime 5s
 	sh tools/go.sh test ./internal/inventory -run '^$$' -fuzz FuzzNativeParsers -fuzztime 5s
 	sh tools/go.sh test ./internal/management -run '^$$' -fuzz FuzzManagementSelectors -fuzztime 5s
+
+.PHONY: native-ntpd-status
+native-ntpd-status: native-spike-build
+	python3 tools/native-ntpd-status.py

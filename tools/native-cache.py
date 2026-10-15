@@ -20,7 +20,7 @@ BINARY = ROOT / '.tools/build/cache-test-openbsd-amd64'
 class CacheExperiment:
     def source_hashes(self):
         files = [ROOT / 'go.mod', Path(__file__)]
-        for directory in ('internal/observation', 'internal/inventory', 'internal/pfhelper', 'internal/pfruleworker', 'internal/platform/openbsd'):
+        for directory in ('internal/observation', 'internal/inventory', 'internal/pfhelper', 'internal/pfruleworker', 'internal/ntpdstatus', 'internal/platform/openbsd'):
             path = ROOT / directory
             if path.is_symlink() or (ROOT / 'internal').is_symlink() or (ROOT / 'internal/platform').is_symlink():
                 raise ValueError('symlinked cache source directory')

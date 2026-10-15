@@ -11,6 +11,7 @@ import (
 	"os"
 
 	"github.com/gonz0w/arxwall-core/internal/management"
+	"github.com/gonz0w/arxwall-core/internal/ntpdstatus"
 	"github.com/gonz0w/arxwall-core/internal/observation"
 	"github.com/gonz0w/arxwall-core/internal/pfhelper"
 	"github.com/gonz0w/arxwall-core/internal/pfruleworker"
@@ -27,6 +28,7 @@ func Core(ctx context.Context, args []string, out, diagnostic io.Writer) int {
 	directory := flags.String("state-dir", "", "existing private 0700 directory")
 	address := flags.String("listen", "127.0.0.1:8181", "literal loopback IP:port")
 	development := flags.Bool("development", false, "explicit development-only startup")
+	ntpdStatus := flags.Bool("ntpd-status", false, "explicit fixed ntpd synchronization reader")
 	pfRules := flags.Bool("pf-rules", false, "explicit fixed foreground PF rule listener")
 	pfSocket := flags.String("pf-helper-socket", "", "explicit operator-owned PF read helper socket")
 	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 || *directory == "" || args[0] == "serve" && !*development {
@@ -75,12 +77,23 @@ func Core(ctx context.Context, args []string, out, diagnostic io.Writer) int {
 			return 1
 		}
 	}
+	var rules *pfruleworker.ListenerClient
 	if *pfRules {
-		rules, failure := pfruleworker.NewListenerClient()
+		var failure error
+		rules, failure = pfruleworker.NewListenerClient()
 		if failure != nil {
 			fmt.Fprintln(diagnostic, failure)
 			return 1
 		}
+	}
+	if *ntpdStatus {
+		client, failure := ntpdstatus.NewClient()
+		if failure != nil {
+			fmt.Fprintln(diagnostic, failure)
+			return 1
+		}
+		cache, err = observation.NewWithNTPD(pfClient, rules, client)
+	} else if rules != nil {
 		cache, err = observation.NewWithPFRules(pfClient, rules)
 	} else if pfClient != nil {
 		cache, err = observation.NewWithPF(pfClient)

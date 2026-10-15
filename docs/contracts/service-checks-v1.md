@@ -1,6 +1,6 @@
 # Named service checks v1
 
-Status: Proposed; no endpoint or client implemented. Date: 2026-10-15.
+Status: Design reviewed in [Core PR83](https://github.com/gonz0w/arxwall-core/pull/83) (merged 2026-10-15). Runtime/native qualification is separate. Date: 2026-10-15.
 Related: [management v1](management-v1.md),
 [ADR 0024](../adr/0024-ntpd-status-read-boundary.md),
 [Test Design](../milestones/M1/service-health/ntpd-TDD.md).
