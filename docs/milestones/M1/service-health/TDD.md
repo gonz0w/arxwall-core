@@ -29,7 +29,7 @@ row is claimed from that finite profile.
 | HLTH-N02 / preservation | Before/after configuration/PF/routes/service metadata plus existing IPv4/IPv6 forwarding streams during collection/failure/restart | No observer-induced mutation or forwarding interruption; do not start/enable ntpd, alter clock, issue network probes or relax socket permissions. Failures remain unqualified and preserved. |
 | HLTH-N03 / resources | Declared fixture, idle/refresh/read load, concurrent collectors' children/descriptors, CPU/RSS and public-read latency | Native numeric measurements with identities and hardware/VM limits, bounded cleanup and one shared collection. A fixed output cap alone does not qualify process memory, fairness or the full M1 budget. |
 
-HLTH-R01–R03 are the next bounded research deliverable. If the existing VM has no
+HLTH-R01–R03 retain the unexecuted research cases described above. If the existing VM has no
 usable real daemon endpoint, report that native success was unexecuted, alongside
 the actual denial/absence and synthetic results. Neither a root-only success nor
 a fake synchronized frame clears the unprivileged/runtime gate. Do not configure
@@ -55,3 +55,7 @@ repositories, linked to the reviewed public contract. Keep related scenarios in
 the existing issues and deliver complete groups, rather than a new issue/PR for
 each status or malformed-output vector. Full M1 and all remaining services stay
 open after any one named ntpd check qualifies.
+
+The later [ntpd implementation Test Design](ntpd-TDD.md) expands HLTH-D01 and
+the product cases against the exact proposed boundary/contract. It is a new
+proposal; PR80/81/82 do not qualify that loop or approve its product authority.

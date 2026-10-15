@@ -108,3 +108,20 @@ One qualified ntpd check would be a named partial capability, not completion of
 functional health for all 12 services or the M1 gate. Any proposed reduction of
 the advertised M1 scope must be an explicit maintainer decision with PRD/TDD and
 live acceptance updates; unknown fields cannot silently satisfy the requirement.
+
+## Exact ntpd implementation decision proposed
+
+[ADR 0024](../../../adr/0024-ntpd-status-read-boundary.md),
+[service checks v1](../../../contracts/service-checks-v1.md), its
+[synthetic vectors](../../../contracts/service-checks-v1-examples.json) and the
+[ntpd implementation Test Design](ntpd-TDD.md) propose the next grouped review.
+The helper opens its fixed sockets at startup, permanently drops root, then
+serves only a typed synchronization predicate. Native connection failure stops
+it; explicit operator recovery replaces a privileged reconnecting broker.
+The new cached resource preserves services v1 and all other current shapes.
+
+These additions are proposed, not covered by PR80's earlier review. They supply
+HLTH-D01's concrete decision packet; implementation waits for its identified
+maintainer review. They neither complete all primitive research cases nor
+Core #42's cross-service design/runtime criteria. No runtime code, installed
+account/service, consumer feature or newly executed native evidence is added.

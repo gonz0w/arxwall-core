@@ -1,0 +1,504 @@
+{
+  "version": 1,
+  "kind": "synthetic-proposal-not-runtime-evidence",
+  "fixtures": [
+    {
+      "name": "reported_synchronized",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.1",
+          "started": "2026-10-15T00:00:00Z",
+          "completed": "2026-10-15T00:00:00.500Z",
+          "as_of": "2026-10-15T00:00:01Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "ready",
+          "latest_status": "ready",
+          "attempt_started": "2026-10-15T00:00:00Z",
+          "attempt_completed": "2026-10-15T00:00:00.500Z",
+          "facts_started": "2026-10-15T00:00:00Z",
+          "facts_completed": "2026-10-15T00:00:00.500Z",
+          "count": 1
+        },
+        "scope": "local-daemon-report",
+        "checks": [
+          {
+            "id": "ntpd.clock-synchronized",
+            "service": "ntpd",
+            "result": "satisfied"
+          }
+        ]
+      }
+    },
+    {
+      "name": "reported_unsynchronized",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.1",
+          "started": "2026-10-15T00:00:00Z",
+          "completed": "2026-10-15T00:00:00.500Z",
+          "as_of": "2026-10-15T00:00:01Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "ready",
+          "latest_status": "ready",
+          "attempt_started": "2026-10-15T00:00:00Z",
+          "attempt_completed": "2026-10-15T00:00:00.500Z",
+          "facts_started": "2026-10-15T00:00:00Z",
+          "facts_completed": "2026-10-15T00:00:00.500Z",
+          "count": 1
+        },
+        "scope": "local-daemon-report",
+        "checks": [
+          {
+            "id": "ntpd.clock-synchronized",
+            "service": "ntpd",
+            "result": "unsatisfied"
+          }
+        ]
+      }
+    },
+    {
+      "name": "first_permission_denied",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.1",
+          "started": "2026-10-15T00:00:00Z",
+          "completed": "2026-10-15T00:00:00.500Z",
+          "as_of": "2026-10-15T00:00:01Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "missing",
+          "latest_status": "permission-denied",
+          "attempt_started": "2026-10-15T00:00:00Z",
+          "attempt_completed": "2026-10-15T00:00:00.500Z",
+          "facts_started": null,
+          "facts_completed": null,
+          "count": null
+        },
+        "scope": "local-daemon-report",
+        "checks": [
+          {
+            "id": "ntpd.clock-synchronized",
+            "service": "ntpd",
+            "result": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unconfigured",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.1",
+          "started": "2026-10-15T00:00:00Z",
+          "completed": "2026-10-15T00:00:00.500Z",
+          "as_of": "2026-10-15T00:00:01Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "missing",
+          "latest_status": "not-collected",
+          "attempt_started": "2026-10-15T00:00:00Z",
+          "attempt_completed": "2026-10-15T00:00:00.500Z",
+          "facts_started": null,
+          "facts_completed": null,
+          "count": null
+        },
+        "scope": "local-daemon-report",
+        "checks": [
+          {
+            "id": "ntpd.clock-synchronized",
+            "service": "ntpd",
+            "result": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unsupported_profile",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.1",
+          "started": "2026-10-15T00:00:00Z",
+          "completed": "2026-10-15T00:00:00.500Z",
+          "as_of": "2026-10-15T00:00:01Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "missing",
+          "latest_status": "unsupported",
+          "attempt_started": "2026-10-15T00:00:00Z",
+          "attempt_completed": "2026-10-15T00:00:00.500Z",
+          "facts_started": null,
+          "facts_completed": null,
+          "count": null
+        },
+        "scope": "local-daemon-report",
+        "checks": [
+          {
+            "id": "ntpd.clock-synchronized",
+            "service": "ntpd",
+            "result": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "first_native_error",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.1",
+          "started": "2026-10-15T00:00:00Z",
+          "completed": "2026-10-15T00:00:00.500Z",
+          "as_of": "2026-10-15T00:00:01Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "missing",
+          "latest_status": "native-error",
+          "attempt_started": "2026-10-15T00:00:00Z",
+          "attempt_completed": "2026-10-15T00:00:00.500Z",
+          "facts_started": null,
+          "facts_completed": null,
+          "count": null
+        },
+        "scope": "local-daemon-report",
+        "checks": [
+          {
+            "id": "ntpd.clock-synchronized",
+            "service": "ntpd",
+            "result": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "timeout_retains_satisfied",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.2",
+          "started": "2026-10-15T00:00:10Z",
+          "completed": "2026-10-15T00:00:10.500Z",
+          "as_of": "2026-10-15T00:00:11Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "stale",
+          "latest_status": "timeout",
+          "attempt_started": "2026-10-15T00:00:10Z",
+          "attempt_completed": "2026-10-15T00:00:10.500Z",
+          "facts_started": "2026-10-15T00:00:00Z",
+          "facts_completed": "2026-10-15T00:00:00.500Z",
+          "count": 1
+        },
+        "scope": "local-daemon-report",
+        "checks": [
+          {
+            "id": "ntpd.clock-synchronized",
+            "service": "ntpd",
+            "result": "satisfied"
+          }
+        ]
+      }
+    },
+    {
+      "name": "native_error_retains_unsatisfied",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.2",
+          "started": "2026-10-15T00:00:10Z",
+          "completed": "2026-10-15T00:00:10.500Z",
+          "as_of": "2026-10-15T00:00:11Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "stale",
+          "latest_status": "native-error",
+          "attempt_started": "2026-10-15T00:00:10Z",
+          "attempt_completed": "2026-10-15T00:00:10.500Z",
+          "facts_started": "2026-10-15T00:00:00Z",
+          "facts_completed": "2026-10-15T00:00:00.500Z",
+          "count": 1
+        },
+        "scope": "local-daemon-report",
+        "checks": [
+          {
+            "id": "ntpd.clock-synchronized",
+            "service": "ntpd",
+            "result": "unsatisfied"
+          }
+        ]
+      }
+    },
+    {
+      "name": "malformed_reply_retains_satisfied",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.2",
+          "started": "2026-10-15T00:00:10Z",
+          "completed": "2026-10-15T00:00:10.500Z",
+          "as_of": "2026-10-15T00:00:11Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "stale",
+          "latest_status": "malformed-output",
+          "attempt_started": "2026-10-15T00:00:10Z",
+          "attempt_completed": "2026-10-15T00:00:10.500Z",
+          "facts_started": "2026-10-15T00:00:00Z",
+          "facts_completed": "2026-10-15T00:00:00.500Z",
+          "count": 1
+        },
+        "scope": "local-daemon-report",
+        "checks": [
+          {
+            "id": "ntpd.clock-synchronized",
+            "service": "ntpd",
+            "result": "satisfied"
+          }
+        ]
+      }
+    },
+    {
+      "name": "reply_limit_first_failure",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.1",
+          "started": "2026-10-15T00:00:00Z",
+          "completed": "2026-10-15T00:00:00.500Z",
+          "as_of": "2026-10-15T00:00:01Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "missing",
+          "latest_status": "limit-exceeded",
+          "attempt_started": "2026-10-15T00:00:00Z",
+          "attempt_completed": "2026-10-15T00:00:00.500Z",
+          "facts_started": null,
+          "facts_completed": null,
+          "count": null
+        },
+        "scope": "local-daemon-report",
+        "checks": [
+          {
+            "id": "ntpd.clock-synchronized",
+            "service": "ntpd",
+            "result": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "canceled_first_failure",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.1",
+          "started": "2026-10-15T00:00:00Z",
+          "completed": "2026-10-15T00:00:00.500Z",
+          "as_of": "2026-10-15T00:00:01Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "missing",
+          "latest_status": "canceled",
+          "attempt_started": "2026-10-15T00:00:00Z",
+          "attempt_completed": "2026-10-15T00:00:00.500Z",
+          "facts_started": null,
+          "facts_completed": null,
+          "count": null
+        },
+        "scope": "local-daemon-report",
+        "checks": [
+          {
+            "id": "ntpd.clock-synchronized",
+            "service": "ntpd",
+            "result": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "aged_success_at_exact_generation",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks?generation=0123456789abcdef0123456789abcdef.1",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.1",
+          "started": "2026-10-15T00:00:00Z",
+          "completed": "2026-10-15T00:00:00.500Z",
+          "as_of": "2026-10-15T00:00:31Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "stale",
+          "latest_status": "ready",
+          "attempt_started": "2026-10-15T00:00:00Z",
+          "attempt_completed": "2026-10-15T00:00:00.500Z",
+          "facts_started": "2026-10-15T00:00:00Z",
+          "facts_completed": "2026-10-15T00:00:00.500Z",
+          "count": 1
+        },
+        "scope": "local-daemon-report",
+        "checks": [
+          {
+            "id": "ntpd.clock-synchronized",
+            "service": "ntpd",
+            "result": "satisfied"
+          }
+        ]
+      }
+    },
+    {
+      "name": "pending",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks",
+      "status": 503,
+      "response": {
+        "version": 1,
+        "error": {
+          "code": "observation_pending",
+          "message": "First observation is pending."
+        }
+      }
+    },
+    {
+      "name": "expired",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks?generation=0123456789abcdef0123456789abcdef.9",
+      "status": 410,
+      "response": {
+        "version": 1,
+        "error": {
+          "code": "generation_expired",
+          "message": "Observation generation expired."
+        }
+      }
+    },
+    {
+      "name": "unknown_selector",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks?target=example.invalid",
+      "status": 400,
+      "response": {
+        "version": 1,
+        "error": {
+          "code": "invalid_query",
+          "message": "Query refused."
+        }
+      }
+    },
+    {
+      "name": "duplicate_generation",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks?generation=0123456789abcdef0123456789abcdef.1&generation=0123456789abcdef0123456789abcdef.1",
+      "status": 400,
+      "response": {
+        "version": 1,
+        "error": {
+          "code": "invalid_query",
+          "message": "Query refused."
+        }
+      }
+    },
+    {
+      "name": "empty_query",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks?",
+      "status": 400,
+      "response": {
+        "version": 1,
+        "error": {
+          "code": "invalid_query",
+          "message": "Query refused."
+        }
+      }
+    },
+    {
+      "name": "old_core_resource",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-checks",
+      "status": 404,
+      "response": {
+        "version": 1,
+        "error": {
+          "code": "not_found",
+          "message": "Resource not found."
+        }
+      }
+    }
+  ]
+}

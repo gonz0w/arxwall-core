@@ -28,7 +28,10 @@ service health. The [proposed service-presence packet](services/README.md) defin
 an initial passive slice with explicitly unknown health/enablement; it does not
 by itself satisfy functional health. The [functional-health proposal](service-health/README.md)
 defines named evidence, a 12-service capability map and a bounded ntpd research
-gate; it adds no runtime authority or endpoint. Read only; exclude PF reload/flush, ifconfig
+gate; it adds no runtime authority or endpoint. The later
+[ntpd boundary proposal](../../adr/0024-ntpd-status-read-boundary.md) and
+[exact named-check contract](../../contracts/service-checks-v1.md) require their
+own maintainer review before implementation. Read only; exclude PF reload/flush, ifconfig
 mutation, route change, rcctl enable/start/stop, sysctl writes and filesystem
 configuration changes.
 
