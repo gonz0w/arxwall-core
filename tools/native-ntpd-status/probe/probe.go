@@ -196,16 +196,41 @@ func removeDead(path string, before os.FileInfo) {
 func descriptors(c *child) int {
 	data, err := output("/usr/bin/fstat", nil, "-p", strconv.Itoa(c.cmd.Process.Pid))
 	need(err == nil)
+	return descriptorCount(data)
+}
+
+// OpenBSD fstat appends '*' directly to a socket's FD field. Parse that
+// release formatter, not arbitrary numeric-looking columns.
+func descriptorCount(data []byte) int {
 	rows := strings.Split(string(data), "\n")
-	need(len(rows) < 128)
+	if len(rows) >= 128 || len(rows) == 0 {
+		return -1
+	}
+	header := strings.Fields(rows[0])
+	if len(header) < 4 || strings.Join(header[:4], " ") != "USER CMD PID FD" {
+		return -1
+	}
+	var seen [16]bool
 	count := 0
-	for _, line := range rows {
+	for _, line := range rows[1:] {
 		fields := strings.Fields(line)
-		if len(fields) > 3 {
-			if _, err := strconv.Atoi(fields[3]); err == nil {
-				count++
-			}
+		if len(fields) == 0 {
+			continue
 		}
+		if len(fields) < 4 {
+			return -1
+		}
+		switch fields[3] {
+		case "wd", "root", "text", "tr":
+			continue
+		}
+		token := strings.TrimSuffix(fields[3], "*")
+		fd, err := strconv.Atoi(token)
+		if err != nil || fd < 0 || fd >= len(seen) || token != strconv.Itoa(fd) || seen[fd] {
+			return -1
+		}
+		seen[fd] = true
+		count++
 	}
 	return count
 }
@@ -434,10 +459,10 @@ func actual() {
 		})
 	}
 	wg.Wait()
+	beforePause := c.idle()
 	need(descriptors(h) == 5 && profile(kernel(h)))
 	fmt.Println("PASS cached-concurrent-pinned-reads")
 	phase = "owned-stop-timeout"
-	beforePause := c.idle()
 	need(h.cmd.Process.Signal(syscall.SIGSTOP) == nil)
 	time.Sleep(100 * time.Millisecond)
 	timed := c.refresh()

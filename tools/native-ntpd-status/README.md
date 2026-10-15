@@ -36,7 +36,9 @@ local evidence. Synthetic synced frames remain explicitly synthetic.
 ## Groups and test scope
 
 - Keep the existing native Core startup/management/CLI suites and their own
-  complete required assertions, plus all ntpd client/cache Go Test/Fuzz seeds.
+  complete required assertions, plus all ntpd client/cache Go Test/Fuzz seeds
+  and the owned fixture descriptor-parser regression. The latter explicitly
+  includes OpenBSD fstat socket FD markers and rejects malformed/duplicate rows.
 - Before the Go build, an owned child exercises actual startup initialization:
   inherited groups, environment, descriptors, signal state and hard resource
   limits must be reset. The full C suite repeats that case, then exercises

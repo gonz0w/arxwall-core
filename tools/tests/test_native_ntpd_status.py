@@ -32,7 +32,7 @@ def receipt():
                 startup_native_sha256={p: 'c'*64 for p in ['/home/arxwall-startup/'+p for p in ('arxwall-core', 'arxwallctl', 'probe', 'commands.test', 'management.test')]+['/bsd', '/usr/include/sys/wait.h']},
                 native_go_version='go version '+M.STARTUP.BINDING.GO['version']+' openbsd/amd64',
                 go_archive_sha256=M.STARTUP.BINDING.GO['artifacts']['openbsd_amd64']['sha256'],
-                ntpd_native_suite_names=sorted(M.suite('internal/ntpdstatus') | M.suite('internal/observation')),
+                ntpd_native_suite_names=sorted(M.suite('internal/ntpdstatus') | M.suite('internal/observation') | M.suite('tools/native-ntpd-status/probe')),
                 snapshots={p: dict(before_sha256='d'*64, after_sha256='d'*64, unchanged=True,
                                     **({'topology_unchanged': True} if p == 'routes' else {})) for p in
                            ('config-files', 'pf-rules', 'forwarding', 'routes', 'services', 'ntpd-files')})

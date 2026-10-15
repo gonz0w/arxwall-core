@@ -35,11 +35,11 @@ PREPARATION = ROOT / '.tools/native-ntpd-status-preparation-private.json'
 KIND = 'native-ntpd-status-component-not-independent-conformance-or-m1'
 C_FILES = ('native/ntpd-status/reader.c', 'tools/native-ntpd-status/reader-fixture.c',
            'tools/native-ntpd-status/fixture.c', 'tools/native-ntpd-status/kernel-oracle.c')
-SOURCE_KEYS = (*C_FILES, 'tools/native-ntpd-status.py', 'tools/native-ntpd-status/probe/probe.go',
+SOURCE_KEYS = (*C_FILES, 'tools/native-ntpd-status.py', 'tools/native-ntpd-status/probe/probe.go', 'tools/native-ntpd-status/probe/probe_test.go',
                'tools/tests/test_native_ntpd_status.py', 'tools/native-service-observations.py',
                'tools/native-startup.py', 'tools/native-bindings.py')
 NATIVE_KEYS = ('/usr/libexec/arxwall-ntpd-status', *('/home/arxwall-ntpd-status/'+name for name in
-               ('reader-fixture', 'fixture', 'kernel-oracle', 'probe', 'request', 'client.test', 'cache.test')),
+               ('reader-fixture', 'fixture', 'kernel-oracle', 'probe', 'request', 'client.test', 'cache.test', 'probe.test')),
                '/usr/include/sys/sysctl.h', '/usr/include/sys/proc.h', '/usr/include/sys/pledge.h', '/usr/bin/fstat')
 STARTUP_PROBES = {'startup-root-refusal', 'startup-commands-unprivileged', 'startup-management-unprivileged', 'startup-cli-native-composition'}
 SELFTEST = {'version': 1, 'initialization_cases': 1, 'native_cases': 27, 'admission_cases': 12, 'confinement_cases': 7,
@@ -165,7 +165,8 @@ go build -trimpath -buildvcs=false -o /home/arxwall-ntpd-status/probe ./tools/na
 cp /home/arxwall-ntpd-status/probe /home/arxwall-ntpd-status/request
 go test -c -trimpath -buildvcs=false -o /home/arxwall-ntpd-status/client.test ./internal/ntpdstatus
 go test -c -trimpath -buildvcs=false -o /home/arxwall-ntpd-status/cache.test ./internal/observation
-chmod 555 /home/arxwall-ntpd-status/probe /home/arxwall-ntpd-status/request /home/arxwall-ntpd-status/client.test /home/arxwall-ntpd-status/cache.test
+go test -c -trimpath -buildvcs=false -o /home/arxwall-ntpd-status/probe.test ./tools/native-ntpd-status/probe
+chmod 555 /home/arxwall-ntpd-status/probe /home/arxwall-ntpd-status/request /home/arxwall-ntpd-status/client.test /home/arxwall-ntpd-status/cache.test /home/arxwall-ntpd-status/probe.test
 ''', timeout=600)
         files = NATIVE_KEYS
         hashes = VM.required(config, 'sha256 -q '+' '.join(files)).decode().splitlines()
@@ -181,7 +182,7 @@ chmod 555 /home/arxwall-ntpd-status/probe /home/arxwall-ntpd-status/request /hom
         private = {}
         try:
             scripts = {
-                'transport-cache-tests': "cd /home/arxwall-startup/src; su -m nobody -c '/home/arxwall-ntpd-status/client.test -test.v -test.timeout=60s'; su -m nobody -c '/home/arxwall-ntpd-status/cache.test -test.v -test.timeout=90s'",
+                'transport-cache-tests': "cd /home/arxwall-startup/src; su -m nobody -c '/home/arxwall-ntpd-status/client.test -test.v -test.timeout=60s'; su -m nobody -c '/home/arxwall-ntpd-status/cache.test -test.v -test.timeout=90s'; su -m nobody -c '/home/arxwall-ntpd-status/probe.test -test.v -test.timeout=30s'",
                 'c-selftest': '/home/arxwall-ntpd-status/fixture selftest',
                 'before': '/home/arxwall-ntpd-protocol/probe observe',
                 'utility': '/home/arxwall-ntpd/probe root',
@@ -195,9 +196,9 @@ chmod 555 /home/arxwall-ntpd-status/probe /home/arxwall-ntpd-status/request /hom
                     raise ValueError('ntpd component '+name+' failed')
                 print('ntpd component '+name+': completed.', flush=True)
             passed = set(re.findall(r'^--- PASS: (\w+) \(', private['transport-cache-tests']['stdout'], re.MULTILINE))
-            required = suite('internal/ntpdstatus') | suite('internal/observation')
+            required = suite('internal/ntpdstatus') | suite('internal/observation') | suite('tools/native-ntpd-status/probe')
             if not required <= passed:
-                raise ValueError('missing native client/cache test')
+                raise ValueError('missing native client/cache/fixture test')
             actual = PROTO.NTP.frame(private['c-selftest']['stdout'].encode())
             if actual != SELFTEST or any(type(actual[k]) is not type(v) for k, v in SELFTEST.items()):
                 raise ValueError('incomplete C transport/confinement tests')
@@ -289,7 +290,7 @@ def qualified(value):
     if value.get('native_go_version') != 'go version '+STARTUP.BINDING.GO['version']+' openbsd/amd64' or \
             value.get('go_archive_sha256') != STARTUP.BINDING.GO['artifacts']['openbsd_amd64']['sha256']:
         return False
-    required = sorted(suite('internal/ntpdstatus') | suite('internal/observation'))
+    required = sorted(suite('internal/ntpdstatus') | suite('internal/observation') | suite('tools/native-ntpd-status/probe'))
     if value.get('ntpd_native_suite_names') != required:
         return False
     snapshots = value.get('snapshots')
