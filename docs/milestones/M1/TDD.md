@@ -27,6 +27,10 @@ TDD means Test Design Document; the implementation workflow uses behavioral test
 The [proposed service-presence Test Design](services/TDD.md) scopes passive
 process observations separately from functional health and configured intent.
 Its primitive experiment does not close the native/component acceptance rows.
+The [functional service-health Test Design](service-health/TDD.md) proposes the
+next native authority/semantics experiment and subsequent contract, consumer,
+failure and preservation gates. Its cases are unexecuted and do not qualify
+functional health or change services v1.
 
 Unit tests cover parser boundaries, counter calculations, cache lifecycle,
 validation, escaping, session protections and generation/error semantics.
