@@ -4,6 +4,9 @@ import copy
 import importlib.util
 from pathlib import Path
 import unittest
+import struct
+import tempfile
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location('ntpd_status', ROOT / 'tools/native-ntpd-status.py')
@@ -19,7 +22,7 @@ def receipt():
                 ntpd_component_passed=True, ntpd_native_predicate_agreement=True, ntpd_component_inputs_unchanged=True,
                 release_source_pins=copy.deepcopy(M.PROTO.SOURCE.PIN), ntpd_component_selftest=dict(M.SELFTEST),
                 ntpd_component_checks=sorted(M.COMPOSITION), ntpd_native_result='unsatisfied',
-                ntpd_cached_read_count=64, ntpd_idle_descriptor_count=5, ntpd_product_refusals=3,
+                ntpd_cached_read_count=64, ntpd_idle_descriptor_count=5, ntpd_product_refusals=3, ntpd_preparation_ssh_connect_seconds=15,
                 source_sha256={str(p.relative_to(ROOT)): 'b'*64 for p in M.source_files()},
                 ntpd_component_native_sha256={p: 'c'*64 for p in M.NATIVE_KEYS},
                 probes={p: {'passed': True, 'exit': 0} for p in M.STARTUP_PROBES},
@@ -119,3 +122,47 @@ class NativeNtpdStatusTests(unittest.TestCase):
             bad = receipt()
             bad['probes'][name]['passed'] = False
             self.assertFalse(M.qualified(bad), name)
+
+    def test_static_reader_requires_pie_without_external_loader(self):
+        image = bytearray(120)
+        image[:7] = b'\x7fELF\x02\x01\x01'
+        struct.pack_into('<HHI', image, 16, 3, 62, 1)
+        struct.pack_into('<Q', image, 32, 64)
+        struct.pack_into('<HH', image, 54, 56, 1)
+        struct.pack_into('<IIQQQQQQ', image, 64, 1, 5, 0, 0, 0, 120, 120, 4096)
+        self.assertTrue(M.static_reader_image(bytes(image)))
+        struct.pack_into('<H', image, 16, 2)
+        self.assertFalse(M.static_reader_image(bytes(image)))
+        struct.pack_into('<H', image, 16, 3)
+        struct.pack_into('<I', image, 64, 3)
+        self.assertFalse(M.static_reader_image(bytes(image)))
+
+    def test_preparation_transport_is_scoped_and_never_retries(self):
+        original = M.VM.remote
+        experiment = M.Experiment(Path('/unused'), {})
+        with tempfile.TemporaryDirectory() as directory, patch.object(M, 'PREPARATION', Path(directory)/'private.json'), \
+                patch.object(M.VM, 'command', return_value=(0, b'', b'')) as command:
+            def prepared(config, report):
+                M.VM.required(config, 'true')
+            with patch.object(experiment, '_prepare', side_effect=prepared) as run:
+                report = {}
+                experiment.prepare(Path('/unused/config'), report)
+                self.assertEqual(run.call_count, 1)
+                self.assertEqual(command.call_count, 1)
+                self.assertIn('-oConnectTimeout=15', command.call_args.args[0])
+                self.assertEqual(report['ntpd_preparation_ssh_connect_seconds'], 15)
+                self.assertIs(M.VM.remote, original)
+            command.reset_mock()
+            with patch.object(experiment, '_prepare', side_effect=ValueError('fixed preparation failure')) as run:
+                with self.assertRaises(ValueError):
+                    experiment.prepare(Path('/unused/config'), {})
+                self.assertEqual(run.call_count, 1)
+                self.assertEqual(command.call_count, 1)
+                self.assertIn('-oConnectTimeout=30', command.call_args.args[0])
+                self.assertEqual(command.call_args.args[0][-1], '/usr/bin/tail -40 /var/log/authlog')
+                self.assertIs(M.VM.remote, original)
+            with patch.object(experiment, '_prepare', side_effect=ValueError('original preparation failure')), \
+                    patch.object(M.VM, 'command', side_effect=ValueError('diagnostic unavailable')):
+                with self.assertRaisesRegex(ValueError, '^original preparation failure$'):
+                    experiment.prepare(Path('/unused/config'), {})
+                self.assertIs(M.VM.remote, original)

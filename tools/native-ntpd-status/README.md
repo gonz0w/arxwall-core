@@ -87,3 +87,13 @@ sensor/median branches, adversarial replacement of a credential-matching native
 endpoint, all confinement/syscall variants, installed accounts/startup/reboot
 recovery, independent Conformance, Console/browser access and other service
 predicates remain separate acceptance. Leave Core #42 and M1 open.
+
+Preparation uses a bounded 15-second SSH connection window, without retries,
+with hashed step tracing in ignored private artifacts. After a preparation
+failure, a separate bounded authentication-log read may diagnose it; the original
+failure is retained and cannot become a passing attempt. Baseline/probe transport
+returns to the ordinary launcher policy. The reader's 750 ms, Core's one-second
+client and 15-second generation deadlines are unchanged. The local Darwin
+ancillary-length compatibility path is not compiled into the OpenBSD product;
+its client uses native standard-library control parsing and an actual 64-right
+owned-subprocess descriptor-exhaustion regression in addition to ordinary sends.

@@ -8,7 +8,10 @@ import (
 	"io"
 	"net"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"sync/atomic"
 	"syscall"
 	"testing"
@@ -218,6 +221,9 @@ func TestTruncatedKernelRightsPrefixIsClosed(t *testing.T) {
 	}
 	control := syscall.UnixRights(owned...)
 	// The kernel may return a prefix while keeping the full header cmsg_len.
+	if runtime.GOOS != "darwin" {
+		control = syscall.UnixRights(owned[:2]...)
+	}
 	closeRights(control[:syscall.CmsgLen(0)+2*4])
 	for _, fd := range owned[:2] {
 		if _, err := syscall.Dup(fd); !errors.Is(err, syscall.EBADF) {
@@ -232,5 +238,94 @@ func TestTruncatedKernelRightsPrefixIsClosed(t *testing.T) {
 	var b [1]byte
 	if _, err := pipe.Read(b[:]); !errors.Is(err, io.EOF) {
 		t.Fatal("right leaked", err)
+	}
+}
+
+// Lower only an owned test subprocess's soft limit. The parent test process and
+// actual Core limits are unchanged. A kernel refusal/partial ancillary delivery
+// must produce no fact and leave no writer reference installed or queued.
+func TestDescriptorPressureRejectsWithoutLeaks(t *testing.T) {
+	if os.Getenv("ARX_NTPD_PRESSURE_CHILD") != "1" {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		command := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestDescriptorPressureRejectsWithoutLeaks$", "-test.timeout=8s")
+		command.Env = append(os.Environ(), "ARX_NTPD_PRESSURE_CHILD=1")
+		data, err := command.CombinedOutput()
+		if err != nil || ctx.Err() != nil || !strings.Contains(string(data), "PASS") {
+			t.Fatal("owned pressure subprocess failed", string(data))
+		}
+		return
+	}
+	var limit syscall.Rlimit
+	if err := syscall.Getrlimit(syscall.RLIMIT_NOFILE, &limit); err != nil {
+		t.Fatal(err)
+	}
+	limit.Cur = 128
+	if err := syscall.Setrlimit(syscall.RLIMIT_NOFILE, &limit); err != nil {
+		t.Fatal(err)
+	}
+	pipe, writer, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pipe.Close()
+	defer writer.Close()
+	release := make(chan struct{})
+	ready := make(chan struct{})
+	sent := make(chan error, 1)
+	done := make(chan struct{})
+	conn := connected(t, func(c *net.UnixConn) {
+		defer close(done)
+		close(ready)
+		receiveRequest(t, c)
+		<-release
+		rights := make([]int, 64)
+		for i := range rights {
+			rights[i] = int(writer.Fd())
+		}
+		n, _, err := c.WriteMsgUnix([]byte("AXNS\x01\x01\x00\x00"), syscall.UnixRights(rights...), nil)
+		if n != 8 && err == nil {
+			err = ErrTransport
+		}
+		_ = writer.Close()
+		sent <- err
+	})
+	<-ready
+	var owned []*os.File
+	for range 256 {
+		f, err := os.Open("/dev/null")
+		if errors.Is(err, syscall.EMFILE) {
+			break
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		owned = append(owned, f)
+	}
+	if len(owned) < 8 {
+		t.Fatal("pressure fixture did not fill descriptors")
+	}
+	// Leave four slots, less than the actually sent 64 rights.
+	for _, f := range owned[len(owned)-4:] {
+		_ = f.Close()
+	}
+	owned = owned[:len(owned)-4]
+	close(release)
+	value, err := readConnected(context.Background(), conn, rootPeer)
+	if sendErr := <-sent; sendErr != nil {
+		t.Fatal("pressure rights were not actually sent", sendErr)
+	}
+	if value || err == nil {
+		t.Fatal("descriptor pressure accepted a fact")
+	}
+	_ = conn.Close()
+	<-done
+	for _, f := range owned {
+		_ = f.Close()
+	}
+	_ = pipe.SetReadDeadline(time.Now().Add(time.Second))
+	var b [1]byte
+	if _, err := pipe.Read(b[:]); !errors.Is(err, io.EOF) {
+		t.Fatal("pressure left a descriptor installed", err)
 	}
 }

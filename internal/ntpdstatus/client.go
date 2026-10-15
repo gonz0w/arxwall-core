@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"syscall"
 	"time"
-	"unsafe"
 
 	"github.com/gonz0w/arxwall-core/internal/platform/openbsd"
 )
@@ -141,42 +140,6 @@ func readConnected(ctx context.Context, conn *net.UnixConn, peer func(*net.UnixC
 	return value, nil
 }
 
-// Control bytes originate in recvmsg's kernel control area, never the peer's
-// application payload. Some kernels retain the original cmsg length when
-// truncating a rights vector. ParseSocketControlMessage then rejects the whole
-// message and would leak the installed prefix. Clamp to actual returned bytes
-// and close each complete installed native int, including that prefix.
-func closeRights(control []byte) {
-	headerSize := syscall.CmsgLen(0)
-	for len(control) >= headerSize {
-		header := *(*syscall.Cmsghdr)(unsafe.Pointer(&control[0]))
-		length := uint64(header.Len)
-		if length < uint64(headerSize) {
-			return
-		}
-		available := length
-		if available > uint64(len(control)) {
-			available = uint64(len(control))
-		}
-		data := control[headerSize:int(available)]
-		if header.Level == syscall.SOL_SOCKET && header.Type == syscall.SCM_RIGHTS {
-			data = data[:len(data)/4*4]
-			message := syscall.SocketControlMessage{Header: header, Data: data}
-			rights, _ := syscall.ParseUnixRights(&message)
-			for _, fd := range rights {
-				_ = syscall.Close(fd)
-			}
-		}
-		if length > uint64(len(control)) {
-			return
-		}
-		step := syscall.CmsgSpace(int(length) - headerSize)
-		if step <= 0 || step > len(control) {
-			return
-		}
-		control = control[step:]
-	}
-}
 func transportError(ctx context.Context, err error) error {
 	if ctx.Err() != nil {
 		return ctx.Err()

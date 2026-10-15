@@ -2,11 +2,13 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Qualify the reviewed ntpd component only in the owned isolated native VM."""
 import io
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import struct
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +31,7 @@ STARTUP.VM = VM
 REPORT = ROOT / '.tools/native-ntpd-status-report.json'
 FAILURE = ROOT / '.tools/native-ntpd-status-failure.json'
 PRIVATE = ROOT / '.tools/native-ntpd-status-private.json'
+PREPARATION = ROOT / '.tools/native-ntpd-status-preparation-private.json'
 KIND = 'native-ntpd-status-component-not-independent-conformance-or-m1'
 C_FILES = ('native/ntpd-status/reader.c', 'tools/native-ntpd-status/reader-fixture.c',
            'tools/native-ntpd-status/fixture.c', 'tools/native-ntpd-status/kernel-oracle.c')
@@ -71,6 +74,11 @@ def suite(directory):
             re.findall(r'^func ((?:Test|Fuzz)\w+)\(', path.read_text(), re.MULTILINE)}
 
 
+def static_reader_image(data):
+    return type(data) is bytes and len(data) >= 64 and struct.unpack_from('<H', data, 16)[0] == 3 and \
+        SERVICE.ps_without_external_dependencies(data)
+
+
 class Experiment(STARTUP.StartupExperiment):
     def __init__(self, go_archive, release):
         super().__init__(go_archive)
@@ -83,6 +91,45 @@ class Experiment(STARTUP.StartupExperiment):
         return archive()
 
     def prepare(self, config, report):
+        # Preparation transport only: no retry and no product deadline changes.
+        original = VM.remote
+        steps = []
+
+        def preparation_remote(config, script, data=None, timeout=30):
+            steps.append({'step': len(steps)+1, 'script_sha256': hashlib.sha256(script.encode()).hexdigest()})
+            PREPARATION.write_text(json.dumps({'source_revision': report.get('source_revision'), 'steps': steps}, indent=2)+'\n')
+            PREPARATION.chmod(0o600)
+            return VM.command(['ssh', '-oConnectTimeout=15', '-F', str(config), 'spike', script], timeout, data)
+
+        VM.remote = preparation_remote
+        try:
+            self._prepare(config, report)
+            report['ntpd_preparation_ssh_connect_seconds'] = 15
+        except (OSError, ValueError, subprocess.SubprocessError):
+            failed = VM.LAST_COMMAND
+            # This separate bounded log read cannot turn a failed attempt into
+            # success. Preserve the original failed command, never replay it.
+            try:
+                rc, out, err = VM.command(['ssh', '-oConnectTimeout=30', '-F', str(config), 'spike',
+                                           '/usr/bin/tail -40 /var/log/authlog'], timeout=40)
+                diagnostic = {'exit': rc, 'stdout': out.decode(errors='replace'), 'stderr': err.decode(errors='replace')}
+            except (OSError, ValueError, subprocess.SubprocessError):
+                diagnostic = {'incomplete': True}
+            try:
+                PREPARATION.write_text(json.dumps({'source_revision': report.get('source_revision'),
+                    'steps': steps, 'failed_command': failed,
+                    'diagnostic': diagnostic}, indent=2)+'\n')
+                PREPARATION.chmod(0o600)
+            except OSError:
+                pass  # An unavailable diagnostic cannot replace the original failure.
+            finally:
+                VM.LAST_COMMAND = failed
+            raise
+        finally:
+            VM.remote = original
+
+    def _prepare(self, config, report):
+        print('Verifying release inputs and compiling independent native oracles.', flush=True)
         PROTO.ProtocolExperiment(self.release).prepare(config, report)
         VM.required(config, '''set -eu
 install -d -m 755 /home/arxwall-ntpd-status /home/arxwall-ntpd-status/src/native/ntpd-status /home/arxwall-ntpd-status/src/tools/native-ntpd-status
@@ -91,6 +138,7 @@ install -d -o 0 -g 65534 -m 710 /var/run/arxwall-ntpd-status
         for name in C_FILES:
             VM.required(config, 'cat > /home/arxwall-ntpd-status/src/' + name, (ROOT / name).read_bytes())
         # Compile C first so a header/ABI/build refusal does not wait for Go.
+        print('Compiling static ntpd reader and bounded C fixtures.', flush=True)
         VM.required(config, '''set -eu
 cd /home/arxwall-ntpd-status/src
 cc -Wall -Wextra -Werror -O2 -static -I/home/arxwall-ntpd-protocol -o /usr/libexec/arxwall-ntpd-status native/ntpd-status/reader.c
@@ -101,7 +149,7 @@ chown 0:0 /usr/libexec/arxwall-ntpd-status
 chmod 555 /usr/libexec/arxwall-ntpd-status /home/arxwall-ntpd-status/reader-fixture /home/arxwall-ntpd-status/fixture /home/arxwall-ntpd-status/kernel-oracle
 ''', timeout=180)
         image = VM.required(config, '/bin/cat /usr/libexec/arxwall-ntpd-status', timeout=30)
-        if not SERVICE.ps_without_external_dependencies(image):
+        if not static_reader_image(image):
             raise ValueError('reader is not a reviewed dependency-free static image')
         report['ntpd_static_image_dependency_audit'] = True
         super().prepare(config, report)
@@ -208,7 +256,7 @@ def qualified(value):
             value.get('ntpd_component_checks') != sorted(COMPOSITION) or \
             value.get('ntpd_native_result') not in ('satisfied', 'unsatisfied'):
         return False
-    for key, expected in (('ntpd_cached_read_count', 64), ('ntpd_idle_descriptor_count', 5), ('ntpd_product_refusals', 3)):
+    for key, expected in (('ntpd_cached_read_count', 64), ('ntpd_idle_descriptor_count', 5), ('ntpd_product_refusals', 3), ('ntpd_preparation_ssh_connect_seconds', 15)):
         if type(value.get(key)) is not int or value[key] != expected:
             return False
     sources = value.get('source_sha256')
