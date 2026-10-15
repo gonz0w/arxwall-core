@@ -94,6 +94,11 @@ map and a bounded first research action. The subsequent
 records root access, collector denial and owned capture bounds at its exact
 candidate, including two failed attempts. It does not supply functional-health
 evidence or complete the native research rows.
+The subsequent [release-pinned protocol receipt](../../../research/M1/ntpd-status-protocol-research-2026-10-15.md)
+records authenticated release inputs, independent unsynchronized status brackets,
+permanent drop before status I/O and 19 synthetic transport cases. It remains
+research: the exact product privilege/public-contract review and implementation
+are still required.
 The existing 12 services, existing v1 values and all historical evidence keep
 their original semantics and tested candidates.
 

@@ -93,6 +93,13 @@ functional health unavailable through the unprivileged fixed utility on that
 profile; no broader privilege or helper is approved by the finding. Matching
 source/grammar, independent status decoding and an exact product boundary/
 contract review remain required before selecting a functional collector.
+The subsequent [release-pinned protocol research](../../../research/M1/ntpd-status-protocol-research-2026-10-15.md)
+demonstrates a root-opened connection used only after permanent UID/GID drop and
+stdio pledge, with independent unsynchronized status agreement. A future narrow
+worker may be proposed on that basis, but this adds no approved helper or public
+contract. Do not pass the raw ntpd control descriptor to Core; keep fixed native
+request/validation inside the separately reviewed boundary and expose only
+bounded typed results.
 
 Choose one of the following in an identified review before product code:
 

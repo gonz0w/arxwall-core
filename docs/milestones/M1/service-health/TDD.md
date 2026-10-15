@@ -7,7 +7,13 @@ M1 NATIVE-01, FAIL-01, PRIV-01, CONTRACT-01, LIMIT-01, PERF-01,
 NOCHANGE-01, RESTART-01 and BUILD-01. The subsequent
 [native receipt](../../../research/M1/ntpd-authority-research-2026-10-15.md)
 executes the authority/owned-capture subset of HLTH-R01/R03 only. No full row
-below is claimed complete; functional-health parsing/semantics remain unexecuted.
+below was complete at that authority candidate, which did not execute
+functional-health parsing/semantics.
+The later [release-pinned protocol receipt](../../../research/M1/ntpd-status-protocol-research-2026-10-15.md)
+qualifies further source/decoder/unsynchronized-bracket/transport subsets of
+HLTH-R01/R02/R03. Native synchronized state, other formatter branches, endpoint
+replacement and full confinement/product acceptance remain open; no complete
+row is claimed from that finite profile.
 
 | Test ID / stage | Exercise and oracle | Required result |
 |---|---|---|

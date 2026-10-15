@@ -5,6 +5,10 @@ Tracks [Core #42](https://github.com/gonz0w/arxwall-core/issues/42), the reviewe
 HLTH-R01/R02/R03 subsets, and M1 NATIVE-01, PARSE-01, FAIL-01, PRIV-01,
 LIMIT-01, NOCHANGE-01 and BUILD-01. It adds no product privilege boundary,
 collector, public contract, service control or dependency.
+The [exact native receipt](../../docs/research/M1/ntpd-status-protocol-research-2026-10-15.md)
+records first-candidate scoped success, actual unsynchronized agreement and the
+remaining acceptance; synthetic synchronized fixtures do not qualify that native
+state.
 
 `make native-ntpd-protocol` requires a clean signed candidate and the existing
 pinned isolated OpenBSD 7.9 AMD64 QEMU lane. It fetches the official full release
