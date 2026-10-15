@@ -4,7 +4,10 @@ Status: Design reviewed in [Core PR #80](https://github.com/gonz0w/arxwall-core/
 Scope: [Core #42](https://github.com/gonz0w/arxwall-core/issues/42);
 [HLTH-001–HLTH-007](README.md), [engineering design](EDD.md),
 M1 NATIVE-01, FAIL-01, PRIV-01, CONTRACT-01, LIMIT-01, PERF-01,
-NOCHANGE-01, RESTART-01 and BUILD-01. No rows below are claimed executed.
+NOCHANGE-01, RESTART-01 and BUILD-01. The subsequent
+[native receipt](../../../research/M1/ntpd-authority-research-2026-10-15.md)
+executes the authority/owned-capture subset of HLTH-R01/R03 only. No full row
+below is claimed complete; functional-health parsing/semantics remain unexecuted.
 
 | Test ID / stage | Exercise and oracle | Required result |
 |---|---|---|

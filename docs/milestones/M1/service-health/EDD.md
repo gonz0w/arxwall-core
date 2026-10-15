@@ -87,6 +87,13 @@ fail the experiment and tear down the owned VM; publish no successful result.
 
 ## Required decision after research
 
+The [scoped native authority/capture finding](../../../research/M1/ntpd-authority-research-2026-10-15.md)
+demonstrates root access and collector denial on its identified fixture. Keep
+functional health unavailable through the unprivileged fixed utility on that
+profile; no broader privilege or helper is approved by the finding. Matching
+source/grammar, independent status decoding and an exact product boundary/
+contract review remain required before selecting a functional collector.
+
 Choose one of the following in an identified review before product code:
 
 - A demonstrated unprivileged fixed command through the existing runner, with

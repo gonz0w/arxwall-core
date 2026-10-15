@@ -5,6 +5,9 @@ Tracks [Core #42](https://github.com/gonz0w/arxwall-core/issues/42) and the
 reviewed in [Core PR #80](https://github.com/gonz0w/arxwall-core/pull/80).
 This is the authority/owned-capture subset of HLTH-R01/R03, not completion of
 those rows, a functional-health parser, or a product control-socket operation.
+The [exact native receipt](../../docs/research/M1/ntpd-authority-research-2026-10-15.md)
+records successful scoped qualification, root access/collector denial and both
+failed attempts. Root-only success does not qualify an unprivileged collector.
 
 Run `make native-ntpd` from a clean signed candidate. The existing pinned isolated
 OpenBSD 7.9 AMD64 QEMU lane rotates its bootstrap key and has no host mounts,
@@ -14,7 +17,9 @@ evaluates rc scripts, adjusts time or sends a remote health probe.
 
 The root-only C research entry accepts only root, collector or selftest. It clears
 supplementary groups and corroborates all real/effective/saved IDs. Collector
-mode irrevocably drops to UID/GID 65534, matching the current Core composition.
+mode irrevocably drops to UID/GID 65534, matching the current Core/CLI fixed-rule
+qualification composition. This does not select a packaged service identity or
+qualify access under other identities.
 It checks fixed root-owned ancestry, non-world-writable socket metadata and the
 fixed non-set-ID ntpctl executable. A separate bounded native connect records
 actual errno and, on connection, getpeereid. No status request is sent by this
