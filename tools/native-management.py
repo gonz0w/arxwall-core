@@ -15,7 +15,7 @@ REPORT = ROOT / '.tools/native-management-report.json'
 FAILURE = ROOT / '.tools/native-management-failure.json'
 BINARY = ROOT / '.tools/build/management-test-openbsd-amd64'
 EXAMPLES = ROOT / 'docs/contracts/management-v1-examples.json'
-ALL_EXAMPLES = ('management-v1-examples.json', 'history-v1-examples.json', 'pf-rules-v1-examples.json')
+ALL_EXAMPLES = ('management-v1-examples.json', 'history-v1-examples.json', 'pf-rules-v1-examples.json', 'services-v1-examples.json', 'service-checks-v1-examples.json')
 
 
 class ManagementExperiment:
@@ -24,7 +24,7 @@ class ManagementExperiment:
         if any(path.is_symlink() for path in (ROOT / 'docs', EXAMPLES.parent, EXAMPLES)):
             raise ValueError('symlinked public example input')
         files.extend(EXAMPLES.parent / name for name in ALL_EXAMPLES)
-        for directory in ('internal/management', 'internal/observation', 'internal/inventory', 'internal/pfhelper', 'internal/pfruleworker', 'internal/platform/openbsd'):
+        for directory in ('internal/management', 'internal/observation', 'internal/inventory', 'internal/pfhelper', 'internal/pfruleworker', 'internal/ntpdstatus', 'internal/platform/openbsd'):
             path = ROOT / directory
             if path.is_symlink() or (ROOT / 'internal').is_symlink():
                 raise ValueError('symlinked management source directory')

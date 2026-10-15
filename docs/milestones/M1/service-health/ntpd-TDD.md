@@ -1,13 +1,15 @@
 # ntpd reader, cache and public contract Test Design
 
-Status: Proposed; review with [ADR 0024](../../../adr/0024-ntpd-status-read-boundary.md)
-and [service checks v1](../../../contracts/service-checks-v1.md) before runtime
-implementation. Date: 2026-10-15. Tracks Core #42, HLTH-001–007 and HLTH-D01.
+Status: Design reviewed in [Core PR83](https://github.com/gonz0w/arxwall-core/pull/83) (merged 2026-10-15). Runtime/native qualification is separate. Date: 2026-10-15.
+Related: [ADR 0024](../../../adr/0024-ntpd-status-read-boundary.md) and
+[service checks v1](../../../contracts/service-checks-v1.md). Tracks Core #42,
+HLTH-001–007 and HLTH-D01.
 The [cross-service Test Design](TDD.md) and broad M1 gates remain applicable.
 
 This packet groups the complete proposed helper/client/cache/API/CLI delivery.
-Do not create a PR or issue per vector. No case below is executed by this design
-PR. Prior [PR81](../../../research/M1/ntpd-authority-research-2026-10-15.md) and
+Do not create a PR or issue per vector. The design review itself executed no
+case below. Runtime evidence must separately name its actual source candidate.
+Prior [PR81](../../../research/M1/ntpd-authority-research-2026-10-15.md) and
 [PR82](../../../research/M1/ntpd-status-protocol-research-2026-10-15.md) receipts
 retain their exact signed candidates and partial research scope. In particular,
 PR82's one-shot stdio observer at UID 65534 does not qualify the new UID 32764,
@@ -48,3 +50,12 @@ bring the changed decision back for review rather than broadening authority in
 implementation. A completed ntpd component still leaves other service predicates,
 configured intent, packaged identities/startup, independent consumer acceptance,
 actual hardware resource goals and full M1 open.
+
+## Scoped runtime checkpoint
+
+[Core PR #84](https://github.com/gonz0w/arxwall-core/pull/84) implements the
+reviewed reader/client/cache/API/CLI boundary together. The [native component
+receipt](../../../research/M1/ntpd-status-component-2026-10-15.md) records the exact executed
+signed candidate, passing selected cases, four unqualified earlier attempts and
+explicit gaps. This does not complete every Test Design row, independent
+Conformance/Console, installed-service/forwarding/resource qualification or M1.

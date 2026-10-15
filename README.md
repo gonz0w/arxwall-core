@@ -150,7 +150,7 @@ Maintainer review and merge are deliberate; agents do not merge PRs.
 - [Proposed base-service process observation packet](docs/milestones/M1/services/README.md)
 - [Functional service-health scope and research gate](docs/milestones/M1/service-health/README.md)
 - [Release-pinned native ntpd status experiment](tools/native-ntpd-protocol/README.md)
-- [Proposed ntpd privilege boundary](docs/adr/0024-ntpd-status-read-boundary.md) and [named-check contract](docs/contracts/service-checks-v1.md)
+- [Reviewed ntpd privilege boundary](docs/adr/0024-ntpd-status-read-boundary.md) and [named-check contract](docs/contracts/service-checks-v1.md)
 - [Decisions](docs/adr/0001-program-boundaries.md)
 
 The [cached public rule observations design](docs/adr/0020-pf-rule-observations.md),
@@ -197,3 +197,19 @@ The [transport descriptor-send evidence correction](docs/research/M1/transport-r
 qualifies actual request/reply sends, feasible admission pressure and the separate
 kernel send limit at a fresh candidate. Historical 128-right component results
 do not establish delivery; public conformance and full M1 remain separate.
+
+The [fixed ntpd reader](native/ntpd-status/README.md) and
+[named service checks contract](docs/contracts/service-checks-v1.md) implement
+an explicit development `--ntpd-status` collection option. It reads one local
+synchronization predicate through a permanently dropped C reader, never a generic
+service-health verdict. CLI `arxwallctl --state-dir ABS service-checks` reads the
+same cache with optional exact generation. Unconfigured collection is unknown;
+failed later reads retain stale evidence. `make native-ntpd-status` exercises the
+component in the owned isolated VM; it does not enable an installed service or
+qualify complete M1. Independent consumers/forwarding/resource work remains open.
+
+The [ntpd component evidence](docs/research/M1/ntpd-status-component-2026-10-15.md)
+records native reader/cache/API/CLI qualification at its exact signed candidate,
+including initialization, descriptor delivery/pressure, stale failures, explicit
+recovery and all four unqualified earlier attempts. Independent consumers,
+forwarding/resources, installed-service recovery and full M1 remain open.

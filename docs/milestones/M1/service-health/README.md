@@ -1,4 +1,4 @@
-# Base-service functional health proposal
+# Base-service functional health
 
 Status: Design reviewed in [Core PR #80](https://github.com/gonz0w/arxwall-core/pull/80) (merged 2026-10-15). Owner: Cam. Date: 2026-10-15.
 Tracks [Core #42](https://github.com/gonz0w/arxwall-core/issues/42).
@@ -8,9 +8,12 @@ Related: [M1 requirements](../PRD.md), [engineering design](EDD.md),
 The implemented [service process observations](../services/README.md) answer
 which accounting names were observed, including stopped and zombie counts.
 They deliberately leave functional health and configured enablement unknown.
-This proposal defines the next security and acceptance decisions under the same
-issue. It adds no collector, endpoint, socket access, service control or support
-claim. Its review does not complete Core #42.
+This packet defines the security and interpretation model under the same issue.
+The exact ntpd decision was subsequently reviewed in Core PR #83; its grouped
+runtime implementation is under review in
+[Core PR #84](https://github.com/gonz0w/arxwall-core/pull/84). The scoped
+[native component receipt](../../../research/M1/ntpd-status-component-2026-10-15.md)
+records the actual executed candidate and remaining acceptance. Neither review completes Core #42 or establishes appliance support.
 
 ## Operator outcome and requirements
 
@@ -38,8 +41,9 @@ NOCHANGE-01, RESTART-01 and BUILD-01.
 
 These are research candidates and interpretation limits, not executable
 allowlists or promises of available unprivileged access. Every current service
-remains visible through process observations while its further checks are
-unimplemented. No zero-result or unavailable check means disabled or unhealthy.
+remains visible through process observations. The scoped ntpd runtime follow-up
+below does not implement the other services' functional checks. No zero-result
+or unavailable check means disabled or unhealthy.
 
 | Service | Useful evidence to investigate | What still requires intent or another oracle |
 |---|---|---|
@@ -97,31 +101,37 @@ evidence or complete the native research rows.
 The subsequent [release-pinned protocol receipt](../../../research/M1/ntpd-status-protocol-research-2026-10-15.md)
 records authenticated release inputs, independent unsynchronized status brackets,
 permanent drop before status I/O and 19 synthetic transport cases. It remains
-research: the exact product privilege/public-contract review and implementation
-are still required.
+research: it does not qualify the subsequent product reader. The exact product
+privilege/public-contract decision was reviewed in Core PR #83; implementation
+and native component qualification are tracked separately in Core PR #84.
 The existing 12 services, existing v1 values and all historical evidence keep
 their original semantics and tested candidates.
 
-Core #42's first criterion remains pending until the applicable privilege and
-exact contract/test decisions are reviewed. Its runtime criterion remains open.
+Core #42's cross-service criteria remain open. The ntpd decision is reviewed;
+other applicable privilege/contract/test decisions and runtime acceptance remain.
+
 One qualified ntpd check would be a named partial capability, not completion of
 functional health for all 12 services or the M1 gate. Any proposed reduction of
 the advertised M1 scope must be an explicit maintainer decision with PRD/TDD and
 live acceptance updates; unknown fields cannot silently satisfy the requirement.
 
-## Exact ntpd implementation decision proposed
+## Reviewed ntpd decision and runtime follow-up
 
 [ADR 0024](../../../adr/0024-ntpd-status-read-boundary.md),
 [service checks v1](../../../contracts/service-checks-v1.md), its
 [synthetic vectors](../../../contracts/service-checks-v1-examples.json) and the
-[ntpd implementation Test Design](ntpd-TDD.md) propose the next grouped review.
+[ntpd implementation Test Design](ntpd-TDD.md) were reviewed together in merged
+[Core PR #83](https://github.com/gonz0w/arxwall-core/pull/83).
 The helper opens its fixed sockets at startup, permanently drops root, then
 serves only a typed synchronization predicate. Native connection failure stops
 it; explicit operator recovery replaces a privileged reconnecting broker.
 The new cached resource preserves services v1 and all other current shapes.
 
-These additions are proposed, not covered by PR80's earlier review. They supply
-HLTH-D01's concrete decision packet; implementation waits for its identified
-maintainer review. They neither complete all primitive research cases nor
-Core #42's cross-service design/runtime criteria. No runtime code, installed
-account/service, consumer feature or newly executed native evidence is added.
+PR83 supplied HLTH-D01's concrete decision, separately from PR80's earlier
+interpretation review. It did not implement runtime code or qualify a product.
+Core PR84 now groups the fixed C reader, caller-verified client, shared cache,
+additive API, CLI and related native faults/recovery. Its scoped native component
+gate passed at the exact candidate in the receipt; historical research keeps
+its original candidates and scope.
+Installed accounts/services, independent consumers, other predicates and
+Core #42's cross-service design/runtime criteria remain open.

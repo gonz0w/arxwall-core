@@ -235,3 +235,12 @@ health, complete native failure/stress/resource coverage, independent dual-stack
 forwarding, full browser/accessibility and overall M1 acceptance remain open.
 Installed-service/appliance/release qualification is separate. No live appliance
 cutover follows from the completed read increments.
+
+
+The optional Core [ntpd synchronization check](service-health/README.md) adds
+one named local daemon predicate through the shared cache/API/CLI. Its
+[component evidence](../../research/M1/ntpd-status-component-2026-10-15.md)
+records 14 native composition groups, initialization/transport/confinement,
+explicit failure recovery and all earlier unqualified attempts at exact inputs.
+This is a backend component; independent Conformance and Console consumption,
+other service predicates, forwarding/resources and full M1 remain open.

@@ -47,3 +47,13 @@ regexes = [
   '''^\s*"internal/management/credential\.go": "a911dec153695d374561247f4bbb08b91d1b589c21209debaf78e70f5f471d74",\s*$''',
   '''^\s*"internal/management/credential_symlink_test\.go": "e97803ceccb654af9dfc17105eb92bcafc75532f39e36ae6f8bd12d1b2d871f9",\s*$''',
 ]
+
+[[rules.allowlists]]
+description = "Exact public credential source and test digests in the ntpd component receipt"
+condition = "AND"
+regexTarget = "line"
+paths = ['''docs/research/M1/ntpd-status-component-2026-10-15\.json$''']
+regexes = [
+  '''^\s*"internal/management/credential\.go": "a911dec153695d374561247f4bbb08b91d1b589c21209debaf78e70f5f471d74",\s*$''',
+  '''^\s*"internal/management/credential_symlink_test\.go": "e97803ceccb654af9dfc17105eb92bcafc75532f39e36ae6f8bd12d1b2d871f9",\s*$''',
+]
