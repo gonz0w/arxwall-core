@@ -201,3 +201,12 @@ or source library. Release private headers are build inputs with pinned hashes
 and original notices as in the research; any redistributed material must retain
 its licenses/NOTICE. Independent Conformance, Console, actual numeric resource
 and forwarding qualification remain required. Core #42 and M1 stay open.
+
+## Scoped runtime checkpoint
+
+[Core PR #84](https://github.com/gonz0w/arxwall-core/pull/84) implements the
+reviewed reader/client/cache/API/CLI boundary together. The [native component
+receipt](../research/M1/ntpd-status-component-2026-10-15.md) records the exact executed
+signed candidate, passing selected cases, four unqualified earlier attempts and
+explicit gaps. This does not complete every Test Design row, independent
+Conformance/Console, installed-service/forwarding/resource qualification or M1.

@@ -50,3 +50,12 @@ bring the changed decision back for review rather than broadening authority in
 implementation. A completed ntpd component still leaves other service predicates,
 configured intent, packaged identities/startup, independent consumer acceptance,
 actual hardware resource goals and full M1 open.
+
+## Scoped runtime checkpoint
+
+[Core PR #84](https://github.com/gonz0w/arxwall-core/pull/84) implements the
+reviewed reader/client/cache/API/CLI boundary together. The [native component
+receipt](../../../research/M1/ntpd-status-component-2026-10-15.md) records the exact executed
+signed candidate, passing selected cases, four unqualified earlier attempts and
+explicit gaps. This does not complete every Test Design row, independent
+Conformance/Console, installed-service/forwarding/resource qualification or M1.

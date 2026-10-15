@@ -81,7 +81,7 @@ generation. Read-time as_of/collecting/stopped/freshness may change. Retain eigh
 generations; restart changes context and expires old IDs. Existing services v1
 health and enabled remain literal unknown, including when this check is satisfied.
 
-Proposed CLI `arxwallctl --state-dir ABS service-checks` permits only its optional
+CLI `arxwallctl --state-dir ABS service-checks` permits only its optional
 exact generation selector and ordinary common transport flags. It prints the
 original public JSON once; unsupported/new-resource errors are not retried or
 replaced. Pagination and native-check flags are invalid. Follow existing CLI exit
@@ -104,3 +104,12 @@ starvation behavior. These bounds are policy, not native performance evidence.
 
 The vectors are synthetic specification examples. They do not qualify a runtime,
 native synchronized state, privileges, preservation, consumers or M1 acceptance.
+
+## Scoped runtime checkpoint
+
+[Core PR #84](https://github.com/gonz0w/arxwall-core/pull/84) implements the
+reviewed reader/client/cache/API/CLI boundary together. The [native component
+receipt](../research/M1/ntpd-status-component-2026-10-15.md) records the exact executed
+signed candidate, passing selected cases, four unqualified earlier attempts and
+explicit gaps. This does not complete every Test Design row, independent
+Conformance/Console, installed-service/forwarding/resource qualification or M1.
