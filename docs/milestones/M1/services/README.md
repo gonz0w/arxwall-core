@@ -119,6 +119,11 @@ base-service health requirement needs active functional health/enablement, a
 further reviewed contract/test packet is required; closing presence work alone
 cannot close Core #42 or M1.
 
+The [functional-health proposal](../service-health/README.md) now records the
+cross-service evidence model and bounded next research action under Core #42.
+It is proposed separately from this reviewed presence packet and changes none
+of its contract, implementation or native qualification claims.
+
 The [Core runtime receipt](../../../research/M1/service-observations-2026-10-10.md)
 records the exact signed collector/cache/API/CLI candidate, actual component
 checks, failed test-harness attempts and remaining acceptance. Independent

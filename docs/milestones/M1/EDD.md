@@ -26,7 +26,9 @@ Collectors permit native reads for OS/host summaries, interface/address/counter
 inventory, routes, PF aggregate status and labeled counters, and allowlisted base
 service health. The [proposed service-presence packet](services/README.md) defines
 an initial passive slice with explicitly unknown health/enablement; it does not
-by itself satisfy functional health. Read only; exclude PF reload/flush, ifconfig
+by itself satisfy functional health. The [functional-health proposal](service-health/README.md)
+defines named evidence, a 12-service capability map and a bounded ntpd research
+gate; it adds no runtime authority or endpoint. Read only; exclude PF reload/flush, ifconfig
 mutation, route change, rcctl enable/start/stop, sysctl writes and filesystem
 configuration changes.
 
