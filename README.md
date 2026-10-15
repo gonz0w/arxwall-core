@@ -150,6 +150,7 @@ Maintainer review and merge are deliberate; agents do not merge PRs.
 - [Proposed base-service process observation packet](docs/milestones/M1/services/README.md)
 - [Functional service-health scope and research gate](docs/milestones/M1/service-health/README.md)
 - [Release-pinned native ntpd status experiment](tools/native-ntpd-protocol/README.md)
+- [Proposed ntpd privilege boundary](docs/adr/0024-ntpd-status-read-boundary.md) and [named-check contract](docs/contracts/service-checks-v1.md)
 - [Decisions](docs/adr/0001-program-boundaries.md)
 
 The [cached public rule observations design](docs/adr/0020-pf-rule-observations.md),

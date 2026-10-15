@@ -59,3 +59,9 @@ the evidence cannot support. It does not reduce M1 requirements: Core #42 and
 the parent milestone remain open, and scope changes need an explicit reviewed
 maintainer decision. Proposal review, primitive research, implementation and
 native independent acceptance are distinct gates.
+
+The later [ADR 0024](0024-ntpd-status-read-boundary.md),
+[exact contract](../contracts/service-checks-v1.md) and
+[implementation Test Design](../milestones/M1/service-health/ntpd-TDD.md) propose
+that specific ntpd product decision together after the merged research. They
+require their own review and do not inherit approval from this earlier ADR.

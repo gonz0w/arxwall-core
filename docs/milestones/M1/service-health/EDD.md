@@ -145,3 +145,15 @@ authorized. Failed health collection must not restart a service, clear PF state,
 change configuration or interrupt forwarding. Native workload/CPU/RSS/p95 and
 appliance qualification remain measured acceptance work, not consequences of a
 small reply or a successful parser test.
+
+## Proposed exact product decision
+
+The subsequent [ADR 0024](../../../adr/0024-ntpd-status-read-boundary.md) selects
+for review a root-started, permanently dropped single C reader with a retained
+native connection, fixed caller admission and explicit fail-stop recovery.
+[Service checks v1](../../../contracts/service-checks-v1.md) and the
+[implementation Test Design](ntpd-TDD.md) fix its public semantics, private
+protocol, sub-budgets, ordering, error mapping and remaining native gates.
+This later proposal is not part of PR80's reviewed decision. No root reconnect
+parent, generic service broker, raw FD handoff or implementation is approved
+until that specific packet receives maintainer review.
