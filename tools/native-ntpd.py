@@ -15,9 +15,10 @@ SPEC.loader.exec_module(VM)
 REPORT = ROOT / '.tools/native-ntpd-report.json'
 FAILURE = ROOT / '.tools/native-ntpd-failure.json'
 PRIVATE = ROOT / '.tools/native-ntpd-private.json'
+SNAPSHOT_PRIVATE = ROOT / '.tools/native-ntpd-snapshots-private.json'
 KIND = 'native-ntpd-authority-and-owned-capture-research-not-functional-health-or-m1'
 SELFTEST = {'version': 1, 'fixed_cases': 9, 'combined_cap': 65536,
-            'deadline_ms': 200, 'cleanup_ms': 2000, 'owned_cleanup': True}
+            'deadline_ms': 200, 'cleanup_ms': 2000, 'owned_cleanup': True, 'native_owned_group_absence': True}
 
 
 def source_files():
@@ -123,19 +124,46 @@ def public_observation(value):
             'owned_command_group_cleanup': value['command']['owned_cleanup']}
 
 
+def canonical_names(data):
+    if not data or len(data) > 4 << 20 or not data.endswith(b'\n'):
+        raise ValueError('incomplete process-name snapshot')
+    rows = data.decode('ascii').splitlines()
+    if len(rows) > 16384 or any(not row.strip() or len(row) > 4096 or
+                               any(ord(c) < 32 or ord(c) > 126 for c in row) for row in rows):
+        raise ValueError('invalid process-name snapshot')
+    return ('\n'.join(sorted(set(rows))) + '\n').encode()
+
+
+def private_snapshot(config, reader=None):
+    # Only one native process supplies this census. Sorting in a guest pipeline
+    # races sort's own appearance against ps; canonicalize on the host instead.
+    values = (reader or VM.snapshot)(config)
+    frames = json.loads(SNAPSHOT_PRIVATE.read_text()) if SNAPSHOT_PRIVATE.exists() else []
+    frames.append({key: value.decode('utf-8') for key, value in values.items()})
+    SNAPSHOT_PRIVATE.write_text(json.dumps(frames, indent=2) + '\n')
+    SNAPSHOT_PRIVATE.chmod(0o600)
+    values['services'] = canonical_names(values['services'])
+    return values
+
+
 class NTPExperiment:
     def source_hashes(self):
         return {str(path.relative_to(ROOT)): VM.digest(path) for path in source_files()}
 
     def prepare(self, config, report):
         source_files()
+        profile = VM.required(config, '/sbin/sysctl -n kern.ostype kern.osrelease hw.machine').decode().splitlines()
+        if profile != ['OpenBSD', '7.9', 'amd64']:
+            raise ValueError('unexpected ntpd native profile')
+        report['ntpd_native_profile_verified'] = True
         VM.required(config, 'set -eu; test ! -e /home/arxwall-ntpd; install -d -m 755 /home/arxwall-ntpd')
         VM.required(config, 'cat > /home/arxwall-ntpd/probe.c', (ROOT / 'tools/native-ntpd/probe.c').read_bytes())
         VM.required(config, 'set -eu; cc -Wall -Wextra -Werror -O2 -o /home/arxwall-ntpd/probe /home/arxwall-ntpd/probe.c; chmod 555 /home/arxwall-ntpd/probe', timeout=120)
         report['kind'] = KIND
         report['compiler_version'] = VM.required(config, 'cc --version').decode().splitlines()
         files = ['/home/arxwall-ntpd/probe', '/usr/sbin/ntpctl', '/usr/include/sys/socket.h',
-                 '/usr/include/sys/un.h', '/usr/include/sys/wait.h', '/usr/include/unistd.h', '/bsd']
+                 '/usr/include/sys/un.h', '/usr/include/sys/wait.h', '/usr/include/unistd.h',
+                 '/usr/include/sys/sysctl.h', '/bsd']
         hashes = VM.required(config, 'sha256 -q ' + ' '.join(files)).decode().splitlines()
         if len(hashes) != len(files) or any(not re.fullmatch('[0-9a-f]{64}', h) for h in hashes):
             raise ValueError('invalid ntpd native hashes')
@@ -147,7 +175,7 @@ for file in /usr/share/man/man8/ntpctl.8 /usr/share/man/man8/ntpctl.8.gz /usr/sr
 done
 ''').decode().splitlines()
         # No rcctl/rc.d evaluation, even for a comparison inventory.
-        VM.SNAPSHOTS = dict(VM.SNAPSHOTS, services='/bin/ps -A -o ucomm= | /usr/bin/sort -u',
+        VM.SNAPSHOTS = dict(VM.SNAPSHOTS, services='/bin/ps -A -o ucomm=',
                             **{'ntpd-files': '''set -eu
 for file in /etc/ntpd.conf /var/db/ntpd.drift; do
  if test -f "$file"; then sha256 "$file"; else printf 'absent %s\n' "$file"; fi
@@ -235,6 +263,7 @@ def qualified(receipt):
     if type(receipt.get('source_revision')) is not str or not re.fullmatch('[0-9a-f]{40}', receipt['source_revision']):
         return False
     return receipt.get('kind') == KIND and receipt.get('working_tree_dirty') is False and \
+        receipt.get('ntpd_native_profile_verified') is True and \
         receipt.get('ntpd_authority_research_passed') is True and \
         receipt.get('ntpd_same_endpoint') is True and receipt.get('ntpd_functional_health_qualified') is False and \
         receipt.get('ntpd_refusals') == 4 and type(receipt.get('ntpd_refusals')) is int and \
@@ -250,6 +279,11 @@ if __name__ == '__main__':
         if rc or changes:
             raise ValueError('commit the research candidate before qualification')
         PRIVATE.unlink(missing_ok=True)
+        SNAPSHOT_PRIVATE.unlink(missing_ok=True)
+        # Keep the shared VM runner unchanged; this scoped wrapper preserves the
+        # original raw snapshots privately and canonicalizes only services.
+        original_snapshot = VM.snapshot
+        VM.snapshot = lambda config: private_snapshot(config, original_snapshot)
         VM.run(None, NTPExperiment(), REPORT, FAILURE)
         if not qualified(json.loads(REPORT.read_text())):
             raise ValueError('incomplete native authority qualification')

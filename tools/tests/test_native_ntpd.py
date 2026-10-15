@@ -30,6 +30,7 @@ def encoded(value):
 
 def receipt():
     result = {'kind': NTP.KIND, 'source_revision': 'a'*40, 'working_tree_dirty': False, 'ntpd_authority_research_passed': True,
+            'ntpd_native_profile_verified': True,
             'ntpd_same_endpoint': True, 'ntpd_functional_health_qualified': False, 'ntpd_refusals': 4,
             'ntpd_capture_selftest': dict(NTP.SELFTEST), 'observation_snapshot_unchanged': True,
             'bootstrap_key_rejected': True, 'vm_teardown': True, 'baseline_unchanged': True,
@@ -42,6 +43,20 @@ def receipt():
 
 
 class NTPResearchTests(unittest.TestCase):
+    def test_native_census_is_canonicalized_without_filtering_names(self):
+        self.assertEqual(NTP.canonical_names(b'ps\nntpd\nntpd\nsort\n'), b'ntpd\nps\nsort\n')
+        self.assertEqual(NTP.canonical_names(b' ntpd\nntpd\n'), b' ntpd\nntpd\n')
+        for value in (b'', b'ps', b'ps\n\n', b'bad\x00name\n', b'bad\xff\n', b'x'*4097+b'\n', b'x\n'*16385):
+            with self.assertRaises(ValueError):
+                NTP.canonical_names(value)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'snapshots.json'
+            raw = {'services': b'ps\nntpd\nntpd\n', 'other': b'private snapshot\n'}
+            with patch.object(NTP, 'SNAPSHOT_PRIVATE', path), patch.object(NTP.VM, 'snapshot', return_value=raw.copy()):
+                self.assertEqual(NTP.private_snapshot(Path('/fixture'))['services'], b'ntpd\nps\n')
+                self.assertIn('private snapshot', path.read_text())
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
     def test_native_identity_peer_and_command_are_independent(self):
         for uid in (0, 65534):
             v = vector(uid)
@@ -91,11 +106,11 @@ class NTPResearchTests(unittest.TestCase):
             del changed[key]
             self.assertFalse(NTP.qualified(changed), key)
         for key in ('ntpd_authority_research_passed', 'ntpd_same_endpoint', 'bootstrap_key_rejected',
-                    'vm_teardown', 'baseline_unchanged', 'observation_snapshot_unchanged'):
+                    'vm_teardown', 'baseline_unchanged', 'observation_snapshot_unchanged', 'ntpd_native_profile_verified'):
             changed = copy.deepcopy(valid)
             changed[key] = 1
             self.assertFalse(NTP.qualified(changed), key)
-        for key, value in (('version', True), ('owned_cleanup', 1), ('fixed_cases', 8)):
+        for key, value in (('version', True), ('owned_cleanup', 1), ('fixed_cases', 8), ('native_owned_group_absence', False)):
             changed = copy.deepcopy(valid)
             changed['ntpd_capture_selftest'][key] = value
             self.assertFalse(NTP.qualified(changed))

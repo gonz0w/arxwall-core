@@ -29,6 +29,9 @@ monotonic deadline and 64 KiB combined stdout/stderr cap. The owned command's
 group is cleaned while its direct child remains unreaped, preventing PID reuse
 from redirecting group signals; both output pipes must reach EOF and the owned
 direct child must be reaped within the additional 2-second cleanup bound.
+Within that same cleanup deadline, a complete native KERN_PROC_PGRP read must
+observe no remaining members of the owned group. After direct-child reaping,
+the numeric group is observation-only and receives no further signals.
 No observed daemon/PID receives a signal. This is not a proof against escaped
 descendants or uninterruptible kernel calls; unresolved cleanup fails the run
 and the owned VM is torn down.
@@ -52,6 +55,10 @@ and the native utility/header/kernel/compiler hashes are recorded honestly.
 
 Before/after selected configuration, PF rules, forwarding flags, route topology,
 accounting-name set, ntpd configuration and drift-file hashes remain mandatory.
+The census uses one fixed native ps read; the host sorts/deduplicates its exact
+complete name lines, without removing names or spawning a racing native sort.
+Original snapshots remain private for diagnosis. Changed census results fail
+qualification; there is no retry of a failed preservation assertion.
 These snapshots are not traffic continuity tests. Background daemon changes
 can invalidate an attempt; no check is waived to obtain success. Source closure,
 bootstrap refusal, owned VM teardown and immutable base-image verification are

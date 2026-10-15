@@ -4,6 +4,7 @@
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/sysctl.h>
 #include <sys/un.h>
 #include <sys/wait.h>
 #include <errno.h>
@@ -71,6 +72,15 @@ static void fixture(int kind) {
  _exit(0);
 }
 
+static int group_count(pid_t group) {
+ struct kinfo_proc rows[64];
+ int mib[]={CTL_KERN,KERN_PROC,KERN_PROC_PGRP,group,sizeof(rows[0]),64};
+ size_t size=sizeof(rows);
+ require(!sysctl(mib,6,rows,&size,NULL,0) && size<sizeof(rows) && !(size%sizeof(rows[0])));
+ for (size_t i=0;i<size/sizeof(rows[0]);i++) require(rows[i].p__pgid == group && rows[i].p_pid>0);
+ return (int)(size/sizeof(rows[0]));
+}
+
 static struct result capture(int kind,int budget) {
  struct result result={.status="completed",.code=-1};
  int pipes[2][2],fd[2],eof[2]={0,0},done=0,status;
@@ -135,6 +145,14 @@ static struct result capture(int kind,int budget) {
   if (poll(NULL,0,5)<0) require(errno == EINTR);
  }
  require(waitpid(child,&status,WNOHANG) == child);
+ /* EOF/reaping do not alone establish that an orphaned fixture has disappeared.
+  * Corroborate complete native absence of this owned group within the SAME
+  * cleanup deadline. After reaping, this numeric ID is observation-only. */
+ while (group_count(child)) {
+  require(now()<deadline);
+  if (poll(NULL,0,5)<0) require(errno == EINTR);
+ }
+ require(now()<deadline);
  if (WIFEXITED(status)) result.code=WEXITSTATUS(status);
  else if (WIFSIGNALED(status)) result.signal=WTERMSIG(status);
  else require(0);
@@ -212,7 +230,7 @@ int main(int argc,char **argv) {
     if (kind == 7) require(r.size[0] == 32768 && r.size[1] == 32768);
    }
   }
-  puts("{\"version\":1,\"fixed_cases\":9,\"combined_cap\":65536,\"deadline_ms\":200,\"cleanup_ms\":2000,\"owned_cleanup\":true}");
+  puts("{\"version\":1,\"fixed_cases\":9,\"combined_cap\":65536,\"deadline_ms\":200,\"cleanup_ms\":2000,\"owned_cleanup\":true,\"native_owned_group_absence\":true}");
   return 0;
  }
  struct stat program;
