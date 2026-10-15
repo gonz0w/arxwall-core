@@ -1,6 +1,6 @@
 # Service-health engineering and native research gate
 
-Status: Proposed. Date: 2026-10-15.
+Status: Design reviewed in [Core PR #80](https://github.com/gonz0w/arxwall-core/pull/80) (merged 2026-10-15). Date: 2026-10-15.
 Related: [requirements and scope](README.md), [Test Design](TDD.md),
 [ADR 0023](../../../adr/0023-service-health-evidence.md),
 [existing service contract](../../../contracts/services-v1.md).
@@ -86,6 +86,13 @@ in observations never authorize signals. If cleanup cannot be established,
 fail the experiment and tear down the owned VM; publish no successful result.
 
 ## Required decision after research
+
+The [scoped native authority/capture finding](../../../research/M1/ntpd-authority-research-2026-10-15.md)
+demonstrates root access and collector denial on its identified fixture. Keep
+functional health unavailable through the unprivileged fixed utility on that
+profile; no broader privilege or helper is approved by the finding. Matching
+source/grammar, independent status decoding and an exact product boundary/
+contract review remain required before selecting a functional collector.
 
 Choose one of the following in an identified review before product code:
 

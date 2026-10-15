@@ -1,6 +1,6 @@
 # Base-service functional health proposal
 
-Status: Proposed for maintainer review. Owner: Cam. Date: 2026-10-15.
+Status: Design reviewed in [Core PR #80](https://github.com/gonz0w/arxwall-core/pull/80) (merged 2026-10-15). Owner: Cam. Date: 2026-10-15.
 Tracks [Core #42](https://github.com/gonz0w/arxwall-core/issues/42).
 Related: [M1 requirements](../PRD.md), [engineering design](EDD.md),
 [Test Design](TDD.md), [ADR 0023](../../../adr/0023-service-health-evidence.md).
@@ -88,8 +88,12 @@ do not create an issue for each command response or failure vector.
 
 ## Acceptance boundary
 
-This packet supplies a proposed cross-service interpretation model, capability
-map and a bounded first research action. It supplies no native execution receipt.
+This packet supplies the reviewed cross-service interpretation model, capability
+map and a bounded first research action. The subsequent
+[native authority/capture receipt](../../../research/M1/ntpd-authority-research-2026-10-15.md)
+records root access, collector denial and owned capture bounds at its exact
+candidate, including two failed attempts. It does not supply functional-health
+evidence or complete the native research rows.
 The existing 12 services, existing v1 values and all historical evidence keep
 their original semantics and tested candidates.
 

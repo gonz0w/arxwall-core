@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "kind": "native-ntpd-authority-and-owned-capture-research-not-functional-health-or-m1",
+  "executed_core_revision": "dca02d58383c2abc16412d0f8d4c59cd7e061f31",
+  "working_tree_dirty": false,
+  "source_sha256": {
+    "tools/native-spike/README.md": "855d7abc185cb04f7ffe56a7875dfefcf019c36aa7f2f9dcee42467cdb153dca",
+    "tools/native-spike/boundary.c": "6c01983cf11e1e02002f63ee5c57644b920754903c4e32f0d1557d8c003e5310",
+    "tools/native-spike/go/main.go": "438f7c81c8cb85b0f8dfdcbe4bf24e156a4c6654e0f1c797759e3df0bba9f477",
+    "tools/native-spike/go/main_test.go": "3da3186d9037c226a3272c8ec3aeffc9c87cd1247253ed73e5ba404ecb6bf31c",
+    "tools/native-spike/testdata/README.md": "c51d35cb755a189150aa23fb813a2fdfd1d311733924d0c3b49aa0905f5c9c0c",
+    "tools/native-spike/testdata/openbsd-7.9/ifconfig-a.txt": "4fa35438cf9ee475e23a7c64edd1904653e1e74b83f784b0eeb3b1981a1c41fd",
+    "tools/native-spike/testdata/openbsd-7.9/netstat-inb.txt": "94009819e36dcf619bb079ecd9671a7db27a77b910b2d4a3b7f684e548dacef3",
+    "tools/native-spike/testdata/openbsd-7.9/netstat-rn.txt": "fbcd24ef0d86c676fb0a86a9b987d40b6342c80b565a71883c522f99deef73f9",
+    "tools/native-spike/testdata/openbsd-7.9/os.txt": "2a61891de1e22e5a323219b40963f2c5b1c5cbc082fddd0851bd18fedfcec9f9",
+    "tools/native-spike/testdata/openbsd-7.9/pf-info.txt": "99944dc6930d2494cab43061b3fdc9842a3e3e5e7d93225b442f0df868b9c493",
+    "tools/native-spike/testdata/openbsd-7.9/pf-labels.txt": "0b98884e78e365104b0af7527351ed870463dc339e33faa8cfe65979000d2e90",
+    "tools/native-spike.py": "9dd284197dea533fe736c4e7dd8ca926ee1b4883282e6854ef3a86bb02f9a1ed",
+    "tools/native-ntpd.py": "1a50cac88c040ab2644fc1674f61825a7c45baf6767f4cfdc484eb7fcc755bf2",
+    "tools/native-ntpd/probe.c": "993e3a8b7fcfd7efd5edfd4162d128230c3d9733d7fd300343750636781a67a7",
+    "tools/tests/test_native_ntpd.py": "119263166d13be3e2da7c0a1769224d5990ed2a69e1f360eed49825e836ba675",
+    "tools/native-vm.json": "00963f8d1c29ab84d33614e455735cd67b9582958c2dee02d258a0d7f736955e",
+    "go.mod": "e91e63d194ad25056fcd6da3aed8e8ba33a713a502525a1f61746a571be10a85",
+    ".go-version": "a8844fbc8c3eb51c26ed00aec4cd5a5a9d647f849c6ead07bcc83ed24c4a7718",
+    "tools/go.sh": "877359491721f8dfbc1e28bea2e27581ae226ac1d140380682f35686a773fdf8",
+    "tools/go-artifacts.json": "b8ae96b80dc1cce4162235a2203b79ae5d50da83190dac947cf4a33ac31723e5"
+  },
+  "selected_source_count": 20,
+  "vm": {
+    "os": "OpenBSD",
+    "release": "7.9",
+    "arch": "amd64",
+    "baseline_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062",
+    "qemu": "QEMU emulator version 11.1.1",
+    "host_arch": "arm64",
+    "acceleration": "TCG",
+    "cpu": 4,
+    "memory_mib": 4096,
+    "network": "isolated-user-network-loopback-ssh",
+    "host_mounts": false
+  },
+  "patches": [
+    "001_xserver",
+    "002_smtpd",
+    "003_vmd",
+    "004_elf",
+    "005_sysv",
+    "006_nfs",
+    "007_ipsec",
+    "008_npppd",
+    "009_iked",
+    "010_ifioctl",
+    "011_nipledge",
+    "012_kernproc",
+    "013_ttyioctl",
+    "014_expat"
+  ],
+  "compiler_version": [
+    "OpenBSD clang version 19.1.7",
+    "Target: amd64-unknown-openbsd7.9",
+    "Thread model: posix",
+    "InstalledDir: /usr/bin"
+  ],
+  "native_sha256": {
+    "/home/arxwall-ntpd/probe": "63deacf35525d4d7811f88e48e0334b5303a72b9025164dba3ad00390b6553bc",
+    "/usr/sbin/ntpctl": "2d0e6f233e7dfd0d6738a594142f018d9c6a1abf0dcf8a8349eb902b58132d13",
+    "/usr/include/sys/socket.h": "f0cc1f30c9d92a18f70931077d4e3acdf1b12a3c8d13334442339edf3c40b4d5",
+    "/usr/include/sys/un.h": "59e9410980dd66a71dddbb74cade9da381f4ced05fcb573f36b701b93f54017b",
+    "/usr/include/sys/wait.h": "51aa03831684df5e1f7ab7f72c7bf5f11b996c8ba5e84f4a835e4c8482eb0240",
+    "/usr/include/unistd.h": "4e5550917ee8d873109873960df3c5792ba0c513ee76aa7f5de71d97a802bdd8",
+    "/usr/include/sys/sysctl.h": "f7b6e6f36cf847837cd415a6b7ac8a241cc53eb4dfd0ec5620dde6fa6783fbe2",
+    "/bsd": "3a9d648f2e3fc2e8cbd0d584a2c15f9091de68b63092f9f6fe93eb95ed8d9d08"
+  },
+  "manual_and_source": {
+    "/usr/share/man/man8/ntpctl.8": {
+      "present": true,
+      "sha256": "9ca4faffad6069925142fba92d0b4849e1f143dfe15acc1c24862d5b23bc50f5"
+    },
+    "/usr/share/man/man8/ntpctl.8.gz": {
+      "present": false
+    },
+    "/usr/src/usr.sbin/ntpd/control.c": {
+      "present": false
+    },
+    "/usr/src/usr.sbin/ntpd/ntpd.h": {
+      "present": false
+    }
+  },
+  "authority": {
+    "root": {
+      "identity": "root",
+      "supplementary_groups": 0,
+      "endpoint_present": true,
+      "safe_endpoint_ancestry": true,
+      "connection_outcome": "connected",
+      "peer_credentials_observed": true,
+      "command_status": "completed",
+      "command_exit": 0,
+      "command_signal": 0,
+      "stdout_captured_bytes": 75,
+      "stderr_captured_bytes": 0,
+      "owned_command_group_cleanup": true
+    },
+    "collector": {
+      "identity": "collector-65534",
+      "supplementary_groups": 0,
+      "endpoint_present": true,
+      "safe_endpoint_ancestry": true,
+      "connection_outcome": "denied",
+      "peer_credentials_observed": false,
+      "command_status": "completed",
+      "command_exit": 1,
+      "command_signal": 0,
+      "stdout_captured_bytes": 0,
+      "stderr_captured_bytes": 55,
+      "owned_command_group_cleanup": true
+    }
+  },
+  "same_endpoint": true,
+  "capture_selftest": {
+    "version": 1,
+    "fixed_cases": 9,
+    "combined_cap": 65536,
+    "deadline_ms": 200,
+    "cleanup_ms": 2000,
+    "owned_cleanup": true,
+    "native_owned_group_absence": true
+  },
+  "entry_refusals": 4,
+  "snapshots": {
+    "config-files": {
+      "before_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "after_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "unchanged": true
+    },
+    "pf-rules": {
+      "before_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "after_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "unchanged": true
+    },
+    "forwarding": {
+      "before_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "after_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "unchanged": true
+    },
+    "routes": {
+      "before_sha256": "9e137ab07b7a42f53c5dbec97d76db502f20c12f19fedf8d6a57aca4e7df9533",
+      "after_sha256": "40178f4d28037288e317999de3581dea80cd99a249cafd21091fd5d9f45fdb3f",
+      "unchanged": false,
+      "topology_unchanged": true
+    },
+    "services": {
+      "before_sha256": "eed4c93d2c3ad3bdfcd4b7cb74f377af87d18c6e71bf1022b4b8970a491c4ae8",
+      "after_sha256": "eed4c93d2c3ad3bdfcd4b7cb74f377af87d18c6e71bf1022b4b8970a491c4ae8",
+      "unchanged": true
+    },
+    "ntpd-files": {
+      "before_sha256": "ce768d53823505c0dbff92e03d0839de19d13d2893a41d50f18a850913d9c76f",
+      "after_sha256": "ce768d53823505c0dbff92e03d0839de19d13d2893a41d50f18a850913d9c76f",
+      "unchanged": true
+    }
+  },
+  "bootstrap_key_rejected": true,
+  "vm_teardown": true,
+  "baseline_unchanged": true,
+  "native_profile_verified": true,
+  "authority_and_owned_capture_research_qualified": true,
+  "functional_health_qualified": false,
+  "host_validation": {
+    "foundation": true,
+    "python_tests": 81,
+    "go_with_and_without_cgo": true,
+    "openbsd_amd64_cross_builds": true
+  },
+  "unexecuted_acceptance": [
+    "matching-release-ntpd-source-review",
+    "independent-native-status-decoder",
+    "native-synchronized-and-unsynchronized-semantics",
+    "health-output-parser",
+    "fake-endpoint-replacement-and-status-admission",
+    "product-privilege-and-confinement-boundary",
+    "public-health-contract",
+    "product-health-collector-cache-api-cli-console",
+    "full-forwarding-and-resource-acceptance",
+    "other-service-functional-health",
+    "full-M1"
+  ],
+  "failed_attempts": [
+    {
+      "executed_core_revision": "ab95d0052b3d5a2c881b8b7cd83976291258be91",
+      "qualified": false,
+      "failure": "accounting-name-set-preservation-mismatch-exact-difference-not-recorded",
+      "authority_capture_cases_and_refusals_completed": true,
+      "bootstrap_key_rejected": true,
+      "vm_teardown": true,
+      "baseline_unchanged": true,
+      "snapshots": {
+        "config-files": {
+          "before_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+          "after_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+          "unchanged": true
+        },
+        "pf-rules": {
+          "before_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+          "after_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+          "unchanged": true
+        },
+        "forwarding": {
+          "before_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+          "after_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+          "unchanged": true
+        },
+        "routes": {
+          "before_sha256": "0fa2105acd367dccc78ff1282182ab37d6b75b17e944be53548cffb52bced361",
+          "after_sha256": "fc8bad5b2af316b4e0703a94930cf5ea9fcb346578a3980e0260ce6e084fc6e4",
+          "unchanged": false,
+          "topology_unchanged": true
+        },
+        "services": {
+          "before_sha256": "b2b18c311cb5aa7251202a9d5355b1f3250ebc2d1766583df8dc69283c08f466",
+          "after_sha256": "bf9c1c055d206b12816611882c117264239be792b333726c7b1d7ceb7cafeca2",
+          "unchanged": false
+        },
+        "ntpd-files": {
+          "before_sha256": "ce768d53823505c0dbff92e03d0839de19d13d2893a41d50f18a850913d9c76f",
+          "after_sha256": "ce768d53823505c0dbff92e03d0839de19d13d2893a41d50f18a850913d9c76f",
+          "unchanged": true
+        }
+      },
+      "source_sha256": {
+        "tools/native-spike/README.md": "855d7abc185cb04f7ffe56a7875dfefcf019c36aa7f2f9dcee42467cdb153dca",
+        "tools/native-spike/boundary.c": "6c01983cf11e1e02002f63ee5c57644b920754903c4e32f0d1557d8c003e5310",
+        "tools/native-spike/go/main.go": "438f7c81c8cb85b0f8dfdcbe4bf24e156a4c6654e0f1c797759e3df0bba9f477",
+        "tools/native-spike/go/main_test.go": "3da3186d9037c226a3272c8ec3aeffc9c87cd1247253ed73e5ba404ecb6bf31c",
+        "tools/native-spike/testdata/README.md": "c51d35cb755a189150aa23fb813a2fdfd1d311733924d0c3b49aa0905f5c9c0c",
+        "tools/native-spike/testdata/openbsd-7.9/ifconfig-a.txt": "4fa35438cf9ee475e23a7c64edd1904653e1e74b83f784b0eeb3b1981a1c41fd",
+        "tools/native-spike/testdata/openbsd-7.9/netstat-inb.txt": "94009819e36dcf619bb079ecd9671a7db27a77b910b2d4a3b7f684e548dacef3",
+        "tools/native-spike/testdata/openbsd-7.9/netstat-rn.txt": "fbcd24ef0d86c676fb0a86a9b987d40b6342c80b565a71883c522f99deef73f9",
+        "tools/native-spike/testdata/openbsd-7.9/os.txt": "2a61891de1e22e5a323219b40963f2c5b1c5cbc082fddd0851bd18fedfcec9f9",
+        "tools/native-spike/testdata/openbsd-7.9/pf-info.txt": "99944dc6930d2494cab43061b3fdc9842a3e3e5e7d93225b442f0df868b9c493",
+        "tools/native-spike/testdata/openbsd-7.9/pf-labels.txt": "0b98884e78e365104b0af7527351ed870463dc339e33faa8cfe65979000d2e90",
+        "tools/native-spike.py": "9dd284197dea533fe736c4e7dd8ca926ee1b4883282e6854ef3a86bb02f9a1ed",
+        "tools/native-ntpd.py": "fa83201c38e044184f430d05d4427e98b8446710b8928007d1e3574895a5e4df",
+        "tools/native-ntpd/probe.c": "484cad3b5898899dd389f5febbf7bdf0b3a5d9873d2c9dd40fb7659df5f45780",
+        "tools/tests/test_native_ntpd.py": "9488783a56427882a6f2ea840856afa18a0f1ce1a36bc1b3c20fb106de36f436",
+        "tools/native-vm.json": "00963f8d1c29ab84d33614e455735cd67b9582958c2dee02d258a0d7f736955e",
+        "go.mod": "e91e63d194ad25056fcd6da3aed8e8ba33a713a502525a1f61746a571be10a85",
+        ".go-version": "a8844fbc8c3eb51c26ed00aec4cd5a5a9d647f849c6ead07bcc83ed24c4a7718",
+        "tools/go.sh": "877359491721f8dfbc1e28bea2e27581ae226ac1d140380682f35686a773fdf8",
+        "tools/go-artifacts.json": "b8ae96b80dc1cce4162235a2203b79ae5d50da83190dac947cf4a33ac31723e5"
+      },
+      "native_sha256": {
+        "/home/arxwall-ntpd/probe": "3bbde3b51d6b9aff5720e04f41fe5f2116b6e8a7044a1da6cf54e5869a022093",
+        "/usr/sbin/ntpctl": "2d0e6f233e7dfd0d6738a594142f018d9c6a1abf0dcf8a8349eb902b58132d13",
+        "/usr/include/sys/socket.h": "f0cc1f30c9d92a18f70931077d4e3acdf1b12a3c8d13334442339edf3c40b4d5",
+        "/usr/include/sys/un.h": "59e9410980dd66a71dddbb74cade9da381f4ced05fcb573f36b701b93f54017b",
+        "/usr/include/sys/wait.h": "51aa03831684df5e1f7ab7f72c7bf5f11b996c8ba5e84f4a835e4c8482eb0240",
+        "/usr/include/unistd.h": "4e5550917ee8d873109873960df3c5792ba0c513ee76aa7f5de71d97a802bdd8",
+        "/bsd": "3a9d648f2e3fc2e8cbd0d584a2c15f9091de68b63092f9f6fe93eb95ed8d9d08"
+      },
+      "limits": "Exact changed name/cause not isolated; no historical qualification upgrade."
+    },
+    {
+      "attempt": 2,
+      "executed_core_revision": "dca02d58383c2abc16412d0f8d4c59cd7e061f31",
+      "qualified": false,
+      "failure": "ssh-connect-timeout-before-baseline-and-probes",
+      "no_probe_or_preservation_assertion_retried": true,
+      "completed_native_receipt": false,
+      "limits": "Preparation failed before probes; raw transport diagnostics remain private. Fresh attempt 3 uses identical signed sources."
+    }
+  ],
+  "successful_attempt": 3
+}
