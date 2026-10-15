@@ -1,6 +1,6 @@
 # Service-health engineering and native research gate
 
-Status: Proposed. Date: 2026-10-15.
+Status: Design reviewed in [Core PR #80](https://github.com/gonz0w/arxwall-core/pull/80) (merged 2026-10-15). Date: 2026-10-15.
 Related: [requirements and scope](README.md), [Test Design](TDD.md),
 [ADR 0023](../../../adr/0023-service-health-evidence.md),
 [existing service contract](../../../contracts/services-v1.md).

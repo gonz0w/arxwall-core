@@ -1,6 +1,6 @@
 # ADR 0023: service health requires named functional evidence
 
-Status: Proposed. Date: 2026-10-15.
+Status: Design reviewed in [Core PR #80](https://github.com/gonz0w/arxwall-core/pull/80) (merged 2026-10-15). Date: 2026-10-15.
 Tracks [Core #42](https://github.com/gonz0w/arxwall-core/issues/42).
 Related: [service-health packet](../milestones/M1/service-health/README.md),
 [engineering design](../milestones/M1/service-health/EDD.md),

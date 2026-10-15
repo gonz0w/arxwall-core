@@ -1,6 +1,6 @@
 # Service-health Test Design
 
-Status: Proposed. Date: 2026-10-15.
+Status: Design reviewed in [Core PR #80](https://github.com/gonz0w/arxwall-core/pull/80) (merged 2026-10-15). Date: 2026-10-15.
 Scope: [Core #42](https://github.com/gonz0w/arxwall-core/issues/42);
 [HLTH-001–HLTH-007](README.md), [engineering design](EDD.md),
 M1 NATIVE-01, FAIL-01, PRIV-01, CONTRACT-01, LIMIT-01, PERF-01,

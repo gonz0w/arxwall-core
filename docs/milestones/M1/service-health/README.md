@@ -1,6 +1,6 @@
 # Base-service functional health proposal
 
-Status: Proposed for maintainer review. Owner: Cam. Date: 2026-10-15.
+Status: Design reviewed in [Core PR #80](https://github.com/gonz0w/arxwall-core/pull/80) (merged 2026-10-15). Owner: Cam. Date: 2026-10-15.
 Tracks [Core #42](https://github.com/gonz0w/arxwall-core/issues/42).
 Related: [M1 requirements](../PRD.md), [engineering design](EDD.md),
 [Test Design](TDD.md), [ADR 0023](../../../adr/0023-service-health-evidence.md).
