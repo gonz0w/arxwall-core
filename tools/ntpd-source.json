@@ -1,0 +1,20 @@
+{
+  "release": "7.9",
+  "base_url": "https://cdn.openbsd.org/pub/OpenBSD/7.9/",
+  "archive": "src.tar.gz",
+  "archive_sha256": "fb305c553059b48e8ee64539f392b783cb38a67865823f6f6a94f3b220a1268b",
+  "manifest_sha256": "6d74777275e929b84601e62370c94960832ddd0f29f51c3b02da9012bf4a283e",
+  "signature_sha256": "8c23e45e4c09939151f119eddc3619a7fa2f09c8c745e00bfa4dfe46ddb09900",
+  "public_key_sha256": "b7ee8e7981549a1f707a4ed05115a99959a5f9e34b9bed9f9a098be17dd7e4b1",
+  "files": {
+    "usr.sbin/ntpd/ntpd.h": "f744270372dc9f047c7b40c55dd71668efed828edcb23d5386d08ef8eb2d7d62",
+    "usr.sbin/ntpd/ntp.h": "514e4943333941424ce4adfffb2e5fd11afde371f49407013629c440ab52847f",
+    "usr.sbin/ntpd/log.h": "63b277d4f787aee53066086538f6fcf2680e260f330358e9d71508a8e235afce",
+    "usr.sbin/ntpd/control.c": "bd7ac9cbbfdeb92553b8dd60435124cc1b8595dcb4f6b037784b11086ea6fe75",
+    "usr.sbin/ntpd/ntpd.c": "355b9d1ff661e89fac73f285352fbef04a1661aac8ce8b8b03a10da8794f02c8",
+    "usr.sbin/ntpd/ntp.c": "718609b6e2cd2b14d11cfbd96ed35cc9ed322fca58152903008f5a60f253c8e5",
+    "usr.sbin/ntpd/ntpctl.8": "9ca4faffad6069925142fba92d0b4849e1f143dfe15acc1c24862d5b23bc50f5",
+    "lib/libutil/imsg.h": "957c11105032cbd72b9e034277403678ad0514b1d630c4f1190fe15e8b0ed726",
+    "lib/libutil/imsg.c": "041db3ef5d119a3baf9bd58f687d176d9781af73ae52a1b3c566187810f25e01"
+  }
+}

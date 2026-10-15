@@ -69,6 +69,10 @@ native-services: native-spike-build
 native-ntpd: native-spike-build
 	python3 tools/native-ntpd.py
 
+.PHONY: native-ntpd-protocol
+native-ntpd-protocol: native-spike-build
+	python3 tools/native-ntpd-protocol.py
+
 native-service-observations: native-spike-build
 	python3 tools/native-service-observations.py
 

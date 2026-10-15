@@ -1,0 +1,16 @@
+Arxwall research inputs
+
+The disposable ntpd protocol experiment reads unmodified OpenBSD 7.9 release
+sources selected by tools/ntpd-source.json. They are downloaded into ignored
+.tools/ and copied with their complete upstream copyright/permission notices
+into the isolated research VM; these source copies are not vendored here.
+
+The ntpd headers and implementation carry the permissive ISC-style notices of
+Henning Brauer, Mike Miller and Alexander Guy. The base imsg header/implementation carry the
+permissive ISC-style notices of Claudio Jeker, Pierre-Yves Ritschard,
+Reyk Floeter and Henning Brauer. The exact archive and per-file SHA256 values,
+official source URL and native release-signature verification are recorded by
+the experiment. Consult each unmodified source file for its full applicable
+notice. Their native structures are research ABI inputs, not a public wire
+contract or a new product dependency. No third-party runtime code or library
+is added to the Arxwall product by this experiment.
