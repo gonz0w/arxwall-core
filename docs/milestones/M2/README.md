@@ -1,7 +1,9 @@
 # M2 typed policy and safe change proposal
 
-Status: **Proposed for maintainer review; no mutation implementation or native
-qualification.** Date: 2026-10-16. Tracks [Core #44](https://github.com/gonz0w/arxwall-core/issues/44)
+Status: **Proposal baseline reviewed by maintainer merge of [Core PR #85](https://github.com/gonz0w/arxwall-core/pull/85)
+on 2026-10-16; no mutation implementation or native qualification.**
+Detailed contracts remain proposals with the implementation gates below.
+Date: 2026-10-16. Tracks [Core #44](https://github.com/gonz0w/arxwall-core/issues/44)
 under [M2 #25](https://github.com/gonz0w/arxwall-core/issues/25).
 M1 remains read-only and its outstanding acceptance is unchanged.
 
@@ -12,6 +14,10 @@ Read [PRD](PRD.md), [EDD](EDD.md), [Test Design](TDD.md),
 [recovery decision](../../adr/0026-policy-recovery-transaction.md) together.
 These extend the earlier [change-safety proposal](../../adr/0002-change-safety.md).
 They do not change any M1 endpoint, helper, credential, startup or capability flag.
+
+The [recovery ordering experiment](recovery-ordering-model.md) supplies an
+executable finite specification and unsafe-design counterexamples under Core #45.
+It assumes the abstract durable arbiter; no guardian or native guarantee follows.
 
 ## Decisions submitted for review
 

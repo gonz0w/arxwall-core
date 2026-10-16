@@ -49,6 +49,11 @@ not proof of storage power-loss durability. Existing M1 no-change receipts canno
 qualify mutation or installed boot recovery; VM flows cannot qualify hardware
 throughput. Keep all failed, skipped and unresolved cases at their actual sources.
 
+The [recovery ordering model](recovery-ordering-model.md) executes bounded
+synthetic specification research for the C-JOURNAL/FAULT/CONFIRM/STORAGE/BOOT/STATUS
+ordering obligations. It assumes an indivisible durable arbiter and deliberately
+rejects unsafe alternatives. It does not execute or complete those native cases.
+
 Run each changed repository's foundation/Go gates, with relevant race/fuzz/native/
 browser cases before runtime claims. Scope each implementation PR to one coherent
 reviewable outcome under the existing #45/#46/#47 ownership, not one issue per
