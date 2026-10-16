@@ -36,7 +36,8 @@ Conformance asserts the agreed contract independently. Full-page HTML comes befo
 HTMX fragments/charts. M1 contains no host or firewall mutation.
 
 M2 begins with the recovery journal/supervisor design and its failure tests before
-network mutation endpoints. Interface and daemon changes extend that transaction
+network mutation endpoints. The [M2 proposal packet](M2/README.md) defines
+the review scope, public models and blocking native-boundary decisions. Interface and daemon changes extend that transaction
 in M3; they do not reuse PF reload evidence as proof of whole-system rollback.
 
 ## Dashboard planning

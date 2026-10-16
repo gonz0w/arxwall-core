@@ -1,0 +1,62 @@
+# M2 typed policy and safe change proposal
+
+Status: **Proposed for maintainer review; no mutation implementation or native
+qualification.** Date: 2026-10-16. Tracks [Core #44](https://github.com/gonz0w/arxwall-core/issues/44)
+under [M2 #25](https://github.com/gonz0w/arxwall-core/issues/25).
+M1 remains read-only and its outstanding acceptance is unchanged.
+
+Read [PRD](PRD.md), [EDD](EDD.md), [Test Design](TDD.md),
+[policy v1](../../contracts/policy-v1.md),
+[change plans v1](../../contracts/change-plans-v1.md),
+[ownership/identity decision](../../adr/0025-typed-policy-ownership.md) and
+[recovery decision](../../adr/0026-policy-recovery-transaction.md) together.
+These extend the earlier [change-safety proposal](../../adr/0002-change-safety.md).
+They do not change any M1 endpoint, helper, credential, startup or capability flag.
+
+## Decisions submitted for review
+
+| Decision | Proposed first profile | Consequence / remaining gate |
+|---|---|---|
+| Ownership | Explicit whole-host PF ownership on a prepared disposable gateway, routing domain zero; no automatic adoption or coexistence with foreign writers/anchors | Unknown configuration/owner, CARP/pfsync or another routing domain refuses activation; adoption and packaging require their own design |
+| Policy | Typed ordered IPv4/IPv6 access, explicit IPv4 source NAT and linked service publishing; static existing interfaces/addresses/routes | No raw PF, DNS expansion, network/daemon changes, NAT64, dynamic address tracking or implicit publication; M3 adds the basic gateway services |
+| Existing connections | Every non-no-op apply and recovery disconnects all PF states, with explicit review acknowledgement | Interrupted connections cannot be resurrected by rollback; reload plus state flush is not one atomic operation |
+| Recovery | Independently owned guardian, durable journal and fixed 120-second confirmation window | HTTP/Core/Console death cannot cancel it; malformed/uncertain state refuses new applies and requires recovery handling |
+| Confirmation | A new authenticated connection plus job-bound proof over the reviewed management path, followed by an explicit confirm | Existing sessions, loopback-only API success and automated probes alone are insufficient; exact trusted path-verifier transport is a blocking native-design decision |
+| Persistence | Confirmed and boot-persistent policy are published together through one authoritative durable record | No generic “save” step; unsupported storage/boot ordering blocks runtime qualification |
+
+## Delivery order and implementation gates
+
+1. Review this packet and its disruptive state policy. Keep unresolved questions
+   below visible; a merged proposal is not a passing native result.
+2. Under existing [Core #45](https://github.com/gonz0w/arxwall-core/issues/45),
+   qualify the journal, storage durability, guardian lifecycle, trusted fresh-path
+   verifier, boot recovery and minimum native write authority in disposable
+   fixtures. Submit the exact private protocol/identities/confinement decision
+   before implementing the privileged boundary. No network mutation API yet.
+3. Under [Core #46](https://github.com/gonz0w/arxwall-core/issues/46), build the
+   bounded typed compiler and inspectable preview; native parse and independent
+   dual-stack/NAT lowering tests must pass. No live apply merely because parsing
+   succeeds.
+4. Under [Core #47](https://github.com/gonz0w/arxwall-core/issues/47), connect
+   reviewed apply/confirm/status consumers only after the recovery and compiler
+   gates. Console/Conformance get their own public-client acceptance. M2 exit
+   also requires the applicable M1 baseline; this design work does not waive it.
+
+## Blocking questions before mutation code
+
+- Prove the root guardian's fixed operations, identities, socket admission,
+  capability ownership, process cleanup and achievable pledge/unveil profile.
+  Existing M1 read helpers supply no write authority.
+- Choose and qualify a trusted management-path verifier. The current loopback
+  development API cannot identify the remote origin of an SSH tunnel. No
+  forwarded header, claimed client address or Core boolean is acceptable proof.
+- Resolve the confirmation/expiry arbiter when a durable write stalls or crosses
+  the deadline. Core #45 must prove that storage cannot block the watchdog and
+  that commit/recovery cannot both win. Ambiguous ordering is unknown, never an
+  invented confirmed/recovered result; mutation remains gated on this decision.
+- Prove the durable authoritative record and recovery-first startup on the
+  selected OpenBSD/filesystem/boot profile. Until then, reboot recovery is a
+  requirement, not a shipped behavior or permission to install a service.
+
+All examples are synthetic. No live fiber gateway, NAS or compute host is adopted,
+configured, reloaded or tested by this documentation proposal.

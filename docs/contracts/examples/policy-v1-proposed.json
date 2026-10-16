@@ -1,0 +1,116 @@
+{
+  "status": "proposed-synthetic-shape-not-activation-or-native-evidence",
+  "policy": {
+    "version": 1,
+    "profile": "openbsd-7.9-routed-static-v1",
+    "zones": [
+      {
+        "id": "wan",
+        "name": "WAN",
+        "interfaces": [
+          "vio0"
+        ],
+        "networks": [
+          "198.18.0.0/30"
+        ],
+        "scope": "transit"
+      },
+      {
+        "id": "lan",
+        "name": "LAN",
+        "interfaces": [
+          "vio1"
+        ],
+        "networks": [
+          "198.18.1.0/24",
+          "2001:db8:1::/64"
+        ],
+        "scope": "local"
+      },
+      {
+        "id": "dmz",
+        "name": "DMZ",
+        "interfaces": [
+          "vio2"
+        ],
+        "networks": [
+          "198.18.2.0/24",
+          "2001:db8:2::/64"
+        ],
+        "scope": "local"
+      }
+    ],
+    "services": [
+      {
+        "id": "https",
+        "name": "HTTPS",
+        "protocol": "tcp",
+        "ports": [
+          {
+            "first": 443,
+            "last": 443
+          }
+        ],
+        "icmp_types": []
+      }
+    ],
+    "rules": [
+      {
+        "id": "public-https",
+        "name": "Explicit DMZ publication",
+        "enabled": true,
+        "action": "allow",
+        "family": "ipv4",
+        "source": {
+          "zone_id": "wan",
+          "cidrs": [
+            "0.0.0.0/0"
+          ]
+        },
+        "destination": {
+          "zone_id": "dmz",
+          "cidrs": [
+            "198.18.2.10/32"
+          ]
+        },
+        "service_id": "https",
+        "log": "bounded"
+      }
+    ],
+    "translations": [
+      {
+        "id": "dmz-https",
+        "kind": "publish-ipv4",
+        "ingress_zone_id": "wan",
+        "external_address": "198.18.0.1",
+        "external_port": 8443,
+        "protocol": "tcp",
+        "target_zone_id": "dmz",
+        "target_address": "198.18.2.10",
+        "target_port": 443,
+        "access_rule_id": "public-https"
+      }
+    ],
+    "management_path": {
+      "zone_id": "lan",
+      "family": "ipv4",
+      "source_cidrs": [
+        "198.18.1.10/32"
+      ],
+      "destination_address": "198.18.1.1",
+      "destination_port": 22,
+      "transport_profile": "fresh-authenticated-path-v1"
+    }
+  },
+  "expected_preview": {
+    "activation_available": false,
+    "refusal_reasons": [
+      "management_path_unqualified"
+    ],
+    "published_original": "198.18.0.1:8443/tcp",
+    "published_translated": "198.18.2.10:443/tcp",
+    "authorization_rule": "public-https",
+    "state_policy": "disconnect-all",
+    "implicit_outbound_access": false
+  }
+}

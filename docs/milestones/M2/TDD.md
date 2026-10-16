@@ -1,0 +1,57 @@
+# M2 Test Design
+
+Status: **Proposed obligations; every case below is unexecuted by this packet.**
+Date: 2026-10-16. [PRD](PRD.md), [EDD](EDD.md),
+[policy v1](../../contracts/policy-v1.md), [change plans v1](../../contracts/change-plans-v1.md).
+
+| Case | Exercise and independent expected result |
+|---|---|
+| P-INPUT | Duplicate/unknown keys, invalid UTF-8/surrogates, oversized arrays/strings/body, CIDR/port/family mismatch, dangling/repeated IDs, raw PF/path/shell/DNS selectors: reject before native access |
+| P-CANON | Reordered object fields/set-like objects, equivalent canonical inputs, ordered-rule swaps, hostile Unicode and repeated identical policy under a new authority sequence: exact identity vectors; no ABA replay |
+| P-LOWER | Deterministic artifact/labels, maximum expansion, native parse refusal, translated versus original tuples, optimizer/control-rule order and unsupported profile: bounded refusal or independently correct compiled behavior |
+| P-FLOW | Independent WAN/LAN/DMZ/source/destination and separate management path: fresh/established TCP, UDP and required diagnostics in both families; deny default and exact permitted replies, no reverse-initiation inference |
+| P-IPV6 | Required neighbour/router/error/PMTU behavior versus spoofing, unsolicited WAN and alternate-family bypass: exact qualified control profile, no “drop all ICMPv6” shortcut |
+| P-NAT | IPv4 outbound SNAT and linked inbound publication, port/protocol/source restrictions, conflicting mappings/listeners, missing authorization, translated destination mismatch; IPv6 filter independence and explicit rejection of unsupported translation/reflection |
+| P-EXPOSURE | Every publication lists original/translated tuple and rule identity; no NAT-only implicit pass, hidden exposure, omitted warning or invented zero when analysis fails |
+| C-DRIFT | Change desired/confirmed sequence, boot epoch, same-byte reload/native generation, tables/options, interface identity/address/route, compiler/hash or ownership: stale plan refused before mutation |
+| C-RACE | Concurrent apply, confirmation versus expiry, external writer before/during each stage, inode replacement, symlink/link/permission changes: no double activation, no automatic adoption or false confirmation |
+| C-JOURNAL | Interrupted/short writes and every sync/rename/namespace publication boundary, unknown schema/hash/missing bundle: no mutation before proven durable arming; authoritative confirmed commit defines crash outcome |
+| C-FAULT | Kill Core/Console/client/compiler/guardian at every named state and before/after PF commit/state clear; lose acknowledgement or native exit evidence: independent recovery or explicit recovery-failed, never guessed success |
+| C-REPLAY | Duplicate key/same body returns same job; key reuse/different body conflicts; stale proof/old epoch/old candidate/consumed nonce/expired plan/late confirmation rejected without restarting timer |
+| C-STATES | Existing IPv4/IPv6 and NAT sessions on apply and recovery; flood state creation during reload/clear interval; acknowledge expected disconnection; verify revoked fresh access and no claim of restored sessions |
+| C-PATH | New connection through exact planned management profile, old SSH/HTTP/TLS reuse, loopback/local-origin substitution, forged forwarded headers, wrong family/peer/path, missing verifier and observer loss: only trusted fresh evidence qualifies |
+| C-CONFIRM | Explicit authenticated confirm plus correct fresh proof before deadline; probe alone, old session, auto-confirm, timeout extension and race at commit boundary fail; restart does not disarm recovery |
+| C-STORAGE | ENOSPC/short read/sync failure/read-only/unavailable filesystem at each stage; retain previous confirmed artifacts, block unsafe applies, report uncertainty instead of advancing persistent identity |
+| C-BOOT | Reboot after each durable state, partial commit and corrupted/missing journal; confirmed policy resolves before managed startup, unconfirmed intent never gets a fresh lease; actual local recovery path exercised |
+| C-STATUS | Active, confirmed, persistent, observed and unknown fields remain distinct across every failure/recovery; a lost response reads same job, never submits replacement work |
+| C-CONSUMER | Independent JSON/CLI/full-page/no-JS/HTMX users see identical plan/acknowledgements/job; CSRF/Host/Origin/session/credential rejection, bounded hostile text, transport loss and expiry without current fallback |
+| C-AUTHORITY | Actual peer admission, fixed-operation request limits, malformed/ancillary/slow requests, permanent drop where possible, watchdog independence and full owned child/capability cleanup; exact native privileges and failures recorded |
+
+## Levels and release boundaries
+
+Before mutation, publish independent canonical policy, compiler and state-machine
+vectors and the reviewed guardian/private-verifier boundary. Unit/property/fuzz
+and race tests cover parser/canonicalization, state transitions, cache/idempotency
+and concurrent expiry/confirmation. Public client oracles do not import product
+compiler/DTO arithmetic or accept the product's own “safe” boolean as evidence.
+
+Native OpenBSD 7.9 AMD64 qualification uses disposable gateway/source/destination/
+management peers. Bind exact signed Core/Console/Conformance candidates and all
+source/artifact/header/tool/storage-profile hashes. Independently observe native
+PF version/rules, states, both packet tuples and fresh/established per-family
+traffic around every injection. Fixture management must not share the path being
+proved safe. Record the non-atomic PF/state interval; do not infer network safety
+from syntax success or a mock journal.
+
+Real reboot/power-loss-equivalent storage tests, guardian restart/clock adjustment,
+disk and native failure injection are required for their claims. Process kill is
+not proof of storage power-loss durability. Existing M1 no-change receipts cannot
+qualify mutation or installed boot recovery; VM flows cannot qualify hardware
+throughput. Keep all failed, skipped and unresolved cases at their actual sources.
+
+Run each changed repository's foundation/Go gates, with relevant race/fuzz/native/
+browser cases before runtime claims. Scope each implementation PR to one coherent
+reviewable outcome under the existing #45/#46/#47 ownership, not one issue per
+fault. Leave full M1/M2 acceptance open until maintainer review of all applicable
+requirements. Never run a change/recovery experiment on the live lab gateway,
+NAS or compute services.

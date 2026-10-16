@@ -25,3 +25,11 @@ permanent broad management bypass would reduce lockout risk but broaden exposure
 A plan must explicitly account for the operator's management path without granting
 access from untrusted zones. M1 remains read-only until the M2 packet and recovery
 acceptance are reviewed. No mutation or boot behavior is implemented by this ADR.
+
+## M2 proposal packet
+
+The [M2 packet](../milestones/M2/README.md),
+[typed ownership proposal](0025-typed-policy-ownership.md) and
+[independent recovery proposal](0026-policy-recovery-transaction.md) specify the
+next review boundary. They remain proposed; they do not implement mutations or
+qualify recovery, state effects, fresh-path verification or boot ordering.
