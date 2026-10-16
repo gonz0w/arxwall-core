@@ -1,0 +1,146 @@
+# M2 engineering design
+
+Status: **Proposed; no native implementation or successful recovery claim.**
+Date: 2026-10-16. Related: [PRD](PRD.md), [Test Design](TDD.md),
+[policy contract](../../contracts/policy-v1.md), [plan contract](../../contracts/change-plans-v1.md).
+
+## Roles and trust
+
+Console/CLI use the authenticated management API. Core validates bounded typed
+input, prepares reviewable plans and reports jobs. The compiler consumes the
+validated model and fixed profile, without network/DNS lookups. The guardian
+independently validates authorization/context, regenerates/verifies the approved
+candidate through a fixed trusted compiler boundary, owns its private artifacts,
+arms recovery and executes only reviewed native operations.
+
+Core cannot upload a PF file, choose a helper, pass an executable/FD or alter a
+deadline. A plan ID/hash is not authority. The guardian verifies actual local peer
+credentials and its own current authority state; it does not trust a Core boolean
+claim that drift, persistence or recovery is safe. The exact identities, private
+wire format, native operations and achievable sandbox require the blocking
+Core #45 decision before mutation code. Do not reuse M1 socket/group authority.
+
+## Planning, ownership and drift
+
+Resolve static interface bindings against an independently observed boot context,
+name/index, routing domain, addresses and numeric routes. Refuse ambiguity,
+unsupported profiles or unmanaged policy. Canonicalize policy, render deterministically,
+cap expansion, run a bounded native parse-only check and produce semantic,
+exposure and rendered diffs. Syntax success is not reachability or safety proof.
+
+A plan binds candidate revision/artifact hash/compiler profile, authority epoch/
+sequence/confirmed revision, native PF generation and configuration fingerprint,
+topology fingerprint and selected management path. Plans are immutable, private,
+expire after five minutes, and never silently rebase. Native PF generation alone
+cannot represent mutable tables/options or topology. The first profile rejects
+foreign/mutable inputs rather than claiming a complete generic drift detector.
+
+Immediately before activation, hold the guardian's exclusive mutation lock and
+recheck all bindings plus stored artifacts' ownership, type, link count and exact
+bytes. Reject drift/staleness before mutation; repeat observations after each
+native stage. This lock serializes Arxwall operations, not a competing root tool.
+Exclusive host ownership is required; observed external writes during an armed
+change invalidate confirmation and invoke recovery to owned confirmed intent.
+
+## Durable state machine
+
+Authoritative records are versioned and bounded, with job ID, authority epoch/
+sequence, previous/candidate revisions and immutable bundle hashes, stage,
+idempotency binding and confirmed commit identity. Paths come from fixed private
+storage and validated IDs; never from clients. Reject symlinks, unsafe ancestors,
+wrong owners/modes, extra links, unexpected files and mismatched digests.
+
+Stage immutable bundles in the same qualified filesystem. Check every write,
+file synchronization, namespace publication and parent-directory durability
+operation. Keep the old confirmed bundle until the new authoritative confirmed
+record is durably published. Retention is bounded, but never discard a bundle
+referenced by an armed or ambiguous journal. Disk full, unsupported sync or
+unknown journal schema is an error, never a reason to proceed unarmed.
+
+| Stage | Required transition / crash disposition |
+|---|---|
+| planned | No native change; revalidate context and exact candidate before apply |
+| prepared | Previous/candidate bundles and recovery intent durable; no mutation yet; discard on refusal, keep evidence of uncertainty |
+| armed | Independent guardian owns fixed monotonic deadline; durable armed receipt precedes first native write |
+| activating | Apply candidate PF; clear all states; verify declared stages. Any error/unknown exit/cancellation after arming enters recovery |
+| awaiting-confirmation | Candidate active, previous policy still confirmed/persistent; original deadline continues |
+| committing | Validate fresh path proof and explicit confirm; publish one durable confirmed commit before acknowledging success |
+| confirmed | Candidate is confirmed and boot-persistent; increment authority sequence, consume proof and release apply lock |
+| recovering | Restore exact previous confirmed policy and clear all states; do not cancel recovery on Core/Console loss |
+| recovered | Restored policy corroborated; increment authority sequence, retain failure history and release lock |
+| recovery-failed | Keep last observed enforcement; block further applies/confirmation; preserve journal and report local-console intervention |
+
+“Committing” is not itself a durable success. A crash before the authoritative
+confirmed commit recovers the old policy; after it, boot recovery loads the new
+confirmed bundle. Acknowledgement loss is resolved by reading job/commit identity.
+An unreadable/ambiguous commit must never be guessed from the active ruleset.
+The storage-stall/expiry race is a blocking native protocol decision: demonstrate
+an independent timer and a fenced authoritative commit/recovery arbiter, including
+writes that finish after expiry or whose completion is lost. The state table is
+the required outcome model, not proof that file operations and a deadline are
+atomic. If ordering cannot be established, expose unknown/recovery-required and
+block further mutation; do not infer a winner from an HTTP response or timestamp.
+
+Durable arming advances the authority sequence once and invalidates older plans.
+The job exposes that new tuple for confirmation. Transient activation stages do
+not advance it; the confirmed commit or completed recovery advances it once more.
+Sequence overflow blocks mutation. Epoch changes on boot/authority reconstruction
+prevent replay across contexts, even if identical policy bytes are restored.
+
+A guardian restart or reboot with any unconfirmed/uncertain armed journal recovers
+confirmed intent before admitting another apply. Never reset the timer to grant
+more candidate time. Wall-clock jumps do not extend the running monotonic deadline.
+No monotonic timestamp is persisted as a portable reboot deadline. Recovery has
+its own reviewed bounded attempt/diagnostic policy; unresolved recovery enters
+recovery-failed rather than looping, disabling PF or fabricating restored state.
+
+## State, NAT and exposure
+
+Typed access semantics are first matching enabled rule, otherwise deny; replies
+use the resulting state policy. Lowering must independently establish ingress/
+egress behavior, state creation and IPv4 source/destination translation order.
+No ad hoc native snippet, hostname expansion or automatic NAT/pass coupling.
+A publication is one linked original tuple, translated tuple and exact access
+rule. Show public listener/route/management conflicts and both packet tuples.
+Hairpin/reflection, dynamic source addresses, NAT64, binat, routing domains and
+HA are unsupported in this first profile and refuse rather than approximate.
+
+Activation and rollback reload PF and then clear all states as distinct checked
+stages. A temporary interval can exist between them; test it and report the
+observed stage. An incomplete state clear cannot become awaiting-confirmation.
+Completed rollback does not restore old TCP/NAT sessions or undo traffic during
+the candidate window. The native privilege/recovery spike must select an adequate
+fixed primitive or amend this design if interruption safety cannot be met.
+
+## Fresh management confirmation
+
+The old browser session, successful loopback API request, HTTP keep-alive,
+pre-change SSH tunnel or an automated probe is insufficient. The guardian issues
+a single-use challenge only after observing completed activation. A separately
+trusted verifier must corroborate a newly established authenticated transport over
+the exact planned address family/source scope/destination/interface profile,
+then return a short-lived job/epoch/candidate-bound receipt. Explicit confirmation
+must also be authenticated and arrive before the original deadline.
+
+The current loopback development API cannot prove the remote origin of an SSH
+tunnel. Forwarded headers and client-supplied addresses are never substituted.
+Core #45 must resolve the concrete verifier/transport and its authority, replay,
+proxy/local-origin, session and failure tests before an apply endpoint ships.
+If trustworthy proof is unavailable, remote confirmation is unavailable and the
+change recovers; no fallback to the old connection. Local-console recovery is a
+separate explicitly authorized path, not a remotely asserted flag.
+
+## Boot and consumer boundaries
+
+Boot must resolve the durable confirmed record before managed forwarding/services
+start. A fixed recovery-first hook loads confirmed intent and verifies policy;
+unknown/missing storage or recovery failure enters a documented local-recovery
+mode, not an allow-all configuration. Actual ordering, already-enabled PF and
+failure behavior require native boot tests and later packaging review. M1 startup
+is unchanged and no rc.d service is installed by this packet.
+
+JSON/CLI/Console share [change plans v1](../../contracts/change-plans-v1.md).
+Render full-page/no-JS review/confirm/status before HTMX enhancement. Escape all
+native diagnostics into bounded classified messages; never return keys, journal
+paths, raw traffic or recovery capabilities. Transport loss preserves an unknown
+job outcome, with an explicit same-job status read. No automatic fresh apply.

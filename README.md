@@ -213,3 +213,8 @@ records native reader/cache/API/CLI qualification at its exact signed candidate,
 including initialization, descriptor delivery/pressure, stale failures, explicit
 recovery and all four unqualified earlier attempts. Independent consumers,
 forwarding/resources, installed-service recovery and full M1 remain open.
+
+The [M2 policy and change-safety packet](docs/milestones/M2/README.md) proposes
+typed access/NAT intent, explicit PF ownership and independent recovery contracts
+under Core #44. It is for maintainer review; M1 remains read-only, and no mutation
+endpoint, privileged helper, service or native qualification is added.
