@@ -20,6 +20,10 @@ test:
 recovery-model:
 	python3 tools/recovery-model.py
 
+.PHONY: native-storage
+native-storage: native-spike-build
+	python3 tools/native-storage.py
+
 secrets:
 	.tools/bin/gitleaks dir --redact --no-banner --config .gitleaks.toml .
 

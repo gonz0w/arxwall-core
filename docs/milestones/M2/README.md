@@ -18,6 +18,9 @@ They do not change any M1 endpoint, helper, credential, startup or capability fl
 The [recovery ordering experiment](recovery-ordering-model.md) supplies an
 executable finite specification and unsafe-design counterexamples under Core #45.
 It assumes the abstract durable arbiter; no guardian or native guarantee follows.
+The [native scratch storage experiment](native-storage-experiment.md) tests
+file publication, process interruption and lock identity separately; it supplies
+no power-loss or commit/expiry guarantee.
 
 ## Decisions submitted for review
 
