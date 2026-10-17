@@ -217,9 +217,14 @@ func (c *Cache) Traffic(id ID, name string) (TrafficHistory, error) {
 	}
 	start := max(0, end-TrafficCapacity)
 	observed := false
+	// This public window follows serialized wall timestamps. Comparing two
+	// time.Now values directly would prefer their monotonic readings and retain
+	// future-dated frames after CLOCK_REALTIME moves backward.
+	wallEnd := v.Completed.UTC()
 	for _, frame := range c.history[start:end] {
 		// Clock changes can shorten a window; future-dated samples are excluded.
-		if frame.completed.After(v.Completed) || frame.completed.Before(v.Completed.Add(-TrafficWindow)) {
+		wallCompleted := frame.completed.UTC()
+		if wallCompleted.After(wallEnd) || wallCompleted.Before(wallEnd.Add(-TrafficWindow)) {
 			continue
 		}
 		p, exists := frame.points[name]
