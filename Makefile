@@ -16,6 +16,10 @@ lint:
 test:
 	.tools/venv/bin/python3 -m unittest discover -s tools/tests -v
 
+.PHONY: recovery-model
+recovery-model:
+	python3 tools/recovery-model.py
+
 secrets:
 	.tools/bin/gitleaks dir --redact --no-banner --config .gitleaks.toml .
 
