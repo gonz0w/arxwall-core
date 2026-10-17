@@ -1,0 +1,168 @@
+{
+  "kind": "native-storage-process-interruption-not-guardian-durability",
+  "schema": 1,
+  "source_revision": "78b5c8036863f5c2b5fc48120e31d76d63e5e769",
+  "working_tree_dirty": false,
+  "source_sha256": {
+    "tools/native-spike/README.md": "855d7abc185cb04f7ffe56a7875dfefcf019c36aa7f2f9dcee42467cdb153dca",
+    "tools/native-spike/boundary.c": "6c01983cf11e1e02002f63ee5c57644b920754903c4e32f0d1557d8c003e5310",
+    "tools/native-spike/go/main.go": "438f7c81c8cb85b0f8dfdcbe4bf24e156a4c6654e0f1c797759e3df0bba9f477",
+    "tools/native-spike/go/main_test.go": "3da3186d9037c226a3272c8ec3aeffc9c87cd1247253ed73e5ba404ecb6bf31c",
+    "tools/native-spike/testdata/README.md": "c51d35cb755a189150aa23fb813a2fdfd1d311733924d0c3b49aa0905f5c9c0c",
+    "tools/native-spike/testdata/openbsd-7.9/ifconfig-a.txt": "4fa35438cf9ee475e23a7c64edd1904653e1e74b83f784b0eeb3b1981a1c41fd",
+    "tools/native-spike/testdata/openbsd-7.9/netstat-inb.txt": "94009819e36dcf619bb079ecd9671a7db27a77b910b2d4a3b7f684e548dacef3",
+    "tools/native-spike/testdata/openbsd-7.9/netstat-rn.txt": "fbcd24ef0d86c676fb0a86a9b987d40b6342c80b565a71883c522f99deef73f9",
+    "tools/native-spike/testdata/openbsd-7.9/os.txt": "2a61891de1e22e5a323219b40963f2c5b1c5cbc082fddd0851bd18fedfcec9f9",
+    "tools/native-spike/testdata/openbsd-7.9/pf-info.txt": "99944dc6930d2494cab43061b3fdc9842a3e3e5e7d93225b442f0df868b9c493",
+    "tools/native-spike/testdata/openbsd-7.9/pf-labels.txt": "0b98884e78e365104b0af7527351ed870463dc339e33faa8cfe65979000d2e90",
+    "tools/native-spike.py": "9dd284197dea533fe736c4e7dd8ca926ee1b4883282e6854ef3a86bb02f9a1ed",
+    "tools/native-storage.py": "f741e62ec6c06971ded92afc5ef37165723733a6263ab9b81f69a6d02a3ebb7c",
+    "tools/native-storage/probe.c": "a571e0fce816d1efc5b8fb2dc086fbc3f3629e9f6d904c3d5f4ad496f73689ce",
+    "tools/native-vm.json": "00963f8d1c29ab84d33614e455735cd67b9582958c2dee02d258a0d7f736955e",
+    "go.mod": "e91e63d194ad25056fcd6da3aed8e8ba33a713a502525a1f61746a571be10a85",
+    ".go-version": "a8844fbc8c3eb51c26ed00aec4cd5a5a9d647f849c6ead07bcc83ed24c4a7718",
+    "tools/go.sh": "877359491721f8dfbc1e28bea2e27581ae226ac1d140380682f35686a773fdf8",
+    "tools/go-artifacts.json": "b8ae96b80dc1cce4162235a2203b79ae5d50da83190dac947cf4a33ac31723e5"
+  },
+  "vm": {
+    "os": "OpenBSD",
+    "release": "7.9",
+    "arch": "amd64",
+    "baseline_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062",
+    "qemu": "QEMU emulator version 11.1.1",
+    "host_arch": "arm64",
+    "acceleration": "TCG",
+    "cpu": 4,
+    "memory_mib": 4096,
+    "network": "isolated-user-network-loopback-ssh",
+    "host_mounts": false
+  },
+  "compiler_version": [
+    "OpenBSD clang version 19.1.7",
+    "Target: amd64-unknown-openbsd7.9",
+    "Thread model: posix",
+    "InstalledDir: /usr/bin"
+  ],
+  "storage_native_sha256": {
+    "/home/arxwall-storage/probe": "63e44ec3e488743382e01124352e46020f3f9017ffc6345a7b6e73fbc3bfe51e",
+    "/home/arxwall-storage/probe.c": "a571e0fce816d1efc5b8fb2dc086fbc3f3629e9f6d904c3d5f4ad496f73689ce",
+    "/bsd": "3a9d648f2e3fc2e8cbd0d584a2c15f9091de68b63092f9f6fe93eb95ed8d9d08",
+    "/usr/bin/cc": "73dc85f4e36988e9478ab8fe2df0af486b9112400f94c35bdf4561d2153a40f8",
+    "/usr/lib/libc.a": "fb8ed1b3141ffb55daf9a930558efb4f169a9f3d27ad93cf03101399dc60f955",
+    "/usr/include/fcntl.h": "36120f741a2e55b6de1d6200e4d3daf0eb4fcc448901a35812af5e33b9e52b44",
+    "/usr/include/unistd.h": "4e5550917ee8d873109873960df3c5792ba0c513ee76aa7f5de71d97a802bdd8",
+    "/usr/include/sys/stat.h": "d3722bbe1ff35cded75456632ce455413776b1491083b148eb0e2bc348c2d650",
+    "/usr/include/sys/mount.h": "1b7b54af74f683ebde14ae63db88dfd2718c81b853baab76bd0f0aa484a63714",
+    "/usr/include/sys/file.h": "c769e7fe23fa3b0c328f010c50a9abe91f9d8ed12719c395aeaa12fb9a4eef53",
+    "/usr/include/sys/wait.h": "51aa03831684df5e1f7ab7f72c7bf5f11b996c8ba5e84f4a835e4c8482eb0240"
+  },
+  "storage_profile_verified": true,
+  "storage_observation": {
+    "version": 1,
+    "identity": 65534,
+    "supplementary_groups": 0,
+    "filesystem": "ffs",
+    "block_size": 2048,
+    "mount_flags": 4120,
+    "checkpoints": [
+      {
+        "stage": "partial-write",
+        "before_kill_hex": "41525857414c4c2d53544f524147452d4558504552494d454e542d56310a6f6c640a",
+        "after_kill_hex": "41525857414c4c2d53544f524147452d4558504552494d454e542d56310a6f6c640a",
+        "stopped_sigstop": true,
+        "killed_sigkill": true,
+        "reaped": true
+      },
+      {
+        "stage": "file-synced",
+        "before_kill_hex": "41525857414c4c2d53544f524147452d4558504552494d454e542d56310a6f6c640a",
+        "after_kill_hex": "41525857414c4c2d53544f524147452d4558504552494d454e542d56310a6f6c640a",
+        "stopped_sigstop": true,
+        "killed_sigkill": true,
+        "reaped": true
+      },
+      {
+        "stage": "renamed",
+        "before_kill_hex": "41525857414c4c2d53544f524147452d4558504552494d454e542d56310a63616e6469646174650a",
+        "after_kill_hex": "41525857414c4c2d53544f524147452d4558504552494d454e542d56310a63616e6469646174650a",
+        "stopped_sigstop": true,
+        "killed_sigkill": true,
+        "reaped": true
+      },
+      {
+        "stage": "directory-synced",
+        "before_kill_hex": "41525857414c4c2d53544f524147452d4558504552494d454e542d56310a63616e6469646174650a",
+        "after_kill_hex": "41525857414c4c2d53544f524147452d4558504552494d454e542d56310a63616e6469646174650a",
+        "stopped_sigstop": true,
+        "killed_sigkill": true,
+        "reaped": true
+      }
+    ],
+    "reader_refusals": 10,
+    "invalid_fsync_ebadf": true,
+    "missing_rename_enoent": true,
+    "unwritable_create_eacces": true,
+    "same_inode_lock_denies": true,
+    "replacement_inode_lock_succeeds": true,
+    "early_exit_reaped": true,
+    "remaining_entries": 1,
+    "owned_children_reaped": true,
+    "power_loss_qualified": false
+  },
+  "storage_entry_refusals": 2,
+  "storage_final_record_independent": true,
+  "storage_scratch_removed": true,
+  "storage_research_passed": true,
+  "storage_power_loss_qualified": false,
+  "storage_qualification_passed": true,
+  "bootstrap_key_rejected": true,
+  "observation_snapshot_unchanged": true,
+  "snapshots": {
+    "config-files": {
+      "before_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "after_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "unchanged": true
+    },
+    "pf-rules": {
+      "before_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "after_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "unchanged": true
+    },
+    "forwarding": {
+      "before_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "after_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "unchanged": true
+    },
+    "routes": {
+      "before_sha256": "f1d04f036ab2f0e5a6650922985d31b4ae1c3e6ac74f3bd1cdf3f737166baa31",
+      "after_sha256": "3bea6ab9f0cd2938de4813cb54690b5257ee2724f66b631ec2eccc39ec8c2822",
+      "unchanged": false,
+      "topology_unchanged": true
+    },
+    "services": {
+      "before_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+      "after_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+      "unchanged": true
+    }
+  },
+  "vm_teardown": true,
+  "baseline_unchanged": true,
+  "qualification_scope": "fixed scratch-file process-interruption research; not guardian, reboot, power-loss or commit-expiry qualification",
+  "failed_attempts": [
+    {
+      "source_revision": "f664ddd7de74894423c61ac82fba0cf7c96d06a0",
+      "full_qualification": false,
+      "phase": "snapshot-after",
+      "exception": "ValueError",
+      "exact_snapshot_step": "not-recorded",
+      "exact_cause": "not-recorded",
+      "storage_probe_output_checked": true,
+      "completed_native_input_receipt_retained": false,
+      "post_failure_cleanup": {
+        "base_sha256_matches": true,
+        "owned_qemu_count": 0,
+        "owned_temporary_directories": 0
+      }
+    }
+  ]
+}

@@ -6,6 +6,8 @@ C-JOURNAL/STORAGE/FAULT/STATUS obligations in the [Test Design](TDD.md).
 It follows the [ordering model](recovery-ordering-model.md), merged by the
 maintainer in [Core PR #86](https://github.com/gonz0w/arxwall-core/pull/86).
 This selects no guardian, journal format, durable arbiter or native write boundary.
+The [candidate evidence](../../research/M2/native-storage-publication-2026-10-16.md)
+records the scoped native pass and first unqualified attempt separately.
 
 ## Question and experiment
 
