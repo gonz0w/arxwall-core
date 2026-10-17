@@ -131,3 +131,23 @@ class NativeStorageTests(unittest.TestCase):
                     self.assertRaises(ValueError):
                 STORAGE.StorageExperiment().probe(Path('/fixture'), report)
             self.assertNotIn('storage_research_passed', report)
+
+    def test_snapshot_failure_identifies_exact_step_without_skipping_preservation(self):
+        calls = []
+
+        def required(config, script, timeout):
+            calls.append((script, timeout))
+            if len(calls) == 3:
+                raise ValueError('synthetic preservation failure')
+            return b'synthetic snapshot'
+
+        with tempfile.TemporaryDirectory() as directory:
+            progress = Path(directory)/'progress.json'
+            with patch.object(STORAGE, 'SNAPSHOT_PROGRESS', progress), \
+                    patch.object(STORAGE.VM, 'required', side_effect=required), \
+                    self.assertRaises(ValueError):
+                STORAGE.storage_snapshot(Path('/fixture'))
+            expected = list(STORAGE.VM.SNAPSHOTS)
+            self.assertEqual({'active_step': expected[2], 'completed_steps': expected[:2]},
+                             json.loads(progress.read_text()))
+            self.assertEqual([(v, 60) for v in list(STORAGE.VM.SNAPSHOTS.values())[:3]], calls)

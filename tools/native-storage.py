@@ -16,6 +16,7 @@ KIND = 'native-storage-process-interruption-not-guardian-durability'
 REPORT = ROOT / '.tools/native-storage-report.json'
 FAILURE = ROOT / '.tools/native-storage-failure.json'
 PRIVATE = ROOT / '.tools/native-storage-private.json'
+SNAPSHOT_PROGRESS = ROOT / '.tools/native-storage-snapshot-progress.json'
 STAGES = ('partial-write', 'file-synced', 'renamed', 'directory-synced')
 OLD = b'ARXWALL-STORAGE-EXPERIMENT-V1\nold\n'
 CANDIDATE = b'ARXWALL-STORAGE-EXPERIMENT-V1\ncandidate\n'
@@ -91,6 +92,17 @@ def current_source_hashes():
     if any(not p.is_file() or any(q.is_symlink() for q in (p, *p.parents)) for p in files):
         raise ValueError('invalid storage experiment input')
     return {str(p.relative_to(ROOT)): VM.digest(p) for p in files}
+
+
+def storage_snapshot(config):
+    """Keep all inherited preservation gates and identify the exact failing step."""
+    values = {}
+    for name, script in VM.SNAPSHOTS.items():
+        SNAPSHOT_PROGRESS.write_text(json.dumps({'active_step': name, 'completed_steps': list(values)}) + '\n')
+        print('Storage preservation: ' + name, flush=True)
+        values[name] = VM.required(config, script, timeout=60)
+    SNAPSHOT_PROGRESS.write_text(json.dumps({'active_step': None, 'completed_steps': list(values)}) + '\n')
+    return values
 
 
 class StorageExperiment:
@@ -197,6 +209,7 @@ if __name__ == '__main__':
         if rc or changes:
             raise ValueError('commit the storage research candidate first')
         current_source_hashes()
+        VM.snapshot = storage_snapshot
         VM.run(None, StorageExperiment(), REPORT, FAILURE)
         receipt = json.loads(REPORT.read_text())
         receipt['storage_qualification_passed'] = qualified(receipt)
