@@ -80,6 +80,11 @@ Wall-clock adjustments can distort rates; obvious backward/overlapping/long
 intervals break continuity. Future-dated frames are excluded. These are observed
 counter differences, not physically exact throughput.
 
+Window membership compares wall timestamps, including when internal publication
+times retain Go monotonic readings. A backward step can exclude earlier
+generations; restoring wall time can make those exact frames eligible again.
+This does not change monotonic scheduling, command deadlines or rate limits.
+
 [Examples](history-v1-examples.json) are explicitly synthetic, with no credentials.
 They do not prove induced native reset/recreation behavior.
 

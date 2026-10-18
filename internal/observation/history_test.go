@@ -256,8 +256,18 @@ func TestTrafficHourWindowAndClockJump(t *testing.T) {
 	trafficPublish(c, at.Add(10*time.Hour), 4, 4)
 	trafficPublish(c, at.Add(time.Hour+2), 5, 5)
 	h = trafficRead(t, c, ID{})
-	if h.Samples[len(h.Samples)-1].Delta != nil {
+	if len(h.Samples) != 3 || h.Samples[0].Generation.Sequence != 2 ||
+		h.Samples[1].Generation.Sequence != 3 || h.Samples[2].Generation.Sequence != 5 || h.Samples[2].Delta != nil {
 		t.Fatal("clock jump bridged")
+	}
+	// This synthetic Add-based clock shifts wall and monotonic readings
+	// together. Conformance's real guest clock step is the regression for their
+	// divergence; this unit case checks exact wall-window exclusion/reappearance.
+	trafficPublish(c, at.Add(10*time.Hour+time.Second), 6, 6)
+	restored := trafficRead(t, c, ID{})
+	if len(restored.Samples) != 2 || restored.Samples[0].Generation.Sequence != 4 ||
+		restored.Samples[1].Generation.Sequence != 6 || restored.Samples[0].Delta != nil || restored.Samples[1].Delta != nil {
+		t.Fatal("excluded future frame did not reappear without a bridged gap")
 	}
 }
 
