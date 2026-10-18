@@ -5,7 +5,7 @@ Go runtime dependencies in the foundation. HTMX 2.0.11 is the NAS reference
 baseline to verify and vendor with upstream license/hash when Console implementation
 begins; it is not downloaded or shipped by M0.
 
-Pinned development tools copied from the FWS baseline: Go 1.27.1, Python 3.14.7,
+Pinned development tools copied from the FWS baseline: Go 1.27.2, Python 3.14.7,
 PyYAML 6.0.3, actionlint 1.7.11, ShellCheck 0.11.0, Gitleaks 8.30.1 and GitHub
 runner 2.337.0 for macOS ARM64. Artifact URLs and SHA-256 hashes live in
 `tools/pins.json`, `tools/go-artifacts.json`, `tools/requirements-ci.txt` and the
