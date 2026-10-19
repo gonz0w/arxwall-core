@@ -41,6 +41,7 @@ func TestServiceRunnerReapsAndClosesOwnedResources(t *testing.T) {
 		if _, err := syscall.Wait4(pid, &status, syscall.WNOHANG, nil); !errors.Is(err, syscall.ECHILD) {
 			t.Fatal("direct child unreaped")
 		}
+		assertTerminalAbsence(t, pid)
 	}
 	after, err := os.ReadDir(directory)
 	if err != nil || len(after) != len(before) {
