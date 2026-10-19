@@ -5,9 +5,12 @@ package inventory
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -25,8 +28,8 @@ func TestCommandBoundaries(t *testing.T) {
 	}{
 		{"ready", "printf fact", time.Second, 128, Ready},
 		{"nonzero", "printf sensitive >&2; exit 7", time.Second, 128, NativeError},
-		{"overflow", "while :; do printf abcdef; printf ABCDEF >&2; done", time.Second, 127, LimitExceeded},
-		{"deadline", "sleep 30 & wait", 50 * time.Millisecond, 128, Timeout},
+		{"overflow", "i=0; while [ \"$i\" -lt 256 ]; do printf abcdef; printf ABCDEF >&2; i=$((i+1)); done", time.Second, 127, LimitExceeded},
+		{"deadline", "sleep 2 & wait", 50 * time.Millisecond, 128, Timeout},
 		{"inherited-environment", "test -z \"$ARX_PRIVATE\"; test \"$LC_ALL\" = C; read x; test -z \"$x\"", time.Second, 128, Ready},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -50,7 +53,7 @@ func TestCommandBoundaries(t *testing.T) {
 }
 func TestExitedLeaderCannotLeaveDescendantHoldingPipes(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "child-pid")
-	script := fmt.Sprintf("sleep 30 & echo $! > '%s'; exit 0", p)
+	script := fmt.Sprintf("sleep 2 & echo $! > '%s'; exit 0", p)
 	r := execute(context.Background(), command{"/bin/sh", []string{"-c", script}}, 100*time.Millisecond, 128)
 	if r.status != Timeout {
 		t.Fatal("inherited pipes should reach deadline", r)
@@ -96,17 +99,92 @@ func TestParentDeadlineRemainsTimeout(t *testing.T) {
 
 func TestLostChildOwnershipNeverSignalsAReusedGroup(t *testing.T) {
 	observed := false
-	r := executeObserved(context.Background(), command{"/bin/sh", []string{"-c", "printf fact"}}, time.Second, 128,
-		func(pid int) (bool, error) {
-			var status syscall.WaitStatus
-			if _, err := syscall.Wait4(pid, &status, 0, nil); err != nil {
+	r, facts := executeOwned(context.Background(), command{"/bin/sh", []string{"-c", "printf fact"}}, time.Second, 128,
+		func(pid int) {
+			if err := reapTransferredFixture(pid); err != nil {
 				t.Fatal(err)
 			}
-			observed = true // Reproduce an unexpected waiter consuming the child.
-			return false, syscall.ECHILD
-		},
-		func(int, syscall.Signal) error { t.Fatal("cleanup signals an unowned process group"); return nil })
-	if !observed || r.status != NativeError || r.stdout != nil {
-		t.Fatal("lost ownership returns facts", r)
+			observed = true // Explicitly transferred sole wait, never reacquired.
+		})
+	if !observed || r.status != NativeError || r.stdout != nil || facts.signaled || facts.reaped {
+		t.Fatal("lost ownership returns facts or claims cleanup", r)
 	}
+	assertTerminalAbsence(t, facts.pid)
+}
+
+func assertTerminalAbsence(t *testing.T, pid int) {
+	t.Helper()
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		if errors.Is(syscall.Kill(pid, 0), syscall.ESRCH) && errors.Is(syscall.Kill(-pid, 0), syscall.ESRCH) {
+			if folder := os.Getenv("SUITE_OWNERSHIP_EVIDENCE"); folder != "" {
+				file, err := os.CreateTemp(folder, "arx-terminal-*.json")
+				if err != nil {
+					t.Fatal(err)
+				}
+				err = json.NewEncoder(file).Encode(map[string]any{"pid": pid, "group": pid, "independent_pid_absent": true, "independent_group_absent": true})
+				closeErr := file.Close()
+				if err != nil || closeErr != nil {
+					t.Fatal("terminal evidence publication failed")
+				}
+			}
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal("PID or original group still present")
+}
+
+func TestTransferredWaitUnwindNeverSignalsOrWaitsAgain(t *testing.T) {
+	for _, goexit := range []bool{false, true} {
+		t.Run(fmt.Sprint(goexit), func(t *testing.T) {
+			var pid int
+			done := make(chan struct{})
+			go func() {
+				defer close(done)
+				defer func() { _ = recover() }()
+				_, _ = executeOwned(context.Background(), command{"/bin/sh", []string{"-c", "printf finite"}}, time.Second, 128,
+					func(born int) {
+						pid = born
+						if err := reapTransferredFixture(born); err != nil {
+							panic(err)
+						}
+						if goexit {
+							runtime.Goexit()
+						}
+						panic("synthetic unwind after transferred sole wait")
+					})
+			}()
+			select {
+			case <-done:
+			case <-time.After(3 * time.Second):
+				t.Fatal("unwind did not finish")
+			}
+			if pid <= 1 {
+				t.Fatal("fixture never born")
+			}
+			assertTerminalAbsence(t, pid)
+		})
+	}
+}
+
+// The explicit transfer recipient consumes the real terminal wait, retrying
+// EINTR without extending this finite fixture's original wait deadline.
+func reapTransferredFixture(pid int) error {
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		var status syscall.WaitStatus
+		waited, err := syscall.Wait4(pid, &status, syscall.WNOHANG, nil)
+		if errors.Is(err, syscall.EINTR) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if waited == pid {
+			return nil
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	return fmt.Errorf("finite transferred fixture did not terminate")
 }
