@@ -1,5 +1,9 @@
 # Run Core and its CLI in development
 
+The [paired Go 1.27.2 qualification packet](paired-go1272-qualification.md)
+separates exact-candidate portable composition/browser work from the fresh native
+execution packet. Existing native receipts do not qualify a changed compiler.
+
 The [history read contract](../contracts/history-v1.md) adds
 `arxwallctl --state-dir ABS --interface em0 [--generation ID] history`.
 It reads bounded cached samples with exact decimal counters/deltas and explicit
