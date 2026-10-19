@@ -90,3 +90,10 @@ the gateway remains outside its enforcement path.
 Optional ecosystem integrations use authenticated, versioned interfaces and
 bounded caches. An unavailable NAS/FWS/DNS integration cannot remove rules or
 silently widen access. No shared database or privileged cross-project coupling.
+
+The [appliance peer transport ADR](../adr/0027-appliance-peer-https-json.md) records
+accepted versioned HTTPS/JSON with mutual TLS and scoped peer authorization.
+The [Arxwall/Nomvium DHCP boundary](../integrations/nomvium-dhcp.md) remains proposed
+and unimplemented; Arxwall owns leases/reservations and Nomvium owns authorized
+private DNS publication. Standalone operation, optional Aervium integration and
+separate HA design remain explicit. This decision changes no existing M1 transport.
