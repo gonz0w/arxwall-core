@@ -29,14 +29,11 @@ func TestServiceRunnerReapsAndClosesOwnedResources(t *testing.T) {
 		if n == 0 {
 			budget = time.Nanosecond
 		} // Expiration may precede the first polling event.
-		r := executeObserved(context.Background(), command{"/bin/sh", []string{"-c", "sleep 30 & wait"}}, budget, 128,
-			childExited, func(group int, signal syscall.Signal) error {
-				if group >= 0 || signal != syscall.SIGKILL {
-					t.Fatal("cleanup did not target the owned group")
-				}
-				pid = -group // The cleanup call always identifies the owned, unreaped leader.
-				return syscall.Kill(group, signal)
-			})
+		r, facts := executeOwned(context.Background(), command{"/bin/sh", []string{"-c", "sleep 2 & wait"}}, budget, 128, nil)
+		pid = facts.pid
+		if !facts.signaled || !facts.reaped {
+			t.Fatal("cleanup did not signal and reap the owned birth binding")
+		}
 		if r.status != Timeout || r.stdout != nil || pid == 0 {
 			t.Fatalf("owned timeout failed: status=%s group_seen=%t facts_present=%t", r.status, pid != 0, r.stdout != nil)
 		}

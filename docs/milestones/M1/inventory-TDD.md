@@ -33,7 +33,11 @@ No authentication, HTTP/cache/generation retention, counter-reset/rate calculati
 PF labels, service health, current-errata acceptance, hardware/performance, process
 confinement, forwarding/restart or full M1 acceptance is established here.
 
-A private executor seam reproduces an unexpected waiter reaping the owned child.
-The resulting ECHILD must return native-error with no facts and never invoke the
-process-group signal function. Run that regression on the development host and
-in the required unprivileged native suite.
+The owned executor uses fixed non-consuming `childExited` and signal operations;
+fallible test assertions inspect recorded facts after terminal cleanup. A private
+test-only sole-wait transfer surrenders custody before its callback. Its finite
+fixture recipient reaps, including panic/Goexit cases; the source owner never
+signals, waits again, or claims its own reap after that handoff. PID and original
+group absence are checked independently. Unknown/ECHILD observation errors return
+native-error and never restore authority through a fresh PID lookup. Portable
+checks do not establish native process or descriptor qualification.
