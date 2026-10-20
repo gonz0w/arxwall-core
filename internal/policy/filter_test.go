@@ -227,6 +227,30 @@ func TestFilterSurvivingPathCannotHideBehindEmptyPeer(t *testing.T) {
 	}
 }
 
+func TestFilterDeterministicBudgetDecision(t *testing.T) {
+	ps := []netip.Prefix{}
+	for _, s := range []string{"192.0.2.1/32", "192.0.2.3/32", "192.0.2.5/32", "192.0.2.7/32", "192.0.2.9/32"} {
+		ps = append(ps, netip.MustParsePrefix(s))
+	}
+	w := &prefixWork{}
+	want := fmt.Sprint(w.normalize(ps))
+	if w.err != nil || w.operations == 0 {
+		t.Fatal("unavailable baseline")
+	}
+	steps := w.operations
+	for range 128 {
+		w = &prefixWork{operations: maxFilterOperations - steps}
+		got := w.normalize(ps)
+		if w.err != nil || w.operations != maxFilterOperations || fmt.Sprint(got) != want {
+			t.Fatal("identical prefix input has a variable budget decision", w.err, w.operations)
+		}
+	}
+	w = &prefixWork{operations: maxFilterOperations - steps + 1}
+	if got := w.normalize(ps); got != nil || !errors.Is(w.err, ErrBudget) {
+		t.Fatal("one operation beyond the deterministic boundary succeeded")
+	}
+}
+
 func TestFilterArtifactByteCapBeforeRuleCap(t *testing.T) {
 	// Twelve/fourteen rules each expand1*32*4*2=256 lines. Even fourteen
 	// stay below4096 rules; long valid IPv6/ID/interface fields stress bytes.

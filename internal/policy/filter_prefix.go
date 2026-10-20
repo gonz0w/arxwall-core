@@ -86,6 +86,7 @@ func (w *prefixWork) normalize(in []netip.Prefix) []netip.Prefix {
 	}
 	// The remaining prefixes are disjoint. Carry adjacent siblings upward.
 	set := map[netip.Prefix]bool{}
+	order := make([]netip.Prefix, 0, len(minimal))
 	for i := len(minimal) - 1; i >= 0; i-- {
 		p := minimal[i]
 		for p.Bits() > 0 {
@@ -100,10 +101,16 @@ func (w *prefixWork) normalize(in []netip.Prefix) []netip.Prefix {
 			p = netip.PrefixFrom(p.Addr(), p.Bits()-1).Masked()
 		}
 		set[p] = true
+		order = append(order, p)
 	}
 	out := make([]netip.Prefix, 0, len(set))
-	for p := range set {
-		out = append(out, p)
+	// Map iteration must not choose the final sort's input order: comparison
+	// counts participate in the shared budget and must also be deterministic.
+	for _, p := range order {
+		if set[p] {
+			out = append(out, p)
+			delete(set, p)
+		}
 	}
 	slices.SortFunc(out, func(a, b netip.Prefix) int {
 		if !w.step() {
