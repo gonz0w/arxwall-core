@@ -27,9 +27,11 @@ source compiler component after P-M01/1. The maintainer adopted its static
 dual-stack control and direct trusted-LAN HTTPS confirmation directions on
 2026-10-20; exact lowering still requires independent review and native behavior
 remains unqualified. No activation or certificate/credential setup is authorized.
-The [release-source enforcement review](filter-preview-enforcement-gap.md) records
-actual PF/state/receiver gaps that block complete emission under the strict
-control contract; they are not hidden behind unrun native qualification.
+The maintainer also adopted the stock-PF baseline on 2026-10-20. The
+[release-source findings](filter-preview-enforcement-gap.md) correct earlier
+overstatements and defer stronger control guarantees/platform work to
+[long-term backlog #97](https://github.com/gonz0w/arxwall-core/issues/97); they no
+longer block source lowering. Native validation and activation gates remain.
 
 ## Decisions submitted for review
 

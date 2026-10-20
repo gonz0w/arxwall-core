@@ -100,6 +100,13 @@ Typed access semantics are first matching enabled rule, otherwise deny; replies
 use the resulting state policy. Lowering must independently establish ingress/
 egress behavior, state creation and IPv4 source/destination translation order.
 No ad hoc native snippet, hostname expansion or automatic NAT/pass coupling.
+The 2026-10-20 maintainer amendment selects stock PF state/control behavior.
+Ordinary first-match access rules govern fresh admission; established state and
+associated errors are processed before them. Stronger pre-state type/code,
+fragmented-ND and complete MLD validation guarantees are long-term Core #97 work,
+not current compiler blockers or claims. See the
+[baseline and deferred controls](filter-preview-enforcement-gap.md).
+
 A publication is one linked original tuple, translated tuple and exact access
 rule. Show public listener/route/management conflicts and both packet tuples.
 Hairpin/reflection, dynamic source addresses, NAT64, binat, routing domains and

@@ -1,6 +1,6 @@
 # Filter-only PF preview and lowering scope
 
-Status: Product directions adopted by the maintainer on 2026-10-20; concrete
+Status: Stock-PF baseline adopted by the maintainer on 2026-10-20; concrete
 lowering remains under independent source design review. No native result.
 Refs Core #46; P-LOWER/P-FLOW/P-IPV6. Builds on
 [P-M01/1](policy-model-v1.md), [policy v1](../../contracts/policy-v1.md),
@@ -16,6 +16,14 @@ SSH stays disabled by default. Inaccessible confirmation enters recovery. This
 authorizes source development only, not firewall activation, certificate setup,
 credential changes or a native campaign. Core #45 still gates the real verifier,
 trusted ingress corroboration and independently armed recovery authority.
+
+The maintainer subsequently selected stock OpenBSD PF as the baseline and moved
+stronger control-packet enforcement and possible PF/platform patch work to
+[long-term backlog #97](https://github.com/gonz0w/arxwall-core/issues/97).
+This explicitly supersedes the earlier strict-control emission hold. It does not
+claim those stronger guarantees are met or authorize platform changes. The
+compiler must describe stock state/normalization behavior honestly; current
+native validation and activation/recovery gates remain distinct.
 
 ## Bounded product outcome
 
@@ -40,9 +48,11 @@ Do not add a stub that always refuses merely to claim implementation progress.
 
 - Whole-host routed static OpenBSD 7.9, routing domain zero; no adoption of foreign
   rules/anchors/tables, dynamic interface groups, routing domains or HA behavior.
-- First enabled matching access rule wins; unmatched traffic denies. No implicit
-  inter-zone/outbound permission and no inferred reverse initiation. Replies use
-  the separately qualified state profile.
+- For fresh access admission, the first enabled matching rule wins; unmatched
+  traffic denies. Existing state hits follow stock PF state processing before
+  ordinary rules. No implicit
+  inter-zone/outbound permission and no inferred reverse initiation. Replies and associated errors use
+  stock PF state semantics; the exact generated profile still needs native qualification.
 - Rule order and exact address family survive lowering. User IDs label intent;
   display names never enter native syntax. No raw PF, hostnames, includes, paths,
   arbitrary macros or options are accepted.
@@ -74,10 +84,10 @@ direction, source/target, link and state conditions before generating an artifac
 | Packet class | Proposed first-profile treatment | Remaining review/decision |
 | --- | --- | --- |
 | Ordinary forwarded TCP/UDP or operator-selected ICMP | Apply ordered typed access with default deny; permit only its qualified state replies | Engineering lowering must demonstrate both ingress and egress semantics. Do not invent broad return-initiation or midstream-TCP admission. |
-| IPv6 control errors: types 1/2, type 3 codes 0/1, type 4 codes 0/1/2 | Retain the essential and normally-needed classes, constrained to valid affected permitted traffic; no unconditional global ICMPv6 allow | Freeze exact association/validation and local-versus-transit handling; independently test forged, unrelated and legitimate remote-router errors. |
-| IPv6 link maintenance: types 135/136; host-side multicast membership 130/131/132/143 | Keep control on its declared link; never forward it between zones. Retain NDP/DAD and host membership, with their hop-limit/header/target/option requirements. Refuse configurations requiring RA/RS learning/advertising or multicast routing | Complete the exact static role predicates and PF/local-stack mapping. Interface names do not establish roles. Fragmented ND is prohibited; general allow-opts does not validate MLD Router Alert. |
-| IPv6 echo and redirect/optional control | Keep echo initiation under explicit typed service policy; propose no implicit redirect, mobility or optional routing-service allowance | Adopt or amend this diagnostic/redirect boundary explicitly; it is not a blanket application of an external RFC's default recommendations. |
-| IPv4 required error/PMTU behavior | Preserve validated control needed by permitted traffic; no implicit DNS/DHCP/time/echo service allowance | Freeze exact type/code/state/local-transit matrix alongside IPv6. This packet does not infer it from ICMPv6. |
+| IPv4/IPv6 related errors and PMTU | Use stock PF association to permitted states, with its structural/tuple/TCP sequence checks; no unconditional global error pass | A closed outer type/code allowlist before state matching is deferred. IPv4 source-quench/redirect can associate to transport state; IPv6 redirect is outside that mapping. Native legitimate/forged/unrelated cases remain unrun. |
+| IPv6 link maintenance: types 135/136; host-side multicast membership 130/131/132/143 | Keep control on its declared link; never forward it between zones. Retain NDP/DAD and prepared-static host membership using stock PF checks and local receiver validation. Refuse configurations requiring RA/RS learning/advertising or multicast routing | Complete the exact static role predicates and PF/local-stack mapping. Interface names do not establish roles. An explicit fragmented-ND ban and complete MLD Router Alert validation are deferred; general allow-opts cannot supply those guarantees. |
+| IPv6 echo and redirect/optional control | Keep echo initiation under explicit typed service policy; no standalone redirect, mobility or optional routing-service allowance | IPv4 redirect association through existing transport state remains possible under the adopted stock baseline; this does not imply IPv6 redirect admission. |
+| Explicit application/diagnostic services | Preserve ordered TCP/UDP and family-specific ICMP intent; no implicit DNS/DHCP/time/echo initiation | Required local controls precede user rules. Unsupported user-selected control types refuse; related-error state handling remains stock behavior. |
 | Gateway management | Direct HTTPS/TCP only on the declared trusted management zone/interface and gateway address/source/family/port; deny broad inter-zone substitution | A new full postactivation TCP/TLS 1.3 connection and fresh administrator authentication are required. Old sessions/keep-alive, TLS resumption/0-RTT, forwarded headers and loopback/tunnel substitution cannot supply proof. Browser authentication is separate from appliance-peer mTLS. |
 
 [RFC 4890 sections 4.3/4.4](https://www.rfc-editor.org/rfc/rfc4890.html#section-4.3)
@@ -98,14 +108,15 @@ packet class or weakened state/fragment boundary is a different behavior decisio
 Bounded reassembly precedes transport filtering, with no raw-fragment bypass or
 automatic DF clearing, MSS/TTL rewrite or sloppy/midstream TCP pickup. Preserve one
 normalized IPv4 view; do not claim universal IPv4 overlap rejection. IPv6 overlap
-rejection and fragmented-ND handling are explicit native obligations. Exact finite
+handling follows stock reassembly. The stronger fragmented-ND prohibition is a
+backlog objective, not a native gate for this adopted baseline. Exact finite
 native counts/timeouts and stack behavior require separate qualification; portable
 source checks do not establish them. Unsupported user-selected control intent
 must refuse explicitly, never silently disappear or override fixed restrictions.
 
 Existing product authorization covers the engineering lowering, literal oracle
-and enforcement mapping under these adopted directions. Any materially different
-packet admission or weaker confirmation direction requires explicit review.
+and enforcement mapping under these adopted directions. Future changes to this adopted baseline or the confirmation direction require
+explicit review; the stock-control amendment above is already authorized.
 
 ## Source design after the decisions are frozen
 
@@ -153,8 +164,7 @@ implementation. Keep native/activation gaps explicit: a source preview must not
 disguise missing control semantics or claim that a PF text template establishes
 kernel behavior, trusted path verification or safe activation.
 
-Independent inspection of the retained 7.9 base-release kernel source found
-[concrete control-enforcement gaps](filter-preview-enforcement-gap.md), including
-related ICMP state bypass and unestablished fragmented-ND/MLD receiver guards.
-These are actual design prerequisites rather than native tests that can merely
-remain marked unrun. No complete emitter or weaker profile is implemented.
+The [release-source findings and deferred guarantees](filter-preview-enforcement-gap.md)
+record stock state/normalization limitations and correct earlier overstatements.
+They inform the baseline and long-term backlog rather than blocking the current
+source compiler. No kernel patch or additional enforcement boundary is selected.
