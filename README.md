@@ -14,8 +14,9 @@ Selected native security primitives have component evidence; complete firewall
 product qualification remains open.
 
 The scoped [unbound policy model](docs/milestones/M2/policy-model-v1.md) adds
-strict candidate parsing and canonical identity; native lowering and activation
-remain unavailable.
+strict candidate parsing and canonical identity. Filter and static source-NAT
+source previews are available; native qualification and activation remain
+unavailable.
 
 ## Start developing
 
@@ -231,3 +232,9 @@ remain [long-term backlog #97](https://github.com/gonz0w/arxwall-core/issues/97)
 This source component performs no native observation, parse, activation or I/O.
 Native flow/resource qualification and Core #45 verifier/recovery gates remain
 open. It provides no apply/confirm endpoint or deployment permission.
+
+[F-S01/1 source-NAT preview](docs/milestones/M2/source-nat-preview.md) extends that
+same compiler with explicit static IPv4 TCP/UDP source translation on authorized
+egress passes. NAT/non-NAT source partitions preserve existing access intent;
+translation grants no new permission. Publication, native state/port/traffic
+proof, observed topology, verifier, activation and recovery remain unavailable.

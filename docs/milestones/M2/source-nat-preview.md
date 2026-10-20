@@ -1,7 +1,7 @@
 # F-S01/1: bounded static IPv4 source-NAT preview
 
-Status: Proposed scoped source extension; independent design/vector review must
-precede implementation. Refs Core #46; POLICY-01/02/04, P-INPUT/CANON/LOWER/NAT.
+Status: Adopted scoped source extension after independent design and literal
+vector review on 2026-10-20. Refs Core #46; POLICY-01/02/04, P-INPUT/CANON/LOWER/NAT.
 This extends the existing immutable Candidate and PF compiler. It creates no
 second intent layer, public endpoint, native operation or apply authority.
 

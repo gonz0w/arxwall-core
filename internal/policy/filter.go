@@ -50,6 +50,10 @@ func filterNumber(n int) json.Number { return json.Number(strconv.Itoa(n)) }
 // CompileFilter consumes a validated immutable Candidate and bounded declared
 // facts. It performs no native observation or I/O and returns nil on every refusal.
 func CompileFilter(candidate *Candidate, declaredFactsJSON []byte) (*FilterPreview, error) {
+	return compilePolicy(candidate, declaredFactsJSON, false)
+}
+
+func compilePolicy(candidate *Candidate, declaredFactsJSON []byte, withSourceNAT bool) (*FilterPreview, error) {
 	if candidate == nil || len(candidate.data) == 0 {
 		return nil, ErrInput
 	}
@@ -60,6 +64,9 @@ func CompileFilter(candidate *Candidate, declaredFactsJSON []byte) (*FilterPrevi
 		return nil, ErrInput
 	}
 	model := v.(map[string]any)
+	if !withSourceNAT && len(model["translations"].([]any)) != 0 {
+		return nil, ErrUnsupported
+	}
 	w := &prefixWork{}
 	f, e := parseFilterFacts(model, declaredFactsJSON, w)
 	if e != nil {
@@ -86,8 +93,17 @@ func CompileFilter(candidate *Candidate, declaredFactsJSON []byte) (*FilterPrevi
 	if e = f.route(ms, mz.iface, w); e != nil {
 		return nil, e
 	}
+	nats := []*sourceNATBinding{}
+	profile, header := filterProfile, "# Arxwall F-L01/1 declared-static filter preview"
+	if withSourceNAT {
+		nats, e = bindSourceNAT(model, f, w)
+		if e != nil {
+			return nil, e
+		}
+		profile, header = sourceNATProfile, "# Arxwall F-S01/1 declared-static source-NAT preview"
+	}
 	program := &filterProgram{}
-	if e = program.fixed(f, mz, mgmt, ms, w); e != nil {
+	if e = program.fixed(f, mz, mgmt, ms, w, header); e != nil {
 		return nil, e
 	}
 	services := map[string]map[string]any{}
@@ -121,6 +137,9 @@ func CompileFilter(candidate *Candidate, declaredFactsJSON []byte) (*FilterPrevi
 			}
 		}
 		review := map[string]any{"intent": r, "service": s, "source_cidrs": []any{}, "destination_cidrs": []any{}, "disposition": "disabled", "native_rule_count": filterNumber(0), "labels": []any{}}
+		if withSourceNAT {
+			review["source_nat_fragments"] = []any{}
+		}
 		if r["enabled"].(bool) {
 			v6 := text(r["family"]) == "ipv6"
 			if !hasFamily(sz.networks, v6) || !hasFamily(dz.networks, v6) || !hasFamily(sz.addresses, v6) || !hasFamily(dz.addresses, v6) {
@@ -148,12 +167,22 @@ func CompileFilter(candidate *Candidate, declaredFactsJSON []byte) (*FilterPrevi
 			if e = f.route(dp, dz.iface, w); e != nil {
 				return nil, e
 			}
+			fragments := plainFragments(sp)
+			if withSourceNAT && text(r["action"]) == "allow" {
+				fragments, e = partitionSourceNAT(sp, sz.id, dz.id, proto, nats, w)
+				if e != nil {
+					return nil, e
+				}
+			}
 			if len(sp) > 0 && len(dp) > 0 {
-				labels, e := program.access(r, s, sz, dz, sp, dp)
+				labels, e := program.access(r, s, sz, dz, fragments, dp)
 				if e != nil {
 					return nil, e
 				}
 				review["disposition"], review["labels"], review["native_rule_count"] = "emitted", labels, filterNumber(len(labels))
+				if withSourceNAT && text(r["action"]) == "allow" {
+					review["source_nat_fragments"] = fragmentValues(fragments)
+				}
 			}
 		}
 		// Bound aggregate review storage before appending another source record.
@@ -181,6 +210,11 @@ func CompileFilter(candidate *Candidate, declaredFactsJSON []byte) (*FilterPrevi
 		"Plan, verifier, activation and recovery authority are unavailable.",
 		"PF text alone does not establish effective traffic or exposure.",
 	}}
+	if withSourceNAT {
+		report["compiler_profile"] = profile
+		report["translations"] = sourceNATReview(nats)
+		report["coverage_gaps"].([]any)[3] = "Only explicit static IPv4 TCP/UDP source NAT is supported; publication and bounded logging are unsupported."
+	}
 	review := canonical(report)
 	if len(review) > maxFilterReviewBytes {
 		return nil, ErrBudget

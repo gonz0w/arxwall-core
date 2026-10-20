@@ -136,7 +136,7 @@ go-fuzz:
 native-ntpd-status: native-spike-build
 	python3 tools/native-ntpd-status.py
 
-.PHONY: model-race model-fuzz filter-fuzz
+.PHONY: model-race model-fuzz filter-fuzz source-nat-fuzz
 model-race:
 	sh tools/go.sh test -race -count=1 -timeout=60s ./internal/policy
 model-fuzz:
@@ -144,3 +144,6 @@ model-fuzz:
 
 filter-fuzz:
 	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzFilter$$' -fuzztime=3s -parallel=1 -timeout=20s
+
+source-nat-fuzz:
+	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzSourceNAT$$' -fuzztime=3s -parallel=1 -timeout=20s

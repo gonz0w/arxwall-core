@@ -296,13 +296,15 @@ func TestFilterArtifactByteCapBeforeRuleCap(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		p, e := CompileFilter(c, f)
-		if count == 12 {
-			if e != nil || len(p.PF()) > 1<<20 {
-				t.Fatal("large under-budget program refused", e)
+		for _, compile := range []func(*Candidate, []byte) (*FilterPreview, error){CompileFilter, CompileSourceNAT} {
+			p, e := compile(c, f)
+			if count == 12 {
+				if e != nil || len(p.PF()) > 1<<20 {
+					t.Fatal("large under-budget program refused", e)
+				}
+			} else if !errors.Is(e, ErrBudget) || p != nil {
+				t.Fatal("byte-heavy program passed or leaked partial output", e)
 			}
-		} else if !errors.Is(e, ErrBudget) || p != nil {
-			t.Fatal("byte-heavy program passed or leaked partial output", e)
 		}
 	}
 }

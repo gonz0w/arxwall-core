@@ -54,8 +54,8 @@ func ParseCandidate(in []byte) (*Candidate, error) {
 	if !ok {
 		return nil, ErrInput
 	}
-	if len(translations) > 0 {
-		return nil, ErrUnsupported
+	if e := sourceNATKinds(translations); e != nil {
+		return nil, e
 	}
 	zones, ok := array(m["zones"], 1, 16)
 	if !ok {
@@ -219,6 +219,9 @@ func ParseCandidate(in []byte) (*Candidate, error) {
 		return nil, ErrInput
 	}
 	sortStrings(mgmt["source_cidrs"].([]any))
+	if e := validateSourceNAT(translations, zmap); e != nil {
+		return nil, e
+	}
 	sortObjects(zones)
 	sortObjects(services)
 	return &Candidate{canonical(m)}, nil

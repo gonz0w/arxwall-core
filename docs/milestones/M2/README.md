@@ -33,6 +33,14 @@ overstatements and defer stronger control guarantees/platform work to
 [long-term backlog #97](https://github.com/gonz0w/arxwall-core/issues/97); they no
 longer block source lowering. Native validation and activation gates remain.
 
+[F-S01/1](source-nat-preview.md) adds separately reviewed static IPv4 TCP/UDP
+source-NAT preview to the existing Candidate/compiler. Deterministic disjoint
+source partitions preserve the original ordered access permissions; only selected
+authorized egress passes carry translation. It uses declared topology and adds
+no listener, publication, native operation or activation authority. F-L01 still
+refuses translation-bearing candidates; native NAT/state/port/resource and #45
+gates remain open.
+
 ## Decisions submitted for review
 
 | Decision | Proposed first profile | Consequence / remaining gate |
