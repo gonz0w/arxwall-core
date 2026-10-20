@@ -207,3 +207,42 @@ func TestDisplayRejectsUnicodeRepair(t *testing.T) {
 		}
 	}
 }
+
+func TestExactScalarAndIdentityRefusals(t *testing.T) {
+	raw := goldens(t).Valid[0].Input
+	for _, n := range []int{128, 129} {
+		b := mutate(t, raw, func(m map[string]any) { m["zones"].([]any)[0].(map[string]any)["name"] = strings.Repeat("a", n) })
+		if _, e := ParseCandidate(b); (e == nil) != (n == 128) {
+			t.Fatal("display exact byte bound", n, e)
+		}
+	}
+	for _, p := range [][2]int{{0, 1}, {1, 65536}, {2, 1}} {
+		b := mutate(t, raw, func(m map[string]any) {
+			m["services"].([]any)[0].(map[string]any)["ports"] = []any{map[string]any{"first": p[0], "last": p[1]}}
+		})
+		if _, e := ParseCandidate(b); e == nil {
+			t.Fatal("invalid range accepted", p)
+		}
+	}
+	b := mutate(t, raw, func(m map[string]any) { m["services"].([]any)[1].(map[string]any)["icmp_types"] = []any{256} })
+	if _, e := ParseCandidate(b); e == nil {
+		t.Fatal("ICMP type cap+1 accepted")
+	}
+	for _, key := range []string{"zones", "services", "rules"} {
+		b := mutate(t, raw, func(m map[string]any) {
+			a := m[key].([]any)
+			copy := map[string]any{}
+			for k, v := range a[0].(map[string]any) {
+				copy[k] = v
+			}
+			if key == "zones" {
+				copy["interfaces"] = []any{"em9"}
+				copy["networks"] = []any{"203.0.113.0/24"}
+			}
+			m[key] = append(a, copy)
+		})
+		if _, e := ParseCandidate(b); e == nil {
+			t.Fatal("duplicate identity accepted", key)
+		}
+	}
+}
