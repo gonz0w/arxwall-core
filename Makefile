@@ -135,3 +135,9 @@ go-fuzz:
 .PHONY: native-ntpd-status
 native-ntpd-status: native-spike-build
 	python3 tools/native-ntpd-status.py
+
+.PHONY: model-race model-fuzz
+model-race:
+	sh tools/go.sh test -race -count=1 -timeout=60s ./internal/policy
+model-fuzz:
+	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzModel$$' -fuzztime=3s -parallel=1 -timeout=20s
