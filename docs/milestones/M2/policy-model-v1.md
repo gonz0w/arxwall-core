@@ -14,11 +14,13 @@ returns the policy-v1 domain-separated SHA-256 identity. A candidate is unbound
 intent, not proof of existing interfaces, routes, gateway addresses, reachability,
 effective exposure or safe activation. There is no valid/safe/allow capability.
 
-The first slice accepts the existing exact v1/profile root shape with zones,
-services, ordered access rules and management-path intent. `translations` must
-be empty: NAT/publication lowering and the qualified fixed control profile need
-their own review. Nonempty translation input is an explicit unsupported error;
-it is never silently removed. No PF syntax, DNS resolution or native observation.
+The first P-M01 checkpoint accepted the existing exact v1/profile root shape with
+zones, services, ordered access rules and management-path intent, requiring empty
+`translations`. [F-S01/1](source-nat-preview.md) subsequently extends this same
+Candidate parser with the reviewed static IPv4 source-NAT subset and its separate
+compiler profile. Publication and other translation kinds remain unsupported;
+F-L01 explicitly refuses every nonempty translation list. Nothing is silently
+removed. Parsing grants no native observation, topology or activation authority.
 
 ## Input and semantic contract
 
@@ -68,7 +70,7 @@ No process, socket, timer, native or resource-performance claim is needed.
 This materially advances #46 without closing its complete native lowering and
 traffic criteria. [F-L01/1](filter-preview-lowering.md) supplies separately scoped source-only
 stock-PF filter lowering from declared facts. Native PF/control qualification,
-NAT/publication lowering, observed topology binding and independent traffic
+F-S01/1 adds scoped source-NAT lowering. Publication lowering, observed topology binding and independent traffic
 effects remain unimplemented/unqualified. #45 recovery/verifier/
 storage decisions still block mutation; #89 and its coordinated native toolchain
 gates remain separate. No security setting, installed service or deployment.

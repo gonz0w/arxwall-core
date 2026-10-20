@@ -46,6 +46,9 @@ Source: [OpenBSD releases](https://www.openbsd.org/),
 
 ### Scoped in-memory model (2026-10-20)
 
-[P-M01/1](../milestones/M2/policy-model-v1.md) implements only bounded unbound
-policy input and canonical identity. Source checks must name the candidate;
-there is no PF lowering, native topology proof, preview endpoint or activation.
+[P-M01/1](../milestones/M2/policy-model-v1.md) provides bounded unbound input and
+canonical identity. [F-L01/1](../milestones/M2/filter-preview-lowering.md) adds
+source-only filter lowering; [F-S01/1](../milestones/M2/source-nat-preview.md) adds
+scoped static IPv4 TCP/UDP source-NAT lowering. Source checks must name the exact
+candidate. No native syntax/state/ports/traffic/resource, observed topology,
+publication, preview endpoint or activation qualification follows.

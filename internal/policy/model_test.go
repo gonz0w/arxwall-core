@@ -63,6 +63,18 @@ func TestIndependentGoldens(t *testing.T) {
 	}
 	for _, v := range goldens(t).Invalid {
 		t.Run(v.ID, func(t *testing.T) {
+			if v.ID == "nonempty-translation-is-unsupported" {
+				// Preserve the historical P-M01 literal. F-S01 now admits this
+				// exact SNAT shape, while F-L01 must still refuse to omit it.
+				c, e := ParseCandidate([]byte(v.Input))
+				if e != nil {
+					t.Fatal("reviewed source-NAT extension refused", e)
+				}
+				if p, e := CompileFilter(c, nil); e != ErrUnsupported || p != nil {
+					t.Fatal("F-L01 silently ignored historical NAT intent", e)
+				}
+				return
+			}
 			if x, e := ParseCandidate([]byte(v.Input)); e == nil || x != nil {
 				t.Fatal("independent invalid input accepted")
 			}

@@ -8,9 +8,9 @@ import (
 	"strings"
 )
 
-func (p *filterProgram) fixed(f *filterFacts, mz *filterZone, management map[string]any, sources []netip.Prefix, w *prefixWork) error {
+func (p *filterProgram) fixed(f *filterFacts, mz *filterZone, management map[string]any, sources []netip.Prefix, w *prefixWork, header string) error {
 	for _, s := range []string{
-		"# Arxwall F-L01/1 declared-static filter preview",
+		header,
 		"set block-policy drop", "set ruleset-optimization none",
 		"set state-policy if-bound", "set reassemble yes",
 		"set limit { states 10000, frags 1024 }", "set timeout frag 30", "set skip on lo0",
@@ -112,7 +112,7 @@ func (p *filterProgram) fixed(f *filterFacts, mz *filterZone, management map[str
 	return p.err
 }
 
-func (p *filterProgram) access(r, service map[string]any, sourceZone, destinationZone *filterZone, sources, destinations []netip.Prefix) ([]any, error) {
+func (p *filterProgram) access(r, service map[string]any, sourceZone, destinationZone *filterZone, sources []sourceFragment, destinations []netip.Prefix) ([]any, error) {
 	proto := text(service["protocol"])
 	selectors := []string{}
 	if proto == "tcp" || proto == "udp" {
@@ -135,7 +135,8 @@ func (p *filterProgram) access(r, service map[string]any, sourceZone, destinatio
 	labels := []any{}
 	tag := "arx_r_" + strings.ReplaceAll(text(r["id"]), "-", "_")
 	ordinal := 0
-	for _, source := range sources {
+	for _, fragment := range sources {
+		source := fragment.prefix
 		for _, destination := range destinations {
 			for _, selector := range selectors {
 				tuple := " " + family(source.Addr().Is6()) + " proto " + proto + " from " + source.String() + " to " + destination.String() + selector
@@ -151,7 +152,14 @@ func (p *filterProgram) access(r, service map[string]any, sourceZone, destinatio
 					}
 					inLabel, outLabel := tag+"_i"+suffix, tag+"_o"+suffix
 					p.line("pass in quick on "+strconv.Quote(sourceZone.iface)+tuple+state+" tag "+strconv.Quote(tag)+" label "+strconv.Quote(inLabel), true)
-					p.line("pass out quick on "+strconv.Quote(destinationZone.iface)+tuple+state+" tagged "+strconv.Quote(tag)+" received-on "+strconv.Quote(sourceZone.iface)+" label "+strconv.Quote(outLabel), true)
+					nat := ""
+					if fragment.translation != nil {
+						nat = " nat-to " + fragment.translation.address
+					}
+					p.line("pass out quick on "+strconv.Quote(destinationZone.iface)+tuple+state+" tagged "+strconv.Quote(tag)+" received-on "+strconv.Quote(sourceZone.iface)+nat+" label "+strconv.Quote(outLabel), true)
+					if fragment.translation != nil && p.err == nil {
+						fragment.translation.labels = append(fragment.translation.labels, outLabel)
+					}
 					labels = append(labels, inLabel, outLabel)
 				}
 				if p.err != nil {

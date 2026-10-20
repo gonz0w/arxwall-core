@@ -20,3 +20,17 @@ packet-matrix expectations. Explicit manual `python3 filter-oracle.py --check`
 checks reproducibility; tests never run it. These vectors establish source
 serialization/intent expectations, not native PF parsing, actual packet effects,
 trusted topology or activation/recovery support.
+
+`source-nat-independent.json` and `source-nat-oracle.py` were independently
+authored before F-S01/1 Go implementation. They retain 29 accepted cases, 41
+classified refusals, 29 mathematical permission checks and seven source-only
+tuple-reasoning cases. Product tests read literal Candidate/PF/review bytes and
+hashes; they never invoke the Python oracle. The oracle's manual `--check` and a
+separate integer-interval audit verify partition/exclusion/serialization claims,
+including byte-exact F-L01 output for empty translations. No native PF simulation
+or effect/port/resource qualification is implied.
+
+The original P-M01 corpus is preserved unchanged. Its historically unsupported
+nonempty source-NAT example is admitted by the later F-S01 parser extension; the
+test now explicitly proves F-L01 refuses that Candidate rather than omitting
+translation. All other original accepted/rejected expectations remain active.
