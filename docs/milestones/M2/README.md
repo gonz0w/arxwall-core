@@ -22,6 +22,10 @@ The [native scratch storage experiment](native-storage-experiment.md) tests
 file publication, process interruption and lock identity separately; it supplies
 no power-loss or commit/expiry guarantee.
 
+The [filter-only preview scope](filter-preview-design.md) identifies the next
+source compiler component after P-M01/1 and its unresolved control/state/management
+packet semantics. It is proposed design, not an implemented PF renderer.
+
 ## Decisions submitted for review
 
 | Decision | Proposed first profile | Consequence / remaining gate |
