@@ -13,6 +13,10 @@ public release. Current phase: M1 native observation and read-boundary developme
 Selected native security primitives have component evidence; complete firewall
 product qualification remains open.
 
+The scoped [unbound policy model](docs/milestones/M2/policy-model-v1.md) adds
+strict candidate parsing and canonical identity; native lowering and activation
+remain unavailable.
+
 ## Start developing
 
 ```sh

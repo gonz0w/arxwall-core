@@ -42,3 +42,10 @@ browser research only; it does not close uPlot integration or the DASH gates.
 Source: [OpenBSD releases](https://www.openbsd.org/),
 [PF](https://man.openbsd.org/OpenBSD-7.9/pf.conf),
 [IPv6 router advertisements](https://man.openbsd.org/OpenBSD-7.9/rad.8).
+
+
+### Scoped in-memory model (2026-10-20)
+
+[P-M01/1](../milestones/M2/policy-model-v1.md) implements only bounded unbound
+policy input and canonical identity. Source checks must name the candidate;
+there is no PF lowering, native topology proof, preview endpoint or activation.
