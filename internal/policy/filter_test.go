@@ -38,7 +38,7 @@ func filterVectors(t testing.TB) (accepted, refused []filterVector) {
 	if e = json.Unmarshal(b, &x); e != nil {
 		t.Fatal(e)
 	}
-	if len(x.Accepted) != 24 || len(x.Refused) != 30 {
+	if len(x.Accepted) != 24 || len(x.Refused) != 32 {
 		t.Fatal("independent fixture unexpectedly incomplete")
 	}
 	return x.Accepted, x.Refused
@@ -186,6 +186,41 @@ func TestFilterByteWorkAndPrefixBoundaries(t *testing.T) {
 	ps = w.append(ps, netip.MustParsePrefix("192.0.2.1/32"))
 	if ps != nil || !errors.Is(w.err, ErrBudget) {
 		t.Fatal("intermediate prefix cap overflow")
+	}
+	w = &prefixWork{operations: maxFilterOperations}
+	ps = w.normalize([]netip.Prefix{netip.MustParsePrefix("192.0.2.2/32"), netip.MustParsePrefix("192.0.2.1/32")})
+	if ps != nil || !errors.Is(w.err, ErrBudget) {
+		t.Fatal("prefix sorting escaped the shared exhausted budget")
+	}
+}
+
+func TestFilterSurvivingPathCannotHideBehindEmptyPeer(t *testing.T) {
+	a, _ := filterVectors(t)
+	base := a[0]
+	for _, empty := range []string{"source", "destination"} {
+		policy := mutate(t, base.Policy, func(m map[string]any) {
+			rule := m["rules"].([]any)[0].(map[string]any)
+			address := "192.0.2.1/32"
+			if empty == "destination" {
+				address = "198.51.100.1/32"
+			}
+			rule[empty].(map[string]any)["cidrs"] = []any{address}
+		})
+		facts := mutate(t, base.Facts, func(m map[string]any) {
+			prefix, iface := "203.0.113.0/25", "em1"
+			if empty == "destination" {
+				// Management192.0.2.10/31 remains on its valid route.
+				prefix, iface = "192.0.2.128/25", "em0"
+			}
+			m["routes"] = append(m["routes"].([]any), map[string]any{"prefix": prefix, "interface": iface})
+		})
+		c, e := ParseCandidate(policy)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if p, e := CompileFilter(c, facts); p != nil || !errors.Is(e, ErrRoute) {
+			t.Fatal("empty peer concealed a wrong surviving route", empty, e)
+		}
 	}
 }
 

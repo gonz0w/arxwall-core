@@ -141,13 +141,14 @@ func CompileFilter(candidate *Candidate, declaredFactsJSON []byte) (*FilterPrevi
 			}
 			review["source_cidrs"], review["destination_cidrs"] = prefixValues(sp), prefixValues(dp)
 			review["disposition"] = "empty"
+			// Empty intent on one side cannot conceal an unknown surviving path.
+			if e = f.route(sp, sz.iface, w); e != nil {
+				return nil, e
+			}
+			if e = f.route(dp, dz.iface, w); e != nil {
+				return nil, e
+			}
 			if len(sp) > 0 && len(dp) > 0 {
-				if e = f.route(sp, sz.iface, w); e != nil {
-					return nil, e
-				}
-				if e = f.route(dp, dz.iface, w); e != nil {
-					return nil, e
-				}
 				labels, e := program.access(r, s, sz, dz, sp, dp)
 				if e != nil {
 					return nil, e

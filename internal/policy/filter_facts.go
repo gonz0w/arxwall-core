@@ -30,7 +30,7 @@ func canonicalPrefix(s string) (netip.Prefix, bool) {
 	return p, e == nil && p.String() == s && p == p.Masked() && !p.Addr().Is4In6() && p.Addr().Zone() == ""
 }
 
-func factPrefixes(v any, capItems int) ([]netip.Prefix, bool) {
+func factPrefixes(v any, capItems int, w *prefixWork) ([]netip.Prefix, bool) {
 	a, ok := array(v, 0, capItems)
 	if !ok {
 		return nil, false
@@ -46,8 +46,17 @@ func factPrefixes(v any, capItems int) ([]netip.Prefix, bool) {
 		seen[s] = true
 		out = append(out, p)
 	}
-	sortStrings(a)
-	return out, true
+	w.sortFactStrings(a)
+	return out, w.err == nil
+}
+
+func (w *prefixWork) sortFactStrings(values []any) {
+	slices.SortFunc(values, func(a, b any) int {
+		if !w.step() {
+			return 0
+		}
+		return compareText(text(a), text(b))
+	})
 }
 
 func parseFilterFacts(model map[string]any, in []byte, w *prefixWork) (*filterFacts, error) {
@@ -151,12 +160,18 @@ func parseFilterFacts(model map[string]any, in []byte, w *prefixWork) (*filterFa
 		if !ordinary || hasFamily(z.networks, true) && !link {
 			return nil, ErrInput
 		}
-		sortStrings(addresses)
+		w.sortFactStrings(addresses)
+		if w.err != nil {
+			return nil, w.err
+		}
 	}
 	slices.SortFunc(interfaces, func(a, b any) int {
 		return compareText(text(a.(map[string]any)["name"]), text(b.(map[string]any)["name"]))
 	})
-	protected, ok := factPrefixes(m["protected_prefixes"], 64)
+	protected, ok := factPrefixes(m["protected_prefixes"], 64, w)
+	if w.err != nil {
+		return nil, w.err
+	}
 	if !ok {
 		return nil, ErrInput
 	}
@@ -174,7 +189,10 @@ func parseFilterFacts(model map[string]any, in []byte, w *prefixWork) (*filterFa
 		seenAddresses[a] = true
 		f.gateways = append(f.gateways, hostPrefix(a))
 	}
-	sortStrings(additional)
+	w.sortFactStrings(additional)
+	if w.err != nil {
+		return nil, w.err
+	}
 	for _, z := range f.zones {
 		for _, p := range z.addresses {
 			if !p.Addr().IsLinkLocalUnicast() && w.contains(p.Addr(), f.exclusions) {
@@ -204,9 +222,15 @@ func parseFilterFacts(model map[string]any, in []byte, w *prefixWork) (*filterFa
 		f.routes = append(f.routes, filterRoute{p, name})
 	}
 	slices.SortFunc(routes, func(a, b any) int {
+		if !w.step() {
+			return 0
+		}
 		x, y := a.(map[string]any), b.(map[string]any)
 		return compareText(text(x["prefix"]), text(y["prefix"]))
 	})
+	if w.err != nil {
+		return nil, w.err
+	}
 	f.canonical = canonical(m)
 	f.gateways = w.normalize(f.gateways)
 	f.localProtect = w.normalize(f.localProtect)

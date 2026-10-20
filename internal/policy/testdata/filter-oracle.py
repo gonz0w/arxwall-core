@@ -549,6 +549,14 @@ def fixtures():
     reject("wrong-egress", lambda p, f: f["routes"][0].update(interface="em1"), "ErrRoute", "Most-specific container routes destination to wrong zone.")
     reject("intersecting-more-specific-egress", lambda p, f: f["routes"].append({"prefix": "203.0.113.64/26", "interface": "em1"}), "ErrRoute", "A different-interface subroute inside resulting /25 refuses.")
     reject("asymmetric-source-return", lambda p, f: f["routes"].append({"prefix": "192.0.2.128/25", "interface": "em0"}), "ErrRoute", "Declared symmetric source return path is required.")
+    p, f = base()
+    source_rule(p, "wan", ["203.0.113.0/25"], "lan", ["192.0.2.254/32"])
+    f["routes"][0]["interface"] = "em1"
+    no.append(refused("wrong-source-route-with-empty-destination", p, f, "ErrRoute", "The surviving transit source has the wrong return interface; an entirely excluded gateway destination cannot hide that path refusal."))
+    p, f = base()
+    source_rule(p, "lan", ["192.0.2.1/32"], "wan", ["203.0.113.10/32"])
+    f["routes"][0]["interface"] = "em1"
+    no.append(refused("wrong-destination-route-with-empty-source", p, f, "ErrRoute", "The surviving transit destination has the wrong egress; an entirely excluded gateway source cannot hide that path refusal."))
     reject("management-zone-mismatch", lambda p, f: f.update(management_zone_id="wan"), "ErrUnsupported", "Facts selection must match ManagementPath local zone.")
     reject("management-destination-not-owned", lambda p, f: p["management_path"].update(destination_address="192.0.2.20"), "ErrUnsupported", "Only an explicitly declared interface address.")
     reject("management-only-gateway-source", lambda p, f: p["management_path"].update(source_cidrs=["192.0.2.1/32"]), "ErrUnsupported", "No nonlocal source remains after exclusions.")

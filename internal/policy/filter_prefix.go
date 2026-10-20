@@ -48,17 +48,26 @@ func flipped(a netip.Addr, bit int) netip.Addr {
 }
 
 func (w *prefixWork) normalize(in []netip.Prefix) []netip.Prefix {
+	if w.err != nil {
+		return nil
+	}
 	if len(in) > maxFilterPrefixes {
 		w.err = ErrBudget
 		return nil
 	}
 	ps := slices.Clone(in)
 	slices.SortFunc(ps, func(a, b netip.Prefix) int {
+		if !w.step() {
+			return 0
+		}
 		if a.Bits() != b.Bits() {
 			return a.Bits() - b.Bits()
 		}
 		return a.Addr().Compare(b.Addr())
 	})
+	if w.err != nil {
+		return nil
+	}
 	minimal := []netip.Prefix{}
 	for _, p := range ps {
 		contained := false
@@ -97,8 +106,14 @@ func (w *prefixWork) normalize(in []netip.Prefix) []netip.Prefix {
 		out = append(out, p)
 	}
 	slices.SortFunc(out, func(a, b netip.Prefix) int {
+		if !w.step() {
+			return 0
+		}
 		return compareText(a.String(), b.String())
 	})
+	if w.err != nil {
+		return nil
+	}
 	return out
 }
 
