@@ -85,7 +85,10 @@ ManagementPath: exactly `zone_id`, `family`, `source_cidrs`, `destination_addres
 `destination_port`, `transport_profile`. Pin one existing gateway address and
 source scope; exclude gateway-local origins from remote proof. The sole proposed
 transport-profile name is `fresh-authenticated-path-v1`: it is a required semantic
-capability, **not an implemented verifier or approval of a particular transport**.
+capability, **not an implemented verifier**. The scoped filter-preview direction
+adopted on 2026-10-20 selects direct trusted-LAN HTTPS/TCP with TLS 1.3 and fresh
+administrator authentication on a new postactivation connection. Native verifier,
+trusted ingress/path corroboration and recovery authority remain Core #45 gates.
 Plan creation may report preview, but must mark activation unavailable until the
 separate native verifier decision is reviewed and qualified. M1's loopback API or
 forwarded headers cannot satisfy it. No automatic management bypass is generated.

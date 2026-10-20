@@ -124,7 +124,11 @@ must also be authenticated and arrive before the original deadline.
 
 The current loopback development API cannot prove the remote origin of an SSH
 tunnel. Forwarded headers and client-supplied addresses are never substituted.
-Core #45 must resolve the concrete verifier/transport and its authority, replay,
+The adopted first direction uses direct trusted-LAN HTTPS/TCP, TLS 1.3, locally
+trusted server identity and fresh administrator authentication on a new full
+postactivation TCP/TLS connection. SSH remains disabled by default. A resumed TLS
+session or 0-RTT request is not path proof. No certificate, credential or listener
+is created by this direction. Core #45 must resolve the actual verifier and its authority, replay,
 proxy/local-origin, session and failure tests before an apply endpoint ships.
 If trustworthy proof is unavailable, remote confirmation is unavailable and the
 change recovers; no fallback to the old connection. Local-console recovery is a

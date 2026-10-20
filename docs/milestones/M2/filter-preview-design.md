@@ -1,10 +1,21 @@
 # Filter-only PF preview and lowering scope
 
-Status: Proposed for independent design review; implementation is held on the
-packet-policy decisions below. Refs Core #46; P-LOWER/P-FLOW/P-IPV6. Builds on
+Status: Product directions adopted by the maintainer on 2026-10-20; concrete
+lowering remains under independent source design review. No native result.
+Refs Core #46; P-LOWER/P-FLOW/P-IPV6. Builds on
 [P-M01/1](policy-model-v1.md), [policy v1](../../contracts/policy-v1.md),
 [ownership ADR](../../adr/0025-typed-policy-ownership.md), [PRD](PRD.md),
 [EDD](EDD.md) and [Test Design](TDD.md). No runtime adoption or native result.
+
+The maintainer approved the two recommended directions: static IPv4/IPv6 with
+essential related errors and neighbor discovery, explicit ping policy and bounded
+fragment reassembly; and direct trusted-LAN HTTPS confirmation using TLS 1.3,
+locally trusted server identity, fresh administrator authentication and a new
+connection. Dynamic IPv6/router advertisements remain outside this first profile.
+SSH stays disabled by default. Inaccessible confirmation enters recovery. This
+authorizes source development only, not firewall activation, certificate setup,
+credential changes or a native campaign. Core #45 still gates the real verifier,
+trusted ingress corroboration and independently armed recovery authority.
 
 ## Bounded product outcome
 
@@ -46,29 +57,28 @@ Do not add a stub that always refuses merely to claim implementation progress.
   arithmetic before allocation/emission. Exact cap passes, cap+1 refuses with no
   partial artifact. These bounds are not measured RSS/throughput qualification.
 
-## Actual decisions required before an emitter
+## Engineering design required before an emitter
 
 | ID | Missing decision | Why existing documents do not answer it |
 | --- | --- | --- |
-| F-D1 | Exact fixed IPv4/IPv6 control and normalization/anti-spoof profile: permitted types/codes, source/destination/link scope, router behavior, fragment/normalization treatment and its placement relative to user rules | POLICY-02 and P-IPV6 require qualified neighbor/router/error/PMTU behavior and explicitly prohibit a drop-all-ICMPv6 shortcut. They provide no complete packet matrix or PF lowering. Copying a native loopback fixture would invent a gateway policy. |
+| F-D1 | Freeze the adopted static dual-stack control direction as exact predicates and map each to PF enforcement, local-stack validation or unsupported-profile refusal | No drop-all-ICMPv6 shortcut, dynamic router discovery or invented native guarantee. Local-input checks cannot establish equivalent forwarding checks. |
 | F-D2 | Reviewed lowering and native qualification for ingress, forwarding/egress and state replies; freeze any new packet-admission behavior | First-match/default-deny/reply behavior is already required. Deterministic syntax/order/labels, optimizer settings, checked expansion and an adequate state-binding mechanism are engineering choices review may resolve without new human permission. New TCP admission, fragment treatment or resource-policy behavior must not be inferred from PF defaults. |
-| F-D3 | Concrete packet semantics of the management control path, including transport protocol and its relationship to the fixed control profile | ManagementPath supplies family/address/source scope/port and `fresh-authenticated-path-v1`, but no concrete transport/verifier. Core #45 must not be silently replaced by a TCP assumption, trusted forwarded header or automatic broad allow. The full guardian/storage decision does not block drafting/source work; its unresolved transport can block the management part of a complete PF preview. |
+| F-D3 | Lower the adopted direct HTTPS/TCP management path over its declared trusted zone/interface, family/address/source scope/port | The chosen transport is TLS 1.3 with fresh postactivation administrator authentication and a new full TCP/TLS connection. It supplies no implemented verifier; Core #45 still requires trusted ingress/path evidence, job/candidate binding, replay defenses and recovery. |
 
 ## Concrete proposal for the missing packet matrix
 
-The following is a review proposal, **not adopted behavior**. It separates
-invariant constraints from the actual choices still required for F-D1/F-D3.
-Review must complete the type/code, direction, source/target, link and state
-conditions for every admitted class before generating a PF artifact.
+The directions above are adopted. The exact predicates and their enforcement
+mapping below remain a source design proposal. Review must complete the type/code,
+direction, source/target, link and state conditions before generating an artifact.
 
 | Packet class | Proposed first-profile treatment | Remaining review/decision |
 | --- | --- | --- |
 | Ordinary forwarded TCP/UDP or operator-selected ICMP | Apply ordered typed access with default deny; permit only its qualified state replies | Engineering lowering must demonstrate both ingress and egress semantics. Do not invent broad return-initiation or midstream-TCP admission. |
 | IPv6 control errors: types 1/2, type 3 codes 0/1, type 4 codes 0/1/2 | Retain the essential and normally-needed classes, constrained to valid affected permitted traffic; no unconditional global ICMPv6 allow | Freeze exact association/validation and local-versus-transit handling; independently test forged, unrelated and legitimate remote-router errors. |
-| IPv6 link maintenance: types 135/136; router messages 133/134; multicast membership 130/131/132/143 | Keep control link-local in scope; never forward it between zones. Bind behavior to explicit existing interface roles, not a name such as WAN | Choose the exact static-profile roles, source/target/header checks, DAD/router/multicast cases and refusal of unsupported roles. No automatic RA acceptance or new routing service. |
+| IPv6 link maintenance: types 135/136; host-side multicast membership 130/131/132/143 | Keep control on its declared link; never forward it between zones. Retain NDP/DAD and host membership, with their hop-limit/header/target/option requirements. Refuse configurations requiring RA/RS learning/advertising or multicast routing | Complete the exact static role predicates and PF/local-stack mapping. Interface names do not establish roles. Fragmented ND is prohibited; general allow-opts does not validate MLD Router Alert. |
 | IPv6 echo and redirect/optional control | Keep echo initiation under explicit typed service policy; propose no implicit redirect, mobility or optional routing-service allowance | Adopt or amend this diagnostic/redirect boundary explicitly; it is not a blanket application of an external RFC's default recommendations. |
 | IPv4 required error/PMTU behavior | Preserve validated control needed by permitted traffic; no implicit DNS/DHCP/time/echo service allowance | Freeze exact type/code/state/local-transit matrix alongside IPv6. This packet does not infer it from ICMPv6. |
-| Gateway management | Use only the declared gateway address/source/family/port and the selected concrete transport; deny broad inter-zone substitution | F-D3 must select the packet protocol. HTTPS/JSON appliance-peer adoption does not choose the fresh management verifier's transport. |
+| Gateway management | Direct HTTPS/TCP only on the declared trusted management zone/interface and gateway address/source/family/port; deny broad inter-zone substitution | A new full postactivation TCP/TLS 1.3 connection and fresh administrator authentication are required. Old sessions/keep-alive, TLS resumption/0-RTT, forwarded headers and loopback/tunnel substitution cannot supply proof. Browser authentication is separate from appliance-peer mTLS. |
 
 [RFC 4890 sections 4.3/4.4](https://www.rfc-editor.org/rfc/rfc4890.html#section-4.3)
 distinguish transit errors from local link configuration and identify the IPv6
@@ -85,11 +95,17 @@ that the complete generated program preserves it. No user permission is needed
 merely to disable an optimizer or choose deterministic labels. A new admitted
 packet class or weakened state/fragment boundary is a different behavior decision.
 
-This packet does not choose those security semantics. The requested review should
-identify an already adopted decision if one exists, or return a precise decision
-request with a complete proposed packet matrix. Existing product authorization
-covers routine implementation choices; these are concrete unresolved behavior,
-not requests for permission to write ordinary source.
+Bounded reassembly precedes transport filtering, with no raw-fragment bypass or
+automatic DF clearing, MSS/TTL rewrite or sloppy/midstream TCP pickup. Preserve one
+normalized IPv4 view; do not claim universal IPv4 overlap rejection. IPv6 overlap
+rejection and fragmented-ND handling are explicit native obligations. Exact finite
+native counts/timeouts and stack behavior require separate qualification; portable
+source checks do not establish them. Unsupported user-selected control intent
+must refuse explicitly, never silently disappear or override fixed restrictions.
+
+Existing product authorization covers the engineering lowering, literal oracle
+and enforcement mapping under these adopted directions. Any materially different
+packet admission or weaker confirmation direction requires explicit review.
 
 ## Source design after the decisions are frozen
 
@@ -131,8 +147,14 @@ remain separate facts; textual equality cannot supply them.
 
 ## Current review boundary
 
-Until F-D1/F-D3 are adopted and F-D2 has a reviewed faithful lowering, the useful deliverable is this concrete compiler
-scope, existing-semantics inventory, decision table and test design. Implementing
-an incomplete PF template or disguising missing control rules as a successful
-preview would violate the adopted behavior. No generic infrastructure is needed
-while these packet-policy decisions remain open.
+F-D1/F-D3 product directions are adopted. Complete independent review of the
+concrete lowering, predicates, enforcement mapping and expected vectors before
+implementation. Keep native/activation gaps explicit: a source preview must not
+disguise missing control semantics or claim that a PF text template establishes
+kernel behavior, trusted path verification or safe activation.
+
+Independent inspection of the retained 7.9 base-release kernel source found
+[concrete control-enforcement gaps](filter-preview-enforcement-gap.md), including
+related ICMP state bypass and unestablished fragmented-ND/MLD receiver guards.
+These are actual design prerequisites rather than native tests that can merely
+remain marked unrun. No complete emitter or weaker profile is implemented.
