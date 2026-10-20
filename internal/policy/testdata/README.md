@@ -1,5 +1,15 @@
 # Independent literal vectors
 
+`change-review-independent.json` and `change-review-oracle.py` were independently
+authored and frozen before P-R01/1 Go implementation. They retain 64 exact
+before/after review exports, revisions, hashes, counts and bounds, six nil/zero
+refusals and 12 separately labeled private arithmetic cases. The largest valid
+pair has two exact 262144-byte catalogs and 1824 complete changed entries; it is
+not a native capacity/RSS claim. The standard-library oracle supports `--check`
+and never imports/invokes Go. Product tests independently replay full snapshots
+and rule positions and also traverse all existing accepted model/compiler
+catalogs without modifying their historical expectations.
+
 `independent.json` was produced by an independent design reviewer on 2026-10-20
 using the retained BSD-licensed `oracle.py` and Python standard library. Product
 tests read its literal expected bytes, digests and decisions; they never invoke

@@ -17,6 +17,9 @@ The scoped [unbound policy model](docs/milestones/M2/policy-model-v1.md) adds
 strict candidate parsing and canonical identity. Filter, static source-NAT and
 linked publication source previews are available; native qualification and activation remain
 unavailable.
+The [policy intent change review](docs/milestones/M2/policy-change-review.md)
+compares complete supplied objects and exact access-rule positions before and
+after a change. It supplies no current-authority or effective-exposure analysis.
 
 ## Start developing
 
