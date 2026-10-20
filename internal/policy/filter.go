@@ -28,6 +28,7 @@ const (
 	filterMode compilerMode = iota
 	sourceNATMode
 	publicationMode
+	denySampleMode
 )
 
 // FilterPreview is inert, unqualified source output, with no plan/apply authority.
@@ -77,7 +78,16 @@ func compilePolicyWithWork(candidate *Candidate, declaredFactsJSON []byte, mode 
 	}
 	model := v.(map[string]any)
 	withSourceNAT := mode != filterMode
-	withPublications := mode == publicationMode
+	withPublications := mode == publicationMode || mode == denySampleMode
+	withDenySamples := mode == denySampleMode
+	if withDenySamples {
+		for _, raw := range model["rules"].([]any) {
+			r := raw.(map[string]any)
+			if text(r["log"]) == "bounded" && text(r["action"]) != "deny" {
+				return nil, ErrUnsupported
+			}
+		}
+	}
 	if !withSourceNAT && len(model["translations"].([]any)) != 0 {
 		return nil, ErrUnsupported
 	}
@@ -136,7 +146,10 @@ func compilePolicyWithWork(candidate *Candidate, declaredFactsJSON []byte, mode 
 		}
 		profile, header = publicationProfile, "# Arxwall F-P01/1 declared-static publication preview"
 	}
-	program := &filterProgram{}
+	if withDenySamples {
+		profile, header = denySampleProfile, "# Arxwall L-P01/1 declared-static explicit-deny sample preview"
+	}
+	program := &filterProgram{denySamples: withDenySamples}
 	if e = program.fixed(f, mz, mgmt, ms, w, header, publications); e != nil {
 		return nil, e
 	}
@@ -153,7 +166,7 @@ func compilePolicyWithWork(candidate *Candidate, declaredFactsJSON []byte, mode 
 		proto := text(s["protocol"])
 		source, destination := r["source"].(map[string]any), r["destination"].(map[string]any)
 		sz, dz := f.byID[text(source["zone_id"])], f.byID[text(destination["zone_id"])]
-		if text(r["log"]) != "none" || sz == dz {
+		if text(r["log"]) != "none" && !withDenySamples || sz == dz {
 			return nil, ErrUnsupported
 		}
 		if proto == "icmp" || proto == "icmp6" {
@@ -278,6 +291,14 @@ func compilePolicyWithWork(candidate *Candidate, declaredFactsJSON []byte, mode 
 		gaps[3] = "Static IPv4 TCP/UDP source NAT and publication are supported; bounded logging is unsupported."
 		report["coverage_gaps"] = append(gaps, "Publication-linked allows also govern directly routed target traffic; listener absence is declared, not observed.")
 	}
+	if withDenySamples {
+		report["logging"] = program.denySampleReview()
+		gaps := report["coverage_gaps"].([]any)
+		gaps[3] = "Static IPv4 TCP/UDP source NAT/publication and explicit-deny log selection are supported as source previews; allow logging is unsupported."
+		report["coverage_gaps"] = append(gaps,
+			"Deny log matches are sampled intent, not observed final disposition or a strict kernel-rate/resource bound.",
+			"Logging sink ownership, metadata-only collection and runtime bounded retention are unqualified and unavailable.")
+	}
 	review := canonical(report)
 	if len(review) > maxFilterReviewBytes {
 		return nil, ErrBudget
@@ -286,9 +307,11 @@ func compilePolicyWithWork(candidate *Candidate, declaredFactsJSON []byte, mode 
 }
 
 type filterProgram struct {
-	body  strings.Builder
-	rules int
-	err   error
+	body          strings.Builder
+	rules         int
+	err           error
+	denySamples   bool
+	denySelectors []any
 }
 
 func (p *filterProgram) line(s string, rule bool) {

@@ -64,3 +64,13 @@ catalogs cover 1824 changes within the 1-MiB source bound. Complete replay,
 detached/concurrent reads and bounded fuzz checks require exact candidate-bound
 receipts. No current-state no-op, effective exposure, native operation, logging
 policy, plan/allow token, activation or full M2 acceptance is established.
+
+[L-P01/1](../milestones/M2/bounded-logging/EDD.md) extends the source compiler with
+explicit-deny log selection under a separate profile. Its 32-selector artifact
+cap and stock PF decaying threshold do not prove strict kernel rate, CPU/RSS or
+runtime logging bounds. Review metadata describes PF_MATCH selection, not final
+packet disposition. Existing profiles remain unchanged; allow logging refuses.
+Owned sink, metadata-only native reader, installed-generation attribution,
+privacy/delivery/pressure qualification and activation remain unavailable. The
+[PRD](../milestones/M2/bounded-logging/PRD.md) journal defaults are future targets,
+not implemented memory/retention guarantees.

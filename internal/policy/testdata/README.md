@@ -59,3 +59,16 @@ publication negatives contain deliberately incomplete publication objects. With
 the later F-P01 parser extension their expected class is now malformed supported
 input (`ErrInput`), explicitly handled in the regression test; they are still
 refused with no Candidate. No expected PF or canonical literal was rewritten.
+
+`deny-sample-independent.json` and `deny-sample-oracle.py` were independently
+frozen before L-P01/1 Go edits. The catalog has 26 accepted cases, 12 classified
+refusals and eight source-only branch arguments. It retains hash-pinned original
+publication literals and independently adds scalar denial predicates and adjacent
+log selectors; it never imports/invokes Go or a product renderer. Manual `--check`
+verifies reproducibility; product tests consume only literal bytes/hashes.
+Cases include both families/protocols, disabled/empty/split intent, ordered quick
+predecessors, mixed SNAT/publication, 32/33 selectors, exact input byte limits and
+4096/4097 total native rules. Old catalogs and old compiler error ordering remain
+unchanged. PF_MATCH metadata, rule positions and the decaying threshold are source
+expectations, not observed final drops, strict input-rate/CPU/RSS bounds, owned
+logging collection or native privacy/resource qualification.

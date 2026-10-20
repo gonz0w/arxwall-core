@@ -20,6 +20,12 @@ unavailable.
 The [policy intent change review](docs/milestones/M2/policy-change-review.md)
 compares complete supplied objects and exact access-rule positions before and
 after a change. It supplies no current-authority or effective-exposure analysis.
+The [explicit-deny sample preview](docs/milestones/M2/bounded-logging/EDD.md)
+adds a separate source compiler profile with at most 32 adjacent denial samplers
+and exact selector-to-rule metadata. PF_MATCH samples do not establish final
+packet disposition, a strict kernel-rate bound or usable bounded runtime logging.
+Sink ownership, native reader/privacy/generation/pressure and activation remain
+unqualified; the existing compiler profiles still refuse bounded-log intent.
 
 ## Start developing
 
