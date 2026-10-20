@@ -127,3 +127,22 @@ func FuzzModel(f *testing.F) {
 		}
 	})
 }
+
+func TestDecoderDepthAndScalarLexing(t *testing.T) {
+	for _, n := range []int{8, 9} {
+		_, e := decode([]byte(strings.Repeat("[", n)+"1"+strings.Repeat("]", n)), 128)
+		if (e == nil) != (n == 8) {
+			t.Fatal("container depth", n, e)
+		}
+	}
+	for _, s := range []string{`{"x":{"a":1,"a":2}}`, `"\ud800x"`, `"\udc00"`, `"\ud800\u0041"`} {
+		if _, e := decode([]byte(s), 128); e == nil {
+			t.Fatal("ambiguous scalar/object accepted")
+		}
+	}
+	for _, s := range []string{`"\\ud800"`, `"\ud83d\ude42"`} {
+		if _, e := decode([]byte(s), 128); e != nil {
+			t.Fatal("valid scalar sequence rejected", e)
+		}
+	}
+}
