@@ -1,6 +1,7 @@
 # F-P01/1: bounded static IPv4 publication preview
 
-Status: Proposed scoped source extension, 2026-10-20. Refs Core #46;
+Status: Adopted scoped source extension after independent design/vector review,
+2026-10-20. Refs Core #46;
 POLICY-01/03/04 and P-INPUT/CANON/LOWER/NAT/EXPOSURE. Read
 [policy v1](../../contracts/policy-v1.md), [PRD](PRD.md), [EDD](EDD.md),
 [Test Design](TDD.md), [F-L01](filter-preview-lowering.md) and

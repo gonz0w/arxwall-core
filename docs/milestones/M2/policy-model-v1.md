@@ -18,8 +18,10 @@ The first P-M01 checkpoint accepted the existing exact v1/profile root shape wit
 zones, services, ordered access rules and management-path intent, requiring empty
 `translations`. [F-S01/1](source-nat-preview.md) subsequently extends this same
 Candidate parser with the reviewed static IPv4 source-NAT subset and its separate
-compiler profile. Publication and other translation kinds remain unsupported;
-F-L01 explicitly refuses every nonempty translation list. Nothing is silently
+compiler profile. [F-P01/1](publication-preview.md) adds the exact linked static
+IPv4 publication shape and separate declared-listener compiler profile. Other
+translation kinds remain unsupported; F-L01 refuses every nonempty translation
+list and F-S01 refuses any publication. Nothing is silently
 removed. Parsing grants no native observation, topology or activation authority.
 
 ## Input and semantic contract
@@ -70,7 +72,8 @@ No process, socket, timer, native or resource-performance claim is needed.
 This materially advances #46 without closing its complete native lowering and
 traffic criteria. [F-L01/1](filter-preview-lowering.md) supplies separately scoped source-only
 stock-PF filter lowering from declared facts. Native PF/control qualification,
-F-S01/1 adds scoped source-NAT lowering. Publication lowering, observed topology binding and independent traffic
+F-S01/1 adds scoped source-NAT lowering and F-P01/1 adds scoped publication
+lowering. Observed topology/listener binding and independent traffic
 effects remain unimplemented/unqualified. #45 recovery/verifier/
 storage decisions still block mutation; #89 and its coordinated native toolchain
 gates remain separate. No security setting, installed service or deployment.

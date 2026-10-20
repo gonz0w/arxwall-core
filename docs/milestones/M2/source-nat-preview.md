@@ -42,8 +42,11 @@ only serialization order and cannot establish disjointness. Avoid an unbounded
 or quadratic cross-product. Sort translation objects by ID and their
 source CIDRs bytewise; do not change empty-translation candidate bytes or hashes.
 
-Publication/rdr, unknown kinds and mixed unsupported kinds return
-`ErrUnsupported` with no Candidate. No partial translation subset is retained.
+At the initial F-S01 checkpoint publication/rdr was unsupported by the parser.
+The later [F-P01/1](publication-preview.md) extends that same parser; F-S01's
+compiler explicitly refuses publication-bearing Candidates before facts.
+Unknown kinds and mixed unsupported kinds still return `ErrUnsupported` with no
+Candidate. No partial translation subset is retained.
 Malformed supported shapes return `ErrInput`. NAT64, binat, reflection/hairpin,
 transit-origin, local-egress, dynamic address/port pools and static-port selection
 are unsupported. This scope does not add a protocol or destination field to the

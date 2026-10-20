@@ -34,3 +34,18 @@ The original P-M01 corpus is preserved unchanged. Its historically unsupported
 nonempty source-NAT example is admitted by the later F-S01 parser extension; the
 test now explicitly proves F-L01 refuses that Candidate rather than omitting
 translation. All other original accepted/rejected expectations remain active.
+
+`publication-independent.json` and `publication-oracle.py` were independently
+authored and frozen before F-P01/1 Go implementation: 33 accepted, 64 refused,
+33 permission checks, ten source-only tuple cases and separate prefix/work
+boundaries. Complete Candidate/PF/review bytes and hashes include mixed SNAT,
+post-translation port matching, ordinary direct-target access, prior-rule and
+listener conflicts and unchanged old compiler refusal before facts. Tests never
+run the oracle. Its retained independent formulas and finite audit do not prove
+native syntax/state/traffic, listener absence, observed exposure or activation.
+
+The original F-S01 literal files remain unchanged. Two original unsupported
+publication negatives contain deliberately incomplete publication objects. With
+the later F-P01 parser extension their expected class is now malformed supported
+input (`ErrInput`), explicitly handled in the regression test; they are still
+refused with no Candidate. No expected PF or canonical literal was rewritten.

@@ -49,6 +49,9 @@ Source: [OpenBSD releases](https://www.openbsd.org/),
 [P-M01/1](../milestones/M2/policy-model-v1.md) provides bounded unbound input and
 canonical identity. [F-L01/1](../milestones/M2/filter-preview-lowering.md) adds
 source-only filter lowering; [F-S01/1](../milestones/M2/source-nat-preview.md) adds
-scoped static IPv4 TCP/UDP source-NAT lowering. Source checks must name the exact
-candidate. No native syntax/state/ports/traffic/resource, observed topology,
-publication, preview endpoint or activation qualification follows.
+scoped static IPv4 TCP/UDP source-NAT lowering.
+[F-P01/1](../milestones/M2/publication-preview.md) adds linked static IPv4 TCP/UDP
+publication lowering from required declared listener/topology facts, preserving
+ordinary access and refusing earlier overlap. Source checks must name the exact
+candidate. No native syntax/state/ports/traffic/resource, observed topology or
+listener/exposure, preview endpoint or activation qualification follows.

@@ -296,7 +296,19 @@ func TestFilterArtifactByteCapBeforeRuleCap(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		for _, compile := range []func(*Candidate, []byte) (*FilterPreview, error){CompileFilter, CompileSourceNAT} {
+		publication := func(c *Candidate, in []byte) (*FilterPreview, error) {
+			var facts map[string]any
+			if e := json.Unmarshal(in, &facts); e != nil {
+				return nil, e
+			}
+			facts["profile"], facts["listeners"] = "declared-static-publication-v1", []any{}
+			b, e := json.Marshal(facts)
+			if e != nil {
+				return nil, e
+			}
+			return CompilePublications(c, b)
+		}
+		for _, compile := range []func(*Candidate, []byte) (*FilterPreview, error){CompileFilter, CompileSourceNAT, publication} {
 			p, e := compile(c, f)
 			if count == 12 {
 				if e != nil || len(p.PF()) > 1<<20 {

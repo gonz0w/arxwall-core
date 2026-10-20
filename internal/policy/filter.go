@@ -22,6 +22,14 @@ const maxFilterRules = 4096
 const maxFilterBytes = 1 << 20
 const maxFilterReviewBytes = 2 << 20
 
+type compilerMode uint8
+
+const (
+	filterMode compilerMode = iota
+	sourceNATMode
+	publicationMode
+)
+
 // FilterPreview is inert, unqualified source output, with no plan/apply authority.
 // Its zero value is unavailable; both exports detach the caller's storage.
 type FilterPreview struct{ pf, review []byte }
@@ -50,10 +58,14 @@ func filterNumber(n int) json.Number { return json.Number(strconv.Itoa(n)) }
 // CompileFilter consumes a validated immutable Candidate and bounded declared
 // facts. It performs no native observation or I/O and returns nil on every refusal.
 func CompileFilter(candidate *Candidate, declaredFactsJSON []byte) (*FilterPreview, error) {
-	return compilePolicy(candidate, declaredFactsJSON, false)
+	return compilePolicy(candidate, declaredFactsJSON, filterMode)
 }
 
-func compilePolicy(candidate *Candidate, declaredFactsJSON []byte, withSourceNAT bool) (*FilterPreview, error) {
+func compilePolicy(candidate *Candidate, declaredFactsJSON []byte, mode compilerMode) (*FilterPreview, error) {
+	return compilePolicyWithWork(candidate, declaredFactsJSON, mode, &prefixWork{})
+}
+
+func compilePolicyWithWork(candidate *Candidate, declaredFactsJSON []byte, mode compilerMode, w *prefixWork) (*FilterPreview, error) {
 	if candidate == nil || len(candidate.data) == 0 {
 		return nil, ErrInput
 	}
@@ -64,11 +76,25 @@ func compilePolicy(candidate *Candidate, declaredFactsJSON []byte, withSourceNAT
 		return nil, ErrInput
 	}
 	model := v.(map[string]any)
+	withSourceNAT := mode != filterMode
+	withPublications := mode == publicationMode
 	if !withSourceNAT && len(model["translations"].([]any)) != 0 {
 		return nil, ErrUnsupported
 	}
-	w := &prefixWork{}
-	f, e := parseFilterFacts(model, declaredFactsJSON, w)
+	if !withPublications {
+		for _, raw := range model["translations"].([]any) {
+			if text(raw.(map[string]any)["kind"]) == "publish-ipv4" {
+				return nil, ErrUnsupported
+			}
+		}
+	}
+	var f *filterFacts
+	var publicationInfo *publicationFacts
+	if withPublications {
+		f, publicationInfo, e = parsePublicationFacts(model, declaredFactsJSON, w)
+	} else {
+		f, e = parseFilterFacts(model, declaredFactsJSON, w)
+	}
 	if e != nil {
 		return nil, e
 	}
@@ -102,8 +128,16 @@ func compilePolicy(candidate *Candidate, declaredFactsJSON []byte, withSourceNAT
 		}
 		profile, header = sourceNATProfile, "# Arxwall F-S01/1 declared-static source-NAT preview"
 	}
+	publications := []*publicationBinding{}
+	if withPublications {
+		publications, e = bindPublications(model, f, publicationInfo, w)
+		if e != nil {
+			return nil, e
+		}
+		profile, header = publicationProfile, "# Arxwall F-P01/1 declared-static publication preview"
+	}
 	program := &filterProgram{}
-	if e = program.fixed(f, mz, mgmt, ms, w, header); e != nil {
+	if e = program.fixed(f, mz, mgmt, ms, w, header, publications); e != nil {
 		return nil, e
 	}
 	services := map[string]map[string]any{}
@@ -183,6 +217,14 @@ func compilePolicy(candidate *Candidate, declaredFactsJSON []byte, withSourceNAT
 				if withSourceNAT && text(r["action"]) == "allow" {
 					review["source_nat_fragments"] = fragmentValues(fragments)
 				}
+				for _, publication := range publications {
+					if !w.step() {
+						return nil, w.err
+					}
+					if text(publication.intent["access_rule_id"]) == text(r["id"]) {
+						publication.accessLabels = slices.Clone(labels)
+					}
+				}
 			}
 		}
 		// Bound aggregate review storage before appending another source record.
@@ -214,6 +256,27 @@ func compilePolicy(candidate *Candidate, declaredFactsJSON []byte, withSourceNAT
 		report["compiler_profile"] = profile
 		report["translations"] = sourceNATReview(nats)
 		report["coverage_gaps"].([]any)[3] = "Only explicit static IPv4 TCP/UDP source NAT is supported; publication and bounded logging are unsupported."
+	}
+	if withPublications {
+		translations := report["translations"].([]any)
+		for _, b := range publications {
+			translations = append(translations, publicationReview(b))
+		}
+		slices.SortFunc(translations, func(a, b any) int {
+			if !w.step() {
+				return 0
+			}
+			x, y := a.(map[string]any)["intent"].(map[string]any), b.(map[string]any)["intent"].(map[string]any)
+			return compareText(text(x["id"]), text(y["id"]))
+		})
+		if w.err != nil {
+			return nil, w.err
+		}
+		report["translations"] = translations
+		report["facts_revision"] = filterHash("arxwall-publication-facts-v1\n", f.canonical)
+		gaps := report["coverage_gaps"].([]any)
+		gaps[3] = "Static IPv4 TCP/UDP source NAT and publication are supported; bounded logging is unsupported."
+		report["coverage_gaps"] = append(gaps, "Publication-linked allows also govern directly routed target traffic; listener absence is declared, not observed.")
 	}
 	review := canonical(report)
 	if len(review) > maxFilterReviewBytes {
