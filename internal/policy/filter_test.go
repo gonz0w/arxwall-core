@@ -187,8 +187,11 @@ func TestFilterByteWorkAndPrefixBoundaries(t *testing.T) {
 	if ps != nil || !errors.Is(w.err, ErrBudget) {
 		t.Fatal("intermediate prefix cap overflow")
 	}
-	w = &prefixWork{operations: maxFilterOperations}
-	ps = w.normalize([]netip.Prefix{netip.MustParsePrefix("192.0.2.2/32"), netip.MustParsePrefix("192.0.2.1/32")})
+	// One sort comparison plus one containment comparison exceed the last
+	// remaining operation. /0 avoids sibling-carry work, so an uncharged
+	// sort would incorrectly succeed instead of failing for another reason.
+	w = &prefixWork{operations: maxFilterOperations - 1}
+	ps = w.normalize([]netip.Prefix{netip.MustParsePrefix("::/0"), netip.MustParsePrefix("::/0")})
 	if ps != nil || !errors.Is(w.err, ErrBudget) {
 		t.Fatal("prefix sorting escaped the shared exhausted budget")
 	}
