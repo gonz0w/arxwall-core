@@ -14,8 +14,8 @@ Selected native security primitives have component evidence; complete firewall
 product qualification remains open.
 
 The scoped [unbound policy model](docs/milestones/M2/policy-model-v1.md) adds
-strict candidate parsing and canonical identity. Filter and static source-NAT
-source previews are available; native qualification and activation remain
+strict candidate parsing and canonical identity. Filter, static source-NAT and
+linked publication source previews are available; native qualification and activation remain
 unavailable.
 
 ## Start developing
@@ -236,5 +236,12 @@ open. It provides no apply/confirm endpoint or deployment permission.
 [F-S01/1 source-NAT preview](docs/milestones/M2/source-nat-preview.md) extends that
 same compiler with explicit static IPv4 TCP/UDP source translation on authorized
 egress passes. NAT/non-NAT source partitions preserve existing access intent;
-translation grants no new permission. Publication, native state/port/traffic
+translation grants no new permission. Native state/port/traffic
 proof, observed topology, verifier, activation and recovery remain unavailable.
+
+[F-P01/1 publication preview](docs/milestones/M2/publication-preview.md) adds linked
+static IPv4 TCP/UDP destination translation with declared listener/conflict review.
+It preserves ordinary post-translation access, including directly routed target
+traffic, and refuses any earlier matching-rule overlap rather than trimming a
+publication. It creates no listener or implicit allow. Declared mapping review
+does not establish observed public exposure or native readiness.

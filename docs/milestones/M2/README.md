@@ -41,6 +41,14 @@ no listener, publication, native operation or activation authority. F-L01 still
 refuses translation-bearing candidates; native NAT/state/port/resource and #45
 gates remain open.
 
+[F-P01/1](publication-preview.md) adds separately reviewed static IPv4 TCP/UDP
+publication preview in that same Candidate/compiler. The exact linked allow
+keeps ordinary post-translation/direct-target semantics; the first subset
+refuses any earlier overlapping rule. Declared listener inventory and explicit
+source/target/tuple metadata do not establish observed exposure, native parse,
+state/reply/traffic behavior, a listener or activation authority. Old F-L01 and
+F-S01 compiler entry points explicitly refuse publication-bearing Candidates.
+
 ## Decisions submitted for review
 
 | Decision | Proposed first profile | Consequence / remaining gate |

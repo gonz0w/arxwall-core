@@ -8,7 +8,7 @@ import (
 
 // Refuse unsupported kinds before interpreting their shape. The closed decoder
 // has already rejected ambiguous JSON and malformed text.
-func sourceNATKinds(translations []any) error {
+func translationKinds(translations []any) error {
 	for _, raw := range translations {
 		m, ok := raw.(map[string]any)
 		if !ok {
@@ -22,7 +22,7 @@ func sourceNATKinds(translations []any) error {
 		if !ok {
 			return ErrInput
 		}
-		if s != "source-nat-ipv4" {
+		if s != "source-nat-ipv4" && s != "publish-ipv4" {
 			return ErrUnsupported
 		}
 	}

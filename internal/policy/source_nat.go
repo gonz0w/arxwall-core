@@ -24,13 +24,16 @@ type sourceFragment struct {
 // CompileSourceNAT adds explicit static IPv4 TCP/UDP source translation only to
 // authorized egress passes. It performs no native observation, I/O or activation.
 func CompileSourceNAT(candidate *Candidate, declaredFactsJSON []byte) (*FilterPreview, error) {
-	return compilePolicy(candidate, declaredFactsJSON, true)
+	return compilePolicy(candidate, declaredFactsJSON, sourceNATMode)
 }
 
 func bindSourceNAT(model map[string]any, f *filterFacts, w *prefixWork) ([]*sourceNATBinding, error) {
 	out := []*sourceNATBinding{}
 	for _, raw := range model["translations"].([]any) {
 		t := raw.(map[string]any)
+		if text(t["kind"]) != "source-nat-ipv4" {
+			continue
+		}
 		source, egress := f.byID[text(t["source_zone_id"])], f.byID[text(t["egress_zone_id"])]
 		address := netip.MustParseAddr(text(t["translated_address"]))
 		owned := false

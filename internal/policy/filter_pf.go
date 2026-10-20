@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-func (p *filterProgram) fixed(f *filterFacts, mz *filterZone, management map[string]any, sources []netip.Prefix, w *prefixWork, header string) error {
+func (p *filterProgram) fixed(f *filterFacts, mz *filterZone, management map[string]any, sources []netip.Prefix, w *prefixWork, header string, publications []*publicationBinding) error {
 	for _, s := range []string{
 		header,
 		"set block-policy drop", "set ruleset-optimization none",
@@ -106,6 +106,7 @@ func (p *filterProgram) fixed(f *filterFacts, mz *filterZone, management map[str
 	for i, s := range sources {
 		p.line("pass in quick on "+strconv.Quote(mz.iface)+" "+family(s.Addr().Is6())+" proto tcp from "+s.String()+" to "+text(management["destination_address"])+" port "+strconv.FormatUint(port, 10)+` flags S/SA keep state (if-bound) label "arx_management_`+strconv.Itoa(i)+`"`, true)
 	}
+	p.publicationMatches(publications, w)
 	for _, v6 := range []bool{false, true} {
 		p.line("block quick "+family(v6)+` from any to <arx_gateway> label "arx_gateway_destination`+familyDigit(v6)+`"`, true)
 	}

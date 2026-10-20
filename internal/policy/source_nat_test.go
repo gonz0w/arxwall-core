@@ -108,10 +108,17 @@ func TestIndependentSourceNATLiterals(t *testing.T) {
 	classes := map[string]error{"ErrInput": ErrInput, "ErrUnsupported": ErrUnsupported, "ErrRoute": ErrRoute, "ErrBudget": ErrBudget}
 	for _, v := range refused {
 		t.Run(v.ID, func(t *testing.T) {
+			// Retain the original frozen F-S01 inputs. F-P01 now recognizes
+			// this kind, so these two deliberately incomplete publication
+			// objects are malformed supported shapes, not unknown effects.
+			expected := classes[v.Error]
+			if v.ID == "publication-kind" || v.ID == "mixed-unsupported" {
+				expected = ErrInput
+			}
 			c, e := ParseCandidate([]byte(v.Policy))
 			var p *FilterPreview
 			if v.Stage == "parse" {
-				if e == nil || c != nil || !errors.Is(e, classes[v.Error]) {
+				if e == nil || c != nil || !errors.Is(e, expected) {
 					t.Fatal("wrong parser refusal", e)
 				}
 				return

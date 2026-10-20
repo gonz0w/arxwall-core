@@ -147,3 +147,7 @@ filter-fuzz:
 
 source-nat-fuzz:
 	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzSourceNAT$$' -fuzztime=3s -parallel=1 -timeout=20s
+
+.PHONY: publication-fuzz
+publication-fuzz:
+	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzPublications$$' -fuzztime=3s -parallel=1 -timeout=20s
