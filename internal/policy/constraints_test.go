@@ -238,6 +238,8 @@ func TestExactScalarAndIdentityRefusals(t *testing.T) {
 			if key == "zones" {
 				copy["interfaces"] = []any{"em9"}
 				copy["networks"] = []any{"203.0.113.0/24"}
+				copy["scope"] = "local"
+				m["rules"] = []any{}
 			}
 			m[key] = append(a, copy)
 		})
