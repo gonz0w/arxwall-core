@@ -50,6 +50,12 @@ disjoint port-range objects `{first,last}` with integer 1 <= first <= last <=
 unique sorted integer type values 0–255. Protocol-family compatibility is checked
 at each use. Native defaults/control traffic use a separate fixed compiler
 profile; user ICMP selections cannot remove required qualified control behavior.
+The maintainer adopted stock-PF state/control semantics on 2026-10-20. A closed
+pre-state related-error type/code policy, explicit fragmented-ND prohibition and
+complete MLD header validation are deferred in Core #97, not implied guarantees.
+State-associated errors may pass before ordinary access rules; IPv4 redirects
+and source-quench differ from IPv6 redirects. See the
+[baseline and limits](../milestones/M2/filter-preview-enforcement-gap.md).
 
 Access: exactly `id`, `name`, `enabled`, `action`, `family`, `source`,
 `destination`, `service_id`, `log`. Boolean fields are actual JSON booleans;
@@ -59,9 +65,10 @@ Access: exactly `id`, `name`, `enabled`, `action`, `family`, `source`,
 address on that zone's traffic path, not global access. Gateway-local management
 is represented only by ManagementPath plus fixed control rules, not an invented
 zone or a broad inter-zone rule. Native path/reachability ambiguity refuses a plan.
-Rules match the tuple at the documented post-destination-translation access stage;
+Fresh access rules match the tuple at the documented post-destination-translation access stage;
 original tuples remain explicit in linked publication objects and exposure review.
-Disabled rules remain in identity but generate no permission. Missing match denies.
+Disabled rules remain in identity but generate no permission. Missing fresh
+access match denies; existing state and related errors follow stock PF processing.
 No implicit LAN-to-DMZ or outbound permission is inserted by the generic model.
 M3's base profile will generate its own visible explicit access intent.
 
@@ -85,7 +92,10 @@ ManagementPath: exactly `zone_id`, `family`, `source_cidrs`, `destination_addres
 `destination_port`, `transport_profile`. Pin one existing gateway address and
 source scope; exclude gateway-local origins from remote proof. The sole proposed
 transport-profile name is `fresh-authenticated-path-v1`: it is a required semantic
-capability, **not an implemented verifier or approval of a particular transport**.
+capability, **not an implemented verifier**. The scoped filter-preview direction
+adopted on 2026-10-20 selects direct trusted-LAN HTTPS/TCP with TLS 1.3 and fresh
+administrator authentication on a new postactivation connection. Native verifier,
+trusted ingress/path corroboration and recovery authority remain Core #45 gates.
 Plan creation may report preview, but must mark activation unavailable until the
 separate native verifier decision is reviewed and qualified. M1's loopback API or
 forwarded headers cannot satisfy it. No automatic management bypass is generated.

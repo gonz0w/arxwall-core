@@ -100,6 +100,13 @@ Typed access semantics are first matching enabled rule, otherwise deny; replies
 use the resulting state policy. Lowering must independently establish ingress/
 egress behavior, state creation and IPv4 source/destination translation order.
 No ad hoc native snippet, hostname expansion or automatic NAT/pass coupling.
+The 2026-10-20 maintainer amendment selects stock PF state/control behavior.
+Ordinary first-match access rules govern fresh admission; established state and
+associated errors are processed before them. Stronger pre-state type/code,
+fragmented-ND and complete MLD validation guarantees are long-term Core #97 work,
+not current compiler blockers or claims. See the
+[baseline and deferred controls](filter-preview-enforcement-gap.md).
+
 A publication is one linked original tuple, translated tuple and exact access
 rule. Show public listener/route/management conflicts and both packet tuples.
 Hairpin/reflection, dynamic source addresses, NAT64, binat, routing domains and
@@ -124,7 +131,11 @@ must also be authenticated and arrive before the original deadline.
 
 The current loopback development API cannot prove the remote origin of an SSH
 tunnel. Forwarded headers and client-supplied addresses are never substituted.
-Core #45 must resolve the concrete verifier/transport and its authority, replay,
+The adopted first direction uses direct trusted-LAN HTTPS/TCP, TLS 1.3, locally
+trusted server identity and fresh administrator authentication on a new full
+postactivation TCP/TLS connection. SSH remains disabled by default. A resumed TLS
+session or 0-RTT request is not path proof. No certificate, credential or listener
+is created by this direction. Core #45 must resolve the actual verifier and its authority, replay,
 proxy/local-origin, session and failure tests before an apply endpoint ships.
 If trustworthy proof is unavailable, remote confirmation is unavailable and the
 change recovers; no fallback to the old connection. Local-console recovery is a

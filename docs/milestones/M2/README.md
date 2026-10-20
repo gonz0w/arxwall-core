@@ -22,6 +22,17 @@ The [native scratch storage experiment](native-storage-experiment.md) tests
 file publication, process interruption and lock identity separately; it supplies
 no power-loss or commit/expiry guarantee.
 
+The [filter-only preview scope](filter-preview-design.md) identifies the next
+source compiler component after P-M01/1. The maintainer adopted its static
+dual-stack control and direct trusted-LAN HTTPS confirmation directions on
+2026-10-20; exact lowering still requires independent review and native behavior
+remains unqualified. No activation or certificate/credential setup is authorized.
+The maintainer also adopted the stock-PF baseline on 2026-10-20. The
+[release-source findings](filter-preview-enforcement-gap.md) correct earlier
+overstatements and defer stronger control guarantees/platform work to
+[long-term backlog #97](https://github.com/gonz0w/arxwall-core/issues/97); they no
+longer block source lowering. Native validation and activation gates remain.
+
 ## Decisions submitted for review
 
 | Decision | Proposed first profile | Consequence / remaining gate |
@@ -30,7 +41,7 @@ no power-loss or commit/expiry guarantee.
 | Policy | Typed ordered IPv4/IPv6 access, explicit IPv4 source NAT and linked service publishing; static existing interfaces/addresses/routes | No raw PF, DNS expansion, network/daemon changes, NAT64, dynamic address tracking or implicit publication; M3 adds the basic gateway services |
 | Existing connections | Every non-no-op apply and recovery disconnects all PF states, with explicit review acknowledgement | Interrupted connections cannot be resurrected by rollback; reload plus state flush is not one atomic operation |
 | Recovery | Independently owned guardian, durable journal and fixed 120-second confirmation window | HTTP/Core/Console death cannot cancel it; malformed/uncertain state refuses new applies and requires recovery handling |
-| Confirmation | A new authenticated connection plus job-bound proof over the reviewed management path, followed by an explicit confirm | Existing sessions, loopback-only API success and automated probes alone are insufficient; exact trusted path-verifier transport is a blocking native-design decision |
+| Confirmation | Direct trusted-LAN HTTPS/TCP, TLS 1.3, locally trusted server identity, fresh administrator authentication on a new connection and job-bound proof, followed by explicit confirm | Direction adopted 2026-10-20. Existing sessions, loopback/tunnel/header claims and automated probes alone are insufficient; Core #45 still gates the actual trusted verifier, ingress proof and recovery authority |
 | Persistence | Confirmed and boot-persistent policy are published together through one authoritative durable record | No generic “save” step; unsupported storage/boot ordering blocks runtime qualification |
 
 ## Delivery order and implementation gates
