@@ -155,3 +155,7 @@ publication-fuzz:
 .PHONY: policy-change-fuzz
 policy-change-fuzz:
 	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzPolicyChange$$' -fuzztime=3s -parallel=1 -timeout=20s
+
+.PHONY: deny-sample-fuzz
+deny-sample-fuzz:
+	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzDenySamples$$' -fuzztime=3s -parallel=1 -timeout=20s

@@ -56,6 +56,15 @@ frozen before implementation. This source component does not create a plan,
 establish current authority or analyze effective traffic/exposure. Even intent
 refused by a lowerer, such as bounded logging, remains inspectable.
 
+The proposed [L-D01/1 bounded-logging requirements](bounded-logging/PRD.md),
+[engineering design](bounded-logging/EDD.md) and [Test Design](bounded-logging/TDD.md)
+settle a minimal deny-match sample, privacy/loss/retention defaults and exact
+source/native review gates. Stock PF log selection can couple allocation failure
+to admission; the first candidate therefore excludes allow logging. Sink ownership,
+the native metadata-only reader and resource qualification remain open. Existing
+compiler profiles still refuse bounded logging; the new L-P01/1 source preview
+adds only explicit-deny selection. No runtime logger, capture or endpoint is added.
+
 ## Decisions submitted for review
 
 | Decision | Proposed first profile | Consequence / remaining gate |

@@ -144,6 +144,11 @@ func (p *filterProgram) access(r, service map[string]any, sourceZone, destinatio
 				suffix := "_" + strconv.Itoa(ordinal)
 				if text(r["action"]) == "deny" {
 					label := tag + "_d" + suffix
+					if p.denySamples && text(r["log"]) == "bounded" {
+						logLabel := tag + "_l" + suffix
+						p.sampleDeny(text(r["id"]), strconv.Quote(sourceZone.iface)+tuple, logLabel, label)
+						labels = append(labels, logLabel)
+					}
 					p.line("block in quick on "+strconv.Quote(sourceZone.iface)+tuple+" label "+strconv.Quote(label), true)
 					labels = append(labels, label)
 				} else {
