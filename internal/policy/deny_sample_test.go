@@ -241,6 +241,62 @@ func TestDenySamplesDetachedConcurrent(t *testing.T) {
 	}
 }
 
+func TestDenySamplesWholeWorkAndPFByteBudgets(t *testing.T) {
+	accepted, _ := denySampleVectors(t)
+	found := false
+	for _, v := range accepted {
+		if v.ID != "mixed-snat-publication-sampler" {
+			continue
+		}
+		found = true
+		c, e := ParseCandidate([]byte(v.Policy))
+		if e != nil {
+			t.Fatal(e)
+		}
+		w := &prefixWork{}
+		p, e := compilePolicyWithWork(c, []byte(v.Facts), denySampleMode, w)
+		if e != nil {
+			t.Fatal(e)
+		}
+		used := w.operations
+		if used == 0 || used >= maxFilterOperations || v.Selectors == 0 {
+			t.Fatal("missing shared work or sampler coverage")
+		}
+		for range 32 {
+			quota := &prefixWork{operations: maxFilterOperations - used}
+			again, e := compilePolicyWithWork(c, []byte(v.Facts), denySampleMode, quota)
+			if e != nil || quota.operations != maxFilterOperations || !bytes.Equal(p.PF(), again.PF()) || !bytes.Equal(p.Canonical(), again.Canonical()) {
+				t.Fatal("exact shared work budget changed output", e)
+			}
+			quota = &prefixWork{operations: maxFilterOperations - used + 1}
+			if p, e := compilePolicyWithWork(c, []byte(v.Facts), denySampleMode, quota); p != nil || !errors.Is(e, ErrBudget) {
+				t.Fatal("one-short work budget returned partial output", e)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("missing mixed sampled budget vector")
+	}
+	_, refused := publicationVectors(t)
+	found = false
+	for _, v := range refused {
+		if v.ID != "pf-byte-cap-below-native-cap" {
+			continue
+		}
+		found = true
+		c, e := ParseCandidate([]byte(v.Policy))
+		if e != nil {
+			t.Fatal(e)
+		}
+		if p, e := CompileDenySamples(c, []byte(v.Facts)); p != nil || !errors.Is(e, ErrBudget) {
+			t.Fatal("new profile escaped existing PF byte cap", e)
+		}
+	}
+	if !found {
+		t.Fatal("missing carried PF byte-cap vector")
+	}
+}
+
 func FuzzDenySamples(f *testing.F) {
 	accepted, refused := denySampleVectors(f)
 	for _, v := range append(accepted, refused...) {
