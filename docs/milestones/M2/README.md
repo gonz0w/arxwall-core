@@ -65,6 +65,12 @@ the native metadata-only reader and resource qualification remain open. Existing
 compiler profiles still refuse bounded logging; the new L-P01/1 source preview
 adds only explicit-deny selection. No runtime logger, capture or endpoint is added.
 
+The [L-R01/1 fixed metadata-reader packet](bounded-logging/metadata-reader/PRD.md)
+proposes a concrete BPF prefix/filter, bounded private batch, confinement and
+confirmed installed-map handoff. Its [authority decision](../../adr/0028-pflog-metadata-reader-boundary.md)
+is unadopted, complete old-producer exclusion remains unresolved and native gates
+are unrun. A new BPF descriptor alone is not an installation-generation fence.
+
 ## Decisions submitted for review
 
 | Decision | Proposed first profile | Consequence / remaining gate |
