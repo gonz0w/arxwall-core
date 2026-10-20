@@ -1,7 +1,8 @@
 # Filter-only PF preview and lowering scope
 
 Status: Stock-PF baseline adopted by the maintainer on 2026-10-20; concrete
-lowering remains under independent source design review. No native result.
+[F-L01/1 lowering](filter-preview-lowering.md) independently reviewed for source
+implementation. No native result.
 Refs Core #46; P-LOWER/P-FLOW/P-IPV6. Builds on
 [P-M01/1](policy-model-v1.md), [policy v1](../../contracts/policy-v1.md),
 [ownership ADR](../../adr/0025-typed-policy-ownership.md), [PRD](PRD.md),

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Package policy parses bounded unbound policy intent. It emits no native rules,
-// observes no topology and grants no plan, activation or permission capability.
+// Package policy parses bounded unbound intent and compiles inert PF previews.
+// It observes no topology and grants no plan, activation or permission capability.
 package policy
 
 import (

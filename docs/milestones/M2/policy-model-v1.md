@@ -66,7 +66,9 @@ No process, socket, timer, native or resource-performance claim is needed.
 ## Remaining gates
 
 This materially advances #46 without closing its complete native lowering and
-traffic criteria. Exact PF/control/NAT lowering, topology binding, independent
-traffic effects and native parse remain unimplemented. #45 recovery/verifier/
+traffic criteria. [F-L01/1](filter-preview-lowering.md) supplies separately scoped source-only
+stock-PF filter lowering from declared facts. Native PF/control qualification,
+NAT/publication lowering, observed topology binding and independent traffic
+effects remain unimplemented/unqualified. #45 recovery/verifier/
 storage decisions still block mutation; #89 and its coordinated native toolchain
 gates remain separate. No security setting, installed service or deployment.

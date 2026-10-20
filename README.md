@@ -222,3 +222,12 @@ The [M2 policy and change-safety packet](docs/milestones/M2/README.md) proposes
 typed access/NAT intent, explicit PF ownership and independent recovery contracts
 under Core #44. It is for maintainer review; M1 remains read-only, and no mutation
 endpoint, privileged helper, service or native qualification is added.
+
+[F-L01/1 filter preview](docs/milestones/M2/filter-preview-lowering.md) consumes
+immutable typed policy plus explicitly declared static facts and produces detached
+PF text and a canonical review with source intent, exclusions, identities and
+coverage gaps. It uses the adopted stock-PF baseline; stronger control guarantees
+remain [long-term backlog #97](https://github.com/gonz0w/arxwall-core/issues/97).
+This source component performs no native observation, parse, activation or I/O.
+Native flow/resource qualification and Core #45 verifier/recovery gates remain
+open. It provides no apply/confirm endpoint or deployment permission.
