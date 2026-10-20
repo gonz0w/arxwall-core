@@ -55,3 +55,12 @@ publication lowering from required declared listener/topology facts, preserving
 ordinary access and refusing earlier overlap. Source checks must name the exact
 candidate. No native syntax/state/ports/traffic/resource, observed topology or
 listener/exposure, preview endpoint or activation qualification follows.
+
+[P-R01/1](../milestones/M2/policy-change-review.md) compares two supplied policy
+Candidates with full changed object snapshots, exact before/after rule positions
+and management-path changes. Its independent corpus has 64 accepted reviews,
+six unavailable-input refusals and 12 arithmetic boundaries. Two exact 256-KiB
+catalogs cover 1824 changes within the 1-MiB source bound. Complete replay,
+detached/concurrent reads and bounded fuzz checks require exact candidate-bound
+receipts. No current-state no-op, effective exposure, native operation, logging
+policy, plan/allow token, activation or full M2 acceptance is established.

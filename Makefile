@@ -151,3 +151,7 @@ source-nat-fuzz:
 .PHONY: publication-fuzz
 publication-fuzz:
 	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzPublications$$' -fuzztime=3s -parallel=1 -timeout=20s
+
+.PHONY: policy-change-fuzz
+policy-change-fuzz:
+	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzPolicyChange$$' -fuzztime=3s -parallel=1 -timeout=20s

@@ -49,6 +49,13 @@ source/target/tuple metadata do not establish observed exposure, native parse,
 state/reply/traffic behavior, a listener or activation authority. Old F-L01 and
 F-S01 compiler entry points explicitly refuse publication-bearing Candidates.
 
+[P-R01/1](policy-change-review.md) adds complete before/after structured intent
+review over two supplied immutable Candidates, including every changed object,
+access-rule position and management-path field. Independent literal vectors were
+frozen before implementation. This source component does not create a plan,
+establish current authority or analyze effective traffic/exposure. Even intent
+refused by a lowerer, such as bounded logging, remains inspectable.
+
 ## Decisions submitted for review
 
 | Decision | Proposed first profile | Consequence / remaining gate |
