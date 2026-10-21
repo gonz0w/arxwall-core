@@ -51,11 +51,13 @@ interface names, native wall timestamps, original packet length, flow metadata,
 tuple hashes and per-host aggregation. Monotonic ingestion time is not packet
 arrival time. Stable IDs themselves remain authenticated administrative data.
 
-## Unadopted choices and actual gates
+## Adopted semantics and remaining gates
 
-ADR 0028 submits the separate fixed capture grant and pre-arm availability
-tradeoff for explicit adoption. Ordinary numeric/encoding defaults need no new
-permission gate. `G-PRODUCER` is a distinct unresolved technical proof: current
+ADR 0028 records the maintainer's 2026-10-21 adoption of the fixed guardian
+boundary, confirmed-only capture and pre-arm refusal availability tradeoff.
+This is source-design adoption, not capture execution or actual installed-map
+authority. Ordinary numeric/encoding defaults need no new permission gate.
+`G-PRODUCER` is a distinct unresolved technical proof: current
 artifact intent cannot establish all historical state/in-flight producer lineage.
 The native privacy/lifetime/resource gates are unrun. Core #45 supplies neither a
 current guardian operation nor an installed-map receipt today. No success flag,

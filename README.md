@@ -26,6 +26,9 @@ and exact selector-to-rule metadata. PF_MATCH samples do not establish final
 packet disposition, a strict kernel-rate bound or usable bounded runtime logging.
 Sink ownership, native reader/privacy/generation/pressure and activation remain
 unqualified; the existing compiler profiles still refuse bounded-log intent.
+The maintainer adopted the [fixed guardian and confirmed-only/pre-arm semantics](docs/adr/0028-pflog-metadata-reader-boundary.md)
+on 2026-10-21. Actual installed-map authority, complete old-producer lineage and
+native proof remain mandatory; no capture execution or runtime grant is authorized.
 
 ## Start developing
 

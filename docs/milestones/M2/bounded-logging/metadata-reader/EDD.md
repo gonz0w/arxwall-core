@@ -1,6 +1,7 @@
 # L-R01/1: fixed reader engineering proposal
 
-Status: **Unadopted design; no runtime implementation or native evidence.**
+Status: **Guardian/confirmed-only/pre-arm semantics adopted 2026-10-21;
+remaining realization proposed, no runtime implementation or native evidence.**
 Date: 2026-10-20. Read [PRD](PRD.md), [Test Design](TDD.md),
 [ADR 0028](../../../../adr/0028-pflog-metadata-reader-boundary.md) and
 [L-D01/1](../EDD.md). This narrows the previously open reader mechanism without
@@ -47,8 +48,9 @@ Core never receives BPF, PF or grant-pipe descriptors and never supplies a map.
 4. The already-armed watchdog and durable recovery arbiter never wait on a reader.
    A new epoch requires a newly confirmed native installation and fresh mapping.
 
-This is an **unadopted availability/authority proposal**, not a newly implemented
-guardian operation. Logging failure alone does not mutate traffic or clear
+These availability/boundary semantics were **adopted on 2026-10-21**, as recorded
+in ADR0028; no guardian operation or installed authority is implemented. Logging
+failure alone does not mutate traffic or clear
 states. Existing proposed M2 apply/recovery state clearing is independently
 disruptive and must be qualified separately; the reader cannot request it.
 
@@ -294,8 +296,8 @@ at `686–703,990–996`; host framing/word alignment in `bpf.h:49–73,139–16
 
 | Gate | Current state | Required before usable runtime attribution |
 |---|---|---|
-| G-AUTHORITY | Unadopted | Explicit fixed capture grant, caller/executable/device/sink ownership, immutable installed-map provenance, identity/confinement |
-| G-PREARM | Unadopted | Confirmed-only availability choice and independently qualified pre-arm terminal cleanup interlock under Core #45 |
+| G-AUTHORITY | Fixed guardian boundary adopted; realization unimplemented/unqualified | Actual separate capture authority, caller/executable/device/sink ownership, immutable installed-map provenance, identity/confinement |
+| G-PREARM | Confirmed-only/pre-arm tradeoff adopted; interlock unimplemented/unqualified | Independently qualified pre-arm terminal cleanup interlock under Core #45; already-armed watchdog never waits |
 | G-PRODUCER | Unresolved | Complete source/native old-producer exclusion and all historical/state/import/restart/ABA lineage; narrow fresh-path argument insufficient |
 | G-INSTALL | Unimplemented | Core #45 confirmed install/write/verifier/recovery authority and exact actual PF mapping; preview/ticket/checksum alone insufficient |
 | G-PRIVACY | Unrun | Native ABI/DLT/framing/filter delivery; secret sentinel exclusion, filter-before-attach and all source enum/index cases |

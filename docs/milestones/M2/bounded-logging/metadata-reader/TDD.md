@@ -84,8 +84,9 @@ settings. Require complete current evidence before any runtime capability claim.
 
 ## Review and release exit
 
-The design can be reviewed as a Draft with explicit unadopted G-AUTHORITY and
-G-PREARM choices and unresolved G-PRODUCER. Runtime code additionally needs the
+The maintainer adopted the fixed guardian/confirmed-only/pre-arm semantics on
+2026-10-21 (ADR0028). G-AUTHORITY/G-PREARM realization and qualification remain
+incomplete, and G-PRODUCER remains unresolved. Runtime code additionally needs the
 actual Core #45 trusted guardian/installed-map integration, independent vectors,
 all applicable native gates and separately reviewed public journal/management
 contracts. No current mock, source citation, portable check, old native receipt

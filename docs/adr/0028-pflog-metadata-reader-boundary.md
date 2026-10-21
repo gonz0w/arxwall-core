@@ -1,6 +1,7 @@
 # ADR 0028: fixed PFLOG metadata reader proposal
 
-Status: **Proposed; authority and availability choices unadopted.**
+Status: **Fixed-guardian/confirmed-only/pre-arm semantics adopted 2026-10-21;
+implementation and remaining mechanism/proof gates incomplete.**
 Date: 2026-10-20. Refs Core #46 and the prerequisite Core #45.
 Read the [requirements](../milestones/M2/bounded-logging/metadata-reader/PRD.md),
 [engineering design](../milestones/M2/bounded-logging/metadata-reader/EDD.md) and
@@ -14,7 +15,7 @@ authority, metadata reader or usable logging capability. PFLOG contains private
 fields and lacks an installation generation tag. Existing M1 PF read helpers,
 management credentials and socket admission do not grant packet capture.
 
-## Concrete proposal for review
+## Adopted boundary and proposed realization
 
 Use one fixed base-C foreground reader, `/usr/libexec/arxwall-log-reader`, launched
 only by the future independently owned root guardian. It opens only the fixed
@@ -40,17 +41,36 @@ already-armed watchdog never waits on reader cleanup. This deliberately makes
 new-apply availability depend on prior reader cleanup. Missing collection alone
 does not change packet decisions or prevent ordinary confirmed-policy operation.
 
-## Decisions requiring explicit adoption
+## Maintainer adoption and exact limits
 
-1. Grant the future fixed root guardian this separate BPF capture authority and
-   trusted installed-map handoff; adopt the fixed reader identity/confinement.
-2. Adopt confirmed-only sampling and the pre-arm refusal tradeoff when reader
-   cleanup is uncertain. Continuous transition capture is outside this proposal.
+The maintainer was asked on 2026-10-21:
+
+> Arxwall: collect only confirmed capture data through a fixed guardian boundary,
+> and refuse to start a new apply if old-reader cleanup is uncertain. This means
+> capture gaps and potentially delayed applies; an already-armed recovery watchdog
+> must never wait for capture cleanup. Approve that tradeoff? Installed-policy
+> authority and producer-lineage proof remain required.
+
+The maintainer replied **"approved both."** at10:12:16UTC, approving this and the
+separate Nomvium semantics. Trusted session evidence:
+question Sentinel_a46b2e30ae8c819187c49a2f0a084d4c at10:07:07UTC;
+reply Sentinel_f9c45d2493008191a9dee875ddf14450. Neither approval permits live
+security changes, capture execution or deployment.
+
+The approved source-design directions are:
+
+1. Keep capture within the future fixed guardian's independently held boundary,
+   collecting confirmed data only. This selects the boundary, not an existing
+   BPF capability, installed-map authority or qualified reader identity/confinement.
+2. Refuse a new apply before arming if prior reader cleanup is uncertain; an
+   already-armed recovery watchdog never waits. Continuous transition capture
+   is outside this adopted scope.
 
 Buffer, rate, encoding and metadata-minimization defaults in the design are
 engineering choices. They do not establish either authority decision. The
-proposal remains Draft for review; merging a design would still not qualify a
-native reader or grant a runtime capability.
+remaining mechanism proposal stays Draft for review. Installed-map authority,
+complete old-producer exclusion and native privacy/lifetime/resource proof remain
+mandatory; neither adoption nor a design merge qualifies capture or a runtime grant.
 
 ## Why a new descriptor is insufficient
 
