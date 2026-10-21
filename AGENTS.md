@@ -36,3 +36,9 @@
     Follow docs/engineering/github-workflow.md: group related acceptance scenarios
     into one coherent deliverable and PR; inspect existing scope before creating
     children. Separate security/contract/ownership decisions when review needs it.
+
+## Task context
+
+Use the [local task context](docs/engineering/agent-tasks.md) for the compact shared
+packet and repository command/path index. Existing instructions, required reviews
+and source/native execution and acceptance gates remain authoritative.
