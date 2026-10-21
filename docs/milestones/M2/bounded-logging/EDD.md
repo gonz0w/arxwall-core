@@ -175,8 +175,9 @@ The [L-R01/1 reader proposal](metadata-reader/PRD.md),
 [engineering design](metadata-reader/EDD.md) and [Test Design](metadata-reader/TDD.md)
 now make the candidate fixed BPF reader, finite framing/batches and confirmed-only
 installed-map handoff concrete. [ADR 0028](../../../adr/0028-pflog-metadata-reader-boundary.md)
-keeps capture authority and the pre-arm cleanup availability tradeoff unadopted;
-complete old-kernel-producer exclusion remains unresolved. It adds no runtime
+records adoption of the fixed guardian/confirmed-only/pre-arm semantics on
+2026-10-21; actual guardian/installed-map authority and complete old-kernel-producer
+exclusion remain unresolved. It adds no runtime
 reader, guardian operation or usable logging claim.
 
 Implement only the existing-compiler source extension after independent design
