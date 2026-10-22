@@ -5,8 +5,10 @@ Tracks Core #45 and extends the [guardian watchdog boundary](guardian-watchdog-s
 
 The production C pending-job reader opens exactly `armed.record` and
 `authority.record`, relative to a private directory descriptor supplied by the
-future qualified guardian/early-boot store opener. No client path/FD, arbitrary
-filename, socket, storage service or physical store location is selected. Both
+qualified guardian/early-boot store opener. The subsequent
+[fixed source opener](guardian-store-open-source.md) selects a read-only private
+location; this reader accepts no client path/FD, arbitrary filename, socket or
+storage service. Both
 installed admission gates remain refusal-only. Missing journal is refused: idle
 boot/enrollment and historical compaction are outside this finite pending-job path.
 

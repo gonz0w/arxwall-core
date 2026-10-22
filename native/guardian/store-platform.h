@@ -7,6 +7,8 @@
 enum arx_guardian_store_slot { ARX_GUARDIAN_ARMED_RECORD = 1, ARX_GUARDIAN_AUTHORITY_RECORD };
 enum arx_guardian_store_kind { ARX_GUARDIAN_STORE_OTHER = 0,
 	ARX_GUARDIAN_STORE_DIRECTORY, ARX_GUARDIAN_STORE_REGULAR };
+enum arx_guardian_path_slot { ARX_GUARDIAN_PATH_ETC = 1,
+	ARX_GUARDIAN_PATH_ARXWALL, ARX_GUARDIAN_PATH_POLICY_STATE };
 struct arx_guardian_store_metadata {
 	enum arx_guardian_store_kind kind;
 	uint32_t owner, group, mode;
@@ -15,6 +17,10 @@ struct arx_guardian_store_metadata {
 	long mtime_nanoseconds, ctime_nanoseconds;
 };
 /* Fixed private syscall boundaries. No arbitrary path, write or cleanup API. */
+int arx_guardian_path_root(void);
+int arx_guardian_path_name(int, enum arx_guardian_path_slot,
+    struct arx_guardian_store_metadata *);
+int arx_guardian_path_open(int, enum arx_guardian_path_slot);
 int arx_guardian_store_stat(int, struct arx_guardian_store_metadata *);
 int arx_guardian_store_name(int, enum arx_guardian_store_slot,
     struct arx_guardian_store_metadata *);

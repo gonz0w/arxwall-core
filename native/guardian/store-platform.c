@@ -36,6 +36,33 @@ static int metadata(const struct stat *st, struct arx_guardian_store_metadata *i
 	return 0;
 }
 
+static const char *component(enum arx_guardian_path_slot slot)
+{
+	if (slot == ARX_GUARDIAN_PATH_ETC) return "etc";
+	if (slot == ARX_GUARDIAN_PATH_ARXWALL) return "arxwall";
+	if (slot == ARX_GUARDIAN_PATH_POLICY_STATE) return "policy-state";
+	return NULL;
+}
+int arx_guardian_path_root(void)
+{
+	if (!supported()) return -1;
+	return open("/", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+}
+int arx_guardian_path_name(int fd, enum arx_guardian_path_slot slot,
+    struct arx_guardian_store_metadata *info)
+{
+	struct stat st;
+	const char *leaf = component(slot);
+	if (!supported() || leaf == NULL || info == NULL || fstatat(fd, leaf, &st, AT_SYMLINK_NOFOLLOW)) return -1;
+	return metadata(&st, info);
+}
+int arx_guardian_path_open(int fd, enum arx_guardian_path_slot slot)
+{
+	const char *leaf = component(slot);
+	if (!supported() || leaf == NULL) return -1;
+	return openat(fd, leaf, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+}
+
 int arx_guardian_store_stat(int fd, struct arx_guardian_store_metadata *info)
 {
 	struct stat st;
@@ -68,6 +95,12 @@ int arx_guardian_store_close(int fd)
 }
 #else
 /* Source fallback cannot touch real host descriptors or a surrogate store. */
+int arx_guardian_path_root(void) { errno = ENOTSUP; return -1; }
+int arx_guardian_path_name(int fd, enum arx_guardian_path_slot slot,
+    struct arx_guardian_store_metadata *info)
+{ (void)fd; (void)slot; (void)info; errno = ENOTSUP; return -1; }
+int arx_guardian_path_open(int fd, enum arx_guardian_path_slot slot)
+{ (void)fd; (void)slot; errno = ENOTSUP; return -1; }
 int arx_guardian_store_stat(int fd, struct arx_guardian_store_metadata *info)
 { (void)fd; (void)info; errno = ENOTSUP; return -1; }
 int arx_guardian_store_name(int fd, enum arx_guardian_store_slot slot,

@@ -22,6 +22,12 @@ descriptor ownership. Installed boot admission still refuses before reading a
 store; no qualified store factory, authoritative publisher, idle/enrollment path,
 native bundle/install verification or forwarding enablement exists yet.
 
+The [fixed read-only store opener](guardian-store-open-source.md) connects
+`/etc/arxwall/policy-state` to that real reader and boot preparation, with safe
+ancestry checks and one-attempt descriptor cleanup. It does not create the store,
+prove reset/storage fencing or open installed admission. Missing or ambiguous
+storage refuses; the pending-job path still does not implement idle boot.
+
 Read [PRD](PRD.md), [EDD](EDD.md), [Test Design](TDD.md),
 [policy v1](../../contracts/policy-v1.md),
 [change plans v1](../../contracts/change-plans-v1.md),
