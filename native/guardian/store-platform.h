@@ -1,0 +1,24 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
+#ifndef ARX_GUARDIAN_STORE_PLATFORM_H
+#define ARX_GUARDIAN_STORE_PLATFORM_H
+#include <stdint.h>
+#include <sys/types.h>
+
+enum arx_guardian_store_slot { ARX_GUARDIAN_ARMED_RECORD = 1, ARX_GUARDIAN_AUTHORITY_RECORD };
+enum arx_guardian_store_kind { ARX_GUARDIAN_STORE_OTHER = 0,
+	ARX_GUARDIAN_STORE_DIRECTORY, ARX_GUARDIAN_STORE_REGULAR };
+struct arx_guardian_store_metadata {
+	enum arx_guardian_store_kind kind;
+	uint32_t owner, group, mode;
+	uint64_t device, inode, size, links;
+	int64_t mtime_seconds, ctime_seconds;
+	long mtime_nanoseconds, ctime_nanoseconds;
+};
+/* Fixed private syscall boundaries. No arbitrary path, write or cleanup API. */
+int arx_guardian_store_stat(int, struct arx_guardian_store_metadata *);
+int arx_guardian_store_name(int, enum arx_guardian_store_slot,
+    struct arx_guardian_store_metadata *);
+int arx_guardian_store_open(int, enum arx_guardian_store_slot);
+ssize_t arx_guardian_store_bytes(int, unsigned char *, size_t);
+int arx_guardian_store_close(int);
+#endif

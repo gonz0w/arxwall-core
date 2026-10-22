@@ -15,6 +15,13 @@ owns watchdog feeding/admission, with installed guardian and boot entries still
 refusal-only. No hardware, PF mutation, boot integration or native qualification
 is enabled by that source. The old ordering model remains historical evidence.
 
+The [pending-job recovery store](guardian-pending-recovery-source.md) connects
+protected fixed-name reads and exact armed/current-authority lineage to the boot
+composition. It returns only old/candidate recovery intent and retains uncertain
+descriptor ownership. Installed boot admission still refuses before reading a
+store; no qualified store factory, authoritative publisher, idle/enrollment path,
+native bundle/install verification or forwarding enablement exists yet.
+
 Read [PRD](PRD.md), [EDD](EDD.md), [Test Design](TDD.md),
 [policy v1](../../contracts/policy-v1.md),
 [change plans v1](../../contracts/change-plans-v1.md),
