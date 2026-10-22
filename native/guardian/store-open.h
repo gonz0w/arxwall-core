@@ -11,6 +11,10 @@ struct arx_guardian_store_owner {
 	enum arx_guardian_store_phase phase;
 };
 int arx_guardian_store_acquire(struct arx_guardian_store_owner *);
+struct arx_guardian_watchdog;
+/* Same opener, invalidating an admitted owner before internal failure cleanup. */
+int arx_guardian_store_acquire_admitted(struct arx_guardian_store_owner *,
+    struct arx_guardian_watchdog *);
 int arx_guardian_store_release(struct arx_guardian_store_owner *);
 
 enum arx_guardian_boot_phase { ARX_GUARDIAN_BOOT_NEW = 0,

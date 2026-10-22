@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: BSD-3-Clause */
 #include "store-open.h"
 #include "store-platform.h"
+#include "watchdog.h"
 #include <stddef.h>
 
 static int same(const struct arx_guardian_store_metadata *a,
@@ -29,17 +30,21 @@ static int empty(const struct arx_guardian_store_owner *owner)
 	return 1;
 }
 
-static int close_owned(struct arx_guardian_store_owner *owner, int leaf)
+static void unsafe(struct arx_guardian_watchdog *watchdog)
+{ if (watchdog != NULL) watchdog->phase = ARX_GUARDIAN_UNSAFE; }
+
+static int close_owned(struct arx_guardian_store_owner *owner, int leaf,
+    struct arx_guardian_watchdog *watchdog)
 {
 	int i, failed = 0;
 	for (i = leaf; i >= 0; i--) if (owner->descriptors[i] >= 0) {
-		if (arx_guardian_store_close(owner->descriptors[i])) failed = 1;
+		if (arx_guardian_store_close(owner->descriptors[i])) { unsafe(watchdog); failed = 1; }
 		else owner->descriptors[i] = -1;
 	}
 	return failed ? -1 : 0;
 }
 
-int arx_guardian_store_acquire(struct arx_guardian_store_owner *owner)
+static int acquire(struct arx_guardian_store_owner *owner, struct arx_guardian_watchdog *watchdog)
 {
 	struct arx_guardian_store_metadata chain[4], observed;
 	int i;
@@ -61,7 +66,7 @@ int arx_guardian_store_acquire(struct arx_guardian_store_owner *owner)
 		if (i && (arx_guardian_path_name(owner->descriptors[i - 1], (enum arx_guardian_path_slot)i, &observed) ||
 		    !same(&chain[i], &observed))) goto fail;
 	}
-	if (close_owned(owner, 2)) {
+	if (close_owned(owner, 2, watchdog)) {
 		/* Those ancestor numbers are uncertain: do not close them a second time. */
 		if (!arx_guardian_store_close(owner->descriptors[3])) owner->descriptors[3] = -1;
 		return -1;
@@ -69,8 +74,19 @@ int arx_guardian_store_acquire(struct arx_guardian_store_owner *owner)
 	owner->phase = ARX_GUARDIAN_STORE_OPEN;
 	return 0;
 fail:
-	(void)close_owned(owner, 3);
+	unsafe(watchdog);
+	(void)close_owned(owner, 3, watchdog);
 	return -1;
+}
+
+int arx_guardian_store_acquire(struct arx_guardian_store_owner *owner)
+{ return acquire(owner, NULL); }
+
+int arx_guardian_store_acquire_admitted(struct arx_guardian_store_owner *owner,
+    struct arx_guardian_watchdog *watchdog)
+{
+	if (watchdog == NULL || watchdog->phase != ARX_GUARDIAN_COMMITTING || watchdog->progress) return -1;
+	return acquire(owner, watchdog);
 }
 
 int arx_guardian_store_release(struct arx_guardian_store_owner *owner)
@@ -79,7 +95,7 @@ int arx_guardian_store_release(struct arx_guardian_store_owner *owner)
 	    owner->descriptors[0] != -1 || owner->descriptors[1] != -1 ||
 	    owner->descriptors[2] != -1 || owner->descriptors[3] < 3) return -1;
 	owner->phase = ARX_GUARDIAN_STORE_UNSAFE;
-	if (close_owned(owner, 3)) return -1;
+	if (close_owned(owner, 3, NULL)) return -1;
 	owner->phase = ARX_GUARDIAN_STORE_CLOSED;
 	return 0;
 }

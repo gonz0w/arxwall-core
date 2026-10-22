@@ -5,6 +5,7 @@
 #include <sys/stat.h>
 #include <sys/utsname.h>
 #include <fcntl.h>
+#include <stdio.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -19,6 +20,7 @@ static const char *name(enum arx_guardian_store_slot slot)
 {
 	if (slot == ARX_GUARDIAN_ARMED_RECORD) return "armed.record";
 	if (slot == ARX_GUARDIAN_AUTHORITY_RECORD) return "authority.record";
+	if (slot == ARX_GUARDIAN_PREPARED_AUTHORITY_RECORD) return "authority.pending";
 	return NULL;
 }
 
@@ -93,6 +95,31 @@ int arx_guardian_store_close(int fd)
 	if (!supported()) return -1;
 	return close(fd);
 }
+int arx_guardian_commit_open(int fd)
+{
+	if (!supported()) return -1;
+	return openat(fd, "authority.pending", O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK, 0600);
+}
+ssize_t arx_guardian_commit_bytes(int fd, const unsigned char *bytes, size_t count)
+{
+	if (!supported() || bytes == NULL || count != 368) return -1;
+	return pwrite(fd, bytes, count, 0);
+}
+int arx_guardian_commit_file_sync(int fd)
+{
+	if (!supported()) return -1;
+	return fsync(fd);
+}
+int arx_guardian_commit_publish(int fd)
+{
+	if (!supported()) return -1;
+	return renameat(fd, "authority.pending", fd, "authority.record");
+}
+int arx_guardian_commit_directory_sync(int fd)
+{
+	if (!supported()) return -1;
+	return fsync(fd);
+}
 #else
 /* Source fallback cannot touch real host descriptors or a surrogate store. */
 int arx_guardian_path_root(void) { errno = ENOTSUP; return -1; }
@@ -111,5 +138,15 @@ int arx_guardian_store_open(int fd, enum arx_guardian_store_slot slot)
 ssize_t arx_guardian_store_bytes(int fd, unsigned char *bytes, size_t count)
 { (void)fd; (void)bytes; (void)count; errno = ENOTSUP; return -1; }
 int arx_guardian_store_close(int fd)
+{ (void)fd; errno = ENOTSUP; return -1; }
+int arx_guardian_commit_open(int fd)
+{ (void)fd; errno = ENOTSUP; return -1; }
+ssize_t arx_guardian_commit_bytes(int fd, const unsigned char *bytes, size_t count)
+{ (void)fd; (void)bytes; (void)count; errno = ENOTSUP; return -1; }
+int arx_guardian_commit_file_sync(int fd)
+{ (void)fd; errno = ENOTSUP; return -1; }
+int arx_guardian_commit_publish(int fd)
+{ (void)fd; errno = ENOTSUP; return -1; }
+int arx_guardian_commit_directory_sync(int fd)
 { (void)fd; errno = ENOTSUP; return -1; }
 #endif

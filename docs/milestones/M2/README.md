@@ -28,6 +28,13 @@ ancestry checks and one-attempt descriptor cleanup. It does not create the store
 prove reset/storage fencing or open installed admission. Missing or ambiguous
 storage refuses; the pending-job path still does not implement idle boot.
 
+The [admitted authority settlement](guardian-commit-source.md) connects that
+store and actual protected journal reader to fixed scratch publication and the
+real watchdog progress hooks. It derives candidate authority only from the armed
+journal, retains uncertainties and stops at storage-settled/progress3. It does
+not admit a caller, mint installed PF/fresh-path proof or report confirmation.
+The installed guardian wrapper still refuses before any OS operation.
+
 Read [PRD](PRD.md), [EDD](EDD.md), [Test Design](TDD.md),
 [policy v1](../../contracts/policy-v1.md),
 [change plans v1](../../contracts/change-plans-v1.md),

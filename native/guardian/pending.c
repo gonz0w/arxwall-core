@@ -1,17 +1,8 @@
 /* SPDX-License-Identifier: BSD-3-Clause */
-#include "pending.h"
+#include "records-private.h"
 #include "store-platform.h"
 #include <stddef.h>
 #include <string.h>
-
-struct record {
-	uint64_t sequence;
-	unsigned char epoch[32], job[32], previous_commit[32];
-	unsigned char previous_revision[32], previous_bundle[32];
-	unsigned char candidate_revision[32], candidate_bundle[32];
-	unsigned char request[32], final_commit[32];
-	char profile[64];
-};
 
 static int nonzero(const unsigned char *bytes, size_t size)
 {
@@ -34,7 +25,7 @@ static int profile(const unsigned char *bytes)
 	return terminated;
 }
 
-static int decode(const unsigned char *bytes, int armed, struct record *record)
+static int decode(const unsigned char *bytes, int armed, struct arx_guardian_record *record)
 {
 	static const size_t fields[] = {8, 48, 80, 112, 144, 176, 208, 304, 336};
 	if (memcmp(bytes, armed ? "ARXAR01\n" : "ARXCF01\n", 8) || !profile(bytes + 240))
@@ -74,28 +65,36 @@ static int file_valid(const struct arx_guardian_store_metadata *info)
 	    info->mode == 0600 && info->links == 1 && info->size == ARX_GUARDIAN_RECORD_BYTES;
 }
 
-static int read_record(struct arx_guardian_pending *owner,
-    enum arx_guardian_store_slot slot, struct record *record)
+static int refused(struct arx_guardian_watchdog *watchdog)
+{ if (watchdog != NULL) watchdog->phase = ARX_GUARDIAN_UNSAFE; return -1; }
+
+int arx_guardian_record_read(struct arx_guardian_pending *owner,
+    enum arx_guardian_store_slot slot, struct arx_guardian_record *record, unsigned char *raw, struct arx_guardian_watchdog *watchdog)
 {
 	struct arx_guardian_store_metadata name, opened, after, final;
 	unsigned char bytes[ARX_GUARDIAN_RECORD_BYTES];
 	int valid;
-	if (arx_guardian_store_name(owner->store, slot, &name) || !file_valid(&name)) return -1;
+	if (owner == NULL || record == NULL || owner->store < 3 || owner->unresolved_file != -1 ||
+	    (slot != ARX_GUARDIAN_ARMED_RECORD && slot != ARX_GUARDIAN_AUTHORITY_RECORD)) return refused(watchdog);
+	if (arx_guardian_store_name(owner->store, slot, &name) || !file_valid(&name)) return refused(watchdog);
 	owner->unresolved_file = arx_guardian_store_open(owner->store, slot);
-	if (owner->unresolved_file < 0) return -1;
+	if (owner->unresolved_file < 0) return refused(watchdog);
 	valid = !arx_guardian_store_stat(owner->unresolved_file, &opened) && same(&name, &opened) &&
 	    arx_guardian_store_bytes(owner->unresolved_file, bytes, sizeof(bytes)) == (ssize_t)sizeof(bytes) &&
 	    !arx_guardian_store_stat(owner->unresolved_file, &after) && same(&opened, &after);
 	/* A failed close retains identity even if the kernel might have closed it.
 	 * Never retry close on a possibly reused number or admit another reader. */
-	if (arx_guardian_store_close(owner->unresolved_file)) return -1;
+	if (!valid) (void)refused(watchdog);
+	if (arx_guardian_store_close(owner->unresolved_file)) return refused(watchdog);
 	owner->unresolved_file = -1;
-	if (!valid || arx_guardian_store_name(owner->store, slot, &final) || !same(&name, &final)) return -1;
-	return decode(bytes, slot == ARX_GUARDIAN_ARMED_RECORD, record);
+	if (!valid || arx_guardian_store_name(owner->store, slot, &final) || !same(&name, &final)) return refused(watchdog);
+	if (decode(bytes, slot == ARX_GUARDIAN_ARMED_RECORD, record)) return refused(watchdog);
+	if (raw != NULL) memcpy(raw, bytes, sizeof(bytes));
+	return 0;
 }
 
-static enum arx_guardian_recovery_choice resolve(const struct record *armed,
-    const struct record *head)
+static enum arx_guardian_recovery_choice resolve(const struct arx_guardian_record *armed,
+    const struct arx_guardian_record *head)
 {
 	if (memcmp(armed->epoch, head->epoch, 32)) return ARX_GUARDIAN_RECOVERY_NONE;
 	if (head->sequence == armed->sequence - 1 && memcmp(head->job, armed->job, 32) &&
@@ -117,22 +116,37 @@ static enum arx_guardian_recovery_choice resolve(const struct record *armed,
 	return ARX_GUARDIAN_RECOVERY_NONE;
 }
 
-int arx_guardian_pending_read(struct arx_guardian_pending *owner,
-    struct arx_guardian_recovery_intent *intent)
+enum arx_guardian_recovery_choice arx_guardian_records_pair(struct arx_guardian_pending *owner,
+    struct arx_guardian_record *armed, struct arx_guardian_record *head,
+    unsigned char *armed_raw, unsigned char *head_raw, struct arx_guardian_watchdog *watchdog)
 {
 	struct arx_guardian_store_metadata before, after;
-	struct record armed, head;
 	enum arx_guardian_recovery_choice choice;
-	if (intent != NULL) memset(intent, 0, sizeof(*intent));
-	if (intent == NULL || owner == NULL || owner->store < 3 ||
-	    owner->unresolved_file != -1 || owner->phase != ARX_GUARDIAN_PENDING_NEW) return -1;
+	if (owner == NULL || armed == NULL || head == NULL || owner->store < 3 ||
+	    owner->unresolved_file != -1 || owner->phase != ARX_GUARDIAN_PENDING_NEW)
+		return ARX_GUARDIAN_RECOVERY_NONE;
 	owner->phase = ARX_GUARDIAN_PENDING_UNSAFE;
 	if (arx_guardian_store_stat(owner->store, &before) ||
 	    before.kind != ARX_GUARDIAN_STORE_DIRECTORY || before.owner || before.group || before.mode != 0700 ||
-	    read_record(owner, ARX_GUARDIAN_ARMED_RECORD, &armed) ||
-	    read_record(owner, ARX_GUARDIAN_AUTHORITY_RECORD, &head) ||
-	    arx_guardian_store_stat(owner->store, &after) || !same(&before, &after)) return -1;
-	choice = resolve(&armed, &head);
+	    arx_guardian_record_read(owner, ARX_GUARDIAN_ARMED_RECORD, armed, armed_raw, watchdog) ||
+	    arx_guardian_record_read(owner, ARX_GUARDIAN_AUTHORITY_RECORD, head, head_raw, watchdog) ||
+	    arx_guardian_store_stat(owner->store, &after) || !same(&before, &after)) {
+		(void)refused(watchdog); return ARX_GUARDIAN_RECOVERY_NONE;
+	}
+	choice = resolve(armed, head);
+	if (choice != ARX_GUARDIAN_RECOVERY_NONE) owner->phase = ARX_GUARDIAN_PENDING_SELECTED;
+	else (void)refused(watchdog);
+	return choice;
+}
+
+int arx_guardian_pending_read(struct arx_guardian_pending *owner,
+    struct arx_guardian_recovery_intent *intent)
+{
+	struct arx_guardian_record armed, head;
+	enum arx_guardian_recovery_choice choice;
+	if (intent == NULL) return -1;
+	memset(intent, 0, sizeof(*intent));
+	choice = arx_guardian_records_pair(owner, &armed, &head, NULL, NULL, NULL);
 	if (choice == ARX_GUARDIAN_RECOVERY_NONE) return -1;
 	intent->choice = choice;
 	intent->persisted_sequence = head.sequence;
@@ -142,6 +156,5 @@ int arx_guardian_pending_read(struct arx_guardian_pending *owner,
 	memcpy(intent->policy_revision, head.candidate_revision, 32);
 	memcpy(intent->bundle_digest, head.candidate_bundle, 32);
 	memcpy(intent->compiler_profile, head.profile, 64);
-	owner->phase = ARX_GUARDIAN_PENDING_SELECTED;
 	return 0;
 }
