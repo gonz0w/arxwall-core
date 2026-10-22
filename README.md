@@ -6,6 +6,12 @@ recoverable. It runs independently of Horvium NAS and BSD Cloud; integrations
 with those projects are optional.
 
 Product identity: Arxwall, selected by the maintainer on 2026-10-08.
+
+The [source-adopted guardian/watchdog boundary](docs/milestones/M2/guardian-watchdog-source.md)
+starts the C production recovery path. Its installed guardian and boot entries
+remain refusal-only: no writable API, PF mutation, watchdog configuration or
+forwarding admission is enabled. Hardware/reset/storage/boot qualification remains
+mandatory; M1 observation is unchanged.
 Repository and Go module names use `arxwall-core`, `arxwall-console` and
 `arxwall-conformance`.
 License: BSD-3-Clause. Development repositories remain private until a deliberate

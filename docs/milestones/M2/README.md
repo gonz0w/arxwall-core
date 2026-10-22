@@ -7,6 +7,14 @@ Date: 2026-10-16. Tracks [Core #44](https://github.com/gonz0w/arxwall-core/issue
 under [M2 #25](https://github.com/gonz0w/arxwall-core/issues/25).
 M1 remains read-only and its outstanding acceptance is unchanged.
 
+The maintainer adopted the [appliance watchdog/recovery-first boot direction](../../adr/0029-guardian-watchdog-boot.md)
+for source implementation on 2026-10-22. This explicitly changes the 120 seconds
+to confirmation admission; durable settlement may finish afterward without
+competing rollback. The [first C production boundary](guardian-watchdog-source.md)
+owns watchdog feeding/admission, with installed guardian and boot entries still
+refusal-only. No hardware, PF mutation, boot integration or native qualification
+is enabled by that source. The old ordering model remains historical evidence.
+
 Read [PRD](PRD.md), [EDD](EDD.md), [Test Design](TDD.md),
 [policy v1](../../contracts/policy-v1.md),
 [change plans v1](../../contracts/change-plans-v1.md),
@@ -94,7 +102,7 @@ adds only explicit-deny selection. No runtime logger, capture or endpoint is add
    gates. Console/Conformance get their own public-client acceptance. M2 exit
    also requires the applicable M1 baseline; this design work does not waive it.
 
-## Blocking questions before mutation code
+## Mandatory gates before writable qualification
 
 - Prove the root guardian's fixed operations, identities, socket admission,
   capability ownership, process cleanup and achievable pledge/unveil profile.
@@ -102,10 +110,10 @@ adds only explicit-deny selection. No runtime logger, capture or endpoint is add
 - Choose and qualify a trusted management-path verifier. The current loopback
   development API cannot identify the remote origin of an SSH tunnel. No
   forwarded header, claimed client address or Core boolean is acceptable proof.
-- Resolve the confirmation/expiry arbiter when a durable write stalls or crosses
-  the deadline. Core #45 must prove that storage cannot block the watchdog and
-  that commit/recovery cannot both win. Ambiguous ordering is unknown, never an
-  invented confirmed/recovered result; mutation remains gated on this decision.
+- Qualify the adopted admission/commit ordering, sole hardware feeding and
+  reset/controller fence when durable work stalls. Core #45 must prove that
+  storage cannot keep a failed guardian's watchdog alive and that commit/recovery
+  cannot both win. Ambiguous ordering is unknown, never an invented result.
 - Prove the durable authoritative record and recovery-first startup on the
   selected OpenBSD/filesystem/boot profile. Until then, reboot recovery is a
   requirement, not a shipped behavior or permission to install a service.

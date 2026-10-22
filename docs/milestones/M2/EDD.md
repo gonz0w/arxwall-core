@@ -1,6 +1,7 @@
 # M2 engineering design
 
-Status: **Proposed; no native implementation or successful recovery claim.**
+Status: **Proposal baseline; watchdog/admission amendment adopted for source
+implementation on 2026-10-22. No native implementation or successful recovery claim.**
 Date: 2026-10-16. Related: [PRD](PRD.md), [Test Design](TDD.md),
 [policy contract](../../contracts/policy-v1.md), [plan contract](../../contracts/change-plans-v1.md).
 
@@ -17,8 +18,10 @@ Core cannot upload a PF file, choose a helper, pass an executable/FD or alter a
 deadline. A plan ID/hash is not authority. The guardian verifies actual local peer
 credentials and its own current authority state; it does not trust a Core boolean
 claim that drift, persistence or recovery is safe. The exact identities, private
-wire format, native operations and achievable sandbox require the blocking
-Core #45 decision before mutation code. Do not reuse M1 socket/group authority.
+wire format, native operations and achievable sandbox remain Core #45 gates.
+The [source-adopted watchdog/boot direction](../../adr/0029-guardian-watchdog-boot.md)
+uses one minimal root C guardian with no independent feeder. Do not reuse M1
+socket/group authority. Installed guardian and boot entries remain refusal-only.
 
 ## Planning, ownership and drift
 
@@ -61,10 +64,10 @@ unknown journal schema is an error, never a reason to proceed unarmed.
 |---|---|
 | planned | No native change; revalidate context and exact candidate before apply |
 | prepared | Previous/candidate bundles and recovery intent durable; no mutation yet; discard on refusal, keep evidence of uncertainty |
-| armed | Independent guardian owns fixed monotonic deadline; durable armed receipt precedes first native write |
+| armed | Independent guardian owns fixed monotonic admission deadline and qualified hardware watchdog; durable armed receipt precedes first native write |
 | activating | Apply candidate PF; clear all states; verify declared stages. Any error/unknown exit/cancellation after arming enters recovery |
 | awaiting-confirmation | Candidate active, previous policy still confirmed/persistent; original deadline continues |
-| committing | Validate fresh path proof and explicit confirm; publish one durable confirmed commit before acknowledging success |
+| committing | Fresh proof and explicit confirmation admitted before the deadline; settle one durable confirmed commit without competing rollback, then acknowledge success |
 | confirmed | Candidate is confirmed and boot-persistent; increment authority sequence, consume proof and release apply lock |
 | recovering | Restore exact previous confirmed policy and clear all states; do not cancel recovery on Core/Console loss |
 | recovered | Restored policy corroborated; increment authority sequence, retain failure history and release lock |
@@ -74,12 +77,17 @@ unknown journal schema is an error, never a reason to proceed unarmed.
 confirmed commit recovers the old policy; after it, boot recovery loads the new
 confirmed bundle. Acknowledgement loss is resolved by reading job/commit identity.
 An unreadable/ambiguous commit must never be guessed from the active ruleset.
-The storage-stall/expiry race is a blocking native protocol decision: demonstrate
-an independent timer and a fenced authoritative commit/recovery arbiter, including
-writes that finish after expiry or whose completion is lost. The state table is
-the required outcome model, not proof that file operations and a deadline are
-atomic. If ordering cannot be established, expose unknown/recovery-required and
-block further mutation; do not infer a winner from an HTTP response or timestamp.
+The 2026-10-22 amendment changes expiry to confirmation admission. The one guardian
+decides admission before the original deadline; once admitted, that execution
+cannot race rollback against publication. Known completed synchronous commit
+stages may feed the watchdog after the deadline; blocked/unknown work has no
+independent feeder. This introduces no new overall durable-settlement deadline.
+Guardian death/stall relies on a qualified appliance hardware watchdog and
+recovery-first boot, not process-kill or pathname cancellation. Hardware presence,
+actual period/sole feeding, reset/controller fencing, storage durability and boot
+authority remain mandatory unproved gates. The state table does not make file
+operations atomic. Ambiguous outcome is unknown/recovery-required; block further
+mutation and never infer a winner from a response, checksum or timestamp.
 
 Durable arming advances the authority sequence once and invalidates older plans.
 The job exposes that new tuple for confirmation. Transient activation stages do
@@ -127,7 +135,9 @@ a single-use challenge only after observing completed activation. A separately
 trusted verifier must corroborate a newly established authenticated transport over
 the exact planned address family/source scope/destination/interface profile,
 then return a short-lived job/epoch/candidate-bound receipt. Explicit confirmation
-must also be authenticated and arrive before the original deadline.
+must also be authenticated and admitted before the original deadline. Admission
+does not mean durable success; admitted settlement may finish afterward without a
+competing rollback under the watchdog/boot contract above.
 
 The current loopback development API cannot prove the remote origin of an SSH
 tunnel. Forwarded headers and client-supplied addresses are never substituted.
