@@ -254,3 +254,10 @@ It preserves ordinary post-translation access, including directly routed target
 traffic, and refuses any earlier matching-rule overlap rather than trimming a
 publication. It creates no listener or implicit allow. Declared mapping review
 does not establish observed public exposure or native readiness.
+
+## Development method
+
+Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
+[local project policy](PROJECT.md) and [contribution guide](CONTRIBUTING.md).
+The existing GitHub workflow owns live work; product/platform requirements,
+verification and operational authority remain local to Arxwall Core.

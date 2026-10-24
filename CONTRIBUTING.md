@@ -1,5 +1,10 @@
 # Contributing
 
+Use the pinned [method](.agent-temper/METHOD.md) with
+[local project policy](PROJECT.md) and the existing workflow below. Its bounded
+work, persistent decisions and reader-oriented documentation requirements apply
+alongside local contracts; no optional profile or new tracker is activated.
+
 Read README, AGENTS and the current milestone PRD/EDD/Test Design before coding.
 Use short-lived branches and Conventional Commit subjects. Sign commits and add
 an author DCO trailer with `git commit -S -s`. Preserve sign-offs in squash history.
