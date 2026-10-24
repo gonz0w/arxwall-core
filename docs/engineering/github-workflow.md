@@ -121,3 +121,13 @@ not a second editable progress checklist.
 
 This setup adds no Actions workflow, paid runner, external tracker or project
 synchronization service. Existing repository CI remains separate from tracking.
+
+## Portable method and local mapping
+
+[PROJECT.md](../../PROJECT.md) composes the pinned
+[Agent Temper core](../../.agent-temper/METHOD.md) with this local workflow.
+No optional profile is selected. Keep the existing status/priority/phase mapping,
+manual Project synchronization and native parent/blocker relationships. Imported
+example labels never rename local states or create a second queue. Record missing
+policy questions in the owning issue and persist the owner's answer in project
+policy or its canonical decision record before dependent work.

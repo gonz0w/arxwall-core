@@ -1,5 +1,11 @@
 # Agent instructions
 
+Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
+[local project policy](PROJECT.md) and the selected owning work item first.
+No optional profiles are selected. Product/platform rules below are local
+extensions; the method does not choose them. Follow the existing work authority
+and required gates. Recorded owner decisions persist across sessions.
+
 1. Read README, CONTRIBUTING and the active milestone packet before editing.
 2. OpenBSD is the runtime target; AMD64 7.9 is the initial qualification profile.
    macOS/Linux development and cross-builds do not establish native support.
@@ -28,7 +34,8 @@
     out of source, fixtures, logs and PRs. Preserve licenses/provenance.
 13. Follow the BSD Classic UI baseline: semantic HTML5, Go templates, project CSS,
     local pinned HTMX, keyboard/no-JS/light-dark and reduced-motion behavior.
-14. Do not spawn agents unless the user explicitly requests parallel agent work.
+14. The owner permits bounded read-only agent reviews under the local project
+    policy. This does not authorize delegated implementation or native execution.
 15. Use GitHub issues/project for live work. Inspect open PRs and unblocked Ready
     issues on continue; select the highest-priority coherent authorized action.
     Link design/requirements and actual evidence; keep issue labels, Project Status
