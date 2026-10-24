@@ -26,7 +26,10 @@ and required gates. Recorded owner decisions persist across sessions.
    milestones add appropriate Go race/fuzz/contract/native gates before claims.
 9. Preserve status/freshness/gaps and versioned contracts. Missing is not zero;
    mock output, emulation and historical evidence do not prove current support.
-10. Keep Conventional Commit subjects, SSH signatures and author DCO sign-offs.
+10. Keep Conventional Commit subjects, verified SSH signatures on contributor
+    commits and author DCO sign-offs. Canonical squash commits created by GitHub
+    use GitHub's verified signature; preserve contributor and final-author DCO
+    trailers. Required checks, PR review and branch protections remain mandatory.
     Do not silently downgrade signing. Every post-bootstrap change gets a PR.
 11. Leave PRs open for maintainer review. Do not merge, publish repositories,
     deploy, enable system services or cut over the appliance without authorization.
