@@ -15,7 +15,7 @@ Verification: Review the affected contracts, links, examples and acceptance agai
 
 ## Verification and review
 
-On an admitted appropriate BSD executor, `make check lint test secrets go-check` and the existing required `repo-hygiene` checks remain. CI also covers race/fuzz and Core cross-build checks; cross-builds are not native execution. Keep existing Go pins and paired qualification holds. Native appliance/resource/recovery acceptance is separate.
+Under the [execution policy](execution.md#current-execution-boundary), `make check lint test secrets go-check` and the existing required `repo-hygiene` checks remain. CI also covers race/fuzz and Core cross-build checks; cross-builds are not native execution. Keep existing Go pins and paired qualification holds. Native appliance/resource/recovery acceptance is separate.
 
 Follow existing behavior-first/regression and PRD/EDD/Test Design obligations
 where they apply. Prose changes use source, link, policy and reader checks; do not
@@ -37,8 +37,8 @@ an agent review is not an independent human approval or a GitHub approving revie
 
 The unchanged optional helper and its rights/source record are retained in
 [tools/temper/SOURCE.md](../../tools/temper/SOURCE.md). Use its manual command only
-on an already admitted appropriate BSD executor, after confirming the owning
-issue permits the check. Required new-check adoption evidence includes valid
+on a permitted executor under the [execution policy](execution.md#current-execution-boundary),
+after confirming the owning issue permits the check. Required new-check adoption evidence includes valid
 selection and meaningful rejected-selection/failure cases on that permitted
 executor before relying on it. The helper is not connected to CI and does not
 replace existing gates. Its output establishes structural selections only; it
