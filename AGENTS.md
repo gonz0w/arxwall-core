@@ -1,10 +1,7 @@
 # Agent instructions
 
-Current execution boundary: follow PROJECT.md. All repository checks, hooks,
-tests, builds, scanners, formatters and content/document validators run only on
-an admitted appropriate BSD executor. Mac/Linux are limited to trusted source
-coordination and read-only source review. Prior adoption exceptions are expired;
-listed commands do not authorize their execution on this host.
+Follow the canonical [execution policy](docs/policy/execution.md#current-execution-boundary)
+for portable host checks, target-OS work and unchanged integration gates.
 
 Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
 [local project policy](PROJECT.md), [policy selection](policy.toml), all selected
@@ -15,9 +12,8 @@ and required gates. Recorded owner decisions persist across sessions.
 
 1. Read README, CONTRIBUTING and the active milestone packet before editing.
 2. OpenBSD is the runtime target; AMD64 7.9 is the initial qualification profile.
-   Mac/Linux are limited to trusted source coordination and read-only source
-   review under the current execution boundary. Cross-builds also require an
-   admitted appropriate BSD executor and do not establish native support.
+   Follow the selected execution policy for check hosts and affected target-OS
+   coverage. Cross-builds do not establish native support.
 3. The user authorized specifications and development setup on 2026-10-08.
    Research/design proposals are not implemented behavior. Use M1 PRD/EDD/Test
    Design for observation work; later mutations need their scoped design/recovery
@@ -31,8 +27,8 @@ and required gates. Recorded owner decisions persist across sessions.
    Never modify the live fiber gateway or existing NAS/compute services as a test.
 7. Add meaningful behavioral/regression tests and native evidence for relevant
    changes. Follow requirement/test traceability; do not mirror trivial code.
-8. On an admitted appropriate BSD executor, run make check lint test secrets
-   go-check for foundation changes. Product
+8. Run make check lint test secrets go-check under the selected execution
+   policy for foundation changes. Product
    milestones add appropriate Go race/fuzz/contract/native gates before claims.
 9. Preserve status/freshness/gaps and versioned contracts. Missing is not zero;
    mock output, emulation and historical evidence do not prove current support.
@@ -73,3 +69,21 @@ assignment boundaries, review separation, fallback and resource limits.
 
 Read the canonical [routing policy](docs/policy/model-routing.md), including
 assignment boundaries, review separation, fallback and resource limits.
+
+## Bounded delivery and discoveries
+
+Follow the pinned [workflow](.agent-temper/docs/reference/workflow.md) and
+[verification stopping rules](.agent-temper/docs/reference/verification.md#bound-attempts-and-stop)
+with this project's selected local policies. Name the selected issues, bounded
+outcome, exclusions, lead and integration acceptance in the owning work record.
+Related issues may share one coherent delivery; new findings do not join it
+automatically. Repair current acceptance, link genuine blockers and return
+unrelated bugs or optimizations for milestone prioritization.
+
+Respect the recorded local priority authority, WIP and execution limits; otherwise
+use the workflow defaults. Recheck ownership and remaining acceptance on resumption.
+Finish an accepted batch before pulling optional work. At an attempt limit or
+repeated unexplained failure, preserve evidence and checkpoint/replan rather than
+renewing the attempt or broadening scope. Required checks and action authority
+remain binding. Preserve current branches/work and record any WIP transition;
+no historical exception, new executor, role or permission is activated here.
