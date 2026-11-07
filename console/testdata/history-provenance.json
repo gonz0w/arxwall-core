@@ -1,0 +1,8 @@
+{
+  "source_repository": "https://github.com/gonz0w/arxwall-core",
+  "source_revision": "7e4a38dca3818401aed6cb321d991033c1ad2ba7",
+  "source_file": "docs/contracts/history-v1-examples.json",
+  "sha256": "c46f637f2dbe15321900d22a2c8a6c5882cf3a9c6e6c4ff96fe6ef7f0f336967",
+  "license": "BSD-3-Clause",
+  "purpose": "Published synthetic history vectors; independent consumer tests, no native data or credentials"
+}

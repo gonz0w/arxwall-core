@@ -1,0 +1,8 @@
+{
+  "source_repository": "https://github.com/gonz0w/arxwall-core",
+  "source_revision": "5a001b2d6a9cbacd1a16cb0db9073ff306174fc3",
+  "source_path": "docs/contracts/management-v1-examples.json",
+  "sha256": "94c5e133e294426695b14ef9c170b8024229cc60fc509ee26c9716aafb2cb566",
+  "license": "BSD-3-Clause",
+  "purpose": "Published synthetic public-contract examples; independent decoding, no product imports or native claims."
+}

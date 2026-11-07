@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a reproducible behavior problem with sanitized evidence.
+title: "[Bug]: "
+labels: [bug, "status:backlog"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For exploitable security issues use the private security reporting route. Do not attach keys, production configurations, traffic captures or private inventories.
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+      description: Include the public contract or requirement when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Use synthetic inputs or an isolated disposable fixture. Include exact steps.
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions and scope
+      description: Repository revisions, OS/architecture, browser/tool versions and relevant configuration profile. Distinguish native from portable or emulated results.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence and impact
+      description: Include exact errors/status/freshness, failed checks and forwarding or recovery impact where applicable. Missing evidence is not success.
+  - type: textarea
+    id: related
+    attributes:
+      label: Related work
+      description: Link existing issues, PRs or receipts; propose a milestone if known.
