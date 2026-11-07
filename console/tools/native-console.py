@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = ROOT.parent / 'arxwall-core'
+CORE = ROOT.parent
 VM = None  # Loaded only for manual native qualification, not repository CI.
 REPORT = ROOT / '.tools/native-console-report.json'
 FAILURE = ROOT / '.tools/native-console-failure.json'

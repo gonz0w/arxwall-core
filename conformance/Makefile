@@ -11,7 +11,7 @@ check:
 
 lint:
 	.tools/bin/shellcheck tools/check-repo.sh tools/go.sh .githooks/commit-msg .githooks/pre-commit
-	.tools/bin/actionlint
+	PATH="$(CURDIR)/.tools/bin:$$PATH" .tools/bin/actionlint -config-file .github/actionlint.yaml .github/workflows/repository.yml
 
 test:
 	.tools/venv/bin/python3 -m unittest discover -s tools/tests -v
@@ -101,16 +101,17 @@ native-rules:
 	python3 tools/native-rules.py
 
 local-composition: build
-	"$$(pwd)/.tools/build/arxwall-check" --disposable --core "$$(cd ../arxwall-core && pwd)/.tools/build/arxwall-core" --control "$$(cd ../arxwall-core && pwd)/.tools/build/arxwallctl" --console "$$(cd ../arxwall-console && pwd)/.tools/build/arxwall-console"
+	"$$(pwd)/.tools/build/arxwall-check" --disposable --core "$$(cd .. && pwd)/.tools/build/arxwall-core" --control "$$(cd .. && pwd)/.tools/build/arxwallctl" --console "$$(cd ../console && pwd)/.tools/build/arxwall-console"
 
 hooks:
-	git config core.hooksPath .githooks
+	@echo "Install the shared repository hooks with make -C .. hooks" >&2
+	@exit 1
 
 native-named-checks:
 	python3 tools/native-named-checks.py
 
 named-consumers: build
-	"$$(pwd)/.tools/build/arxwall-named-check" --disposable --core "$$(cd ../arxwall-core && pwd)/.tools/build/arxwall-core" --control "$$(cd ../arxwall-core && pwd)/.tools/build/arxwallctl" --console "$$(cd ../arxwall-console && pwd)/.tools/build/arxwall-console"
+	"$$(pwd)/.tools/build/arxwall-named-check" --disposable --core "$$(cd .. && pwd)/.tools/build/arxwall-core" --control "$$(cd .. && pwd)/.tools/build/arxwallctl" --console "$$(cd ../console && pwd)/.tools/build/arxwall-console"
 
 native-ntpd-consumers:
 	python3 tools/native-ntpd-consumers.py

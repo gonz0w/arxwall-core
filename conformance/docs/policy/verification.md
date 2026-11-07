@@ -129,3 +129,12 @@ or cancellation and provider teardown evidence, and stop all owned activity befo
 revoking the ledger/clearing variables. No startup of a Mac listener is included.
 Preparing or merging this inactive proposal grants no hosted execution, download,
 variable/comment write, publication, merge or other operational permission.
+
+## Combined repository gate
+
+The [migration guide](../../../docs/engineering/repository-consolidation.md) selects serial root, Console and Conformance
+source/precommit/full aggregates. These preserve each component's existing required
+recipes; a root Go check is not a complete product check. The root workflow retains
+required context names. The retired finite hosted bootstrap is not an admission
+route for this combined tree. Existing execution and native qualification holds,
+required source review and signed/DCO integration remain unchanged.

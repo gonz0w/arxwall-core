@@ -114,7 +114,7 @@ headers and base compiler/tool hashes are recorded for the selected candidate.
 
 ## Run and report
 
-Run with a sibling `../arxwall-core` checkout containing the approved native VM
+Run with a sibling `..` checkout containing the approved native VM
 bootstrap/pins. Both repositories must be clean and committed before native
 execution. The host needs pinned QEMU 11.1.1, OpenSSH and zstd; the reused
 bootstrap verifies/caches the pinned image assets. All three peers compile with

@@ -84,3 +84,11 @@ repeated unexplained failure, preserve evidence and checkpoint/replan rather tha
 renewing the attempt or broadening scope. Required checks and action authority
 remain binding. Preserve current branches/work and record any WIP transition;
 no historical exception, new executor, role or permission is activated here.
+
+## Product repository scope
+
+Read [root instructions](../AGENTS.md), [root policy](../PROJECT.md) and
+the [migration guide](../docs/engineering/repository-consolidation.md) first.
+Run component commands from this directory; its policy manifest is component-relative.
+Root obligations apply throughout; component obligations remain additional.
+Do not treat preserved nested GitHub metadata as active configuration.

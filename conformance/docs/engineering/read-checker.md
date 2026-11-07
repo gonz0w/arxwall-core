@@ -4,8 +4,8 @@ Status: Implemented candidate; native evidence is recorded separately. The
 canonical milestone remains Core's M1 packet. Read its requirements before
 interpreting this check as acceptance.
 
-Use the sibling Core and Console pinned toolchains to build their development
-binaries (`make build` in each repository), then run in Conformance:
+Use Core at the product root and Console in `console/` with their pinned
+toolchains (`make build` from each component directory), then run in `conformance/`:
 
 ```sh
 make check lint test secrets go-check go-race go-fuzz
@@ -22,7 +22,7 @@ must implement history v1 and its traffic view. Portable history absence is
 explicit; native lo0 history and all embedded synthetic Console examples have
 mandatory separate checks. Failure prints a bounded stage name.
 
-For native qualification, commit all three candidates and run:
+For native qualification, commit the complete product candidate and run:
 
 ```sh
 make native-read
@@ -68,7 +68,7 @@ the complete scoped pass and excludes earlier failed harness candidates.
 
 ## Named local service-check consumer profile
 
-Build the sibling Core/CLI and Console candidates, then run `make named-consumers`.
+Build the Core/CLI and nested Console candidates, then run `make named-consumers`.
 It requires disposable local binaries and runs unprivileged with its own temporary
 credentials/state. `make native-named-checks` freezes the three source candidates,
 cross-builds pure-Go binaries and executes them and every independent component
@@ -79,7 +79,7 @@ existing read/PF/rule/history/forwarding/resource receipts or browser acceptance
 
 ## Actual native ntpd consumer composition
 
-Commit all three sibling candidates and run `make native-ntpd-consumers`. The
+Commit the complete product candidate and run `make native-ntpd-consumers`. The
 owned disposable VM builds native CGo Core/CLI, the fixed static production ntpd
 reader and independent C observers; pure-Go Console/checker/component binaries
 are cross-built and executed there. A separate root fixture supervisor launches
@@ -109,7 +109,7 @@ original scope. Fixture rights delivery does not prove receiver acceptance;
 finite cohorts do not qualify sustained resources or fairness.
 
 For independent traffic during the ntpd lifecycle, use the distinct
-`make native-forwarding-ntpd` profile with all three clean committed siblings.
+`make native-forwarding-ntpd` profile with the complete clean committed product.
 Its [Test Design](../testing/M1-ntpd-forwarding-recovery.md) retains the full
 fourteen-group composition and all peer negative controls/preservation gates.
 The controller's fixed `--forwarding` fixture mode accepts only ordered stdio

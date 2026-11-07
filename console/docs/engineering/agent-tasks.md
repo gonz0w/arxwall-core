@@ -12,7 +12,7 @@ instructions, reviews and acceptance gates unchanged.
 - Run commands from this repository root using the pinned development tools.
   The authoritative foundation command is `make check lint test secrets go-check`; see `Makefile`,
   `README.md` and `CONTRIBUTING.md` for setup and required final checks.
-- The Core milestone packet is in sibling `arxwall-core/docs/milestones/M1/`; use its reviewed revision.
+- The Core milestone packet is at product-root `docs/milestones/M1/`; use its reviewed revision.
 - Host rendering/Go tests do not qualify OpenBSD integration, browser/accessibility or native inventory.
 
 Naming a command does not authorize native effects, downloads, credentials or

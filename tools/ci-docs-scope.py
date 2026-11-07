@@ -34,6 +34,9 @@ DOC_PATHS = frozenset({'.agent-temper/' + name for name in PAYLOAD_PATHS} | {
     'docs/policy/execution.md', 'docs/policy/verification.md',
     'tools/temper/SOURCE.md',
 })
+COMPONENTS = ('', 'console', 'conformance')
+DOC_PATHS = frozenset((prefix + '/' if prefix else '') + path
+                      for prefix in COMPONENTS for path in DOC_PATHS)
 SHA = re.compile(r'[0-9a-f]{40}')
 
 
@@ -194,11 +197,13 @@ def source_identity(root, expected, run=git):
     if not SHA.fullmatch(expected) or run(['rev-parse', 'HEAD'], root=root).decode().strip() != expected:
         raise ValueError('checkout does not match the event source commit')
     status = run(['status', '--porcelain', '-z', '--untracked-files=all'], root=root)
-    # The existing cache attachment creates this one untracked directory link.
+    # The component cache attachments can create these exact untracked links.
     # Its trust/admission is separate; all candidate source must remain clean.
     entries = [entry for entry in status.split(b'\0') if entry]
-    if entries == [b'?? .tools'] and (root / '.tools').is_symlink() and (root / '.tools').is_dir():
-        entries = []
+    cache_entries = {('?? ' + (prefix + '/' if prefix else '') + '.tools').encode():
+                     root / prefix / '.tools' for prefix in COMPONENTS}
+    entries = [entry for entry in entries if not (entry in cache_entries and
+               cache_entries[entry].is_symlink() and cache_entries[entry].is_dir())]
     if entries:
         raise ValueError('checkout changed or contains untracked inputs')
 
@@ -309,17 +314,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--verify-source', action='store_true')
     args = parser.parse_args()
+    if os.environ.get('TEMPER_CI_BOOTSTRAP', ''):
+        raise ValueError('obsolete finite bootstrap binding is not valid for the combined project')
     expected = os.environ.get('CI_EXPECTED_SHA', '')
     if args.verify_source:
-        if os.environ.get('TEMPER_CI_BOOTSTRAP', ''):
-            if select(ROOT, os.environ.get('CI_EVENT', ''), os.environ.get('BASE_SHA', ''),
-                      os.environ.get('HEAD_SHA', ''), expected, os.environ.get('CI_BASE_REF', '')) != 'bootstrap':
-                raise ValueError('bootstrap verification requires its external binding')
-        else:
-            source_identity(ROOT, expected)
-        if '.'.join(map(str, sys.version_info[:3])) != (ROOT / '.python-version').read_text().strip():
-            raise ValueError('the existing pinned Python is required')
-        verify_bundle(ROOT)
+        source_identity(ROOT, expected)
+        for prefix in COMPONENTS:
+            component = ROOT / prefix
+            if component.is_symlink() or component.resolve() != component:
+                raise ValueError('component root must be a contained real directory')
+            if '.'.join(map(str, sys.version_info[:3])) != (component / '.python-version').read_text().strip():
+                raise ValueError('the existing component Python pin is required')
+            verify_bundle(component)
         print('Bundle structure and manifest consistency only; no source authentication or policy admission. Runtime and authority remain unverified.')
     else:
         print(select(ROOT, os.environ.get('CI_EVENT', ''), os.environ.get('BASE_SHA', ''),

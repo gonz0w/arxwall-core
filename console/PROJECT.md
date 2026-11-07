@@ -146,3 +146,13 @@ unrelated edits. All other protections and Actions settings remain. Independentl
 read back and verify restoration; stop further integration until this is confirmed.
 Never proceed to another repo or overwrite unrelated protection changes while
 restoration is unresolved.
+
+## Product repository composition
+
+[Root policy](../PROJECT.md) applies before this component policy. This component
+retains its own module and component-relative policy manifest. Inspect it with
+this directory as the policy root. Root and component obligations apply together;
+none is waived by consolidation. Root GitHub configuration is active; this
+component's retained `.github` content is historical source. The
+[migration record](../docs/engineering/repository-consolidation.md) owns layout
+and integration boundaries, not a second live queue.

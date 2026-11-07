@@ -16,8 +16,12 @@ class FoundationTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="arxwall-foundation-")
         self.addCleanup(self.temp.cleanup)
-        self.repo = Path(self.temp.name) / "repo"
-        shutil.copytree(SOURCE, self.repo, ignore=shutil.ignore_patterns(".git", ".tools", "__pycache__", "bin", "dist"))
+        # Preserve the real root and sibling context for component links.
+        # Keep every source file covered; exclude only the existing generated paths.
+        self.checkout = Path(self.temp.name) / "repo"
+        shutil.copytree(SOURCE.parent, self.checkout,
+                        ignore=shutil.ignore_patterns(".git", ".tools", "__pycache__", "bin", "dist"))
+        self.repo = self.checkout / SOURCE.name
         self.git("init", "-b", "main")
         # TemporaryDirectory cleanup must not race detached Git object writers.
         # Local settings also override developer/runner global auto thresholds.
@@ -33,7 +37,7 @@ class FoundationTests(unittest.TestCase):
                               env={**os.environ, "GIT_CONFIG_NOSYSTEM": "1"})
 
     def git(self, *args):
-        result = self.command("git", *args)
+        result = self.command("git", "-C", str(self.checkout), *args)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result.stdout.strip()
 
@@ -47,6 +51,22 @@ class FoundationTests(unittest.TestCase):
             args.append("-s")
         self.git(*args)
         return self.git("rev-parse", "HEAD")
+
+    def test_fixture_preserves_real_combined_context_and_link_failures(self):
+        self.assertEqual(Path(self.git("rev-parse", "--show-toplevel")).resolve(),
+                         self.checkout.resolve())
+        for prefix in ("", "console", "conformance"):
+            for name in ("go.mod", "AGENTS.md", "PROJECT.md", ".github/workflows/repository.yml"):
+                relative = Path(prefix) / name
+                self.assertEqual((self.checkout / relative).read_bytes(),
+                                 (SOURCE.parent / relative).read_bytes())
+        probe = self.repo / "combined-context.md"
+        probe.write_text("[Root policy](../PROJECT.md)\n"
+                         "[Sibling policy](../conformance/PROJECT.md)\n")
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        (self.checkout / "conformance/PROJECT.md").unlink()
+        self.assertIn("missing local link target: ../conformance/PROJECT.md", self.check().stderr)
 
     def test_commits_do_not_launch_background_maintenance(self):
         # A developer/runner global configuration must not enable asynchronous

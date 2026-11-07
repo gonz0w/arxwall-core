@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE, CONSOLE = ROOT.parent / 'arxwall-core', ROOT.parent / 'arxwall-console'
+CORE, CONSOLE = ROOT.parent, ROOT.parent / 'console'
 READ = None  # Isolated CI imports require no sibling repositories.
 REPORT = ROOT / '.tools/native-resources-report.json'
 FAILURE = ROOT / '.tools/native-resources-failure.json'

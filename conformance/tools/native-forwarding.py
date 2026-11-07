@@ -6,7 +6,7 @@ import hashlib
 import importlib.util
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import platform
 import re
 import socket
@@ -16,7 +16,7 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = ROOT.parent / 'arxwall-core'
+CORE = ROOT.parent
 REPORT = ROOT / '.tools/native-forwarding-report.json'
 FAILURE = ROOT / '.tools/native-forwarding-failure.json'
 ROLES = ('gateway', 'source', 'destination')
@@ -422,6 +422,17 @@ def start_streams(vm, config, pool, prefix='stream'):
     return streams
 
 
+def committed_blob(root, revision, relative):
+    """Read a component-relative source path from its shared repository commit."""
+    path = PurePosixPath(relative)
+    if (not relative or path.is_absolute() or str(path) != relative or
+            any(part in ('.', '..') for part in path.parts)):
+        raise ValueError('invalid component-relative committed source')
+    # Git's explicit :./ syntax resolves against cwd, unlike :path which always
+    # starts at the repository root. Receipts keep component-relative labels.
+    return subprocess.check_output(['git', 'show', revision + ':./' + relative], cwd=root)
+
+
 def run(profile=None):
     os.umask(0o077)
     REPORT.unlink(missing_ok=True)
@@ -441,7 +452,7 @@ def run(profile=None):
             raise ValueError('commit all fixture candidates before native execution')
         revisions[name] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
         for item in selected[name]:
-            blob = subprocess.check_output(['git', 'show', revisions[name] + ':' + item['path']], cwd=root)
+            blob = committed_blob(root, revisions[name], item['path'])
             if hashlib.sha256(blob).hexdigest() != item['sha256']:
                 raise ValueError('uncommitted native selection')
     image = vm.fetch(None)

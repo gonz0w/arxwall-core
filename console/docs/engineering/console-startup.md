@@ -61,8 +61,9 @@ them; process restart clears all sessions/pre-login signatures. For credential
 replacement, stop Console, remove console.token, initialize deliberately and
 restart. Core credential replacement also requires restarting backend clients.
 
-`make native-console` requires sibling Core and Console checkouts with clean
-signed candidates. It reuses Core's pinned isolated VM and runs cross-built
+`make native-console` resolves Core from the product root and Console from
+`console/`, at one clean signed candidate. Consolidation changes source paths,
+not native qualification; fresh native admission and evidence are required. It reuses Core's pinned isolated VM and runs cross-built
 Console/private-file/backend/command and Core management tests on OpenBSD 7.9
 AMD64, with public synthetic vectors and separate root probes. This does not
 install a service or qualify live gateway use. Complete service startup hygiene,

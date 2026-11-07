@@ -518,7 +518,7 @@ class BootstrapTests(unittest.TestCase):
 
     def test_hosted_isolation_preserves_absent_route(self):
         import json
-        label = 'arxwall-local' if ROOT.name.startswith('arxwall') else 'aervium-local'
+        label = 'arxwall-local'
         old = ['self-hosted', 'macOS', 'ARM64', label]
         for name, job in workflow()['jobs'].items():
             with self.subTest(job=name):

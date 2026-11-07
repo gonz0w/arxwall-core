@@ -10,7 +10,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE, CONSOLE = ROOT.parent / 'arxwall-core', ROOT.parent / 'arxwall-console'
+CORE, CONSOLE = ROOT.parent, ROOT.parent / 'console'
 REPORT, FAILURE = ROOT / '.tools/native-named-checks-report.json', ROOT / '.tools/native-named-checks-failure.json'
 VM = None
 KIND = 'independent-named-service-check-consumers-not-daemon-composition-or-m1'

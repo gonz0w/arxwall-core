@@ -16,7 +16,7 @@ SPEC = importlib.util.spec_from_file_location('console_forwarding_core_infrastru
 CORE_DRIVER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CORE_DRIVER)
 FORWARDING = CORE_DRIVER.FORWARDING
-CONSOLE = ROOT.parent / 'arxwall-console'
+CONSOLE = ROOT.parent / 'console'
 CHECKER = '/home/arxwall-startup/forwarding-console-check'
 CONSOLE_BIN = '/home/arxwall-startup/arxwall-console'
 KIND = 'native-console-sigkill-forwarding-not-full-management-failure-acceptance'

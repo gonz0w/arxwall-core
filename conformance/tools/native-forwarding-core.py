@@ -12,7 +12,7 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = ROOT.parent / 'arxwall-core'
+CORE = ROOT.parent
 
 
 def load(name, path):

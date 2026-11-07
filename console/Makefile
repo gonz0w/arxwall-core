@@ -11,7 +11,7 @@ check:
 
 lint:
 	.tools/bin/shellcheck tools/check-repo.sh tools/go.sh .githooks/commit-msg .githooks/pre-commit
-	.tools/bin/actionlint
+	PATH="$(CURDIR)/.tools/bin:$$PATH" .tools/bin/actionlint -config-file .github/actionlint.yaml .github/workflows/repository.yml
 
 test:
 	.tools/venv/bin/python3 -m unittest discover -s tools/tests -v
@@ -49,4 +49,5 @@ native-console:
 	python3 tools/native-console.py
 
 hooks:
-	git config core.hooksPath .githooks
+	@echo "Install the shared repository hooks with make -C .. hooks" >&2
+	@exit 1

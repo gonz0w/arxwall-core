@@ -9,7 +9,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE, CONSOLE = ROOT.parent / 'arxwall-core', ROOT.parent / 'arxwall-console'
+CORE, CONSOLE = ROOT.parent, ROOT.parent / 'console'
 READ = None
 REPORT = ROOT / '.tools/native-services-report.json'
 FAILURE = ROOT / '.tools/native-services-failure.json'

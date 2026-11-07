@@ -25,7 +25,7 @@ class WorkflowTests(unittest.TestCase):
     def test_docs_route_excludes_composites(self):
         steps = workflow()['jobs']['hygiene']['steps']
         composites = [step for step in steps if step.get('run', '').startswith(
-            ('make tools', 'make go-', 'make check lint test'))]
+            ('make tools', 'make go-', 'make check lint test', 'make monorepo-tools', 'make monorepo-full'))]
         self.assertTrue(composites, 'keep the original full branch')
         for step in composites:
             with self.subTest(step=step['name']):
@@ -45,7 +45,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(selected['env']['CI_EXPECTED_SHA'], '${{ github.sha }}')
         docs = [step for step in steps if step.get('if') == "steps.docs_scope.outputs.scope == 'docs'"]
         self.assertEqual(len(docs), 1)
-        self.assertIn('make check lint secrets', docs[0]['run'])
+        self.assertIn('make monorepo-source', docs[0]['run'])
         self.assertEqual(docs[0]['run'].count('--verify-source'), 2)
         self.assertNotIn('make tools', docs[0]['run'])
         self.assertNotIn('make test', docs[0]['run'])
@@ -469,7 +469,7 @@ class BootstrapTests(unittest.TestCase):
             # Later phases use the existing expiry guard, not another job start.
             self.scope.bootstrap_permit(token, '123', '1', 'hygiene', wait=False)
 
-    def test_precheckout_ledger_read_uses_fixed_public_endpoint_without_credentials(self):
+    def test_precheckout_refuses_obsolete_binding_before_any_ledger_read(self):
         import io
         import json
         import os
@@ -483,14 +483,11 @@ class BootstrapTests(unittest.TestCase):
         opener = mock.Mock()
         opener.open.side_effect = lambda *args, **kwargs: io.BytesIO(response)
         with mock.patch.dict(os.environ, env), mock.patch('urllib.request.build_opener', return_value=opener):
-            exec(compile(code, '<inert mocked first guard>', 'exec'), {})
-        request = opener.open.call_args.args[0]
-        self.assertEqual(request.full_url, 'https://api.github.com/repos/gonz0w/agent-temper/issues/comments/1')
-        self.assertNotIn('Authorization', dict(request.header_items()))
-        # The actual inline handler instance is passed to build_opener above;
-        # redirects must never widen the fixed public endpoint.
+            with self.assertRaisesRegex(ValueError, 'obsolete finite bootstrap'):
+                exec(compile(code, '<inert mocked first guard>', 'exec'), {})
+        opener.open.assert_not_called()
+        # Retained inactive source must still refuse endpoint redirection.
         self.assertIn('raise ValueError(\'activation redirect refused\')', code)
-        self.assertEqual(opener.open.call_args.kwargs['timeout'], 5)
 
     def test_hosted_phases_are_finite_devtools_only_and_recheck_deadline(self):
         jobs = workflow()['jobs']
@@ -512,20 +509,20 @@ class BootstrapTests(unittest.TestCase):
         for name in ('pr-title', 'dco'):
             self.assertEqual(jobs[name]['steps'][-1]['name'], 'Recheck finite bootstrap deadline')
             self.assertIn('wait=False', jobs[name]['steps'][-1]['run'])
-        self.assertEqual(jobs['hygiene']['timeout-minutes'].split('&&')[1].strip().split()[0], '10')
+        self.assertEqual(jobs['hygiene']['timeout-minutes'], 20)
         self.assertEqual(jobs['pr-title']['timeout-minutes'], 5)
         self.assertEqual(jobs['dco']['timeout-minutes'], 5)
 
-    def test_hosted_isolation_preserves_absent_route(self):
-        import json
-        label = 'arxwall-local' if ROOT.name.startswith('arxwall') else 'aervium-local'
-        old = ['self-hosted', 'macOS', 'ARM64', label]
+    def test_obsolete_bootstrap_cannot_select_a_hosted_runner(self):
+        expected = ['self-hosted', 'macOS', 'ARM64', 'arxwall-local']
+        limits = {'hygiene': 20, 'pr-title': 5, 'dco': 5}
         for name, job in workflow()['jobs'].items():
             with self.subTest(job=name):
-                expression = job['runs-on']
-                expected = "${{ fromJSON(vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && github.base_ref == 'main' && github.run_attempt == 1 && '[\"ubuntu-24.04\"]' || '" + json.dumps(old, separators=(',', ':')) + "') }}"
-                self.assertEqual(expression, expected, 'present binding must isolate hosted; absent retains original labels')
+                self.assertEqual(job['runs-on'], expected,
+                                 'obsolete bindings must never allocate hosted runners')
+                self.assertEqual(job['timeout-minutes'], limits[name])
                 self.assertEqual(job['steps'][0]['name'], 'Validate finite bootstrap metadata')
+                self.assertIn('obsolete finite bootstrap binding', job['steps'][0]['run'])
                 cache = [step for step in job['steps'] if 'tools/ci-cache.py' in step.get('run', '')]
                 for step in cache:
                     self.assertEqual(step['if'], "steps.docs_scope.outputs.scope != 'bootstrap'")

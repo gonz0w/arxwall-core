@@ -1,16 +1,21 @@
 # Arxwall Console
 
-This is the console repository for the OpenBSD Arxwall firewall. The maintainer
+This is the console component of the OpenBSD Arxwall product repository. The maintainer
 selected Arxwall as the product name on 2026-10-08. Current phase: M1 browser
 authentication and read-only Console development; complete product
 and native inventory/browser acceptance remain open.
 
 Core holds the canonical product, architecture, security, roadmap and M1 PRD/EDD/
-Test Design documents. Check out the three repositories as siblings and read the
-Core packet under `arxwall-core/docs/milestones/M1/` before implementation.
+Test Design documents. From this directory, read the
+[Core packet](../docs/milestones/M1/README.md) before implementation.
+The [migration guide](../docs/engineering/repository-consolidation.md) explains
+all-component checks, retained histories and separate native qualification.
+
+From the product root:
 
 ```sh
-make tools go-toolchain hooks
+cd console
+make tools go-toolchain
 make check lint test secrets go-check
 ```
 

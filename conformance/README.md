@@ -18,14 +18,16 @@ identity cleanup and native recovery brackets into one deliverable under #17.
 the [native receipt](docs/research/M1/worker-failure-conformance-2026-10-13.md)
 records its tested candidates and limits separately from portable checks.
 
-This is the conformance repository for the OpenBSD Arxwall firewall. The maintainer selected Arxwall as the product name on 2026-10-08. Current phase: repository
+This is the conformance component of the OpenBSD Arxwall product repository. The maintainer selected Arxwall as the product name on 2026-10-08. Current phase: repository
 M1 independent read-composition checker in development. This increment verifies
 public API, CLI and Console HTTP forms; it does not establish full M1 acceptance
 or appliance support.
 
 Core holds the canonical product, architecture, security, roadmap and M1 PRD/EDD/
-Test Design documents. Check out the three repositories as siblings and read the
-Core packet under `arxwall-core/docs/milestones/M1/` before implementation.
+Test Design documents. From this directory, read the
+[Core packet](../docs/milestones/M1/README.md) before implementation.
+The [migration guide](../docs/engineering/repository-consolidation.md) explains
+all-component checks, retained histories and separate native qualification.
 
 The [native history clock Test Design](docs/testing/M1-native-history-clock.md)
 adds fixed disposable guest rollback/restoration and exact public future-frame/
@@ -36,8 +38,11 @@ records all 34 history checks, the Core wall-window correction and three
 unqualified attempts. Core #88 and Conformance #99 were maintainer-merged on 2026-10-18;
 the receipt retains its originally executed candidates.
 
+From the product root:
+
 ```sh
-make tools go-toolchain hooks
+cd conformance
+make tools go-toolchain
 make check lint test secrets go-check
 ```
 

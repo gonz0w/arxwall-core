@@ -10,8 +10,8 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = ROOT.parent / 'arxwall-core'
-CONSOLE = ROOT.parent / 'arxwall-console'
+CORE = ROOT.parent
+CONSOLE = ROOT.parent / 'console'
 STARTUP = None  # Manual infrastructure only; CI imports this file without siblings.
 REPORT = ROOT / '.tools/native-read-report.json'
 FAILURE = ROOT / '.tools/native-read-failure.json'

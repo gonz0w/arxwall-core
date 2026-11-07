@@ -10,7 +10,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE, CONSOLE = ROOT.parent / 'arxwall-core', ROOT.parent / 'arxwall-console'
+CORE, CONSOLE = ROOT.parent, ROOT.parent / 'console'
 REPORT = ROOT / '.tools/native-rules-report.json'
 FAILURE = ROOT / '.tools/native-rules-failure.json'
 READ, RULES = None, None  # No sibling repository imports during CI.

@@ -16,8 +16,8 @@ concurrency:
 jobs:
   hygiene:
     name: repo-hygiene
-    runs-on: ${{ fromJSON(vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && github.base_ref == 'main' && github.run_attempt == 1 && '["ubuntu-24.04"]' || '["self-hosted","macOS","ARM64","arxwall-local"]') }}
-    timeout-minutes: ${{ vars.TEMPER_CI_BOOTSTRAP != '' && 10 || 20 }}
+    runs-on: [self-hosted, macOS, ARM64, arxwall-local]
+    timeout-minutes: 20
     steps:
       - name: Validate finite bootstrap metadata
         timeout-minutes: 1
@@ -188,6 +188,8 @@ jobs:
                           raise
                       time.sleep(min(2, remaining))
 
+          if os.environ.get('TEMPER_CI_BOOTSTRAP', ''):
+              raise ValueError('obsolete finite bootstrap binding is not valid for the combined project')
           binding = bootstrap_binding(os.environ.get('TEMPER_CI_BOOTSTRAP', ''), os.environ.get('CI_REPOSITORY', ''), os.environ.get('CI_EVENT', ''), os.environ.get('BASE_SHA', ''), os.environ.get('HEAD_SHA', ''), os.environ.get('CI_BASE_REF', ''))
           bootstrap_permit(binding, os.environ.get('CI_RUN_ID', ''), os.environ.get('CI_RUN_ATTEMPT', ''), os.environ.get('CI_JOB', ''), wait=True)
           print('Finite metadata/run permit checked; consistency is not source authentication.')
@@ -228,13 +230,16 @@ jobs:
           printf 'scope=%s\n' "$task_scope" >> "$GITHUB_OUTPUT"
       - name: Attach repository tool cache
         if: steps.docs_scope.outputs.scope != 'bootstrap'
-        run: python3 tools/ci-cache.py
+        run: |
+          python3 tools/ci-cache.py core
+          python3 tools/ci-cache.py console
+          python3 tools/ci-cache.py conformance
       - name: Prepare pinned tools
         if: steps.docs_scope.outputs.scope == 'full'
-        run: make tools go-toolchain
+        run: make monorepo-tools
       - name: Verify foundation
         if: steps.docs_scope.outputs.scope == 'full'
-        run: make check lint test secrets go-check go-race go-fuzz native-spike-build
+        run: make monorepo-full
       - name: Verify documentation with admitted cached tools
         if: steps.docs_scope.outputs.scope == 'docs'
         env:
@@ -246,7 +251,7 @@ jobs:
           test -x .tools/bin/actionlint
           test -x .tools/bin/gitleaks
           .tools/venv/bin/python3 -B tools/ci-docs-scope.py --verify-source
-          make check lint secrets
+          make monorepo-source
           .tools/venv/bin/python3 -B tools/ci-docs-scope.py --verify-source
       - name: Prepare exact Python for finite hosted bootstrap
         if: steps.docs_scope.outputs.scope == 'bootstrap'
@@ -304,7 +309,7 @@ jobs:
   pr-title:
     name: pr-title
     if: github.event_name == 'pull_request'
-    runs-on: ${{ fromJSON(vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && github.base_ref == 'main' && github.run_attempt == 1 && '["ubuntu-24.04"]' || '["self-hosted","macOS","ARM64","arxwall-local"]') }}
+    runs-on: [self-hosted, macOS, ARM64, arxwall-local]
     timeout-minutes: 5
     steps:
       - name: Validate finite bootstrap metadata
@@ -476,6 +481,8 @@ jobs:
                           raise
                       time.sleep(min(2, remaining))
 
+          if os.environ.get('TEMPER_CI_BOOTSTRAP', ''):
+              raise ValueError('obsolete finite bootstrap binding is not valid for the combined project')
           binding = bootstrap_binding(os.environ.get('TEMPER_CI_BOOTSTRAP', ''), os.environ.get('CI_REPOSITORY', ''), os.environ.get('CI_EVENT', ''), os.environ.get('BASE_SHA', ''), os.environ.get('HEAD_SHA', ''), os.environ.get('CI_BASE_REF', ''))
           bootstrap_permit(binding, os.environ.get('CI_RUN_ID', ''), os.environ.get('CI_RUN_ATTEMPT', ''), os.environ.get('CI_JOB', ''), wait=True)
           print('Finite metadata/run permit checked; consistency is not source authentication.')
@@ -661,6 +668,8 @@ jobs:
                           raise
                       time.sleep(min(2, remaining))
 
+          if os.environ.get('TEMPER_CI_BOOTSTRAP', ''):
+              raise ValueError('obsolete finite bootstrap binding is not valid for the combined project')
           binding = bootstrap_binding(os.environ.get('TEMPER_CI_BOOTSTRAP', ''), os.environ.get('CI_REPOSITORY', ''), os.environ.get('CI_EVENT', ''), os.environ.get('BASE_SHA', ''), os.environ.get('HEAD_SHA', ''), os.environ.get('CI_BASE_REF', ''))
           bootstrap_permit(binding, os.environ.get('CI_RUN_ID', ''), os.environ.get('CI_RUN_ATTEMPT', ''), os.environ.get('CI_JOB', ''), wait=False)
           print('Finite metadata/run permit checked; consistency is not source authentication.')
@@ -669,7 +678,7 @@ jobs:
   dco:
     name: dco
     if: github.event_name == 'pull_request'
-    runs-on: ${{ fromJSON(vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && github.base_ref == 'main' && github.run_attempt == 1 && '["ubuntu-24.04"]' || '["self-hosted","macOS","ARM64","arxwall-local"]') }}
+    runs-on: [self-hosted, macOS, ARM64, arxwall-local]
     timeout-minutes: 5
     steps:
       - name: Validate finite bootstrap metadata
@@ -841,6 +850,8 @@ jobs:
                           raise
                       time.sleep(min(2, remaining))
 
+          if os.environ.get('TEMPER_CI_BOOTSTRAP', ''):
+              raise ValueError('obsolete finite bootstrap binding is not valid for the combined project')
           binding = bootstrap_binding(os.environ.get('TEMPER_CI_BOOTSTRAP', ''), os.environ.get('CI_REPOSITORY', ''), os.environ.get('CI_EVENT', ''), os.environ.get('BASE_SHA', ''), os.environ.get('HEAD_SHA', ''), os.environ.get('CI_BASE_REF', ''))
           bootstrap_permit(binding, os.environ.get('CI_RUN_ID', ''), os.environ.get('CI_RUN_ATTEMPT', ''), os.environ.get('CI_JOB', ''), wait=True)
           print('Finite metadata/run permit checked; consistency is not source authentication.')
@@ -1029,6 +1040,8 @@ jobs:
                           raise
                       time.sleep(min(2, remaining))
 
+          if os.environ.get('TEMPER_CI_BOOTSTRAP', ''):
+              raise ValueError('obsolete finite bootstrap binding is not valid for the combined project')
           binding = bootstrap_binding(os.environ.get('TEMPER_CI_BOOTSTRAP', ''), os.environ.get('CI_REPOSITORY', ''), os.environ.get('CI_EVENT', ''), os.environ.get('BASE_SHA', ''), os.environ.get('HEAD_SHA', ''), os.environ.get('CI_BASE_REF', ''))
           bootstrap_permit(binding, os.environ.get('CI_RUN_ID', ''), os.environ.get('CI_RUN_ATTEMPT', ''), os.environ.get('CI_JOB', ''), wait=False)
           print('Finite metadata/run permit checked; consistency is not source authentication.')
