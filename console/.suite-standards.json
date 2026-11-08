@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "standards_repository": "gonz0w/suite-standards",
+  "revision": "edab16a1d0334373aa365c037d81dd74eb59396b",
+  "profile": "console-advisory",
+  "mode": "advisory",
+  "files": [
+    {
+      "path": "docs/standards/bsd-classic-v1.json",
+      "sha256": "e9f1bb755feb7c335dc8ce6850c27fc2d969afbda0459d29fed5f1f2e815384b"
+    }
+  ],
+  "exceptions": []
+}

@@ -1,0 +1,580 @@
+{
+  "version": 1,
+  "provenance": "Synthetic public history vectors; no native observation or credentials.",
+  "fixtures": [
+    {
+      "name": "exact-totals-and-delta",
+      "response": {
+        "counters": {
+          "attempt_completed": "2026-10-08T00:00:10Z",
+          "attempt_started": "2026-10-08T00:00:10Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:10Z",
+          "facts_started": "2026-10-08T00:00:10Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "history": {
+          "interface": "em0",
+          "max_samples": 360,
+          "samples": [
+            {
+              "continuity": "baseline",
+              "counter_completed": "2026-10-08T00:00:00Z",
+              "counter_started": "2026-10-08T00:00:00Z",
+              "counter_status": "ready",
+              "delta": null,
+              "generation": "01000000000000000000000000000000.1",
+              "identity": {
+                "flags": 1,
+                "index": 1,
+                "mtu": 1500,
+                "routing_domain": 0
+              },
+              "interface_completed": "2026-10-08T00:00:00Z",
+              "interface_started": "2026-10-08T00:00:00Z",
+              "interface_status": "ready",
+              "totals": {
+                "received_bytes": "0",
+                "sent_bytes": "0"
+              }
+            },
+            {
+              "continuity": "continuous",
+              "counter_completed": "2026-10-08T00:00:10Z",
+              "counter_started": "2026-10-08T00:00:10Z",
+              "counter_status": "ready",
+              "delta": {
+                "elapsed_ns": "10000000000",
+                "received_bytes": "18446744073709551615",
+                "sent_bytes": "0"
+              },
+              "generation": "01000000000000000000000000000000.2",
+              "identity": {
+                "flags": 1,
+                "index": 1,
+                "mtu": 1500,
+                "routing_domain": 0
+              },
+              "interface_completed": "2026-10-08T00:00:09Z",
+              "interface_started": "2026-10-08T00:00:09Z",
+              "interface_status": "ready",
+              "totals": {
+                "received_bytes": "18446744073709551615",
+                "sent_bytes": "0"
+              }
+            }
+          ],
+          "window_seconds": 3600
+        },
+        "interfaces": {
+          "attempt_completed": "2026-10-08T00:00:09Z",
+          "attempt_started": "2026-10-08T00:00:09Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:09Z",
+          "facts_started": "2026-10-08T00:00:09Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "observation": {
+          "as_of": "2026-10-08T00:00:10Z",
+          "collecting": false,
+          "completed": "2026-10-08T00:00:10Z",
+          "generation": "01000000000000000000000000000000.2",
+          "routing_table": 0,
+          "started": "2026-10-08T00:00:00Z",
+          "stopped": false
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "zero-delta",
+      "response": {
+        "counters": {
+          "attempt_completed": "2026-10-08T00:00:10Z",
+          "attempt_started": "2026-10-08T00:00:10Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:10Z",
+          "facts_started": "2026-10-08T00:00:10Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "history": {
+          "interface": "em0",
+          "max_samples": 360,
+          "samples": [
+            {
+              "continuity": "baseline",
+              "counter_completed": "2026-10-08T00:00:00Z",
+              "counter_started": "2026-10-08T00:00:00Z",
+              "counter_status": "ready",
+              "delta": null,
+              "generation": "01000000000000000000000000000000.1",
+              "identity": {
+                "flags": 1,
+                "index": 1,
+                "mtu": 1500,
+                "routing_domain": 0
+              },
+              "interface_completed": "2026-10-08T00:00:00Z",
+              "interface_started": "2026-10-08T00:00:00Z",
+              "interface_status": "ready",
+              "totals": {
+                "received_bytes": "0",
+                "sent_bytes": "0"
+              }
+            },
+            {
+              "continuity": "continuous",
+              "counter_completed": "2026-10-08T00:00:10Z",
+              "counter_started": "2026-10-08T00:00:10Z",
+              "counter_status": "ready",
+              "delta": {
+                "elapsed_ns": "10000000000",
+                "received_bytes": "0",
+                "sent_bytes": "0"
+              },
+              "generation": "01000000000000000000000000000000.2",
+              "identity": {
+                "flags": 1,
+                "index": 1,
+                "mtu": 1500,
+                "routing_domain": 0
+              },
+              "interface_completed": "2026-10-08T00:00:09Z",
+              "interface_started": "2026-10-08T00:00:09Z",
+              "interface_status": "ready",
+              "totals": {
+                "received_bytes": "0",
+                "sent_bytes": "0"
+              }
+            }
+          ],
+          "window_seconds": 3600
+        },
+        "interfaces": {
+          "attempt_completed": "2026-10-08T00:00:09Z",
+          "attempt_started": "2026-10-08T00:00:09Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:09Z",
+          "facts_started": "2026-10-08T00:00:09Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "observation": {
+          "as_of": "2026-10-08T00:00:10Z",
+          "collecting": false,
+          "completed": "2026-10-08T00:00:10Z",
+          "generation": "01000000000000000000000000000000.2",
+          "routing_table": 0,
+          "started": "2026-10-08T00:00:00Z",
+          "stopped": false
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "counter-failure",
+      "response": {
+        "counters": {
+          "attempt_completed": "2026-10-08T00:00:10Z",
+          "attempt_started": "2026-10-08T00:00:10Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:00Z",
+          "facts_started": "2026-10-08T00:00:00Z",
+          "latest_status": "timeout",
+          "state": "stale"
+        },
+        "history": {
+          "interface": "em0",
+          "max_samples": 360,
+          "samples": [
+            {
+              "continuity": "baseline",
+              "counter_completed": "2026-10-08T00:00:00Z",
+              "counter_started": "2026-10-08T00:00:00Z",
+              "counter_status": "ready",
+              "delta": null,
+              "generation": "01000000000000000000000000000000.1",
+              "identity": {
+                "flags": 1,
+                "index": 1,
+                "mtu": 1500,
+                "routing_domain": 0
+              },
+              "interface_completed": "2026-10-08T00:00:00Z",
+              "interface_started": "2026-10-08T00:00:00Z",
+              "interface_status": "ready",
+              "totals": {
+                "received_bytes": "0",
+                "sent_bytes": "0"
+              }
+            },
+            {
+              "continuity": "counter-unavailable",
+              "counter_completed": "2026-10-08T00:00:10Z",
+              "counter_started": "2026-10-08T00:00:10Z",
+              "counter_status": "timeout",
+              "delta": null,
+              "generation": "01000000000000000000000000000000.2",
+              "identity": {
+                "flags": 1,
+                "index": 1,
+                "mtu": 1500,
+                "routing_domain": 0
+              },
+              "interface_completed": "2026-10-08T00:00:09Z",
+              "interface_started": "2026-10-08T00:00:09Z",
+              "interface_status": "ready",
+              "totals": null
+            }
+          ],
+          "window_seconds": 3600
+        },
+        "interfaces": {
+          "attempt_completed": "2026-10-08T00:00:09Z",
+          "attempt_started": "2026-10-08T00:00:09Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:09Z",
+          "facts_started": "2026-10-08T00:00:09Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "observation": {
+          "as_of": "2026-10-08T00:00:10Z",
+          "collecting": false,
+          "completed": "2026-10-08T00:00:10Z",
+          "generation": "01000000000000000000000000000000.2",
+          "routing_table": 0,
+          "started": "2026-10-08T00:00:00Z",
+          "stopped": false
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "identity-unavailable",
+      "response": {
+        "counters": {
+          "attempt_completed": "2026-10-08T00:00:10Z",
+          "attempt_started": "2026-10-08T00:00:10Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:10Z",
+          "facts_started": "2026-10-08T00:00:10Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "history": {
+          "interface": "em0",
+          "max_samples": 360,
+          "samples": [
+            {
+              "continuity": "baseline",
+              "counter_completed": "2026-10-08T00:00:00Z",
+              "counter_started": "2026-10-08T00:00:00Z",
+              "counter_status": "ready",
+              "delta": null,
+              "generation": "01000000000000000000000000000000.1",
+              "identity": {
+                "flags": 1,
+                "index": 1,
+                "mtu": 1500,
+                "routing_domain": 0
+              },
+              "interface_completed": "2026-10-08T00:00:00Z",
+              "interface_started": "2026-10-08T00:00:00Z",
+              "interface_status": "ready",
+              "totals": {
+                "received_bytes": "0",
+                "sent_bytes": "0"
+              }
+            },
+            {
+              "continuity": "identity-unavailable",
+              "counter_completed": "2026-10-08T00:00:10Z",
+              "counter_started": "2026-10-08T00:00:10Z",
+              "counter_status": "ready",
+              "delta": null,
+              "generation": "01000000000000000000000000000000.2",
+              "identity": null,
+              "interface_completed": "2026-10-08T00:00:09Z",
+              "interface_started": "2026-10-08T00:00:09Z",
+              "interface_status": "permission-denied",
+              "totals": {
+                "received_bytes": "18446744073709551615",
+                "sent_bytes": "0"
+              }
+            }
+          ],
+          "window_seconds": 3600
+        },
+        "interfaces": {
+          "attempt_completed": "2026-10-08T00:00:09Z",
+          "attempt_started": "2026-10-08T00:00:09Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:00Z",
+          "facts_started": "2026-10-08T00:00:00Z",
+          "latest_status": "permission-denied",
+          "state": "stale"
+        },
+        "observation": {
+          "as_of": "2026-10-08T00:00:10Z",
+          "collecting": false,
+          "completed": "2026-10-08T00:00:10Z",
+          "generation": "01000000000000000000000000000000.2",
+          "routing_table": 0,
+          "started": "2026-10-08T00:00:00Z",
+          "stopped": false
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "counter-reset",
+      "response": {
+        "counters": {
+          "attempt_completed": "2026-10-08T00:00:10Z",
+          "attempt_started": "2026-10-08T00:00:10Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:10Z",
+          "facts_started": "2026-10-08T00:00:10Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "history": {
+          "interface": "em0",
+          "max_samples": 360,
+          "samples": [
+            {
+              "continuity": "baseline",
+              "counter_completed": "2026-10-08T00:00:00Z",
+              "counter_started": "2026-10-08T00:00:00Z",
+              "counter_status": "ready",
+              "delta": null,
+              "generation": "01000000000000000000000000000000.1",
+              "identity": {
+                "flags": 1,
+                "index": 1,
+                "mtu": 1500,
+                "routing_domain": 0
+              },
+              "interface_completed": "2026-10-08T00:00:00Z",
+              "interface_started": "2026-10-08T00:00:00Z",
+              "interface_status": "ready",
+              "totals": {
+                "received_bytes": "10",
+                "sent_bytes": "0"
+              }
+            },
+            {
+              "continuity": "counter-reset",
+              "counter_completed": "2026-10-08T00:00:10Z",
+              "counter_started": "2026-10-08T00:00:10Z",
+              "counter_status": "ready",
+              "delta": null,
+              "generation": "01000000000000000000000000000000.2",
+              "identity": {
+                "flags": 1,
+                "index": 1,
+                "mtu": 1500,
+                "routing_domain": 0
+              },
+              "interface_completed": "2026-10-08T00:00:09Z",
+              "interface_started": "2026-10-08T00:00:09Z",
+              "interface_status": "ready",
+              "totals": {
+                "received_bytes": "9",
+                "sent_bytes": "0"
+              }
+            }
+          ],
+          "window_seconds": 3600
+        },
+        "interfaces": {
+          "attempt_completed": "2026-10-08T00:00:09Z",
+          "attempt_started": "2026-10-08T00:00:09Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:09Z",
+          "facts_started": "2026-10-08T00:00:09Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "observation": {
+          "as_of": "2026-10-08T00:00:10Z",
+          "collecting": false,
+          "completed": "2026-10-08T00:00:10Z",
+          "generation": "01000000000000000000000000000000.2",
+          "routing_table": 0,
+          "started": "2026-10-08T00:00:00Z",
+          "stopped": false
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "identity-changed",
+      "response": {
+        "counters": {
+          "attempt_completed": "2026-10-08T00:00:10Z",
+          "attempt_started": "2026-10-08T00:00:10Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:10Z",
+          "facts_started": "2026-10-08T00:00:10Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "history": {
+          "interface": "em0",
+          "max_samples": 360,
+          "samples": [
+            {
+              "continuity": "baseline",
+              "counter_completed": "2026-10-08T00:00:00Z",
+              "counter_started": "2026-10-08T00:00:00Z",
+              "counter_status": "ready",
+              "delta": null,
+              "generation": "01000000000000000000000000000000.1",
+              "identity": {
+                "flags": 1,
+                "index": 1,
+                "mtu": 1500,
+                "routing_domain": 0
+              },
+              "interface_completed": "2026-10-08T00:00:00Z",
+              "interface_started": "2026-10-08T00:00:00Z",
+              "interface_status": "ready",
+              "totals": {
+                "received_bytes": "0",
+                "sent_bytes": "0"
+              }
+            },
+            {
+              "continuity": "identity-changed",
+              "counter_completed": "2026-10-08T00:00:10Z",
+              "counter_started": "2026-10-08T00:00:10Z",
+              "counter_status": "ready",
+              "delta": null,
+              "generation": "01000000000000000000000000000000.2",
+              "identity": {
+                "flags": 1,
+                "index": 2,
+                "mtu": 1500,
+                "routing_domain": 0
+              },
+              "interface_completed": "2026-10-08T00:00:09Z",
+              "interface_started": "2026-10-08T00:00:09Z",
+              "interface_status": "ready",
+              "totals": {
+                "received_bytes": "18446744073709551615",
+                "sent_bytes": "0"
+              }
+            }
+          ],
+          "window_seconds": 3600
+        },
+        "interfaces": {
+          "attempt_completed": "2026-10-08T00:00:09Z",
+          "attempt_started": "2026-10-08T00:00:09Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:09Z",
+          "facts_started": "2026-10-08T00:00:09Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "observation": {
+          "as_of": "2026-10-08T00:00:10Z",
+          "collecting": false,
+          "completed": "2026-10-08T00:00:10Z",
+          "generation": "01000000000000000000000000000000.2",
+          "routing_table": 0,
+          "started": "2026-10-08T00:00:00Z",
+          "stopped": false
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "timing-gap",
+      "response": {
+        "counters": {
+          "attempt_completed": "2026-10-08T00:00:31Z",
+          "attempt_started": "2026-10-08T00:00:31Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:31Z",
+          "facts_started": "2026-10-08T00:00:31Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "history": {
+          "interface": "em0",
+          "max_samples": 360,
+          "samples": [
+            {
+              "continuity": "baseline",
+              "counter_completed": "2026-10-08T00:00:00Z",
+              "counter_started": "2026-10-08T00:00:00Z",
+              "counter_status": "ready",
+              "delta": null,
+              "generation": "01000000000000000000000000000000.1",
+              "identity": {
+                "flags": 1,
+                "index": 1,
+                "mtu": 1500,
+                "routing_domain": 0
+              },
+              "interface_completed": "2026-10-08T00:00:00Z",
+              "interface_started": "2026-10-08T00:00:00Z",
+              "interface_status": "ready",
+              "totals": {
+                "received_bytes": "0",
+                "sent_bytes": "0"
+              }
+            },
+            {
+              "continuity": "timing-gap",
+              "counter_completed": "2026-10-08T00:00:31Z",
+              "counter_started": "2026-10-08T00:00:31Z",
+              "counter_status": "ready",
+              "delta": null,
+              "generation": "01000000000000000000000000000000.2",
+              "identity": {
+                "flags": 1,
+                "index": 1,
+                "mtu": 1500,
+                "routing_domain": 0
+              },
+              "interface_completed": "2026-10-08T00:00:30Z",
+              "interface_started": "2026-10-08T00:00:30Z",
+              "interface_status": "ready",
+              "totals": {
+                "received_bytes": "18446744073709551615",
+                "sent_bytes": "0"
+              }
+            }
+          ],
+          "window_seconds": 3600
+        },
+        "interfaces": {
+          "attempt_completed": "2026-10-08T00:00:30Z",
+          "attempt_started": "2026-10-08T00:00:30Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:30Z",
+          "facts_started": "2026-10-08T00:00:30Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "observation": {
+          "as_of": "2026-10-08T00:00:31Z",
+          "collecting": false,
+          "completed": "2026-10-08T00:00:31Z",
+          "generation": "01000000000000000000000000000000.2",
+          "routing_table": 0,
+          "started": "2026-10-08T00:00:30Z",
+          "stopped": false
+        },
+        "version": 1
+      }
+    }
+  ]
+}

@@ -11,7 +11,7 @@ check:
 
 lint:
 	.tools/bin/shellcheck tools/check-repo.sh tools/go.sh .githooks/commit-msg .githooks/pre-commit
-	.tools/bin/actionlint
+	PATH="$(CURDIR)/.tools/bin:$$PATH" .tools/bin/actionlint -config-file .github/actionlint.yaml .github/workflows/repository.yml
 
 test:
 	.tools/venv/bin/python3 -m unittest discover -s tools/tests -v
@@ -159,3 +159,42 @@ policy-change-fuzz:
 .PHONY: deny-sample-fuzz
 deny-sample-fuzz:
 	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzDenySamples$$' -fuzztime=3s -parallel=1 -timeout=20s
+
+# Exact component order; stop on the first failure and cap recursive work at -j1.
+.PHONY: monorepo-source-tools monorepo-precommit-tools monorepo-source monorepo-precommit monorepo-full monorepo-tools
+
+monorepo-source-tools:
+	@set -eu; for component in . console conformance; do \
+		for tool in venv/bin/python3 bin/shellcheck bin/actionlint bin/gitleaks; do \
+			test -x "$$component/.tools/$$tool" || { echo "Missing cached tool: $$component/.tools/$$tool" >&2; exit 1; }; \
+		done; \
+	done
+
+monorepo-precommit-tools:
+	@set -eu; for component in . console conformance; do \
+		for tool in venv/bin/python3 bin/gitleaks; do \
+			test -x "$$component/.tools/$$tool" || { echo "Missing cached tool: $$component/.tools/$$tool" >&2; exit 1; }; \
+		done; \
+	done
+
+monorepo-source: monorepo-source-tools
+	$(MAKE) -j1 check lint secrets
+	$(MAKE) -j1 -C console check lint secrets
+	$(MAKE) -j1 -C conformance check lint secrets
+
+monorepo-precommit: monorepo-precommit-tools
+	$(MAKE) -j1 check secrets
+	$(MAKE) -j1 -C console check secrets
+	$(MAKE) -j1 -C conformance check secrets
+
+# Preserve each component's exact full CI recipe, including Core native cross-build.
+monorepo-full: monorepo-source-tools
+	$(MAKE) -j1 check lint test secrets go-check go-race go-fuzz native-spike-build
+	$(MAKE) -j1 -C console check lint test secrets go-check go-race go-fuzz
+	$(MAKE) -j1 -C conformance check lint test secrets go-check go-race go-fuzz
+
+# Preparation is full-route-only; source/precommit never bootstrap missing tools.
+monorepo-tools:
+	$(MAKE) -j1 tools go-toolchain
+	$(MAKE) -j1 -C console tools go-toolchain
+	$(MAKE) -j1 -C conformance tools go-toolchain

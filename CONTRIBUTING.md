@@ -34,3 +34,11 @@ priority, dependency and milestone tracking. Start with a bounded issue and link
 its reviewed design and acceptance criteria in the PR. Keep issue state, workflow
 label and Project Status consistent; merging a component does not close a broader
 acceptance gate.
+
+## Combined repository checks
+
+Read the [migration guide](docs/engineering/repository-consolidation.md) for component directories and the all-component
+source, precommit and full gates. Install hooks once from the product root.
+A component-only command is focused evidence, not the product's full CI pass.
+Native and operational acceptance, source execution holds, signing, author DCO
+and required review are unchanged.

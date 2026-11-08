@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "fixtures": [
+    {
+      "name": "summary",
+      "method": "GET",
+      "target": "/api/v1/observations/current",
+      "status": 200,
+      "response": {
+        "counters": {
+          "attempt_completed": "2026-10-08T00:00:00Z",
+          "attempt_started": "2026-10-08T00:00:00Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:00Z",
+          "facts_started": "2026-10-08T00:00:00Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "interfaces": {
+          "attempt_completed": "2026-10-08T00:00:00Z",
+          "attempt_started": "2026-10-08T00:00:00Z",
+          "count": 3,
+          "facts_completed": "2026-10-08T00:00:00Z",
+          "facts_started": "2026-10-08T00:00:00Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "ipv4_routes": {
+          "attempt_completed": "2026-10-08T00:00:00Z",
+          "attempt_started": "2026-10-08T00:00:00Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:00Z",
+          "facts_started": "2026-10-08T00:00:00Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "ipv6_routes": {
+          "attempt_completed": "2026-10-08T00:00:00Z",
+          "attempt_started": "2026-10-08T00:00:00Z",
+          "count": 0,
+          "facts_completed": "2026-10-08T00:00:00Z",
+          "facts_started": "2026-10-08T00:00:00Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "observation": {
+          "as_of": "2026-10-08T00:00:00Z",
+          "collecting": false,
+          "completed": "2026-10-08T00:00:00Z",
+          "generation": "01000000000000000000000000000000.1",
+          "routing_table": 0,
+          "started": "2026-10-08T00:00:00Z",
+          "stopped": false
+        },
+        "os": {
+          "attempt_completed": "2026-10-08T00:00:00Z",
+          "attempt_started": "2026-10-08T00:00:00Z",
+          "count": 1,
+          "facts": {
+            "architecture": "amd64",
+            "name": "OpenBSD",
+            "release": "7.9"
+          },
+          "facts_completed": "2026-10-08T00:00:00Z",
+          "facts_started": "2026-10-08T00:00:00Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "interface-page",
+      "method": "GET",
+      "target": "/api/v1/observations/current/interfaces?limit=2",
+      "status": 200,
+      "response": {
+        "observation": {
+          "as_of": "2026-10-08T00:00:00Z",
+          "collecting": false,
+          "completed": "2026-10-08T00:00:00Z",
+          "generation": "01000000000000000000000000000000.1",
+          "routing_table": 0,
+          "started": "2026-10-08T00:00:00Z",
+          "stopped": false
+        },
+        "page": {
+          "items": [
+            {
+              "addresses": [
+                {
+                  "ip": "192.0.2.1",
+                  "prefix_length": 24
+                }
+              ],
+              "flags": 0,
+              "index": 1,
+              "mtu": null,
+              "name": "em0",
+              "routing_domain": 0
+            },
+            {
+              "addresses": [],
+              "flags": 0,
+              "index": 2,
+              "mtu": null,
+              "name": "em1",
+              "routing_domain": 0
+            }
+          ],
+          "limit": 2,
+          "next_cursor": "L2ludGVyZmFjZXN-MDEwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAuMX4yfjI",
+          "offset": 0,
+          "total": 3
+        },
+        "section": {
+          "attempt_completed": "2026-10-08T00:00:00Z",
+          "attempt_started": "2026-10-08T00:00:00Z",
+          "count": 3,
+          "facts_completed": "2026-10-08T00:00:00Z",
+          "facts_started": "2026-10-08T00:00:00Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "counter-precision",
+      "method": "GET",
+      "target": "/api/v1/observations/current/counters",
+      "status": 200,
+      "response": {
+        "observation": {
+          "as_of": "2026-10-08T00:00:00Z",
+          "collecting": false,
+          "completed": "2026-10-08T00:00:00Z",
+          "generation": "01000000000000000000000000000000.1",
+          "routing_table": 0,
+          "started": "2026-10-08T00:00:00Z",
+          "stopped": false
+        },
+        "page": {
+          "items": [
+            {
+              "mtu": 0,
+              "name": "em0",
+              "received_bytes": "9223372036854775809",
+              "sent_bytes": "18446744073709551615"
+            }
+          ],
+          "limit": 100,
+          "next_cursor": null,
+          "offset": 0,
+          "total": 1
+        },
+        "section": {
+          "attempt_completed": "2026-10-08T00:00:00Z",
+          "attempt_started": "2026-10-08T00:00:00Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:00Z",
+          "facts_started": "2026-10-08T00:00:00Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "routes",
+      "method": "GET",
+      "target": "/api/v1/observations/current/routes",
+      "status": 200,
+      "response": {
+        "complete": true,
+        "ipv4": {
+          "attempt_completed": "2026-10-08T00:00:00Z",
+          "attempt_started": "2026-10-08T00:00:00Z",
+          "count": 1,
+          "facts_completed": "2026-10-08T00:00:00Z",
+          "facts_started": "2026-10-08T00:00:00Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "ipv6": {
+          "attempt_completed": "2026-10-08T00:00:00Z",
+          "attempt_started": "2026-10-08T00:00:00Z",
+          "count": 0,
+          "facts_completed": "2026-10-08T00:00:00Z",
+          "facts_started": "2026-10-08T00:00:00Z",
+          "latest_status": "ready",
+          "state": "ready"
+        },
+        "observation": {
+          "as_of": "2026-10-08T00:00:00Z",
+          "collecting": false,
+          "completed": "2026-10-08T00:00:00Z",
+          "generation": "01000000000000000000000000000000.1",
+          "routing_table": 0,
+          "started": "2026-10-08T00:00:00Z",
+          "stopped": false
+        },
+        "page": {
+          "items": [
+            {
+              "destination": "0.0.0.0/0",
+              "destination_zone": "",
+              "family": 4,
+              "flags": "",
+              "gateway": "",
+              "interface": "",
+              "mtu": null,
+              "mtu_locked": null,
+              "priority": 0,
+              "references": "18446744073709551615",
+              "uses": "0"
+            }
+          ],
+          "limit": 100,
+          "next_cursor": null,
+          "offset": 0,
+          "total": 1
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "pf-unimplemented",
+      "method": "GET",
+      "target": "/api/v1/observations/current/pf",
+      "status": 501,
+      "response": {
+        "error": {
+          "code": "not_implemented",
+          "message": "PF management integration is not implemented."
+        },
+        "version": 1
+      }
+    }
+  ]
+}

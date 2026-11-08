@@ -146,3 +146,13 @@ unrelated edits. All other protections and Actions settings remain. Independentl
 read back and verify restoration; stop further integration until this is confirmed.
 Never proceed to another repo or overwrite unrelated protection changes while
 restoration is unresolved.
+
+## Product repository composition
+
+This policy applies throughout the combined repository. Affected component work
+also reads [Console policy](console/PROJECT.md) and
+[Conformance policy](conformance/PROJECT.md), with each component manifest resolved
+from its own directory. All three modules, pins and independent program boundaries
+remain. The [repository decision](docs/adr/0028-product-repository.md) supersedes
+only the separate-repository layout; the [migration record](docs/engineering/repository-consolidation.md)
+records source identities and cleanup gates. Live work remains in GitHub.

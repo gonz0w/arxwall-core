@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "status": "existing-values-advisory",
+  "source": {
+    "repository": "gonz0w/arxwall-console",
+    "revision": "43e67107c42b0f3441bd2c1b5272506bb2ef1199",
+    "path": "internal/console/assets/console.css",
+    "shared_prefix": "Horvium stylesheet: 521 identical lines at audit"
+  },
+  "light": {
+    "background": "#f6f5f2",
+    "surface": "#fff",
+    "ink": "#222629",
+    "muted": "#636a6e",
+    "rule": "#d9dcda",
+    "control-rule": "#858c8d",
+    "accent": "#9c352f",
+    "soft": "#f5e9e6",
+    "hover": "#eceeeb",
+    "focus": "#ab382c"
+  },
+  "dark": {
+    "background": "#161a1d",
+    "surface": "#1c2225",
+    "ink": "#e2e6e5",
+    "muted": "#a0aaa9",
+    "rule": "#364043",
+    "control-rule": "#738187",
+    "accent": "#e18d80",
+    "soft": "#332a2a",
+    "hover": "#293134",
+    "focus": "#ed9a87"
+  },
+  "typography": {
+    "body": "system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif",
+    "base_px": 14,
+    "line_height": 1.55
+  },
+  "control_radius_px": 3,
+  "acceptance": "Extraction only; no new contrast/browser/native acceptance asserted."
+}

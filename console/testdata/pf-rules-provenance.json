@@ -1,0 +1,8 @@
+{
+  "source_repository": "https://github.com/gonz0w/arxwall-core",
+  "source_revision": "53f5996813be7e5e889e6f535e9083e01f52db3f",
+  "source_file": "docs/contracts/pf-rules-v1-examples.json",
+  "sha256": "85accd0d76c22eb916afaa1016bb8d0e867ad7e0aad6ace055e6c263c7cadbcc",
+  "license": "BSD-3-Clause",
+  "purpose": "Published synthetic labelled main-rule observation vectors; no native observations or usable credential"
+}
