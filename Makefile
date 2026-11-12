@@ -7,6 +7,8 @@ go-toolchain:
 	python3 tools/bootstrap-go.py
 
 check:
+	python3 tools/storage_guard.py tree --repo .
+	python3 tools/storage_guard.py staged --repo .
 	sh tools/check-repo.sh
 
 lint:

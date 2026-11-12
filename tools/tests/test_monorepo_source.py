@@ -139,6 +139,9 @@ raise SystemExit(19 if component == os.environ.get('FAIL_COMPONENT') else 0)
 class ComponentCacheTests(unittest.TestCase):
     def setUp(self):
         self.cache = load_cache()
+        capacity = patch.object(self.cache, 'storage_preflight')
+        self.capacity = capacity.start()
+        self.addCleanup(capacity.stop)
         self.temporary = tempfile.TemporaryDirectory(prefix='monorepo-cache-fixture-')
         self.addCleanup(self.temporary.cleanup)
         self.root = (Path(self.temporary.name) / 'checkout').resolve()
@@ -163,11 +166,14 @@ class ComponentCacheTests(unittest.TestCase):
         (sibling / 'not-ours').write_text('synthetic marker')
         destinations = [self.attach(component) for component in COMPONENTS]
         self.assertEqual(len(set(destinations)), 3)
+        self.assertEqual(self.capacity.call_count, 3)
+        self.capacity.reset_mock()
         self.assertEqual(destinations[0], self.base / 'arxwall/arxwall-core' / profile)
         for component, destination in zip(COMPONENTS, destinations):
             self.assertTrue(destination.is_relative_to(self.base / 'arxwall/arxwall-core'))
             self.assertEqual(self.attach(component), destination)
             self.assertFalse((destination / 'not-ours').exists())
+        self.assertEqual(self.capacity.call_count, 3)
 
     def test_bad_repository_component_identity_and_path_refused(self):
         for repository in ('other/arxwall-core', 'gonz0w/arxwall-console', 'gonz0w/arxwall-conformance',
