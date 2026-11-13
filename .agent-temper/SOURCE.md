@@ -6,8 +6,8 @@ resources, fallback and action authority. GitHub and strict-test-first profiles
 remain inactive; bundled presence does not select a profile.
 
 Repository: https://github.com/gonz0w/agent-temper
-Revision: `5222ac45c9edaa23c188816c7727fc70780a95a8`
-Tree: `7c5b4f351046333be115cc819efe768afea681c1`
+Revision: `1c9e9fb7e5e1152691dbc669d5f7222a7c0c377d`
+Tree: `80bff32f08baa772cf9b9b570bf44f057c103bec`
 - Previous adoption: `588698ff019fbde5bfc01f426c02af66c4987b6d`, recoverable in consumer history.
 - Historical routing update: [Terra routing issue](https://github.com/gonz0w/arxwall-core/issues/110).
 - Rights: complete upstream [BSD-3-Clause license](LICENSE). Original consumer
@@ -15,8 +15,9 @@ Tree: `7c5b4f351046333be115cc819efe768afea681c1`
 
 ## Retained inventory and verification
 
-The nine upstream files below are byte-identical to this immutable revision:
+The ten upstream files below are byte-identical to this immutable revision:
 
+- [Artifact lifecycle](docs/reference/artifact-lifecycle.md)
 - [LICENSE](LICENSE)
 - [METHOD.md](METHOD.md)
 - [docs/reference/documentation.md](docs/reference/documentation.md)
@@ -27,7 +28,7 @@ The nine upstream files below are byte-identical to this immutable revision:
 - [profiles/github.md](profiles/github.md)
 - [profiles/strict-test-first.md](profiles/strict-test-first.md)
 
-The exact bundle consists of these nine files plus SOURCE.md and SHA256SUMS.
+The exact bundle consists of these ten files plus SOURCE.md and SHA256SUMS.
 SHA256SUMS covers every file except itself, with paths relative to this directory.
 Verify complete inventory, no symlinks, every digest and upstream bytes against
 the recorded Git revision. Checksums detect changes; signed consumer history and
@@ -51,3 +52,9 @@ checker are outside this immutable bundle. This adoption preserves existing loca
 requirements, historical decisions and all five role files. CI is unchanged.
 
 Current guidance refresh: https://github.com/gonz0w/arxwall-core/issues/116
+
+Current refresh: documentation/template metadata only. Selected profiles, local
+checks, execution authority and existing holds are unchanged. Optional upstream
+storage tooling is not installed by this bundle refresh.
+
+Current template refresh: https://github.com/gonz0w/arxwall-core/issues/153

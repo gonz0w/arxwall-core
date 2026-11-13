@@ -64,7 +64,7 @@ The docs branch uses admitted cached tools for `make check lint secrets` and
 checks bundle structure and manifest consistency before and after those commands.
 It performs no bootstrap, installation, product tests or Go work; missing tools
 fail. This consistency check supplies neither source authentication nor policy
-admission. Before every pin update merges, compare all nine payload files against
+admission. Before every pin update merges, compare all ten payload files against
 a trusted immutable upstream export and independently confirm the declared
 revision and tree. Source/license/provenance, semantic compatibility and separate
 final review remain mandatory; CI consistency does not replace or waive them.
