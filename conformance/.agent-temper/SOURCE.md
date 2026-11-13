@@ -5,16 +5,17 @@ profile is active; GitHub and strict-test-first profiles remain inactive.
 Existing work authority and stronger local rules remain unchanged.
 
 Repository: https://github.com/gonz0w/agent-temper
-Revision: `5222ac45c9edaa23c188816c7727fc70780a95a8`
-Tree: `7c5b4f351046333be115cc819efe768afea681c1`
+Revision: `1c9e9fb7e5e1152691dbc669d5f7222a7c0c377d`
+Tree: `80bff32f08baa772cf9b9b570bf44f057c103bec`
 - Historical routing update: [Terra routing issue](https://github.com/gonz0w/arxwall-conformance/issues/109).
 - License: retained upstream [BSD-3-Clause](LICENSE), with local project and
   third-party licensing unchanged.
 
 ## Retained inventory
 
-These nine upstream files are retained without adaptation:
+These ten upstream files are retained without adaptation:
 
+- [Artifact lifecycle](docs/reference/artifact-lifecycle.md)
 - [LICENSE](LICENSE)
 - [METHOD.md](METHOD.md)
 - [docs/reference/documentation.md](docs/reference/documentation.md)
@@ -26,7 +27,7 @@ These nine upstream files are retained without adaptation:
 - [profiles/strict-test-first.md](profiles/strict-test-first.md)
 
 `SOURCE.md` and `SHA256SUMS` are the only additional bundle files. The exact bundle
-has eleven files; the manifest covers the nine upstream files and this source
+has eleven files; the manifest covers the ten upstream files and this source
 record, excluding only itself. Preserve this repository's existing validation
 platform and execution rules when checking inventory, hashes, source bytes, local
 links and policy composition. Checksums establish identity, not source trust.
@@ -46,3 +47,9 @@ checker are outside this immutable bundle. This adoption preserves existing loca
 requirements, historical decisions and all five role files. CI is unchanged.
 
 Current guidance refresh: https://github.com/gonz0w/arxwall-conformance/issues/115
+
+Current refresh: documentation/template metadata only. Selected profiles, local
+checks, execution authority and existing holds are unchanged. Optional upstream
+storage tooling is not installed by this bundle refresh.
+
+Current template refresh: https://github.com/gonz0w/arxwall-core/issues/153

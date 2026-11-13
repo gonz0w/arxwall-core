@@ -155,3 +155,9 @@ none is waived by consolidation. Root GitHub configuration is active; this
 component's retained `.github` content is historical source. The
 [migration record](../docs/engineering/repository-consolidation.md) owns layout
 and integration boundaries, not a second live queue.
+
+## Artifact retention
+
+Follow the [artifact lifecycle](.agent-temper/docs/reference/artifact-lifecycle.md)
+within existing local output, evidence, recovery and approval requirements.
+Record output bounds and retention decisions before substantial allocation.

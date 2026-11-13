@@ -156,3 +156,9 @@ from its own directory. All three modules, pins and independent program boundari
 remain. The [repository decision](docs/adr/0028-product-repository.md) supersedes
 only the separate-repository layout; the [migration record](docs/engineering/repository-consolidation.md)
 records source identities and cleanup gates. Live work remains in GitHub.
+
+## Artifact retention
+
+Follow the [artifact lifecycle](.agent-temper/docs/reference/artifact-lifecycle.md)
+within existing local output, evidence, recovery and approval requirements.
+Record output bounds and retention decisions before substantial allocation.
