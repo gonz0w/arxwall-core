@@ -2,9 +2,34 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Attach an explicitly selected component cache within the Core namespace."""
 import argparse
+import importlib.util
+import shutil
 import os
 import platform
 from pathlib import Path
+
+# Sibling loading preserves path-based caller imports without changing sys.path.
+_guard_spec = importlib.util.spec_from_file_location('storage_guard', Path(__file__).with_name('storage_guard.py'))
+_guard = importlib.util.module_from_spec(_guard_spec)
+_guard_spec.loader.exec_module(_guard)
+allocated_bytes, check_capacity = _guard.allocated_bytes, _guard.check_capacity
+
+
+def storage_preflight(paths):
+    paths = [path for path in paths if path.exists()]
+    if not paths:
+        raise ValueError('no existing output root for storage preflight')
+    if len({path.stat().st_dev for path in paths}) != 1:
+        raise ValueError('cache roots need separate budgets for different filesystems')
+    used = allocated_bytes(paths)
+    disk = shutil.disk_usage(paths[0])
+    free = disk.free
+    reserve = min(200_000_000_000, disk.total // 10)
+    problems = check_capacity(used, free, 2_000_000_000, 20_000_000_000, reserve)
+    print(f'cache_allocated_bytes={used} host_free_bytes={free} peak_bytes=2000000000')
+    if problems:
+        raise ValueError('; '.join(problems))
+
 
 REPOSITORIES = {'arxwall-core'}
 COMPONENTS = {'core': '', 'console': 'console', 'conformance': 'conformance'}
@@ -55,11 +80,13 @@ def attach(root, tool_cache, repository, component='core'):
     contained_directory(destination, base)
     link = checkout / '.tools'
     if link.is_symlink() and link.resolve() == destination and destination.is_dir():
+        storage_preflight([namespace])
         return destination
     if link.exists() or link.is_symlink():
         raise ValueError('checkout must clean .tools before attaching the cache')
     destination.mkdir(parents=True, exist_ok=True, mode=0o700)
     contained_directory(destination, base)
+    storage_preflight([namespace])
     link.symlink_to(destination, target_is_directory=True)
     return destination
 

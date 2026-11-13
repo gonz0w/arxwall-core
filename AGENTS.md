@@ -95,3 +95,9 @@ This is the combined Arxwall repository: Core is at the root, with separate
 Read the component policy before affected work. Use the all-component gates in
 the [migration guide](docs/engineering/repository-consolidation.md); root Go
 checks alone do not cover the nested modules. Existing execution holds remain.
+
+## Storage discipline
+
+Follow [bounded development output](docs/engineering/storage.md). Account for
+external run output as well as component caches. Keep source and compact useful
+evidence, not unbounded per-run copies. Preserve cleanup and execution holds.

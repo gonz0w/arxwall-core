@@ -7,6 +7,9 @@ if [ ! -x "$task_go" ]; then
     echo 'Run make go-toolchain first.' >&2
     exit 1
 fi
+# Resolve the existing cache link; never follow it implicitly in the guard scan.
+task_output=$(cd -- "$task_root/.tools" && pwd -P)
+PYTHONDONTWRITEBYTECODE=1 python3 "$task_root/tools/storage-preflight.py" --output "$task_output" >&2
 task_version=$(cat "$task_root/.go-version")
 case $("$task_go" version) in
     "go version go$task_version "*) ;;
