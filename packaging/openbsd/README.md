@@ -245,3 +245,39 @@ ownership. Strict host-fallback links of the real guardian, boot and commissioni
 commands passed; those executables were never run. These checks do not execute
 this native recipe, pkg_create, package installation or OpenBSD8.0 branches, and
 cannot qualify libc/loader closure or an installed firewall.
+
+## Per-install commissioning candidate for the isolated 8.0 amd64 profile
+
+On the offline native builder, an unprivileged account runs
+`make commissioned-package PROFILE=/absolute/path/to/profile`. This produces
+`.commissioned-package/arxwall-core-0.0.0-commissioned.tgz`. The profile
+contains the exact `recovery.rc` from the sealed renderer and six public pin
+files, each containing one lowercase SHA-256 digest and a newline.
+
+| Pin file (suffix `.sha256`) | Exact bytes hashed |
+| --- | --- |
+| ARX_COMMISSION_REQUEST | Declared compiler request |
+| ARX_COMMISSION_FRAME | Per-instance ARXCI03 frame and expected compiler output |
+| ARX_RECOVERY_ENROLLMENT | Initial V2 enrollment record |
+| ARX_RECOVERY_SELECTOR | Initial V2 selector |
+| ARX_RUNTIME_CERT | Target LAN confirmation certificate |
+| ARX_RUNTIME_KEY | Target LAN confirmation private key |
+
+The builder also hashes the packaged static compiler and sealed verifier. The
+setup entry for the installer is `/usr/local/libexec/arxwall-commission-initial`
+with no arguments. On the confirmed fresh target it receives the live grant
+before invoking its fixed setup script. That script uses a separate read-only
+private CD at `cd2c`. Its root is owned by root:wheel with mode 0700 and
+contains `request.bin`, `prepared-input`, `confirmation.key` (0400) and
+`confirmation.crt` (0444). Keep this CD under the operator’s control. Neither
+the private key nor the administrator secret belongs in a published package.
+
+Provisioning requires the pinned stock rc, fresh accounts and an unused
+policy directory. Failure may leave a partial installation. Completion requires
+an unmount and the original supervisor’s acknowledgement. After boot, admission
+walks the retained policy history from the selected tip back to the pinned
+initial selector. An ambiguous, missing or stale link stops recovery. This
+candidate retains the whole chain within the existing store limits. A full
+store refuses additional work. Hardware qualification and a compaction policy
+are open. The watchdog initialization applies to the QEMU i440FX/IPMI lab
+profile. Test installation and subsequent boots before using any appliance.

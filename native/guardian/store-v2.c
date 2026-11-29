@@ -796,6 +796,42 @@ static int boot_refresh(struct arx_guardian_v2_boot *b,const struct generation *
   selected.bundle_bytes!=b->selected.bundle_bytes||boot_loaded(b))return boot_bad(b);
  b->selected=selected;return 0;
 }
+#ifdef ARX_COMMISSIONED_BOOT
+/* Walk only the inventory already admitted by the V2 store. Every retained
+ * generation must belong to this tip. Stale tips and incomplete history stop
+ * boot before loading any selected PF material. */
+static int commissioned_history(struct arx_guardian_v2_store *s, struct generation *g, int retain)
+{
+ unsigned char selected[S], digest[32], genesis[32];
+ if (fromhex(ARX_RECOVERY_SELECTOR_SHA256, genesis)) return -1;
+ for (unsigned visited = 1; g && visited <= s->count; visited++) {
+  const unsigned char *b = g->bytes;
+  if (generation_current(s, g)) return -1;
+  if (retain) g->marked = 1;
+  if (b[3] == 'T') {
+   if (terminal_matches(s, g)) return -1;
+   g = find(s, b + 272);
+  } else if (b[3] == 'B') {
+   if (boot_matches(s, g)) return -1;
+   if (!nz(b + 240, 32)) {
+    selector(s, g, selected);
+    return visited == s->count && !hash(selected, S, digest) &&
+        !memcmp(digest, genesis, sizeof(genesis)) ? 0 : -1;
+   }
+   g = find(s, b + 240);
+  } else {
+   g = find(s, b + 240);
+   if (!g || g->bytes[3] == 'P' || u64(g->bytes + 104) == UINT64_MAX ||
+       u64(b + 104) != u64(g->bytes + 104) + 1 ||
+       memcmp(b + 72, g->bytes + 72, 32) || memcmp(b + 912, g->bytes + 544, 368)) return -1;
+   selector(s, g, selected);
+   if (hash(selected, S, digest) || memcmp(digest, b + 1376, sizeof(digest))) return -1;
+  }
+ }
+ return -1;
+}
+#endif
+
 int arx_guardian_v2_boot_begin(struct arx_guardian_v2_store *s,struct arx_guardian_install_owner *owner,
  struct arx_guardian_v2_boot **out)
 {
@@ -806,7 +842,11 @@ int arx_guardian_v2_boot_begin(struct arx_guardian_v2_store *s,struct arx_guardi
  struct arx_guardian_v2_boot *b=s->boot;*out=b;b->store=s;b->owner=owner;
  if(arx_guardian_v2_selected(s,&b->selected))return boot_bad(b);
  struct generation *g=find(s,b->selected.generation_digest);
- if(!g||boot_history(s,g->bytes[3]=='P'?g:NULL)||
+ if(!g||
+#ifdef ARX_COMMISSIONED_BOOT
+  commissioned_history(s,g,0)||
+#endif
+  boot_history(s,g->bytes[3]=='P'?g:NULL)||
   reserve(s,g->bytes[3]=='P'?2U*M+2U*S+256U:M+S,g->bytes[3]=='P'?2U:1U)||
   (b->material=(struct arx_guardian_v2_material *)arx_guardian_v2_selected_material(s))==NULL||
   arx_guardian_install_boot_store_current(owner,s))return boot_bad(b);
@@ -924,6 +964,11 @@ int arx_guardian_v2_retire_eligible(struct arx_guardian_v2_store *s,struct arx_g
   current.kind=='P'||arx_guardian_clock(&now)||now<s->last)return -1;
  s->last=now;
  for(unsigned i=0;i<s->count;i++)s->inventory[i].marked=0;
+#ifdef ARX_COMMISSIONED_BOOT
+ /* Until there is a durable authenticated compaction checkpoint, preserve
+  * the complete commissioned chain. The existing capacity checks still apply. */
+ if (commissioned_history(s,find(s,current.generation_digest),1)) return bad(s);
+#endif
  mark(s,current.generation_digest);mark(s,current.manifest+272);mark(s,current.manifest+496);
  if(current.kind=='B')mark(s,current.manifest+240);
  for(unsigned i=0;i<s->count;i++) {

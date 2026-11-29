@@ -1,0 +1,5 @@
+@mode 0444
+share/arxwall/recovery.rc
+share/arxwall/commission-setup.sh
+share/arxwall/ARX_RUNTIME_KEY.sha256
+share/arxwall/ARX_RUNTIME_CERT.sha256
