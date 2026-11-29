@@ -60,3 +60,10 @@ path = "docs/policy/decision-history.md"
 owner = "Cam (@gonz0w)"
 requires = ["integration"]
 conflicts = []
+
+[[modules]]
+id = "temper-ui-ux"
+path = "docs/policy/temper-ui-ux/profile.md"
+owner = "Cam (@gonz0w)"
+requires = ["project", "verification"]
+conflicts = []

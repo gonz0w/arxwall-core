@@ -20,6 +20,7 @@ Use the sections of the local rules that govern the action.
 | Before this action | Local policy |
 | --- | --- |
 | Select or resume work | [Work authority and finite delivery](#work-authority-and-finite-delivery) |
+| Plan or review a user-facing change | [UI and UX guidance](#ui-and-ux-guidance) |
 | Resolve permissions or review | [Decisions and action authority](#decisions-and-action-authority) |
 | Apply an optional role | [Model routing](docs/policy/model-routing.md) |
 | Choose an executor or run a check | [execution](docs/policy/execution.md) |
@@ -95,6 +96,24 @@ Product/user documentation owns supported behavior and setup/recovery. Decisions
 explain tradeoffs; evidence retains actual source-bound observations. Keep live
 work in its authority above. Preserve the existing installed/manual and browser
 accessibility requirements, and distinguish proposed setup from executed support.
+
+### UI and UX guidance
+
+Cam selected the [UI and UX profile](docs/policy/temper-ui-ux/profile.md) in
+[issue #158](https://github.com/gonz0w/arxwall-core/issues/158). Read it before changing
+the Arxwall Console, its interactions and related operator help.
+Use the existing Console browser and accessibility contract for #139. [Current acceptance](https://github.com/gonz0w/arxwall-core/issues/139)
+
+Use the local design, verification, execution and review policy with the profile.
+Plan the affected task and help walkthrough in the owning issue. Reuse applicable
+evidence under local policy. Required native, manual or browser checks remain
+owned by their existing acceptance issues.
+
+Source: [Agent Temper profile](https://github.com/gonz0w/agent-temper/blob/fc48b1cdd8ad90aea14865bede2d5d97f017eb41/extensions/ui-ux.md) at
+`fc48b1cdd8ad90aea14865bede2d5d97f017eb41`, `extensions/ui-ux.md`.
+Profile SHA-256: `a247018e72667bc280ac365addcee1540ab1fd1d38ee2834ed48ea6ecea4a65e`.
+[Retained BSD-3-Clause license](docs/policy/temper-ui-ux/LICENSE) from the same revision's
+`LICENSE`, SHA-256 `1bc9ce76b659a58c7b8edb88304880f36fd2a005f7b7f3349d1efc860d8deb87`.
 
 ### Maintenance of the method
 
