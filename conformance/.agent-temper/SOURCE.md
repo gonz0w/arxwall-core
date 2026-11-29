@@ -5,8 +5,8 @@ profile is active; GitHub and strict-test-first profiles remain inactive.
 Existing work authority and stronger local rules remain unchanged.
 
 Repository: https://github.com/gonz0w/agent-temper
-Revision: `1c9e9fb7e5e1152691dbc669d5f7222a7c0c377d`
-Tree: `80bff32f08baa772cf9b9b570bf44f057c103bec`
+Revision: `35492a5376b48ce1603dc847624104b9af175ec1`
+Tree: `a967720e03ebf6815cc650b1be67e91a828de4f4`
 - Historical routing update: [Terra routing issue](https://github.com/gonz0w/arxwall-conformance/issues/109).
 - License: retained upstream [BSD-3-Clause](LICENSE), with local project and
   third-party licensing unchanged.
@@ -48,8 +48,10 @@ requirements, historical decisions and all five role files. CI is unchanged.
 
 Current guidance refresh: https://github.com/gonz0w/arxwall-conformance/issues/115
 
-Current refresh: documentation/template metadata only. Selected profiles, local
+Prior refresh: documentation/template metadata only. Selected profiles, local
 checks, execution authority and existing holds are unchanged. Optional upstream
 storage tooling is not installed by this bundle refresh.
 
 Current template refresh: https://github.com/gonz0w/arxwall-core/issues/153
+
+Step-specific guidance adoption: https://github.com/gonz0w/arxwall-core/issues/155.
