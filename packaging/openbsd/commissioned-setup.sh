@@ -10,6 +10,10 @@ share=/usr/local/share/arxwall
 test "$(sha256 -q /etc/rc)" = be46291c25eb182a6a81e2004a468d2303002668caf74d316af87ffa1b76040c
 # The third, read-only CD carries private per-target provisioning inputs.
 # Its contents are checked against the build pins before they can be used.
+if [ ! -b /dev/cd2c ]; then
+    [ ! -e /dev/cd2c ] && [ ! -L /dev/cd2c ] || exit 1
+    (cd /dev && /bin/sh MAKEDEV cd2)
+fi
 mkdir -m 0700 "$inputs"
 mount -t cd9660 -o ro,nodev,nosuid,noexec /dev/cd2c "$inputs"
 test "$(stat -f '%HT:%u:%g:%Lp:%l' "$inputs/confirmation.key")" = 'Regular File:0:0:400:1'

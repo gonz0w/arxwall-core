@@ -5,7 +5,8 @@ ROOT= ${.CURDIR}/../..
 WORK= ${.CURDIR}/.source-package
 STAGE= ${WORK}/root
 # Native library requirements come from the packaged ELF files and the base image.
-ARXWALL_GO_ENV= GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOENV=off GOWORK=off GOVCS=off GOFLAGS= GOOS=openbsd GOARCH=amd64 GOMAXPROCS=2 GOCACHE=${WORK}/go-cache GOTMPDIR=${WORK}/gotmp
+ARXWALL_GO_CACHE?= ${WORK}/go-cache
+ARXWALL_GO_ENV= GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOENV=off GOWORK=off GOVCS=off GOFLAGS= GOOS=openbsd GOARCH=amd64 GOMAXPROCS=2 GOCACHE=${ARXWALL_GO_CACHE} GOTMPDIR=${WORK}/gotmp
 COMMON= ${ROOT}/native/guardian/admission.c ${ROOT}/native/guardian/pending.c ${ROOT}/native/guardian/store-open.c ${ROOT}/native/guardian/store-platform.c
 COMPILER= ${ROOT}/native/guardian/compiler.c ${ROOT}/native/guardian/compiler-admission.c
 WATCHDOG= ${ROOT}/native/guardian/watchdog.c ${ROOT}/native/guardian/platform.c

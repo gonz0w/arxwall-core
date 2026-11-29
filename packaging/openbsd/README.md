@@ -281,3 +281,7 @@ candidate retains the whole chain within the existing store limits. A full
 store refuses additional work. Hardware qualification and a compaction policy
 are open. The watchdog initialization applies to the QEMU i440FX/IPMI lab
 profile. Test installation and subsequent boots before using any appliance.
+
+For a repeat build on the same isolated builder, `ARXWALL_GO_CACHE` may name
+the build account’s own existing Go cache. The package staging tree must be
+fresh for each build. The default cache stays inside that staging workspace.
