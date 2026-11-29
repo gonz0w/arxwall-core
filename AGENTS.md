@@ -6,6 +6,7 @@ for portable host checks, target-OS work and unchanged integration gates.
 Read the pinned [Agent Temper method](.agent-temper/METHOD.md#start-here),
 [local reading route](PROJECT.md#stage-specific-guidance),
 and the selected owning work item first.
+For interface or associated help work, read the [UI and UX guidance](PROJECT.md#ui-and-ux-guidance).
 Apply the Codex routing profile through policy.toml under PROJECT.md. Product/platform rules below are local
 extensions; the method does not choose them. Follow the existing work authority
 and required gates. Recorded owner decisions persist across sessions.
