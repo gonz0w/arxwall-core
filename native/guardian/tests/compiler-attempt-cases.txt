@@ -1,0 +1,6 @@
+two-data
+failed-safe
+unknown
+legacy-pinned
+foreign
+capacity

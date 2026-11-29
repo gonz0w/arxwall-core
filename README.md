@@ -16,6 +16,11 @@ public release. Current phase: M1 native observation and read-boundary developme
 Selected native security primitives have component evidence; complete firewall
 product qualification remains open.
 
+The [OpenBSD 8.0 package source](packaging/openbsd/README.md) includes the
+guardian and initial commissioning recipe. Installed guardian and recovery-first
+boot entries refuse writable startup until qualified. See the [M2 design and
+acceptance cases](docs/milestones/M2/README.md).
+
 The scoped [unbound policy model](docs/milestones/M2/policy-model-v1.md) adds
 strict candidate parsing and canonical identity. Filter, static source-NAT and
 linked publication source previews are available; native qualification and activation remain

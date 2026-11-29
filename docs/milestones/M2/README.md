@@ -7,6 +7,79 @@ Date: 2026-10-16. Tracks [Core #44](https://github.com/gonz0w/arxwall-core/issue
 under [M2 #25](https://github.com/gonz0w/arxwall-core/issues/25).
 M1 remains read-only and its outstanding acceptance is unchanged.
 
+The maintainer adopted the [appliance watchdog/recovery-first boot direction](../../adr/0029-guardian-watchdog-boot.md)
+for source implementation on 2026-10-22. This explicitly changes the 120 seconds
+to confirmation admission; durable settlement may finish afterward without
+competing rollback. The [first C production boundary](guardian-watchdog-source.md)
+owns watchdog feeding/admission, with installed guardian and boot entries still
+refusal-only. No hardware, PF mutation, boot integration or native qualification
+is enabled by that source. The old ordering model remains historical evidence.
+
+The [pending-job recovery store](guardian-pending-recovery-source.md) connects
+protected fixed-name reads and exact armed/current-authority lineage to the boot
+composition. It returns only old/candidate recovery intent and retains uncertain
+descriptor ownership. Installed boot admission still refuses before reading a
+store; no qualified store factory, authoritative publisher, idle/enrollment path,
+native bundle/install verification or forwarding enablement exists yet.
+
+The [fixed read-only store opener](guardian-store-open-source.md) connects
+`/etc/arxwall/policy-state` to that real reader and boot preparation, with safe
+ancestry checks and one-attempt descriptor cleanup. It does not create the store,
+prove reset/storage fencing or open installed admission. Missing or ambiguous
+storage refuses; the pending-job path still does not implement idle boot.
+
+The [admitted authority settlement](guardian-commit-source.md) connects that
+store and actual protected journal reader to fixed scratch publication and the
+real watchdog progress hooks. It derives candidate authority only from the armed
+journal, retains uncertainties and stops at storage-settled/progress3. It does
+not admit a caller, mint installed PF/fresh-path proof or report confirmation.
+The installed guardian wrapper still refuses before any OS operation.
+
+The [fixed policy compiler stream](fixed-policy-compiler-source.md) connects the
+existing typed policy/facts compiler to one bounded one-shot entry and exact
+compiled-output readback for initial baseline data. The fixed executable/input
+custody, fresh enrollment, installed map and producer-lineage owner remain absent;
+the source stream neither commissions an appliance nor opens guardian admission.
+
+The [fresh initial storage transaction](fresh-baseline-writer-source.md) derives
+the existing sequence-zero record from actual compiler output and explicit
+per-instance lineage, then places/readbacks/syncs baseline before authority under
+the closed original-target boundary. No qualified target/compiler handoff or
+installed-policy/producer proof is manufactured; all installed entries refuse.
+
+The [prospective OpenBSD8.0 source package](../../../packaging/openbsd/README.md)
+now lists the exact Core/CLI/compiler/guardian/boot/commissioning closure and
+stock pkg_create recipe. Its fixed commissioning ABI connects explicit lineage
+and actual compiler output to that placement body, with admission still closed.
+The existing7.9 compiler/platform guards are retained, not qualified or relabeled8.0.
+
+The [first-install administrator verifier source](administrator-enrollment-source.md)
+adds a separate lineage-bound verifier and explicit ARXCI02 connection. Exact
+baseline/verifier readback and durability precede authority placement; frozen
+ARXCI01 remains baseline-only. No actual enrollment, runtime caller/direct-LAN
+proof, fresh-target provider or installed admission is supplied.
+
+The [boot-selected PF installation source](initial-pf-install-source.md) now connects
+that enrolled boot reader and first-job PREVIOUS/CANDIDATE selection to actual
+protected compiler material, complete
+prebirth read-only staging, one originally owned fixed pfctl child, fixed state
+clear and whole-ruleset readback. Its live owner map remains source data behind
+closed admission; actual compiler-output candidate/armed durable preparation is source-connected;
+same-owner pre-arm immutable staging/reader retirement, candidate/recovery loader
+and CF/RF terminal publication source are connected. The
+[private direct-LAN confirmation source](guardian-lan-confirmation-source.md)
+connects the actual activation lifetime to its owned accepted connection and TLS
+verifier child. Qualified hardware/topology/guardian/LAN startup, repeated-job rollover,
+capture and effective firewall acceptance remain unavailable. It creates no transferable installed proof.
+
+The [same-job challenge reissue source](guardian-lan-reissue-source.md) revokes
+the old challenge before retiring its actual child and issuing a bounded fresh
+challenge within the original deadline. It does not reset job or child budgets.
+The [caller authorization](guardian-caller-authority-decision.md) and
+[repeated-job storage/lifetime](guardian-rollover-decision.md) decisions remain
+proposed; no positive startup/caller grant or second-job owner is inferred from
+that source increment.
+
 Read [PRD](PRD.md), [EDD](EDD.md), [Test Design](TDD.md),
 [policy v1](../../contracts/policy-v1.md),
 [change plans v1](../../contracts/change-plans-v1.md),
@@ -94,7 +167,7 @@ adds only explicit-deny selection. No runtime logger, capture or endpoint is add
    gates. Console/Conformance get their own public-client acceptance. M2 exit
    also requires the applicable M1 baseline; this design work does not waive it.
 
-## Blocking questions before mutation code
+## Mandatory gates before writable qualification
 
 - Prove the root guardian's fixed operations, identities, socket admission,
   capability ownership, process cleanup and achievable pledge/unveil profile.
@@ -102,10 +175,10 @@ adds only explicit-deny selection. No runtime logger, capture or endpoint is add
 - Choose and qualify a trusted management-path verifier. The current loopback
   development API cannot identify the remote origin of an SSH tunnel. No
   forwarded header, claimed client address or Core boolean is acceptable proof.
-- Resolve the confirmation/expiry arbiter when a durable write stalls or crosses
-  the deadline. Core #45 must prove that storage cannot block the watchdog and
-  that commit/recovery cannot both win. Ambiguous ordering is unknown, never an
-  invented confirmed/recovered result; mutation remains gated on this decision.
+- Qualify the adopted admission/commit ordering, sole hardware feeding and
+  reset/controller fence when durable work stalls. Core #45 must prove that
+  storage cannot keep a failed guardian's watchdog alive and that commit/recovery
+  cannot both win. Ambiguous ordering is unknown, never an invented result.
 - Prove the durable authoritative record and recovery-first startup on the
   selected OpenBSD/filesystem/boot profile. Until then, reboot recovery is a
   requirement, not a shipped behavior or permission to install a service.

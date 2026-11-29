@@ -1,6 +1,13 @@
 # Recovery ordering specification experiment
 
 Status: **Executable synthetic research; no guardian or native qualification.**
+
+Historical scope: the retained executable describes the pre-2026-10-22 hard
+durable-commit deadline and assumed atomic arbiter. The maintainer's
+[watchdog/admission amendment](../../adr/0029-guardian-watchdog-boot.md) permits
+timely admitted settlement after the deadline. This model is not a check of that
+current production direction. Its sources/results and unsafe late-publication
+counterexamples are preserved unchanged; no new model campaign is claimed.
 Tracks [Core #45](https://github.com/gonz0w/arxwall-core/issues/45), CHANGE-02/04/05
 and C-JOURNAL/FAULT/CONFIRM/STORAGE/BOOT/STATUS in the [M2 Test Design](TDD.md).
 The [packet](README.md) and [EDD](EDD.md#durable-state-machine) retain their

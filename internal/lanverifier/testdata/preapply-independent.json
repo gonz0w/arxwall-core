@@ -1,0 +1,21 @@
+{
+  "provenance": "PUBLIC SYNTHETIC. Frozen source contract and independent reviewer Python hashlib literals; no product encoder, RNG, TLS or credential operation. Existing public initial-baseline.bin and bootstrap.bin records only.",
+  "header_bytes": 840,
+  "frame_bytes": 9961,
+  "header_sha256": "63cba319b1c938d1296e96081b88f19226a2f335184133491e1ca0cf128e1f6f",
+  "packet_sha256": "ca209c9edb5b88e8b049f3f31840c71edb2cfc679512d1b60c8102d9c1a22199",
+  "action_sha256": "12fcdbdaed72fdaae582b97d6b94af5590fad9cebbb2ff0ca0c189c415ac4d10",
+  "result_sha256": [
+    "0e983d37e0e7db3804bc480244a80fb9fc571db3dca9ddafb6eb928f1c7a2026",
+    "78a50216acc0b6f147ef09cb7837bd62fb3f46614ef263f3dc0b4951b745ef8e",
+    "e2019289a7f74ffcc784b37609e5bf17adde001aedc370e767fe73240f0e95bc"
+  ],
+  "receipt_sha256": [
+    "618a6d27a64c4deeee033bb5de06830713bfb497492c15294ab55aa8dd4407b1",
+    "155e67c5a8f33addc19ac7c111be098fa063ecce041517026ba06f8ec1a5280f"
+  ],
+  "prior_identity_mismatch_header_sha256": "c20113b7f476f53efddd87ba16776da56d677897aae26738b9928ab799162b4c",
+  "final_v2_sha256": "35b889cb080bd413b456a1a016c270adb902e7b254f4cb276f0cd037d2ab34d9",
+  "reissue_header_sha256": "85b4d258e64339b14ca9c865b19f99469dc42c37d05d38ce3e54c8ec4fd49c71",
+  "reissue_action_sha256": "a2b05ee27d43d68d5f4aa1740fa82267470df6f53a37ee87ccd9fc98c027ac02"
+}

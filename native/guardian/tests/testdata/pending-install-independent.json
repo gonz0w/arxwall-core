@@ -1,0 +1,65 @@
+{
+  "schema": "arxwall-pending-install-literals-1",
+  "source": "internal/policy/testdata/publication-independent.json accepted independent-ipv6; existing frame-independent frozen hash",
+  "purpose": "Public synthetic bytes only; no compiler/target/boot/owner authority. First protected armed job over initial baseline.",
+  "expected": {
+    "previous_choice": "PREVIOUS",
+    "previous_sequence": 0,
+    "candidate_choice": "CANDIDATE",
+    "candidate_sequence": 2,
+    "armed_sequence": 1,
+    "root_commit_hex": "4444444444444444444444444444444444444444444444444444444444444444",
+    "job_hex": "5555555555555555555555555555555555555555555555555555555555555555",
+    "request_hex": "6666666666666666666666666666666666666666666666666666666666666666",
+    "candidate_commit_hex": "7777777777777777777777777777777777777777777777777777777777777777",
+    "candidate_part_lengths": [
+      1391,
+      615,
+      5891,
+      3367
+    ],
+    "candidate_rule_count": 37,
+    "candidate_revision_sha256": "84132c7582a92a47c3495536deeb4ff43212c2e40bb5059462b5174149d2c68b",
+    "candidate_bundle_sha256": "e22e9259a53bf2bd5fc1edd837eea0c335b633dabcbc013d954650901418d435",
+    "recovered_choice": "RECOVERED",
+    "recovered_sequence": 2,
+    "recovered_commit_hex": "8888888888888888888888888888888888888888888888888888888888888888",
+    "recovered_selected_policy": "previous",
+    "failed_candidate_identity_retained": true
+  },
+  "files": [
+    {
+      "path": "native/guardian/tests/testdata/pending-candidate.bin",
+      "bytes": 11288,
+      "sha256": "e22e9259a53bf2bd5fc1edd837eea0c335b633dabcbc013d954650901418d435"
+    },
+    {
+      "path": "native/guardian/tests/testdata/pending-armed.bin",
+      "bytes": 368,
+      "sha256": "2360d3f1d450f85ec35adac03275a46a66382e8f15dd3db7a0764e8a70454c06"
+    },
+    {
+      "path": "native/guardian/tests/testdata/pending-confirmed.bin",
+      "bytes": 368,
+      "sha256": "d1930fce9e30e07d9e3deaa88f894119d8a2f3fd22aa969a33e625c1bed9be5b"
+    },
+    {
+      "path": "native/guardian/tests/testdata/pending-recovered.bin",
+      "bytes": 368,
+      "sha256": "ecf0e4e62df821e4ce6e75e989df70aca171d2ad239fe515ca604c35895e639c"
+    }
+  ],
+  "failure_expectations": [
+    "closed admission makes zero OS calls",
+    "existing INITIAL-only API rejects either pending selection",
+    "malformed or mismatched armed/head/enrollment/root bundle never stages or births",
+    "candidate selection verifies distinct root and candidate full bundles; a matching-label foreign frame fails full digest",
+    "exact pending pair remains unchanged before birth and after reaping/current; drift never maps",
+    "original child zero exit/reap, one state clear, whole rule order/noanchors/current ticket required for either selection",
+    "unknown child/close stays owned; no malformed pending fallback, overwrite, journal rollover or new deadline",
+    "RF tag cannot be armed or initial; unknown tag and mismatched RF never fall back",
+    "RF sequence zero/mismatch, armed UINT64_MAX or zero, transplanted epoch/job, any previous/candidate/profile/request mismatch refuse",
+    "RF final commit zero or aliasing previous/reserved candidate refuses",
+    "RF decode supplies intent only; actual previous load+clear+map and durable writer remain required"
+  ]
+}

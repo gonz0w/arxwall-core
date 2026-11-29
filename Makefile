@@ -41,11 +41,15 @@ go-check:
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh test -c -trimpath -buildvcs=false -o .tools/build/management-test-openbsd-amd64 ./internal/management
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwall-core-openbsd-amd64 ./cmd/arxwall-core
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwallctl-openbsd-amd64 ./cmd/arxwallctl
+	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwall-policy-compiler-openbsd-amd64 ./cmd/arxwall-policy-compiler
+	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwall-lan-verifier-openbsd-amd64 ./cmd/arxwall-lan-verifier
 
 build:
 	@mkdir -p .tools/build
 	sh tools/go.sh build -trimpath -o .tools/build/arxwall-core ./cmd/arxwall-core
 	sh tools/go.sh build -trimpath -o .tools/build/arxwallctl ./cmd/arxwallctl
+	sh tools/go.sh build -trimpath -o .tools/build/arxwall-policy-compiler ./cmd/arxwall-policy-compiler
+	sh tools/go.sh build -trimpath -o .tools/build/arxwall-lan-verifier ./cmd/arxwall-lan-verifier
 	sh tools/go.sh build -trimpath -o .tools/build/startup-probe ./tools/native-startup
 
 hooks:

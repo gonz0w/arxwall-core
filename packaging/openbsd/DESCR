@@ -1,0 +1,5 @@
+Arxwall is an independent OpenBSD firewall product with typed policy review,
+separate compiler and guardian boundaries, and recovery-first startup design.
+This local source candidate retains closed installed/commissioning gates.
+It is not a qualified firewall release, authenticated appliance image or
+permission to install, enable forwarding or modify a network.
