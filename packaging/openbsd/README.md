@@ -114,9 +114,10 @@ watchdog, V1/V2 storage, LAN and both fixed compiler frame versions. This source
 closure does not port M1 inventory or qualify the complete package/Core runtime.
 Complete native API/header, executable/loader/library/pf.os custody, peer/process/
 FD lifecycle, resource/timing and hardware/storage/crash/boot qualification remain
-pending. These sources and fixtures are uncompiled/unrun, with no integrated
-native fixture runner. Do not promote the package by changing profile labels or
-accepting a build; installed and compiler/LAN admission gates remain false.
+pending. The isolated OpenBSD package build compiled the seven ordinary commands.
+The staged Core and CLI returned their usage diagnostics, and inspection of the
+ELF headers found libc and libpthread. The ordinary installed guardian, compiler
+admission and LAN verifier still require their qualified runtime profile.
 
 ## External installer integration ownership
 
@@ -234,7 +235,7 @@ lineage,8.0 resource/storage/crash/boot and direct-LAN verifier acceptance remai
 required. The old broader Go run's descendant state remains UNKNOWN; this source
 work does not qualify retirement or authorize another campaign. PF #97 stays deferred.
 
-## Focused source results
+## Earlier host-side source checks
 
 The retained pure Go material test passed through the actual fixed compiler.
 Both C initial/entry fixtures passed with all stdin/target/hash/durability
