@@ -4,7 +4,7 @@ PACKAGE= arxwall-core-0.0.0
 ROOT= ${.CURDIR}/../..
 WORK= ${.CURDIR}/.source-package
 STAGE= ${WORK}/root
-# Actual base libc is resolved from one native regular file below, never guessed.
+# Native library requirements come from the packaged ELF files and the base image.
 ARXWALL_GO_ENV= GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOENV=off GOWORK=off GOVCS=off GOFLAGS= GOOS=openbsd GOARCH=amd64 GOMAXPROCS=2 GOCACHE=${WORK}/go-cache GOTMPDIR=${WORK}/gotmp
 COMMON= ${ROOT}/native/guardian/admission.c ${ROOT}/native/guardian/pending.c ${ROOT}/native/guardian/store-open.c ${ROOT}/native/guardian/store-platform.c
 COMPILER= ${ROOT}/native/guardian/compiler.c ${ROOT}/native/guardian/compiler-admission.c
@@ -28,13 +28,6 @@ source-package:
 	@umask 077; mkdir '${WORK}'
 	@env GOTOOLCHAIN=local GOENV=off go env GOROOT > '${WORK}/go-root'
 	@test "$$(env GOTOOLCHAIN=local GOENV=off "$$(cat '${WORK}/go-root')/bin/go" env GOVERSION)" = go1.27.3
-	@set -eu; set -- /usr/lib/libc.so.*; \
-	    { test "$$#" -eq 1 && test -f "$$1" && test ! -L "$$1"; } || exit 77; \
-	    base=$${1##*/}; version=$${base#libc.so.}; major=$${version%%.*}; minor=$${version#*.}; \
-	    test "$$major" != "$$version" || exit 77; \
-	    case "$$major" in ''|*[!0-9]*) exit 77;; esac; \
-	    case "$$minor" in ''|*[!0-9]*) exit 77;; esac; \
-	    printf 'c.%s.%s\n' "$$major" "$$minor" > '${WORK}/base-libspec'
 	install -d -m 0755 '${STAGE}/usr/local/sbin' '${STAGE}/usr/local/bin' '${STAGE}/usr/local/libexec' '${STAGE}/usr/local/share/arxwall' '${WORK}/gotmp'
 	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=1 CC=/usr/bin/cc "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false -ldflags='-linkmode external -extldflags "-static"' -o '${STAGE}/usr/local/sbin/arxwall-core' ./cmd/arxwall-core
 	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=1 CC=/usr/bin/cc "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false -ldflags='-linkmode external -extldflags "-static"' -o '${STAGE}/usr/local/bin/arxwallctl' ./cmd/arxwallctl
@@ -53,4 +46,7 @@ source-package:
 	    for arxwall_go_module in crypto net sys text; do \
 	        install -m 0444 "$$arxwall_go_root/src/vendor/golang.org/x/$$arxwall_go_module/LICENSE" "$$arxwall_go_root/src/vendor/golang.org/x/$$arxwall_go_module/PATENTS" "${STAGE}/usr/local/share/arxwall/licenses/golang.org-x-$$arxwall_go_module/"; \
 	    done
-	pkg_create -A amd64 -B '${STAGE}' -p /usr/local -d DESCR -f PLIST -W "$$(cat '${WORK}/base-libspec')" -D COMMENT='Arxwall firewall source candidate' -D FULLPKGPATH=local/arxwall-core -D PORTSDIR=/usr/ports '${WORK}/${PACKAGE}'
+	sh check-libraries.sh '${STAGE}/usr/local' '${WORK}' > '${WORK}/base-libspecs'
+	@set -eu; set --; while read -r libspec; do set -- "$$@" -W "$$libspec"; done < '${WORK}/base-libspecs'; \
+	    pkg_create -A amd64 -B '${STAGE}' -p /usr/local -d DESCR -f PLIST "$$@" -D COMMENT='Arxwall firewall source candidate' -D FULLPKGPATH=local/arxwall-core -D PORTSDIR=/usr/ports '${WORK}/${PACKAGE}.tgz'
+	@test -s '${WORK}/${PACKAGE}.tgz'
