@@ -1,22 +1,35 @@
-# OpenBSD8.0 package source
+# OpenBSD 8.0 candidate package
 
-Tracks Core #45/#47/#63. The unexecuted native `source-package` recipe creates
-`arxwall-core-0.0.0.tgz` with stock
-[pkg_create](https://man.openbsd.org/OpenBSD-8.0/pkg_create.1). It requires one
-fresh unprivileged OpenBSD8.0/amd64 builder, already authenticated Go1.27.3/base
-compiler inputs. There is no fetch, installer,
-root hook, account/key generation, service enablement or cleanup target. The
-default target refuses a qualified-release build. Do not run the recipe under
-current native holds; it has not produced a package or qualified native build.
+The ordinary Core package installs seven executables. Its guardian requires a
+separately qualified commissioning and boot profile before it can manage PF.
+The sealed VM workflow is described below. Issue #63 tracks appliance startup.
 
-The eventual authorized native invocation from the repository root is
-`make -C packaging/openbsd source-package`. Its sole artifact is retained at
-`packaging/openbsd/.source-package/arxwall-core-0.0.0.tgz`; staging, cache and
-the observed base-libspec stay in that same fresh tree for inspection.
+## Build and inspect a lab candidate
 
-The initial recipe architecture is amd64, matching the current native C source
-branches. This is not an amd64-only product promise. Additional architecture,
-board/firmware/media and hardware profiles need their own complete qualification.
+On a fresh OpenBSD 8.0 amd64 builder with authenticated Go 1.27.3 and the
+base compiler, run the following as an unprivileged user from the source root.
+
+```sh
+make -C packaging/openbsd source-package
+sha256 packaging/openbsd/.source-package/arxwall-core-0.0.0.tgz
+```
+
+The recipe passes the complete archive filename to stock OpenBSD pkg_create.
+It keeps the staging tree, build cache and observed base library versions in
+`.source-package`. A second build requires a fresh working directory.
+The artifact is unsigned. For an installation test, sign it with the lab
+package key and transfer the signed archive to an isolated guest that trusts
+that key. With the reviewed source available, run the following on that guest.
+
+```sh
+pkg_add ./arxwall-core-0.0.0.tgz
+sh packaging/openbsd/check-installed.sh
+```
+
+The check reads the expected types, owners, groups and modes from the source
+PLIST and runs OpenBSD's package database and checksum checks. Use a clean
+guest because pkg_check examines all installed packages. Starting services,
+commissioning the gateway and qualifying hardware are separate steps.
 
 ## Exact contents and ownership
 
@@ -35,7 +48,7 @@ It installs Go `LICENSE`/`PATENTS` under `share/arxwall/licenses/go` and fixed
 vendored `golang.org/x/{crypto,net,sys,text}` `LICENSE`/`PATENTS` under their
 respective `share/arxwall/licenses/golang.org-x-*` directories, root:wheel0444.
 The recipe captures the pinned build tool's `go env GOROOT` once, verifies its
-`bin/go` is1.27.3, uses that executable for all three Go images and copies notices
+`bin/go` is 1.27.3, uses that executable for all four Go images and copies notices
 from that same root. Missing notice files stop packaging; they are never fetched
 or silently omitted. The present go.mod declares no external module dependency.
 This fixed notice set is not a general dependency-license certification: changed
@@ -56,22 +69,12 @@ until exit and requires both kernel forwarding settings to be off for boot.
 The advisory lock serializes these Arxwall entries. Early boot sequencing must
 still exclude other PF and forwarding writers.
 
-The six source executables are one product package, not separately activated
-services. The three installed/commissioning admission functions remain constant
-refusals. Existing development Core/CLI behavior is not an installed firewall.
-The guardian recipe now links the actual boot/install closure and the
-[bounded Core intent channel](../../docs/contracts/observed-compiler-v1.md)
-in one process. It retains the original map, store, material and child histories;
-it does not release and import a serialized boot result. The separate fixed Unix
-endpoint accepts PLAN/STATUS DATA only and always reports activation unavailable.
-The actual listener source now prepares only its fixed volatile runtime parent
-when absent, preserving foreign/partial state and known original descriptor
-history. Its intercepted source expectations remain unrun. Actual production
-Core startup/confinement and fresh `_arxcore` account placement remain source
-gaps. No preapply/arming dispatcher,
-qualified hardware period or compiler/kernel-facts provider is supplied here.
-These new sources have not been built, tested or checked. Earlier host build and
-fixture receipts remain historical development evidence, not OpenBSD acceptance.
+The seven executables belong to one package. The ordinary guardian and
+commissioning entry refuse writable startup. The guardian links the boot and
+installation code with the [Core intent channel](../../docs/contracts/observed-compiler-v1.md)
+in one process. Its sealed lab variant can take a policy through review, apply,
+confirmation and timeout recovery. Production Core startup and confinement,
+fresh account placement and physical watchdog qualification remain open.
 The boot source now selects enrolled preparation: it reads the fixed protected
 administrator verifier along with initial/pending intent and returns no data if
 file or store cleanup is uncertain. ARXCI01 remains baseline-only; a missing
@@ -95,29 +98,26 @@ native observation path. The C executables request static base linking. The Go
 runtime/compiler can still require the stock base libc/loader even when CGo is
 disabled: static flags or a successful cross-build do not prove dependency closure.
 
-No SONAME versions are guessed. After the native8.0 guard, the recipe requires
-exactly one regular, non-symlink `/usr/lib/libc.so.*` and derives `c.major.minor`
-from its literal numeric basename for pkg_create `-W`. Missing, malformed or
-ambiguous candidates refuse; no `-W c` ports-style abbreviation is passed. This
-is a base-system library requirement, not a new package dependency. It is an
-observed build input, not authentication or a claim that libc is the entire closure.
-Complete ELF/libc/loader closure and the generated `+CONTENTS`/`@wantlib` entries
-must be independently verified on the exact authenticated native tool/base image.
-Additional required libraries or mismatches fail qualification; there is no claim
-that supplying a list proves it complete. No `-P` package dependency is invented.
-The artifact still needs source/build provenance, authentication and complete
-native install/start/use/restart acceptance before appliance use.
+Before creating the archive, the recipe inspects the ELF private headers of
+every executable in the PLIST. The approved direct shared libraries for this
+profile are `libc.so` and `libpthread.so`. A change in that set stops packaging.
+For each library the builder must have exactly one regular, non-symlink
+`/usr/lib/libNAME.so.major.minor` with numeric versions. The recipe records
+these versions in `.source-package/base-libspecs` and passes one `-W` for each
+to pkg_create. Keep the generated packing list and `elf-headers` alongside the
+build evidence when qualifying the loader and the target platform.
 
-The recipe's OpenBSD8.0 builder check is prospective packaging source only. The
+The native builder check selects OpenBSD 8.0 amd64. The
 fixed compiler retains `openbsd-7.9-routed-static-publish-v1`. The guardian's six
 bounded native source groups now select exact8.0/root/amd64, including install,
 watchdog, V1/V2 storage, LAN and both fixed compiler frame versions. This source
 closure does not port M1 inventory or qualify the complete package/Core runtime.
 Complete native API/header, executable/loader/library/pf.os custody, peer/process/
 FD lifecycle, resource/timing and hardware/storage/crash/boot qualification remain
-pending. These sources and fixtures are uncompiled/unrun, with no integrated
-native fixture runner. Do not promote the package by changing profile labels or
-accepting a build; installed and compiler/LAN admission gates remain false.
+pending. The isolated OpenBSD package build compiled the seven ordinary commands.
+The staged Core and CLI returned their usage diagnostics, and inspection of the
+ELF headers found libc and libpthread. The ordinary installed guardian, compiler
+admission and LAN verifier still require their qualified runtime profile.
 
 ## External installer integration ownership
 
@@ -235,7 +235,7 @@ lineage,8.0 resource/storage/crash/boot and direct-LAN verifier acceptance remai
 required. The old broader Go run's descendant state remains UNKNOWN; this source
 work does not qualify retirement or authorize another campaign. PF #97 stays deferred.
 
-## Focused source results
+## Earlier host-side source checks
 
 The retained pure Go material test passed through the actual fixed compiler.
 Both C initial/entry fixtures passed with all stdin/target/hash/durability
