@@ -1,6 +1,8 @@
 # Program boundaries and native facilities
 
-Status: Proposed. Date: 2026-10-08.
+Status: Historical repository-layout proposal, superseded for repository layout
+by [ADR 0028](0028-product-repository.md). Date: 2026-10-08.
+All other program and platform boundaries below remain applicable.
 
 ## Context
 

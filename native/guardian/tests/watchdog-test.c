@@ -35,7 +35,7 @@ int arx_guardian_auto_read(int *value)
 { if (call('a')) return -1; *value = fake.automatic; return 0; }
 int arx_guardian_period_write(int value)
 {
-	CHECK(value > 0); /* A failure must never disable the watchdog. */
+	CHECK(value >= 0); /* Only known terminal progress4 may request zero. */
 	if (call('P')) return -1;
 	fake.period = fake.adjusted ? fake.adjusted_period : value;
 	return 0;
@@ -76,7 +76,7 @@ static struct arx_guardian_watchdog armed(void)
 	CHECK(arx_guardian_watchdog_arm(&owner, 10, 20) == 0);
 	CHECK(owner.phase == ARX_GUARDIAN_ARMED && owner.period == 10);
 	CHECK(owner.admission_deadline == UINT64_C(120000000000));
-	CHECK(!strcmp(fake.trace, "CpaAPpaC"));
+	CHECK(!strcmp(fake.trace, "CpaAPpapaPpaC"));
 	trace_reset();
 	return owner;
 }
@@ -104,7 +104,7 @@ static void refusal_and_arm(void)
 	CHECK(fake.calls == 0);
 	owner.period = 1;
 	CHECK(arx_guardian_watchdog_arm(&owner, 10, 20) == -1 && !fake.calls);
-	for (int failure = 1; failure <= 8; failure++) {
+	for (int failure = 1; failure <= 13; failure++) {
 		memset(&owner, 0, sizeof(owner)); reset(); fake.fail = failure;
 		CHECK(arx_guardian_watchdog_arm(&owner, 10, 20) == -1);
 		CHECK(owner.phase == ARX_GUARDIAN_UNSAFE); terminal(&owner);
@@ -213,9 +213,32 @@ static void settlement(void)
 	arx_guardian_watchdog_uncertain(NULL);
 }
 
+static void known_terminal_release(void)
+{
+ struct arx_guardian_watchdog owner=armed();
+ CHECK(arx_guardian_watchdog_current(&owner)==0);
+ CHECK(arx_guardian_watchdog_release(&owner)==-1 && fake.period==10);
+ fake.now=owner.admission_deadline;
+ CHECK(arx_guardian_watchdog_current(&owner)==-1 && owner.phase==ARX_GUARDIAN_RECOVERING);
+ CHECK(arx_guardian_watchdog_recover(&owner)==0 && arx_guardian_watchdog_recovery_settle(&owner)==0);
+ for(int step=1;step<=4;step++) CHECK(arx_guardian_watchdog_progress(&owner,(enum arx_guardian_commit_progress)step)==0);
+ CHECK(arx_guardian_watchdog_release(&owner)==0 && owner.phase==ARX_GUARDIAN_RELEASED && !fake.period && !fake.automatic);
+ CHECK(owner.admission_deadline==UINT64_C(120000000000));
+ trace_reset();CHECK(arx_guardian_watchdog_release(&owner)==-1 && !fake.calls);
+ for(int failure=1;failure<=6;failure++) {
+  owner=armed();CHECK(arx_guardian_watchdog_admit(&owner)==0);
+  for(int step=1;step<=4;step++) CHECK(arx_guardian_watchdog_progress(&owner,(enum arx_guardian_commit_progress)step)==0);
+  trace_reset();fake.fail=failure;
+  CHECK(arx_guardian_watchdog_release(&owner)==-1 && owner.phase==ARX_GUARDIAN_UNSAFE);
+  int calls=fake.calls;CHECK(arx_guardian_watchdog_release(&owner)==-1 && fake.calls==calls);
+ }
+ owner=armed();CHECK(arx_guardian_watchdog_admit(&owner)==0);trace_reset();
+ CHECK(arx_guardian_watchdog_recover(&owner)==-1 && !fake.calls && owner.phase==ARX_GUARDIAN_COMMITTING);
+}
+
 int main(void)
 {
-	refusal_and_arm(); deadline_and_feed(); settlement();
+	refusal_and_arm(); deadline_and_feed(); settlement(); known_terminal_release();
 	puts("guardian fake-boundary checks passed; no native qualification");
 	return 0;
 }

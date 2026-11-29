@@ -6,18 +6,20 @@ recoverable. It runs independently of Horvium NAS and BSD Cloud; integrations
 with those projects are optional.
 
 Product identity: Arxwall, selected by the maintainer on 2026-10-08.
-
-The [source-adopted guardian/watchdog boundary](docs/milestones/M2/guardian-watchdog-source.md)
-starts the C production recovery path. Its installed guardian and boot entries
-remain refusal-only: no writable API, PF mutation, watchdog configuration or
-forwarding admission is enabled. Hardware/reset/storage/boot qualification remains
-mandatory; M1 observation is unchanged.
-Repository and Go module names use `arxwall-core`, `arxwall-console` and
-`arxwall-conformance`.
+The product repository is `arxwall-core`: Core remains at the root, Console is
+in `console/`, and Conformance is in `conformance/`. Their existing Go module
+identities and separate binaries are retained. See the
+[repository decision](docs/adr/0028-product-repository.md) and
+[migration guide](docs/engineering/repository-consolidation.md).
 License: BSD-3-Clause. Development repositories remain private until a deliberate
 public release. Current phase: M1 native observation and read-boundary development.
 Selected native security primitives have component evidence; complete firewall
 product qualification remains open.
+
+The [OpenBSD 8.0 package source](packaging/openbsd/README.md) includes the
+guardian and initial commissioning recipe. Installed guardian and recovery-first
+boot entries refuse writable startup until qualified. See the [M2 design and
+acceptance cases](docs/milestones/M2/README.md).
 
 The scoped [unbound policy model](docs/milestones/M2/policy-model-v1.md) adds
 strict candidate parsing and canonical identity. Filter, static source-NAT and
@@ -36,8 +38,12 @@ unqualified; the existing compiler profiles still refuse bounded-log intent.
 ## Start developing
 
 ```sh
-make tools go-toolchain hooks
-make check lint test secrets go-check
+make tools go-toolchain
+make -C console tools go-toolchain
+make -C conformance tools go-toolchain
+make hooks
+make monorepo-source
+make monorepo-full
 ```
 
 Python 3.14.7 and Go 1.27.1 are the initial pinned development baseline, matching
@@ -139,7 +145,7 @@ The first product milestone observes a disposable OpenBSD VM through a bounded
 native helper and an authenticated read-only console. Do not install development
 builds on the existing OPNsense appliance or migrate the live network.
 
-## Repositories
+## Independent components
 
 - Core owns policy, configuration, native integration, management contracts,
   collection, and recovery.
@@ -152,7 +158,8 @@ The [selected identity](docs/product/identity.md) and authoritative program desi
 live in this repository's `docs/`. [Bootstrap status](docs/engineering/bootstrap-status.md)
 records local CI runner setup and validation. Every
 post-bootstrap change uses a signed, DCO-signed-off topic branch and open PR.
-Maintainer review and merge are deliberate; agents do not merge PRs.
+Maintainer review and merge are deliberate; explicit owner authorization and
+unchanged required checks remain necessary.
 
 ## Design entry points
 
@@ -260,3 +267,10 @@ It preserves ordinary post-translation access, including directly routed target
 traffic, and refuses any earlier matching-rule overlap rather than trimming a
 publication. It creates no listener or implicit allow. Declared mapping review
 does not establish observed public exposure or native readiness.
+
+## Development method
+
+Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
+[local project policy](PROJECT.md) and [contribution guide](CONTRIBUTING.md).
+The existing GitHub workflow owns live work; product/platform requirements,
+verification and operational authority remain local to Arxwall Core.

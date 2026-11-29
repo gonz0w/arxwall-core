@@ -15,7 +15,7 @@ static int supported(void)
 	struct utsname host;
 	return !getuid() && !geteuid() && !getgid() && !getegid() &&
 	    !uname(&host) && !strcmp(host.sysname, "OpenBSD") &&
-	    !strcmp(host.release, "7.9") && !strcmp(host.machine, "amd64");
+	    !strcmp(host.release, "8.0") && !strcmp(host.machine, "amd64");
 }
 
 static int read_value(int leaf, int *value)
@@ -46,7 +46,7 @@ int arx_guardian_period_read(int *value)
 int arx_guardian_auto_read(int *value)
 { return read_value(KERN_WATCHDOG_AUTO, value); }
 int arx_guardian_period_write(int value)
-{ return value > 0 ? write_value(KERN_WATCHDOG_PERIOD, value) : -1; }
+{ return value >= 0 ? write_value(KERN_WATCHDOG_PERIOD, value) : -1; }
 int arx_guardian_auto_write(int value)
 { return value == 0 ? write_value(KERN_WATCHDOG_AUTO, value) : -1; }
 int arx_guardian_clock(uint64_t *value)

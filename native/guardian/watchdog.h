@@ -8,7 +8,9 @@ enum arx_guardian_phase {
 	ARX_GUARDIAN_ARMED,
 	ARX_GUARDIAN_COMMITTING,
 	ARX_GUARDIAN_RECOVERING,
-	ARX_GUARDIAN_UNSAFE
+	ARX_GUARDIAN_UNSAFE,
+	ARX_GUARDIAN_RECOVERY_SETTLING,
+	ARX_GUARDIAN_RELEASED
 };
 
 /* Private integration points: these are completed synchronous operations, not
@@ -42,5 +44,12 @@ int arx_guardian_watchdog_expire(struct arx_guardian_watchdog *);
 int arx_guardian_watchdog_progress(struct arx_guardian_watchdog *,
     enum arx_guardian_commit_progress);
 void arx_guardian_watchdog_uncertain(struct arx_guardian_watchdog *);
-/* Intentionally no disarm, restore, replacement or confirmed-success API. */
+/* Private same-owner corroboration/transition only, never a hardware factory. */
+int arx_guardian_watchdog_current(struct arx_guardian_watchdog *);
+int arx_guardian_watchdog_recover(struct arx_guardian_watchdog *);
+/* Only after actual previous installation/clear/map; no confirmation renewal. */
+int arx_guardian_watchdog_recovery_settle(struct arx_guardian_watchdog *);
+/* Only the actual terminal writer calls after durable+installed progress4.
+ * Unknown disarm retains UNSAFE ownership; no restore/retry/automatic feeding. */
+int arx_guardian_watchdog_release(struct arx_guardian_watchdog *);
 #endif

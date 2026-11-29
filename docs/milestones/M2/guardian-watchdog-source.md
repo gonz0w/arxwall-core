@@ -11,11 +11,13 @@ after the deadline without competing rollback. Success still requires qualified
 durability, installed-policy agreement and authoritative job identity. A lost
 reply/reset may resolve to the candidate only through qualified recovery.
 
-This slice owns the production C watchdog boundary and its admission/feeding
-rules. The OpenBSD adapter uses only fixed watchdog sysctls. The guardian and boot
+This initial slice owns the production C watchdog boundary and its admission/feeding
+rules. The later [same-owner activation/terminal source](initial-pf-install-source.md)
+adds actual PF composition, recovery settlement and known terminal release while
+retaining all installed/native gates. The OpenBSD adapter uses only fixed watchdog sysctls. The guardian and boot
 executables refuse before touching that adapter: no positive native qualification
-factory exists. The source provides neither a PF writer nor journal authority,
-verifier, boot integration, installed-map authority or capture capability.
+factory exists. The initial checkpoint alone supplied no PF/journal/verifier/boot composition;
+the integrated source still supplies no qualified installed/capture authority.
 
 ## Frozen failure expectations (before implementation)
 
@@ -37,8 +39,8 @@ verifier, boot integration, installed-map authority or capture capability.
 Progress calls are private trusted guardian integration points, not client claims
 or durability receipts. The future publisher must call them only after the named
 synchronous operation has completed with known success. A stage cannot feed while
-that operation is blocked. No helper/stock daemon may feed independently. This
-slice cannot produce a confirmed/recovered result or release watchdog ownership.
+that operation is blocked. No helper/stock daemon may feed independently. Only the later actual terminal writer can request known release after all four
+durable/installed progress boundaries. Unknown outcomes retain ownership.
 
 ## Source checks and containment
 
@@ -66,3 +68,31 @@ the selected policy, clear states and verify actual installation. Ambiguity bloc
 forwarding. No such positive gate is implemented here. No host/hypervisor reset is
 authorized if a guest watchdog is absent. Capture, old-producer lineage and stock
 PF/deferred #97 remain unchanged.
+
+## Integrated terminal source amendment
+
+The private same-owner current check corroborates hardware without feeding or
+creating qualification. A known-safe recovery can transition from armed/recovering
+without accepting a new deadline. Only actual previous installation/clear/map
+enters recovery-settling; it may use the same ordered four known synchronous
+progress feeds. Ordinary recovering/unsafe heartbeat/admission remains forbidden.
+Committing and recovery-settling never select a competing rollback.
+
+Known terminal release requires the actual writer's progress4 after exact durable
+head and actual installed verification. It corroborates the same armed period and
+automatic mode, requests period0 once and requires zero/automatic0 readbacks.
+Unknown release is unsafe, never restoration/retry/success. Original deadline and
+period history remain data; no qualified hardware/profile provider is issued.
+Focused in-memory tests cover both source terminal branches, ordered progress,
+late settlement, zero-release failures and refusal after unknown outcomes.
+
+The real fixed adapter accepts zero for this known terminal disarm, while
+negative periods remain refused before any OS call. Retained OpenBSD primary
+`share/man/man4/watchdog.4` states that setting `kern.watchdog.period` to zero
+disables the timer. A separate fully intercepted fixture compiles the actual
+native adapter body and links the actual watchdog owner: it covers zero write
+and readback, terminal release, errors and unsupported-profile refusal. Its
+fixture MIB numbers are not native ABI evidence; all identity, uname, sysctl and
+clock calls are replaced before compilation, and no runtime test bypass exists
+in the production adapter. Hardware disarm and OpenBSD8.0 support remain
+unqualified.
