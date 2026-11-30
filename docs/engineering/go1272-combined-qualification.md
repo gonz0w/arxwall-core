@@ -2,7 +2,7 @@
 
 Owning work: Core [#89](https://github.com/gonz0w/arxwall-core/issues/89),
 candidate [#90](https://github.com/gonz0w/arxwall-core/pull/90).
-Date: 2026-11-29. Status: source preparation; native results pending.
+Date: 2026-11-29. Status: portable and partial native results recorded; qualification continues.
 
 The owner requested integration of #90 and explicitly authorized isolated local
 QEMU qualification on OpenBSD 7.9/8.0 with VNC off. The lead owns tracker updates,
@@ -73,3 +73,16 @@ allocated and 753.7 GB free before execution. Original controllers remove their
 owned temporary snapshot state on exit and verify base invariance. Preserve
 compact useful receipts and unfinished failures; cleanup of retained recovery
 inputs requires the owning work's disposition. No cache purge is authorized.
+
+## Results at the tested combined revision
+
+The [source-bound qualification receipt](../research/M1/combined-go1272-openbsd79-2026-11-29.json)
+records compiler, source, input and controller identities. The aggregate portable
+checks passed, including all three Go modules, local composition, named consumers
+and chart fixture checks. On the isolated OpenBSD 7.9 amd64 fixture, the ntpd
+consumer and resource/read controllers completed with their original assertions.
+The receipt records the actual daemon predicate, root refusal, unprivileged
+startup, PF and read observations, preservation checks and teardown.
+
+The resource measurements apply to the emulated pilot. Remaining native
+qualification is tracked on [Core #90](https://github.com/gonz0w/arxwall-core/pull/90).
