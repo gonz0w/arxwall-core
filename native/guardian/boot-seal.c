@@ -77,8 +77,11 @@ static int sealed_state(void)
     int store = app < 0 ? -1 : directory(app, "policy-state", 0700);
     int failed = store < 0 || sealed_file(etc, "rc", 0555, ARX_RECOVERY_RC_SIZE,
         ARX_RECOVERY_RC_SHA256) ||
-        sealed_file(store, "enrollment.record", 0600, 512, ARX_RECOVERY_ENROLLMENT_SHA256) ||
-        sealed_file(store, "current.record", 0600, 160, ARX_RECOVERY_SELECTOR_SHA256);
+        sealed_file(store, "enrollment.record", 0600, 512, ARX_RECOVERY_ENROLLMENT_SHA256);
+#ifndef ARX_COMMISSIONED_BOOT
+    if (!failed)
+        failed = sealed_file(store, "current.record", 0600, 160, ARX_RECOVERY_SELECTOR_SHA256);
+#endif
     if (store >= 0 && close(store)) failed = 1;
     if (app >= 0 && close(app)) failed = 1;
     if (close(etc)) failed = 1;

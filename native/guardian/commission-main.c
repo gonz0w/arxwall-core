@@ -8,6 +8,33 @@
 #include <stdio.h>
 #include <unistd.h>
 
+#ifdef ARX_COMMISSIONED_BOOT
+#include <sys/wait.h>
+#include <sys/mount.h>
+#include <errno.h>
+
+static int prepare_target(void)
+{
+	pid_t child = fork();
+	if (child < 0)
+		return -1;
+	if (!child) {
+		closefrom(3);
+		char *const args[] = {"/bin/sh", "/usr/local/share/arxwall/commission-setup.sh", NULL};
+		char *const environment[] = {"PATH=/bin:/sbin:/usr/bin:/usr/sbin", "LC_ALL=C", NULL};
+		execve(args[0], args, environment);
+		_exit(78);
+	}
+	int status;
+	pid_t result;
+	do {
+		result = waitpid(child, &status, 0);
+	} while (result < 0 && errno == EINTR);
+	return result == child && WIFEXITED(status) && !WEXITSTATUS(status) ?
+	    arx_guardian_installer_grant_current() : -1;
+}
+#endif
+
 int main(int argc, char **argv)
 {
 	struct arx_guardian_initial_owner owner = {
@@ -19,9 +46,16 @@ int main(int argc, char **argv)
 	int failed = 1;
 	if (argc == 1 && !arx_guardian_installer_grant_acquire()) {
 		fputs("Arxwall retained the live installer grant.\n", stderr);
-		if (!arx_guardian_commission_owned_prepare()) {
+		if (
+#ifdef ARX_COMMISSIONED_BOOT
+		    !prepare_target() &&
+#endif
+		    !arx_guardian_commission_owned_prepare()) {
 			fputs("Arxwall verified the original compiler output.\n", stderr);
 			failed = arx_guardian_commission_owned_entry(&owner, &v2) ||
+#ifdef ARX_COMMISSIONED_BOOT
+			    unmount("/var/db/bootweave-probe", 0) ||
+#endif
 			    arx_guardian_installer_grant_complete();
 		}
 		if (failed && !arx_guardian_v2_commission_retired(&v2))

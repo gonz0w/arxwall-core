@@ -66,6 +66,51 @@ static int watchdog_idle(void)
         arx_guardian_auto_read(&automatic) || automatic ? -1 : 0;
 }
 
+#ifdef ARX_COMMISSIONED_BOOT
+#include <sys/ioctl.h>
+#include <sys/sysctl.h>
+#include <dev/ipmi.h>
+
+static int machine_is(int field, const char *value)
+{
+    int mib[] = {CTL_HW, field};
+    char text[128];
+    size_t size = sizeof(text);
+    return !sysctl(mib, 2, text, &size, NULL, 0) &&
+        size == strlen(value) + 1 && !memcmp(text, value, size);
+}
+
+static int watchdog_command(int fd, unsigned char command, unsigned char *input,
+    unsigned short length, unsigned char *reply, unsigned short expected)
+{
+    struct ipmi_req req = {.msgid=command, .msg={IPMI_APP_REQUEST,command,length,input}};
+    struct ipmi_recv res = {.msg={.data_len=32,.data=reply}};
+    return ioctl(fd, IPMICTL_SEND_COMMAND, &req) || ioctl(fd, IPMICTL_RECEIVE_MSG, &res) ||
+        res.msgid != command || res.msg.data_len != expected || reply[0] ? -1 : 0;
+}
+
+/* A new simulated BMC has an unassigned timer. Select OS use while it is
+ * idle; never reset or extend a running timer. This profile is QEMU-only. */
+static int prepare_qemu_watchdog(void)
+{
+    unsigned int address=0x20;
+    unsigned char reply[32]={0};
+    unsigned char idle[6]={IPMI_SET_WD_TIMER_SMS_OS,0,0,0,0,0};
+    if (!machine_is(HW_VENDOR, "QEMU") || !machine_is(HW_PRODUCT, "Standard PC (i440FX + PIIX, 1996)") ||
+        watchdog_idle()) return -1;
+    int fd=open("/dev/ipmi0", O_RDWR|O_CLOEXEC|O_NOFOLLOW);
+    if (fd < 0) return -1;
+    int bad=ioctl(fd, IPMICTL_SET_MY_ADDRESS_CMD, &address) ||
+        watchdog_command(fd, IPMI_GET_WDOG, NULL, 0, reply, 9) ||
+        (reply[1] & 0x40) || reply[2] || reply[7] || reply[8];
+    if (!bad && !(reply[1] & 7))
+        bad=watchdog_command(fd, IPMI_SET_WDOG, idle, sizeof(idle), reply, 1) ||
+            watchdog_command(fd, IPMI_GET_WDOG, NULL, 0, reply, 9);
+    return close(fd) || bad || (reply[1] & 7) != IPMI_SET_WD_TIMER_SMS_OS ||
+        (reply[1] & 0x40) || reply[2] || reply[7] || reply[8] ? -1 : 0;
+}
+#endif
+
 int arx_guardian_runtime_seal_acquire(void)
 {
     if (attempted || arx_guardian_boot_admission())
@@ -83,6 +128,10 @@ int arx_guardian_runtime_seal_acquire(void)
         if (close(fd) || invalid)
             return -1;
     }
+#ifdef ARX_COMMISSIONED_BOOT
+    if (prepare_qemu_watchdog())
+        return -1;
+#endif
     if (watchdog_idle() || arx_guardian_boot_admission())
         return -1;
     owner = getpid();

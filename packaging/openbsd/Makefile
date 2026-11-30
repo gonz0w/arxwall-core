@@ -5,7 +5,8 @@ ROOT= ${.CURDIR}/../..
 WORK= ${.CURDIR}/.source-package
 STAGE= ${WORK}/root
 # Native library requirements come from the packaged ELF files and the base image.
-ARXWALL_GO_ENV= GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOENV=off GOWORK=off GOVCS=off GOFLAGS= GOOS=openbsd GOARCH=amd64 GOMAXPROCS=2 GOCACHE=${WORK}/go-cache GOTMPDIR=${WORK}/gotmp
+ARXWALL_GO_CACHE?= ${WORK}/go-cache
+ARXWALL_GO_ENV= GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOENV=off GOWORK=off GOVCS=off GOFLAGS= GOOS=openbsd GOARCH=amd64 GOMAXPROCS=2 GOCACHE=${ARXWALL_GO_CACHE} GOTMPDIR=${WORK}/gotmp
 COMMON= ${ROOT}/native/guardian/admission.c ${ROOT}/native/guardian/pending.c ${ROOT}/native/guardian/store-open.c ${ROOT}/native/guardian/store-platform.c
 COMPILER= ${ROOT}/native/guardian/compiler.c ${ROOT}/native/guardian/compiler-admission.c
 WATCHDOG= ${ROOT}/native/guardian/watchdog.c ${ROOT}/native/guardian/platform.c
@@ -15,12 +16,29 @@ V2= ${ROOT}/native/guardian/preapply.c ${ROOT}/native/guardian/verifier-job.c ${
 RUN= ${ROOT}/native/guardian/plan-realtime.c ${ROOT}/native/guardian/run.c ${ROOT}/native/guardian/run-platform.c ${ROOT}/native/guardian/activation-dispatch.c
 INSTALL= ${COMMON} ${COMPILER} ${WATCHDOG} ${LAN} ${V2} ${RUN} ${ROOT}/native/guardian/boot-owner.c ${ROOT}/native/guardian/commit.c ${ROOT}/native/guardian/boot-prepare.c ${ROOT}/native/guardian/initial.c ${ROOT}/native/guardian/install.c ${ROOT}/native/guardian/install-platform.c
 
+# The builder supplies public per-install pins and the exact rendered rc only.
+.if make(commissioned-package)
+PACKAGE= arxwall-core-0.0.0-commissioned
+WORK= ${.CURDIR}/.commissioned-package
+PLIST_FILE= ${WORK}/PLIST
+COMPILER_GO= CGO_ENABLED=1 CC=/usr/bin/cc
+COMPILER_FLAGS= -ldflags='-linkmode external -extldflags "-static"'
+VERIFIER_FLAGS= -tags arxwall_runtime_sealed
+GUARDIAN_FLAGS= -include '${WORK}/profile.h' -DARX_RECOVERY_SEALED -DARX_RUNTIME_SEALED -DARX_COMMISSIONED_BOOT
+GUARDIAN_EXTRA= ${ROOT}/native/guardian/boot-seal.c ${ROOT}/native/guardian/runtime-seal.c
+COMMISSION_FLAGS= -include '${WORK}/profile.h' -DARX_COMMISSION_SEALED -DARX_COMMISSIONED_BOOT
+COMMISSION_EXTRA= ${COMPILER} ${ROOT}/native/guardian/commission-owned.c
+.else
+PLIST_FILE= PLIST
+COMPILER_GO= CGO_ENABLED=0
+.endif
+
 all:
 	@echo 'No qualified Arxwall release package; native custody and activation gates remain.' >&2
 	@exit 77
 
 # No fetch, install, root hook, key/account/state creation or cleanup target.
-source-package:
+source-package commissioned-package:
 	@test "$$(uname -s)" = OpenBSD && test "$$(uname -r)" = 8.0 && test "$$(uname -m)" = amd64
 	@test "$$(id -u)" != 0
 	@test "$$(env GOTOOLCHAIN=local GOENV=off go env GOVERSION)" = go1.27.3
@@ -31,11 +49,18 @@ source-package:
 	install -d -m 0755 '${STAGE}/usr/local/sbin' '${STAGE}/usr/local/bin' '${STAGE}/usr/local/libexec' '${STAGE}/usr/local/share/arxwall' '${WORK}/gotmp'
 	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=1 CC=/usr/bin/cc "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false -ldflags='-linkmode external -extldflags "-static"' -o '${STAGE}/usr/local/sbin/arxwall-core' ./cmd/arxwall-core
 	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=1 CC=/usr/bin/cc "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false -ldflags='-linkmode external -extldflags "-static"' -o '${STAGE}/usr/local/bin/arxwallctl' ./cmd/arxwallctl
-	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=0 "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false -o '${STAGE}/usr/local/libexec/arxwall-policy-compiler' ./cmd/arxwall-policy-compiler
-	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=0 "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false -o '${STAGE}/usr/local/libexec/arxwall-lan-verifier' ./cmd/arxwall-lan-verifier
-	/usr/bin/cc -std=c11 -O2 -static -Wall -Wextra -Werror ${INSTALL} '${ROOT}/native/guardian/guardian-main.c' -o '${STAGE}/usr/local/libexec/arxwall-guardian'
+	cd '${ROOT}' && env ${ARXWALL_GO_ENV} ${COMPILER_GO} "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false ${COMPILER_FLAGS} -o '${STAGE}/usr/local/libexec/arxwall-policy-compiler' ./cmd/arxwall-policy-compiler
+	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=0 "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false ${VERIFIER_FLAGS} -o '${STAGE}/usr/local/libexec/arxwall-lan-verifier' ./cmd/arxwall-lan-verifier
+.if make(commissioned-package)
+	sh commissioned-profile.sh '${PROFILE}' '${STAGE}/usr/local/libexec' > '${WORK}/profile.h'
+	install -m 0444 '${PROFILE}/recovery.rc' '${STAGE}/usr/local/share/arxwall/recovery.rc'
+	@for pin in ARX_RUNTIME_KEY ARX_RUNTIME_CERT; do install -m 0444 "${PROFILE}/$$pin.sha256" "${STAGE}/usr/local/share/arxwall/$$pin.sha256" || exit 1; done
+	install -m 0444 commissioned-setup.sh '${STAGE}/usr/local/share/arxwall/commission-setup.sh'
+	cat PLIST PLIST.commissioned > '${PLIST_FILE}'
+.endif
+	/usr/bin/cc -std=c11 -O2 -static -Wall -Wextra -Werror ${GUARDIAN_FLAGS} ${INSTALL} ${GUARDIAN_EXTRA} '${ROOT}/native/guardian/guardian-main.c' -o '${STAGE}/usr/local/libexec/arxwall-guardian'
 	/usr/bin/cc -std=c11 -O2 -static -Wall -Wextra -Werror ${INSTALL} '${ROOT}/native/guardian/boot-main.c' -o '${STAGE}/usr/local/libexec/arxwall-policy-boot'
-	/usr/bin/cc -std=c11 -O2 -static -Wall -Wextra -Werror ${COMMON} '${ROOT}/native/guardian/initial.c' '${ROOT}/native/guardian/commission-v2.c' '${ROOT}/native/guardian/store-v2-platform.c' '${ROOT}/native/guardian/commission-entry.c' '${ROOT}/native/guardian/commission-grant.c' '${ROOT}/native/guardian/commission-main.c' -o '${STAGE}/usr/local/libexec/arxwall-commission-initial'
+	/usr/bin/cc -std=c11 -O2 -static -Wall -Wextra -Werror ${COMMISSION_FLAGS} ${COMMON} ${COMMISSION_EXTRA} '${ROOT}/native/guardian/initial.c' '${ROOT}/native/guardian/commission-v2.c' '${ROOT}/native/guardian/store-v2-platform.c' '${ROOT}/native/guardian/commission-entry.c' '${ROOT}/native/guardian/commission-grant.c' '${ROOT}/native/guardian/commission-main.c' -o '${STAGE}/usr/local/libexec/arxwall-commission-initial'
 	chmod 0555 '${STAGE}/usr/local/sbin/arxwall-core' '${STAGE}/usr/local/bin/arxwallctl' '${STAGE}/usr/local/libexec/arxwall-policy-compiler' '${STAGE}/usr/local/libexec/arxwall-lan-verifier'
 	chmod 0500 '${STAGE}/usr/local/libexec/arxwall-guardian' '${STAGE}/usr/local/libexec/arxwall-policy-boot' '${STAGE}/usr/local/libexec/arxwall-commission-initial'
 	install -m 0444 '${ROOT}/LICENSE' '${STAGE}/usr/local/share/arxwall/LICENSE'
@@ -48,5 +73,5 @@ source-package:
 	    done
 	sh check-libraries.sh '${STAGE}/usr/local' '${WORK}' > '${WORK}/base-libspecs'
 	@set -eu; set --; while read -r libspec; do set -- "$$@" -W "$$libspec"; done < '${WORK}/base-libspecs'; \
-	    pkg_create -A amd64 -B '${STAGE}' -p /usr/local -d DESCR -f PLIST "$$@" -D COMMENT='Arxwall firewall source candidate' -D FULLPKGPATH=local/arxwall-core -D PORTSDIR=/usr/ports '${WORK}/${PACKAGE}.tgz'
+	    pkg_create -A amd64 -B '${STAGE}' -p /usr/local -d DESCR -f '${PLIST_FILE}' "$$@" -D COMMENT='Arxwall firewall source candidate' -D FULLPKGPATH=local/arxwall-core -D PORTSDIR=/usr/ports '${WORK}/${PACKAGE}.tgz'
 	@test -s '${WORK}/${PACKAGE}.tgz'
