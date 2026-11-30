@@ -66,6 +66,34 @@ libpthread requirements, emitted as `c.104.0` and `pthread.28.1`.
   the `pfctl -sr` output retained SHA-256
   `dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec`.
 
+## Commissioned flavor construction
+
+The same private builder also completed `make commissioned-package` with the
+retained public #160 test profile: six digest pins and the exact `recovery.rc`.
+The unsigned construction archive SHA-256 is
+`abc76ac82c08a51494baa3aaa0ce0ed3f2ba7b835f18a37c5f3ea6a7b5403190`.
+Native package-source hashes remained identical to the reviewed metadata-repack
+inputs. The archive contained exactly the 28 public files in the combined
+ordinary/commissioned PLIST plus `+CONTENTS` and `+DESC`, with no extra payload.
+Its ELF audit retained `c.104.0` and `pthread.28.1`.
+
+Core, CLI, Console, installed startup guide, both added licenses and the HTMX pin
+were byte-identical between staged flavors. Inspection of the archive's exact
+Console/help/license/pin and commissioned members matched their staged bytes.
+The `ARX_RUNTIME_KEY.sha256` member is a public digest; no private key was read
+or exported. This reused profile is a construction fixture, not a new per-instance
+commissioning grant. No commissioned archive was installed or executed, and
+#160's earlier end-to-end results were not repeated or extended.
+
+One serial checkpoint timed out because an unterminated archive progress line
+joined the shell prompt; subsequent reads used an explicit newline marker.
+The first archive-inspection probe used an incompatible tar stdout option and
+refused file creation in the unwritable build home. Extraction of only the
+named public members into a fresh build-owned inspection directory then passed.
+The constructor itself exited zero. Both failed observations are retained with
+the successful construction and public-payload logs. The owned builder was shut
+down after inspection; the ordinary recipient remained shut down.
+
 ## Corrections and limits
 
 A provisional pre-#161 build compiled the images but `pkg_create` rejected
