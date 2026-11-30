@@ -2,7 +2,7 @@
 
 Status: **Required future tests; none is reported run by this design packet.**
 Date: 2026-10-20. Refs Core #46. Read [PRD](PRD.md), [EDD](EDD.md) and
-[ADR 0028](../../../../adr/0028-pflog-metadata-reader-boundary.md).
+[ADR 0030](../../../../adr/0030-pflog-metadata-reader-boundary.md).
 Independent document review and portable repository checks validate this proposal
 only. They cannot qualify a reader, BPF privacy, current authority or native bounds.
 
@@ -85,7 +85,7 @@ settings. Require complete current evidence before any runtime capability claim.
 ## Review and release exit
 
 The maintainer adopted the fixed guardian/confirmed-only/pre-arm semantics on
-2026-10-21 (ADR0028). G-AUTHORITY/G-PREARM realization and qualification remain
+2026-10-21 (ADR0030). G-AUTHORITY/G-PREARM realization and qualification remain
 incomplete, and G-PRODUCER remains unresolved. Runtime code additionally needs the
 actual Core #45 trusted guardian/installed-map integration, independent vectors,
 all applicable native gates and separately reviewed public journal/management

@@ -3,7 +3,7 @@
 Status: **Design only; no implemented capture or native qualification.**
 Date: 2026-10-20. Refs Core #46; Core #45 remains a prerequisite.
 Read [EDD](EDD.md), [Test Design](TDD.md),
-[ADR 0028](../../../../adr/0028-pflog-metadata-reader-boundary.md) and the
+[ADR 0030](../../../../adr/0030-pflog-metadata-reader-boundary.md) and the
 [parent logging requirements](../PRD.md).
 
 ## Goal and scope
@@ -53,7 +53,7 @@ arrival time. Stable IDs themselves remain authenticated administrative data.
 
 ## Adopted semantics and remaining gates
 
-ADR 0028 records the maintainer's 2026-10-21 adoption of the fixed guardian
+ADR 0030 records the maintainer's 2026-10-21 adoption of the fixed guardian
 boundary, confirmed-only capture and pre-arm refusal availability tradeoff.
 This is source-design adoption, not capture execution or actual installed-map
 authority. Ordinary numeric/encoding defaults need no new permission gate.

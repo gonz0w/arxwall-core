@@ -174,7 +174,7 @@ classes, tuple/translation restrictions and detached immutable output remain.
 The [L-R01/1 reader proposal](metadata-reader/PRD.md),
 [engineering design](metadata-reader/EDD.md) and [Test Design](metadata-reader/TDD.md)
 now make the candidate fixed BPF reader, finite framing/batches and confirmed-only
-installed-map handoff concrete. [ADR 0028](../../../adr/0028-pflog-metadata-reader-boundary.md)
+installed-map handoff concrete. [ADR 0030](../../../adr/0030-pflog-metadata-reader-boundary.md)
 records adoption of the fixed guardian/confirmed-only/pre-arm semantics on
 2026-10-21; actual guardian/installed-map authority and complete old-kernel-producer
 exclusion remain unresolved. It adds no runtime

@@ -140,7 +140,7 @@ adds only explicit-deny selection. No runtime logger, capture or endpoint is add
 
 The [L-R01/1 fixed metadata-reader packet](bounded-logging/metadata-reader/PRD.md)
 proposes a concrete BPF prefix/filter, bounded private batch, confinement and
-confirmed installed-map handoff. Its [authority decision](../../adr/0028-pflog-metadata-reader-boundary.md)
+confirmed installed-map handoff. Its [authority decision](../../adr/0030-pflog-metadata-reader-boundary.md)
 records the 2026-10-21 adoption of fixed-guardian/confirmed-only/pre-arm semantics.
 Actual installed-map authority and complete old-producer exclusion remain
 unresolved, and native gates are unrun. A new BPF descriptor alone is not an

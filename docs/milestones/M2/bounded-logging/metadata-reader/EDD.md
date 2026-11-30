@@ -3,7 +3,7 @@
 Status: **Guardian/confirmed-only/pre-arm semantics adopted 2026-10-21;
 remaining realization proposed, no runtime implementation or native evidence.**
 Date: 2026-10-20. Read [PRD](PRD.md), [Test Design](TDD.md),
-[ADR 0028](../../../../adr/0028-pflog-metadata-reader-boundary.md) and
+[ADR 0030](../../../../adr/0030-pflog-metadata-reader-boundary.md) and
 [L-D01/1](../EDD.md). This narrows the previously open reader mechanism without
 claiming an existing guardian, capture permission or usable logging capability.
 
@@ -49,7 +49,7 @@ Core never receives BPF, PF or grant-pipe descriptors and never supplies a map.
    A new epoch requires a newly confirmed native installation and fresh mapping.
 
 These availability/boundary semantics were **adopted on 2026-10-21**, as recorded
-in ADR0028; no guardian operation or installed authority is implemented. Logging
+in ADR0030; no guardian operation or installed authority is implemented. Logging
 failure alone does not mutate traffic or clear
 states. Existing proposed M2 apply/recovery state clearing is independently
 disruptive and must be qualified separately; the reader cannot request it.

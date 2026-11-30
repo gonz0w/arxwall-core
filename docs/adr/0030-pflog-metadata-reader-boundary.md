@@ -1,4 +1,4 @@
-# ADR 0028: fixed PFLOG metadata reader proposal
+# ADR 0030: fixed PFLOG metadata reader proposal
 
 Status: **Fixed-guardian/confirmed-only/pre-arm semantics adopted 2026-10-21;
 implementation and remaining mechanism/proof gates incomplete.**
