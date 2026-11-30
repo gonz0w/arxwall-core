@@ -109,7 +109,7 @@ func TestExecutableStartupAndShutdown(t *testing.T) {
 	}
 	data, err := io.ReadAll(response.Body)
 	response.Body.Close()
-	if err != nil || response.StatusCode != 200 || !strings.Contains(string(data), "Your network, clearly.") {
+	if err != nil || response.StatusCode != 200 || !strings.Contains(string(data), "Sign in to Arxwall") {
 		command.Process.Kill()
 		command.Wait()
 		t.Fatal("executable login")

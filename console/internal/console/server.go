@@ -315,13 +315,17 @@ func (h *handler) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	values, ok := form(w, r, "csrf", "token")
-	if !ok || !h.auth.validPrelogin(cookie(r, loginCookie), values.Get("csrf")) {
+	if !ok {
 		deny(w, 403)
+		return
+	}
+	if !h.auth.validPrelogin(cookie(r, loginCookie), values.Get("csrf")) {
+		h.render(w, http.StatusForbidden, "login", viewData{Title: "Sign in", Error: "This sign-in form is no longer valid. Open a fresh form and enter your Console token again."})
 		return
 	}
 	if !h.auth.allowLogin() {
 		w.Header().Set("Retry-After", "2")
-		deny(w, 429)
+		h.render(w, http.StatusTooManyRequests, "login", viewData{Title: "Sign in", CSRF: values.Get("csrf"), Error: "Too many sign-in attempts. Wait a moment and try again."})
 		return
 	}
 	if !h.auth.accepts(values.Get("token")) {
