@@ -4,6 +4,7 @@
 @mode 0555
 @bin sbin/arxwall-core
 @bin bin/arxwallctl
+@bin bin/arxwall-console
 @bin libexec/arxwall-policy-compiler
 @bin libexec/arxwall-lan-verifier
 @mode 0500
@@ -13,6 +14,8 @@
 @mode 0755
 @dir share/arxwall
 @dir share/arxwall/licenses
+@dir share/arxwall/licenses/console
+@dir share/arxwall/licenses/htmx
 @dir share/arxwall/licenses/go
 @dir share/arxwall/licenses/golang.org-x-crypto
 @dir share/arxwall/licenses/golang.org-x-net
@@ -21,6 +24,10 @@
 @mode 0444
 share/arxwall/LICENSE
 share/arxwall/package-source.md
+share/arxwall/console-startup.md
+share/arxwall/licenses/console/LICENSE
+share/arxwall/licenses/htmx/LICENSE
+share/arxwall/licenses/htmx/source.json
 share/arxwall/licenses/go/LICENSE
 share/arxwall/licenses/go/PATENTS
 share/arxwall/licenses/golang.org-x-crypto/LICENSE
