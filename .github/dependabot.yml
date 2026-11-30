@@ -8,3 +8,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  - package-ecosystem: gomod
+    directory: /console
+    schedule:
+      interval: weekly
+  - package-ecosystem: gomod
+    directory: /conformance
+    schedule:
+      interval: weekly

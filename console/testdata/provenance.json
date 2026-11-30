@@ -1,0 +1,8 @@
+{
+  "source_repository": "https://github.com/gonz0w/arxwall-core",
+  "source_revision": "77a056c4155596884d8e03289c13060ad9c31405",
+  "source_file": "docs/contracts/management-v1-examples.json",
+  "sha256": "94c5e133e294426695b14ef9c170b8024229cc60fc509ee26c9716aafb2cb566",
+  "license": "BSD-3-Clause",
+  "purpose": "Published synthetic API vectors, independent consumer tests; no production data or usable credential"
+}

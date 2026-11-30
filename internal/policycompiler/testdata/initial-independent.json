@@ -1,0 +1,14 @@
+{
+  "source": "independent publication vector tcp-port-remap; Python struct/hashlib, no product compiler/encoder invoked",
+  "policy_revision": "b1b44b674e8418e9b79e6f70f643c57b2fbc877e4d1c2aae46ea6ce0dc13acd8",
+  "baseline_bytes": 9961,
+  "baseline_sha256": "799c909d99de479bdc5b030a6696fcc1a69ea461234d330402087e679605d4d5",
+  "record_bytes": 368,
+  "record_sha256": "18862ea3fe365fe994791b2ca2abfe917cd643d9c27c474a4c9e50fe1acfe044",
+  "lineage_literals": {
+    "epoch_byte": 17,
+    "event_byte": 51,
+    "request_byte": 4,
+    "commit_byte": 68
+  }
+}

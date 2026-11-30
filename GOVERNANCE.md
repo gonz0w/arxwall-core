@@ -12,3 +12,8 @@ joins. Main cannot be deleted/force-pushed; release tags are immutable.
 Architecture decisions identify their status and acceptance evidence. Public
 publication and production migration are separate explicit decisions. Before
 publication, establish isolated contributor CI and private vulnerability reporting.
+
+The [Agent Temper composition](PROJECT.md) records persistent development
+choices and the owner's permission for bounded read-only agent reviews. Existing
+maintainer merge and consequential-action gates remain. Resolve missing or
+conflicting policy through owner Q&A and save the answer before affected work.

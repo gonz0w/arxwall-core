@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "status": "portable-pass-native-not-run",
+  "date": "2026-10-19",
+  "host": "connected macOS ARM64",
+  "go": "go1.27.2",
+  "cgo_enabled": false,
+  "node": "v26.8.1",
+  "source_heads": {
+    "arxwall-core": "70282feb7cb5c286c9866e8d015204731e668649",
+    "arxwall-console": "3f80f61911cf18a06996df099599786763956abc",
+    "arxwall-conformance": "8b782b47d33e8a4eaf0817f34112e21e52d3ccb5"
+  },
+  "binary_sha256": {
+    "arxwall-core": {
+      "arxwallctl": "759bdb266dfc3a2a50109e8659cf4a5acd8c9b48b06aa5f55b69745566368ad5",
+      "arxwall-core": "302e7f9996e01022ea3371f01269afcbab86efd61a9a1ba6db7d14ee0144dcf7"
+    },
+    "arxwall-console": {
+      "arxwall-console": "27d5131cb447d68ec78437efc1bf10c1ec1ae2c3c7a599face92c5af27aea707"
+    },
+    "arxwall-conformance": {
+      "arxwall-named-check": "5c321bdf7651f18b3bcf9bbb7ff4979303bd20c5751e2b26fd8b63a3fe2e2da3",
+      "arxwall-check": "4d47c175b7d67d77a7909e52062321b1946345aca041d9621e58b6e3df6012b4"
+    }
+  },
+  "source_unchanged": true,
+  "source_manifest_sha256": "1327dde29370b05c2af4a40fc68c731b51dc53dd53fc968241e1c977573d5f0a",
+  "results": [
+    {
+      "label": "paired-local-composition",
+      "returncode": 0,
+      "timeout": false,
+      "seconds": 1.234,
+      "owned_group_absent": true,
+      "log_sha256": "c4a762fd541984677055fec9858eedc6fb274be931910ee581c4df34a9297633",
+      "passed_count": 15
+    },
+    {
+      "label": "paired-named-consumers",
+      "returncode": 0,
+      "timeout": false,
+      "seconds": 0.606,
+      "owned_group_absent": true,
+      "log_sha256": "025c2baa77bc31a451ac6ad9b724750b3a0e1dc9f78add540d9bcc0f7b2c1015",
+      "passed_count": 8
+    },
+    {
+      "label": "chart-node-boundaries",
+      "returncode": 0,
+      "timeout": false,
+      "seconds": 0.237,
+      "owned_group_absent": true,
+      "log_sha256": "8e40a6ac64cd4ecea8bb421684195d1825da2ac23a952c862b631c8be0b1ddc7",
+      "passed_count": 3
+    }
+  ],
+  "browser_inventory": {
+    "apps": 0,
+    "browsers": 0,
+    "actual_browser_tests": "NOT_RUN"
+  },
+  "native": "NOT_RUN"
+}

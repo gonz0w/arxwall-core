@@ -1,0 +1,28 @@
+{
+  "source_repository": "https://github.com/gonz0w/bsdcloud-core",
+  "source_revision": "5d6557be17dd6d5e2557cb28b794ed8ddeee1bc0",
+  "review_date": "2026-10-08",
+  "license": "BSD-3-Clause",
+  "adaptations": [
+    "project identity",
+    "remove AWS-specific fixture scanning test and allowlist",
+    "foundation-only Go smoke and CI gates"
+  ],
+  "inputs": {
+    "tools/check-repo.py": "dc63c7b61b583e789ecdc238d54eefa01603cc4c41ddfd051f56a5e65d9b8ace",
+    "tools/check-repo.sh": "d8ea0c91ef79cec28c2b1cf309912ee9b277cc9fea4fd35e948c9cc0a1cf04ee",
+    "tools/bootstrap-tools.py": "f887aa767f1704edcbcfe1238bb2bce082d41e0bf68ac3d52f05d25e66f1a14a",
+    "tools/check-dco.py": "3c93b6667d72f5d7d1b6eb84c0e5ec6c42489eb894dced34f6a7d04ab21af803",
+    "tools/pins.json": "e463112c3820300a81857c822a293e9d30cabdeb3363624a6d15dbaca702d00f",
+    "tools/requirements-ci.txt": "ba9cda3816893aef2685822438e7cdbb7dc563b1ce9bd8e6166b5c475da3ad5f",
+    "tools/bootstrap-go.py": "888deb0b5874d223aeca313b3720f02db4ea33d3d646186fc4fad8a036266f84",
+    "tools/go-artifacts.json": "b8ae96b80dc1cce4162235a2203b79ae5d50da83190dac947cf4a33ac31723e5",
+    "tools/go.sh": "11b69bf04c645f555837403f6b0eb2c0c684f832ed7a962ecee9e9ed86860753",
+    "tools/ci-cache.py": "14e139fada4095168480ed5a4e34c1286b5f2e2ffee4108d7a3617bb516f5a1b",
+    "tools/local-runner.py": "e490cc22d5b1bd639c513140369f4ac6ff0bbbee6de6adf8ab715d22ecbe1689",
+    "tools/tests/test_foundation.py": "1b3abe284741d6756b517ba586a05c70094438b5d5fee99331616e7008812903",
+    "tools/tests/test_local_runner.py": "31a3cb8a2b722d3dfe471171e6d4fdeb74ddf95b8d63985d2b12f41223b8f975",
+    ".githooks/commit-msg": "ffa0a0c55a681d5753994f1765c488b8c2e9951fb492ff8dd319309c8a63fe0b",
+    ".githooks/pre-commit": "eb311443d236758ff6a674fe68f154d66014021656909762adf1b3e4ceba890c"
+  }
+}

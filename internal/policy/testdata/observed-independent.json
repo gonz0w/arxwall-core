@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "profile": "observed-openbsd80-static-v1",
+  "routing_domain": 0,
+  "interfaces": [
+    {"name":"em1","index":2,"flags":3,"xflags":0,"mtu":1500,"addresses":["192.0.2.1/24","2001:db8:1::1/64","fe80::1/64"]},
+    {"name":"em0","index":1,"flags":3,"xflags":0,"mtu":1500,"addresses":["198.51.100.1/24","2001:db8:2::1/64","fe80::2/64"]},
+    {"name":"lo1","index":3,"flags":9,"xflags":0,"mtu":32768,"addresses":["192.0.2.254/32","2001:db8:1::fffe/128"]}
+  ],
+  "routes": [
+    {"prefix":"0.0.0.0/0","interface":"em0","flags":2051,"priority":8,"gateway":"198.51.100.254","expires":0,"mtu":0},
+    {"prefix":"::/0","interface":"em0","flags":2051,"priority":8,"gateway":"2001:db8:2::fe","expires":0,"mtu":0},
+    {"prefix":"192.0.2.0/24","interface":"em1","flags":8388609,"priority":4,"gateway":"","expires":0,"mtu":0},
+    {"prefix":"2001:db8:1::/64","interface":"em1","flags":8388609,"priority":4,"gateway":"","expires":0,"mtu":0}
+  ],
+  "listeners": []
+}

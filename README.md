@@ -6,18 +6,44 @@ recoverable. It runs independently of Horvium NAS and BSD Cloud; integrations
 with those projects are optional.
 
 Product identity: Arxwall, selected by the maintainer on 2026-10-08.
-Repository and Go module names use `arxwall-core`, `arxwall-console` and
-`arxwall-conformance`.
+The product repository is `arxwall-core`: Core remains at the root, Console is
+in `console/`, and Conformance is in `conformance/`. Their existing Go module
+identities and separate binaries are retained. See the
+[repository decision](docs/adr/0028-product-repository.md) and
+[migration guide](docs/engineering/repository-consolidation.md).
 License: BSD-3-Clause. Development repositories remain private until a deliberate
 public release. Current phase: M1 native observation and read-boundary development.
 Selected native security primitives have component evidence; complete firewall
 product qualification remains open.
 
+The [OpenBSD 8.0 package source](packaging/openbsd/README.md) includes the
+guardian and initial commissioning recipe. Installed guardian and recovery-first
+boot entries refuse writable startup until qualified. See the [M2 design and
+acceptance cases](docs/milestones/M2/README.md).
+
+The scoped [unbound policy model](docs/milestones/M2/policy-model-v1.md) adds
+strict candidate parsing and canonical identity. Filter, static source-NAT and
+linked publication source previews are available; native qualification and activation remain
+unavailable.
+The [policy intent change review](docs/milestones/M2/policy-change-review.md)
+compares complete supplied objects and exact access-rule positions before and
+after a change. It supplies no current-authority or effective-exposure analysis.
+The [explicit-deny sample preview](docs/milestones/M2/bounded-logging/EDD.md)
+adds a separate source compiler profile with at most 32 adjacent denial samplers
+and exact selector-to-rule metadata. PF_MATCH samples do not establish final
+packet disposition, a strict kernel-rate bound or usable bounded runtime logging.
+Sink ownership, native reader/privacy/generation/pressure and activation remain
+unqualified; the existing compiler profiles still refuse bounded-log intent.
+
 ## Start developing
 
 ```sh
-make tools go-toolchain hooks
-make check lint test secrets go-check
+make tools go-toolchain
+make -C console tools go-toolchain
+make -C conformance tools go-toolchain
+make hooks
+make monorepo-source
+make monorepo-full
 ```
 
 Python 3.14.7 and Go 1.27.2 are the initial pinned development baseline, matching
@@ -119,7 +145,7 @@ The first product milestone observes a disposable OpenBSD VM through a bounded
 native helper and an authenticated read-only console. Do not install development
 builds on the existing OPNsense appliance or migrate the live network.
 
-## Repositories
+## Independent components
 
 - Core owns policy, configuration, native integration, management contracts,
   collection, and recovery.
@@ -132,7 +158,8 @@ The [selected identity](docs/product/identity.md) and authoritative program desi
 live in this repository's `docs/`. [Bootstrap status](docs/engineering/bootstrap-status.md)
 records local CI runner setup and validation. Every
 post-bootstrap change uses a signed, DCO-signed-off topic branch and open PR.
-Maintainer review and merge are deliberate; agents do not merge PRs.
+Maintainer review and merge are deliberate; explicit owner authorization and
+unchanged required checks remain necessary.
 
 ## Design entry points
 
@@ -218,3 +245,32 @@ The [M2 policy and change-safety packet](docs/milestones/M2/README.md) proposes
 typed access/NAT intent, explicit PF ownership and independent recovery contracts
 under Core #44. It is for maintainer review; M1 remains read-only, and no mutation
 endpoint, privileged helper, service or native qualification is added.
+
+[F-L01/1 filter preview](docs/milestones/M2/filter-preview-lowering.md) consumes
+immutable typed policy plus explicitly declared static facts and produces detached
+PF text and a canonical review with source intent, exclusions, identities and
+coverage gaps. It uses the adopted stock-PF baseline; stronger control guarantees
+remain [long-term backlog #97](https://github.com/gonz0w/arxwall-core/issues/97).
+This source component performs no native observation, parse, activation or I/O.
+Native flow/resource qualification and Core #45 verifier/recovery gates remain
+open. It provides no apply/confirm endpoint or deployment permission.
+
+[F-S01/1 source-NAT preview](docs/milestones/M2/source-nat-preview.md) extends that
+same compiler with explicit static IPv4 TCP/UDP source translation on authorized
+egress passes. NAT/non-NAT source partitions preserve existing access intent;
+translation grants no new permission. Native state/port/traffic
+proof, observed topology, verifier, activation and recovery remain unavailable.
+
+[F-P01/1 publication preview](docs/milestones/M2/publication-preview.md) adds linked
+static IPv4 TCP/UDP destination translation with declared listener/conflict review.
+It preserves ordinary post-translation access, including directly routed target
+traffic, and refuses any earlier matching-rule overlap rather than trimming a
+publication. It creates no listener or implicit allow. Declared mapping review
+does not establish observed public exposure or native readiness.
+
+## Development method
+
+Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
+[local project policy](PROJECT.md) and [contribution guide](CONTRIBUTING.md).
+The existing GitHub workflow owns live work; product/platform requirements,
+verification and operational authority remain local to Arxwall Core.

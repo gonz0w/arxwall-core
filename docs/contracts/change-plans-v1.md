@@ -117,10 +117,16 @@ verifier admission remain a blocking Core #45 decision; this contract asserts
 required semantics, not an existing capability.
 
 Successful path verification does not confirm a policy. An explicit authenticated
-confirm must be ordered before expiry and the guardian must durably publish the
-confirmed commit before returning success. Expiry wins if no confirmed commit
-was accepted before the deadline; a partially started confirm cannot pause it.
-The commit/expiry/storage-stall arbiter must be concretely reviewed and natively
+confirm must be admitted before expiry and the guardian must durably publish the
+confirmed commit before returning success. Under the source-adopted 2026-10-22
+[watchdog/boot amendment](../adr/0029-guardian-watchdog-boot.md), expiry wins if no
+confirmation was admitted before the deadline. Timely admission enters committing;
+durable settlement may finish afterward without competing rollback. Admission is
+not confirmed success. Unknown outcome stays unknown, with no replacement apply.
+Only known completed synchronous progress may feed the watchdog; no feeder may
+run independently while native work is blocked/uncertain. The hardware period is
+not a new overall durable-settlement deadline. The reset/storage/boot arbiter must
+be concretely reviewed and natively
 qualified before this operation is available. Unknown durable ordering reports
 unknown/recovery-required, not a fabricated confirmed/recovered outcome.
 Repeated confirm with the original idempotency key reads the same result. A

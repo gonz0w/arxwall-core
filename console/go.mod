@@ -1,0 +1,3 @@
+module github.com/gonz0w/arxwall-console
+
+go 1.27.2

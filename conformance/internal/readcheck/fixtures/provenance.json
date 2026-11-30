@@ -1,0 +1,48 @@
+{
+  "history": {
+    "source_repository": "https://github.com/gonz0w/arxwall-core",
+    "source_revision": "7e4a38dca3818401aed6cb321d991033c1ad2ba7",
+    "source_file": "docs/contracts/history-v1-examples.json",
+    "sha256": "c46f637f2dbe15321900d22a2c8a6c5882cf3a9c6e6c4ff96fe6ef7f0f336967",
+    "license": "BSD-3-Clause"
+  },
+  "management": {
+    "source_repository": "https://github.com/gonz0w/arxwall-core",
+    "source_revision": "5a001b2d6a9cbacd1a16cb0db9073ff306174fc3",
+    "source_path": "docs/contracts/management-v1-examples.json",
+    "sha256": "94c5e133e294426695b14ef9c170b8024229cc60fc509ee26c9716aafb2cb566",
+    "license": "BSD-3-Clause",
+    "purpose": "Published synthetic public-contract examples; independent decoding, no product imports or native claims."
+  },
+  "purpose": "Embedded explicitly synthetic public vectors for isolated compiled Console checks; no native traffic or credentials",
+  "pf": {
+    "source_repository": "https://github.com/gonz0w/arxwall-core",
+    "source_revision": "7e4a38dca3818401aed6cb321d991033c1ad2ba7",
+    "source_file": "docs/contracts/pf-v1-examples.json",
+    "sha256": "9e8081077e83f9d3d79cb6f7074fbe7ced21e6926b1ced1f44bbbee116ba67ed",
+    "license": "BSD-3-Clause"
+  },
+  "pf_rules": {
+    "source_repository": "https://github.com/gonz0w/arxwall-core",
+    "source_revision": "53f5996813be7e5e889e6f535e9083e01f52db3f",
+    "source_file": "docs/contracts/pf-rules-v1-examples.json",
+    "sha256": "85accd0d76c22eb916afaa1016bb8d0e867ad7e0aad6ace055e6c263c7cadbcc",
+    "license": "BSD-3-Clause"
+  },
+  "services": {
+    "source_repository": "https://github.com/gonz0w/arxwall-core",
+    "source_revision": "60aff84e2a01012704baa08be0f4529a3689def4",
+    "source_file": "docs/contracts/services-v1-examples.json",
+    "sha256": "fe5f301ab135e39459424b38485da5ba5dc9b67ec21b279ad9c4a547af382373",
+    "license": "BSD-3-Clause",
+    "purpose": "Synthetic public vectors; native expected counts are independently derived."
+  },
+  "service_checks": {
+    "source_repository": "https://github.com/gonz0w/arxwall-core",
+    "source_revision": "211d224c74da5a59ee69a24d17b23df0f2eda845",
+    "source_file": "docs/contracts/service-checks-v1-examples.json",
+    "sha256": "19fca577bffac6941893e5e27c69929c00fde3010bf7f00554ec536aedf23b22",
+    "license": "BSD-3-Clause",
+    "purpose": "Synthetic specification vectors; no native daemon evidence"
+  }
+}

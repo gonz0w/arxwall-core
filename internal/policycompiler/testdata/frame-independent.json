@@ -1,0 +1,23 @@
+[
+  {
+    "id": "tcp-port-remap",
+    "request_header_hex": "415258435130310a0000046d00000267",
+    "reply_header_hex": "415258434230310a0000046d000002670000157700000a86",
+    "request_sha256": "fd61bf868274acba964737c8a8cf979eacd49d4982c54b1f6c0b0a8d7c0745f1",
+    "reply_sha256": "799c909d99de479bdc5b030a6696fcc1a69ea461234d330402087e679605d4d5"
+  },
+  {
+    "id": "mixed-publication-and-snat",
+    "request_header_hex": "415258435130310a0000060600000267",
+    "reply_header_hex": "415258434230310a000006060000026700001e4700001201",
+    "request_sha256": "9b57571b88f3d499dc906afab7edc3f9edcf8a6d90efb3d6c36620e00f0575ee",
+    "reply_sha256": "c48c0ce48d704282ec04a5822972db45e64a64c72e922afd0b8220f2ab67235e"
+  },
+  {
+    "id": "independent-ipv6",
+    "request_header_hex": "415258435130310a0000056f00000267",
+    "reply_header_hex": "415258434230310a0000056f000002670000170300000d27",
+    "request_sha256": "e16dc4e0e55ffce9ad99a632f04836624807cce16dfc6837e851017f9d9c9dfa",
+    "reply_sha256": "e22e9259a53bf2bd5fc1edd837eea0c335b633dabcbc013d954650901418d435"
+  }
+]

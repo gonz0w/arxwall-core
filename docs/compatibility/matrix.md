@@ -42,3 +42,35 @@ browser research only; it does not close uPlot integration or the DASH gates.
 Source: [OpenBSD releases](https://www.openbsd.org/),
 [PF](https://man.openbsd.org/OpenBSD-7.9/pf.conf),
 [IPv6 router advertisements](https://man.openbsd.org/OpenBSD-7.9/rad.8).
+
+
+### Scoped in-memory model (2026-10-20)
+
+[P-M01/1](../milestones/M2/policy-model-v1.md) provides bounded unbound input and
+canonical identity. [F-L01/1](../milestones/M2/filter-preview-lowering.md) adds
+source-only filter lowering; [F-S01/1](../milestones/M2/source-nat-preview.md) adds
+scoped static IPv4 TCP/UDP source-NAT lowering.
+[F-P01/1](../milestones/M2/publication-preview.md) adds linked static IPv4 TCP/UDP
+publication lowering from required declared listener/topology facts, preserving
+ordinary access and refusing earlier overlap. Source checks must name the exact
+candidate. No native syntax/state/ports/traffic/resource, observed topology or
+listener/exposure, preview endpoint or activation qualification follows.
+
+[P-R01/1](../milestones/M2/policy-change-review.md) compares two supplied policy
+Candidates with full changed object snapshots, exact before/after rule positions
+and management-path changes. Its independent corpus has 64 accepted reviews,
+six unavailable-input refusals and 12 arithmetic boundaries. Two exact 256-KiB
+catalogs cover 1824 changes within the 1-MiB source bound. Complete replay,
+detached/concurrent reads and bounded fuzz checks require exact candidate-bound
+receipts. No current-state no-op, effective exposure, native operation, logging
+policy, plan/allow token, activation or full M2 acceptance is established.
+
+[L-P01/1](../milestones/M2/bounded-logging/EDD.md) extends the source compiler with
+explicit-deny log selection under a separate profile. Its 32-selector artifact
+cap and stock PF decaying threshold do not prove strict kernel rate, CPU/RSS or
+runtime logging bounds. Review metadata describes PF_MATCH selection, not final
+packet disposition. Existing profiles remain unchanged; allow logging refuses.
+Owned sink, metadata-only native reader, installed-generation attribution,
+privacy/delivery/pressure qualification and activation remain unavailable. The
+[PRD](../milestones/M2/bounded-logging/PRD.md) journal defaults are future targets,
+not implemented memory/retention guarantees.

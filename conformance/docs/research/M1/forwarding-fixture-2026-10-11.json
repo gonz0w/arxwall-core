@@ -1,0 +1,628 @@
+{
+  "schema": 1,
+  "kind": "native-forwarding-peer-fixture-not-management-failure-acceptance",
+  "revisions": {
+    "core": "11d4c31849d4ca80d74bc7ca5e7d7b3dfc3f8242",
+    "conformance": "88cea7608c972f8be99ca2b423e07fdfd0e73fb5"
+  },
+  "selected_inputs": {
+    "core": [
+      {
+        "path": "tools/native-spike.py",
+        "sha256": "9dd284197dea533fe736c4e7dd8ca926ee1b4883282e6854ef3a86bb02f9a1ed"
+      },
+      {
+        "path": "tools/native-vm.json",
+        "sha256": "00963f8d1c29ab84d33614e455735cd67b9582958c2dee02d258a0d7f736955e"
+      }
+    ],
+    "conformance": [
+      {
+        "path": "tools/native-forwarding.py",
+        "sha256": "850851e45bc7d06c808dd62d1af2867452291f5a5cb2d1cc45b7a90c1c104d57"
+      },
+      {
+        "path": "tools/native-forwarding/peer.c",
+        "sha256": "06ec6062017dd713099c202174f677cfd38f81691f93a84c214c2103a0db0f18"
+      },
+      {
+        "path": "tools/tests/test_native_forwarding.py",
+        "sha256": "ce1a3dfd64ba713ae58a3db4e5a653b3195edd0a9ecbd2756c8364da11bc2871"
+      },
+      {
+        "path": "Makefile",
+        "sha256": "bf89d9e58b566699858babbbdec7ba037cb46bd4bab0235d850b42de99ab05b8"
+      }
+    ]
+  },
+  "qemu": "QEMU emulator version 11.1.1",
+  "host": {
+    "os": "Darwin",
+    "arch": "arm64"
+  },
+  "base_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062",
+  "profile": "openbsd-7.9-amd64",
+  "topology": {
+    "guests": [
+      "gateway",
+      "source",
+      "destination"
+    ],
+    "data_links": 2,
+    "backend": "private-unix-stream",
+    "management": "per-guest-restricted-user-net-loopback-ssh",
+    "host_mounts": false,
+    "host_bridge_or_tap": false,
+    "external_network": false,
+    "neighbours": "fixed-static-arp-ndp-not-discovery-qualification"
+  },
+  "product_failure_tests_executed": false,
+  "traffic": {
+    "localdeny4": {
+      "version": 1,
+      "family": 4,
+      "mode": "localdeny4",
+      "connections": 1,
+      "exchanges": 1,
+      "elapsed_ms": 5,
+      "max_echo_ms": 1,
+      "reason": "none",
+      "passed": true
+    },
+    "new4": {
+      "version": 1,
+      "family": 4,
+      "mode": "new4",
+      "connections": 1,
+      "exchanges": 1,
+      "elapsed_ms": 7,
+      "max_echo_ms": 2,
+      "reason": "none",
+      "passed": true
+    },
+    "deny4": {
+      "version": 1,
+      "family": 4,
+      "mode": "deny4",
+      "connections": 0,
+      "exchanges": 0,
+      "elapsed_ms": 3012,
+      "max_echo_ms": 0,
+      "reason": "connect",
+      "passed": false
+    },
+    "forwarding-off4": {
+      "version": 1,
+      "family": 4,
+      "mode": "new4",
+      "connections": 0,
+      "exchanges": 0,
+      "elapsed_ms": 3001,
+      "max_echo_ms": 0,
+      "reason": "connect",
+      "passed": false
+    },
+    "recovered4": {
+      "version": 1,
+      "family": 4,
+      "mode": "new4",
+      "connections": 1,
+      "exchanges": 1,
+      "elapsed_ms": 4,
+      "max_echo_ms": 2,
+      "reason": "none",
+      "passed": true
+    },
+    "localdeny6": {
+      "version": 1,
+      "family": 6,
+      "mode": "localdeny6",
+      "connections": 1,
+      "exchanges": 1,
+      "elapsed_ms": 6,
+      "max_echo_ms": 1,
+      "reason": "none",
+      "passed": true
+    },
+    "new6": {
+      "version": 1,
+      "family": 6,
+      "mode": "new6",
+      "connections": 1,
+      "exchanges": 1,
+      "elapsed_ms": 14,
+      "max_echo_ms": 2,
+      "reason": "none",
+      "passed": true
+    },
+    "deny6": {
+      "version": 1,
+      "family": 6,
+      "mode": "deny6",
+      "connections": 0,
+      "exchanges": 0,
+      "elapsed_ms": 3008,
+      "max_echo_ms": 0,
+      "reason": "connect",
+      "passed": false
+    },
+    "forwarding-off6": {
+      "version": 1,
+      "family": 6,
+      "mode": "new6",
+      "connections": 0,
+      "exchanges": 0,
+      "elapsed_ms": 3011,
+      "max_echo_ms": 0,
+      "reason": "connect",
+      "passed": false
+    },
+    "recovered6": {
+      "version": 1,
+      "family": 6,
+      "mode": "new6",
+      "connections": 1,
+      "exchanges": 1,
+      "elapsed_ms": 4,
+      "max_echo_ms": 1,
+      "reason": "none",
+      "passed": true
+    },
+    "burst4": {
+      "version": 1,
+      "family": 4,
+      "mode": "burst4",
+      "connections": 32,
+      "exchanges": 32,
+      "elapsed_ms": 1922,
+      "max_echo_ms": 2,
+      "reason": "none",
+      "passed": true
+    },
+    "burst6": {
+      "version": 1,
+      "family": 6,
+      "mode": "burst6",
+      "connections": 32,
+      "exchanges": 32,
+      "elapsed_ms": 1920,
+      "max_echo_ms": 2,
+      "reason": "none",
+      "passed": true
+    },
+    "stream4": {
+      "version": 1,
+      "family": 4,
+      "mode": "stream4",
+      "connections": 1,
+      "exchanges": 600,
+      "elapsed_ms": 66030,
+      "max_echo_ms": 23,
+      "reason": "none",
+      "passed": true
+    },
+    "stream6": {
+      "version": 1,
+      "family": 6,
+      "mode": "stream6",
+      "connections": 1,
+      "exchanges": 600,
+      "elapsed_ms": 66013,
+      "max_echo_ms": 14,
+      "reason": "none",
+      "passed": true
+    }
+  },
+  "guests": {
+    "gateway": {
+      "cpu": 4,
+      "memory_mib": 4096,
+      "bootstrap_key_rejected": true,
+      "patches": [
+        "001_xserver",
+        "002_smtpd",
+        "003_vmd",
+        "004_elf",
+        "005_sysv",
+        "006_nfs",
+        "007_ipsec",
+        "008_npppd",
+        "009_iked",
+        "010_ifioctl",
+        "011_nipledge",
+        "012_kernproc",
+        "013_ttyioctl",
+        "014_expat"
+      ],
+      "peer_sha256": "9d7ab7a5fb4e1b45f9684cce4d32d4c3b1d684a87cf54f0685d6d01737ab5d92",
+      "tools": [
+        {
+          "path": "/usr/bin/cc",
+          "sha256": "73dc85f4e36988e9478ab8fe2df0af486b9112400f94c35bdf4561d2153a40f8"
+        },
+        {
+          "path": "/sbin/pfctl",
+          "sha256": "f3f1b3a73ad259741f0128d135b1a311b8e165c2a2bd3eedb94f987891978c2e"
+        },
+        {
+          "path": "/sbin/ifconfig",
+          "sha256": "d47a4a7ab5a949d44c7025720476dddc66321a87173e521ad3faae8a2268ba35"
+        },
+        {
+          "path": "/sbin/route",
+          "sha256": "d7b379e08dc780338234a437df7ae1048885fa4858bb6ed70f940a0e05f959df"
+        },
+        {
+          "path": "/sbin/sysctl",
+          "sha256": "1a1d45212dc89001f8af6e3ea70189aea03e83b3e400a0239b79966ef253b900"
+        },
+        {
+          "path": "/usr/sbin/arp",
+          "sha256": "efc604c61a7ad2550372c73e99506b81740ed18a3af58733a9b0efff3e11aebb"
+        },
+        {
+          "path": "/usr/sbin/ndp",
+          "sha256": "adcd3be6975849db0984dc68e871353e65b8c0621c6fe501db6f25ed5b280ac8"
+        }
+      ]
+    },
+    "source": {
+      "cpu": 2,
+      "memory_mib": 1024,
+      "bootstrap_key_rejected": true,
+      "patches": [
+        "001_xserver",
+        "002_smtpd",
+        "003_vmd",
+        "004_elf",
+        "005_sysv",
+        "006_nfs",
+        "007_ipsec",
+        "008_npppd",
+        "009_iked",
+        "010_ifioctl",
+        "011_nipledge",
+        "012_kernproc",
+        "013_ttyioctl",
+        "014_expat"
+      ],
+      "peer_sha256": "9d7ab7a5fb4e1b45f9684cce4d32d4c3b1d684a87cf54f0685d6d01737ab5d92",
+      "tools": [
+        {
+          "path": "/usr/bin/cc",
+          "sha256": "73dc85f4e36988e9478ab8fe2df0af486b9112400f94c35bdf4561d2153a40f8"
+        },
+        {
+          "path": "/sbin/pfctl",
+          "sha256": "f3f1b3a73ad259741f0128d135b1a311b8e165c2a2bd3eedb94f987891978c2e"
+        },
+        {
+          "path": "/sbin/ifconfig",
+          "sha256": "d47a4a7ab5a949d44c7025720476dddc66321a87173e521ad3faae8a2268ba35"
+        },
+        {
+          "path": "/sbin/route",
+          "sha256": "d7b379e08dc780338234a437df7ae1048885fa4858bb6ed70f940a0e05f959df"
+        },
+        {
+          "path": "/sbin/sysctl",
+          "sha256": "1a1d45212dc89001f8af6e3ea70189aea03e83b3e400a0239b79966ef253b900"
+        },
+        {
+          "path": "/usr/sbin/arp",
+          "sha256": "efc604c61a7ad2550372c73e99506b81740ed18a3af58733a9b0efff3e11aebb"
+        },
+        {
+          "path": "/usr/sbin/ndp",
+          "sha256": "adcd3be6975849db0984dc68e871353e65b8c0621c6fe501db6f25ed5b280ac8"
+        }
+      ]
+    },
+    "destination": {
+      "cpu": 2,
+      "memory_mib": 1024,
+      "bootstrap_key_rejected": true,
+      "patches": [
+        "001_xserver",
+        "002_smtpd",
+        "003_vmd",
+        "004_elf",
+        "005_sysv",
+        "006_nfs",
+        "007_ipsec",
+        "008_npppd",
+        "009_iked",
+        "010_ifioctl",
+        "011_nipledge",
+        "012_kernproc",
+        "013_ttyioctl",
+        "014_expat"
+      ],
+      "peer_sha256": "9d7ab7a5fb4e1b45f9684cce4d32d4c3b1d684a87cf54f0685d6d01737ab5d92",
+      "tools": [
+        {
+          "path": "/usr/bin/cc",
+          "sha256": "73dc85f4e36988e9478ab8fe2df0af486b9112400f94c35bdf4561d2153a40f8"
+        },
+        {
+          "path": "/sbin/pfctl",
+          "sha256": "f3f1b3a73ad259741f0128d135b1a311b8e165c2a2bd3eedb94f987891978c2e"
+        },
+        {
+          "path": "/sbin/ifconfig",
+          "sha256": "d47a4a7ab5a949d44c7025720476dddc66321a87173e521ad3faae8a2268ba35"
+        },
+        {
+          "path": "/sbin/route",
+          "sha256": "d7b379e08dc780338234a437df7ae1048885fa4858bb6ed70f940a0e05f959df"
+        },
+        {
+          "path": "/sbin/sysctl",
+          "sha256": "1a1d45212dc89001f8af6e3ea70189aea03e83b3e400a0239b79966ef253b900"
+        },
+        {
+          "path": "/usr/sbin/arp",
+          "sha256": "efc604c61a7ad2550372c73e99506b81740ed18a3af58733a9b0efff3e11aebb"
+        },
+        {
+          "path": "/usr/sbin/ndp",
+          "sha256": "adcd3be6975849db0984dc68e871353e65b8c0621c6fe501db6f25ed5b280ac8"
+        }
+      ]
+    }
+  },
+  "snapshots": {
+    "gateway": {
+      "config-files": {
+        "before_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+        "after_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+        "unchanged": true
+      },
+      "pf-rules": {
+        "before_sha256": "39f44e598419969d8e08ce2438d4ad4a7a16abce3e8819d400361008522d13df",
+        "after_sha256": "39f44e598419969d8e08ce2438d4ad4a7a16abce3e8819d400361008522d13df",
+        "unchanged": true
+      },
+      "forwarding": {
+        "before_sha256": "b35a47cfd3f0075997a9a1a7a9dcdae24714536052f4b24a01a00e5c0e60e60c",
+        "after_sha256": "b35a47cfd3f0075997a9a1a7a9dcdae24714536052f4b24a01a00e5c0e60e60c",
+        "unchanged": true
+      },
+      "routes": {
+        "before_sha256": "cd1729801116d975be6dd00f48a77157b6bd14588848e589abdb4f57beb0bc71",
+        "after_sha256": "fe3565ff08bece456fd3dbff82cf46d5f8fb553ffae954d989b7158189c4518b",
+        "unchanged": true
+      },
+      "services": {
+        "before_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+        "after_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+        "unchanged": true
+      },
+      "fixture-config": {
+        "before_sha256": "40dba185b72cb421338f1478f85275465acb45f55490c1feb9c3168a32adf912",
+        "after_sha256": "40dba185b72cb421338f1478f85275465acb45f55490c1feb9c3168a32adf912",
+        "unchanged": true
+      },
+      "pf-checksum": {
+        "before_sha256": "9e381b6a3b19d78a77a6dfbfd2bc963544af0efdec0ade1ecc65aa454ef1768b",
+        "after_sha256": "9e381b6a3b19d78a77a6dfbfd2bc963544af0efdec0ade1ecc65aa454ef1768b",
+        "unchanged": true
+      }
+    },
+    "source": {
+      "config-files": {
+        "before_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+        "after_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+        "unchanged": true
+      },
+      "pf-rules": {
+        "before_sha256": "c8c46a316f252a7ccc87b5b5c8429f2143559f7fd03f8afcd9b9b838f0294c20",
+        "after_sha256": "c8c46a316f252a7ccc87b5b5c8429f2143559f7fd03f8afcd9b9b838f0294c20",
+        "unchanged": true
+      },
+      "forwarding": {
+        "before_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+        "after_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+        "unchanged": true
+      },
+      "routes": {
+        "before_sha256": "a5778bb8bd2298a210dd6aad8649ebc2faff2460b2b00ec5c81306593b32771b",
+        "after_sha256": "b64fb3a71206721fd4a3e48688649b69ea0498b23ef947efdeaff8e93d2d0e3f",
+        "unchanged": true
+      },
+      "services": {
+        "before_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+        "after_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+        "unchanged": true
+      },
+      "fixture-config": {
+        "before_sha256": "cc6e1c06cee59156a667592f1a1a977bbaac8a85dfc83d0323f3bb280a2ec2f5",
+        "after_sha256": "cc6e1c06cee59156a667592f1a1a977bbaac8a85dfc83d0323f3bb280a2ec2f5",
+        "unchanged": true
+      },
+      "pf-checksum": {
+        "before_sha256": "41e35cdcd3082fa9fe0880ecda482e258ed993318766b1d114b8073b76db95f6",
+        "after_sha256": "41e35cdcd3082fa9fe0880ecda482e258ed993318766b1d114b8073b76db95f6",
+        "unchanged": true
+      }
+    },
+    "destination": {
+      "config-files": {
+        "before_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+        "after_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+        "unchanged": true
+      },
+      "pf-rules": {
+        "before_sha256": "c8c46a316f252a7ccc87b5b5c8429f2143559f7fd03f8afcd9b9b838f0294c20",
+        "after_sha256": "c8c46a316f252a7ccc87b5b5c8429f2143559f7fd03f8afcd9b9b838f0294c20",
+        "unchanged": true
+      },
+      "forwarding": {
+        "before_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+        "after_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+        "unchanged": true
+      },
+      "routes": {
+        "before_sha256": "8118a8cf011714c75c5dbc3c73af24fe456ab96cb3214841fca2c0d7005a4a1d",
+        "after_sha256": "bc12099e100cd388c486bfc04a1e9e36043feccd45b81a1e80b949cfbfbd16d4",
+        "unchanged": true
+      },
+      "services": {
+        "before_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+        "after_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+        "unchanged": true
+      },
+      "fixture-config": {
+        "before_sha256": "cc6e1c06cee59156a667592f1a1a977bbaac8a85dfc83d0323f3bb280a2ec2f5",
+        "after_sha256": "cc6e1c06cee59156a667592f1a1a977bbaac8a85dfc83d0323f3bb280a2ec2f5",
+        "unchanged": true
+      },
+      "pf-checksum": {
+        "before_sha256": "41e35cdcd3082fa9fe0880ecda482e258ed993318766b1d114b8073b76db95f6",
+        "after_sha256": "41e35cdcd3082fa9fe0880ecda482e258ed993318766b1d114b8073b76db95f6",
+        "unchanged": true
+      }
+    }
+  },
+  "topology_passed": true,
+  "negative_controls_passed": true,
+  "traffic_passed": true,
+  "preservation_passed": true,
+  "unprivileged_peers": true,
+  "bootstrap_key_rejected": true,
+  "owned_server_stopped": true,
+  "vm_teardown": true,
+  "listeners_closed": true,
+  "baseline_unchanged": true,
+  "source_inputs_unchanged": true,
+  "date": "2026-10-11",
+  "result": "scoped-native-pass",
+  "working_trees_dirty": false,
+  "foundation_checks": {
+    "required_targets": [
+      "check",
+      "lint",
+      "test",
+      "secrets",
+      "go-check"
+    ],
+    "python_regressions": 24,
+    "result": "passed",
+    "scope": "portable checks and cross-builds; not native Go product qualification"
+  },
+  "failed_attempts": [
+    {
+      "candidate_revision": "10f563608c82444d998db873f9420add04c3d799",
+      "result": "failed",
+      "phase": "read-only-preservation-window",
+      "description": "All ten pre-baseline controls passed; overlapping traffic qualification failed on an empty launch receipt.",
+      "traffic_receipts_completed": 10,
+      "cleanup": {
+        "vm_teardown": true,
+        "listeners_closed": true,
+        "baseline_unchanged": true,
+        "source_inputs_unchanged": true
+      }
+    },
+    {
+      "candidate_revision": "2f09e036cc69eb1b8f56eca75452043797f6e8ef",
+      "result": "failed",
+      "phase": "prepare-private-fixture",
+      "description": "Native peer compilation failed because the socket definitions header was missing.",
+      "traffic_receipts_completed": 0,
+      "cleanup": {
+        "vm_teardown": true,
+        "listeners_closed": true,
+        "baseline_unchanged": true,
+        "source_inputs_unchanged": true
+      }
+    },
+    {
+      "candidate_revision": "3ad2e4b8ee22d0fdacc5bcdfcc31c297e5f03b5a",
+      "result": "failed",
+      "phase": "pre-baseline-negative-controls",
+      "description": "First routed IPv4 connection failed before the baseline; only the destination local listener contrast passed.",
+      "traffic_receipts_completed": 1,
+      "cleanup": {
+        "vm_teardown": true,
+        "listeners_closed": true,
+        "baseline_unchanged": true,
+        "source_inputs_unchanged": true
+      }
+    },
+    {
+      "candidate_revision": "59b895150a2067c22d50c81b90ada47ac6444a0c",
+      "result": "failed",
+      "phase": "pre-baseline-negative-controls",
+      "description": "Routed IPv4 connection failed; private interface, route and PF diagnostics were added.",
+      "traffic_receipts_completed": 1,
+      "cleanup": {
+        "vm_teardown": true,
+        "listeners_closed": true,
+        "baseline_unchanged": true,
+        "source_inputs_unchanged": true
+      }
+    },
+    {
+      "candidate_revision": "643d0e05870e6c048408f5a2fe9925c617250d7b",
+      "result": "failed",
+      "phase": "prepare-private-fixture",
+      "description": "Native fixture preparation failed before traffic; the initial receipt lacked compiler diagnostics.",
+      "traffic_receipts_completed": 0,
+      "cleanup": {
+        "vm_teardown": true,
+        "listeners_closed": true,
+        "baseline_unchanged": true,
+        "source_inputs_unchanged": true
+      }
+    },
+    {
+      "candidate_revision": "9de3ed91eda630705527e04538d0ff4db3585456",
+      "result": "failed",
+      "phase": "read-only-preservation-window",
+      "description": "All ten controls passed; the concurrent IPv4 burst launch returned SSH exit 255 without a peer receipt.",
+      "traffic_receipts_completed": 10,
+      "cleanup": {
+        "vm_teardown": true,
+        "listeners_closed": true,
+        "baseline_unchanged": true,
+        "source_inputs_unchanged": true
+      }
+    },
+    {
+      "candidate_revision": "cc386be87c8d76b51a8c9a1d37ee3a98735f772e",
+      "result": "failed",
+      "phase": "pre-baseline-negative-controls",
+      "description": "Static neighbours did not resolve the routed failure; explicit narrow gateway egress rules were still missing.",
+      "traffic_receipts_completed": 1,
+      "cleanup": {
+        "vm_teardown": true,
+        "listeners_closed": true,
+        "baseline_unchanged": true,
+        "source_inputs_unchanged": true
+      }
+    },
+    {
+      "candidate_revision": "ccf7515df403c8a825d50035c9ed41bc699fdb18",
+      "result": "failed",
+      "phase": "read-only-preservation-window",
+      "description": "Concurrent IPv4 burst launch failed during SSH banner exchange before the native peer ran; serial launches are used in the qualified candidate.",
+      "traffic_receipts_completed": 10,
+      "cleanup": {
+        "vm_teardown": true,
+        "listeners_closed": true,
+        "baseline_unchanged": true,
+        "source_inputs_unchanged": true
+      }
+    }
+  ],
+  "remaining": [
+    "Actual Core/Console/helper failure and restart cases",
+    "Exact PF ruleset-generation continuity",
+    "Dynamic ARP/NDP discovery",
+    "Simultaneous fresh-burst SSH launch stress",
+    "UDP/NAT/VPN and packet/retransmission oracles",
+    "Appliance throughput and RSS/CPU/fd/child budgets",
+    "Browser composition and full M1 acceptance"
+  ]
+}

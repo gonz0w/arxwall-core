@@ -2,14 +2,17 @@
 
 ## Checkout and prerequisites
 
-Clone Core, Console and Conformance as siblings. The current private repository
-names are `gonz0w/arxwall-core`, `gonz0w/arxwall-console` and
-`gonz0w/arxwall-conformance`. Read README, AGENTS, contributing rules and the
+Clone the private `gonz0w/arxwall-core` product repository. Core is at the root;
+Console and Conformance are separate modules in `console/` and `conformance/`. Read README, AGENTS, contributing rules and the
 active milestone before editing. Install Python matching `.python-version`.
 
 ```sh
-make tools go-toolchain hooks
-make check lint test secrets go-check
+make tools go-toolchain
+make -C console tools go-toolchain
+make -C conformance tools go-toolchain
+make hooks
+make monorepo-source
+make monorepo-full
 ```
 
 The bootstrap downloads checksum-pinned tooling into `.tools/`; Python packages
@@ -35,22 +38,18 @@ packets precede those behaviors. Native changes use disposable VM networks only.
 
 ## Local CI
 
-All foundation checks run locally. GitHub uses dedicated macOS ARM64 runners with
-`self-hosted`, `macOS`, `ARM64`, `arxwall-local` labels. Core contains the shared
-runner manager for all three repositories:
+The combined root workflow uses the existing Core macOS ARM64 runner with
+`self-hosted`, `macOS`, `ARM64`, `arxwall-local` labels. Full CI checks all three
+components serially. Root configuration is the active workflow; nested workflows
+are preserved reference source. See the [migration guide](repository-consolidation.md).
 
-```sh
-python3 tools/local-runner.py install
-python3 tools/local-runner.py start
-python3 tools/local-runner.py status
-# Stop after active jobs have finished.
-python3 tools/local-runner.py stop
-```
-
-No system service/login item is installed. The runner archive is checksum-pinned;
-short-lived registration credentials never print. Runner credentials/checkouts/logs
-stay in ignored private `.tools/local-runners/`. An offline Mac queues checks.
-There is no implicit hosted fallback or skipped required check.
+Existing execution holds apply. Do not use the legacy bulk runner manager to
+start all three old repositories. A bounded admitted run uses only the existing
+Core runner and must verify cleanup. This guide does not authorize installation,
+registration, listener startup, automatic updates, retries or native execution.
+Runner credentials/checkouts/logs remain in their original ignored private state;
+do not move, copy into source or delete them during consolidation. An offline Mac
+queues checks. There is no implicit hosted fallback or skipped required check.
 
 Private-repo owner-authored PR branches are the initial trusted execution policy.
 The workflow metadata gate precedes checkout and rejects other candidates. This

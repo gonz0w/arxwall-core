@@ -1,0 +1,49 @@
+name: Work item
+description: Propose a bounded feature, research task or acceptance gate.
+title: "[Work]: "
+labels: ["status:backlog"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Link an existing roadmap issue when possible. Never include keys, private inventories or production captures. Use the security reporting link for exploitable vulnerabilities.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Work kind
+      options: [Feature, Research, Acceptance, Documentation, Tracking]
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: Describe the concrete problem and resulting behavior in this repository.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Give observable criteria and the evidence needed to close this scoped issue.
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Requirements and design
+      description: Link requirement IDs, reviewed PRD/EDD/Test Design, contracts and ADRs. Identify any review still needed.
+    validations:
+      required: true
+  - type: textarea
+    id: tracking
+    attributes:
+      label: Milestone and relationships
+      description: Propose M0–M9, the parent gate, and owner/repo issue URLs that block this work. Triage sets labels and project fields.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Validation scope
+      description: Name portable/native/browser profiles, disposable topology, candidate revisions and failure/recovery cases. Planned tests are not passing evidence.
+    validations:
+      required: true
