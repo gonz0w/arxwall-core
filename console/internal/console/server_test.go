@@ -154,6 +154,21 @@ func signIn(t *testing.T, h *handler, token string, old ...*http.Cookie) (*http.
 	return s, csrf(t, page.Body.String())
 }
 
+func TestSupersededLoginFormOffersFreshStart(t *testing.T) {
+	h, token, calls := fixture(t)
+	first := serve(h, request(h, "GET", "/login", ""))
+	second := serve(h, request(h, "GET", "/login", ""))
+	form := url.Values{"csrf": {csrf(t, first.Body.String())}, "token": {token}}
+	w := serve(h, request(h, "POST", "/login", form.Encode(), namedCookie(second, loginCookie)))
+	body := w.Body.String()
+	if w.Code != http.StatusForbidden || !strings.Contains(body, `href="/login"`) ||
+		strings.Contains(body, `name="csrf"`) || strings.Contains(body, token) ||
+		len(w.Result().Cookies()) != 0 || calls.Load() != 0 {
+		t.Fatal("superseded form must offer a new sign-in without granting a session or replaying credentials")
+	}
+	signIn(t, h, token)
+}
+
 func TestBrowserAuthenticationAndAllViews(t *testing.T) {
 	h, token, calls := fixture(t)
 	w := serve(h, request(h, "GET", "/", ""))
@@ -310,8 +325,10 @@ func TestHostOriginCSRFAndLoginThrottle(t *testing.T) {
 			t.Fatal("login failure")
 		}
 	}
-	if serve(h, request(h, "POST", "/login", form.Encode(), pre)).Code != 429 {
-		t.Fatal("login throttle")
+	throttled := serve(h, request(h, "POST", "/login", form.Encode(), pre))
+	if throttled.Code != 429 || throttled.Header().Get("Retry-After") != "2" ||
+		csrf(t, throttled.Body.String()) != form.Get("csrf") || namedCookie(throttled, sessionCookie) != nil {
+		t.Fatal("throttled sign-in must retain a usable form without granting a session")
 	}
 	if serve(h, request(h, "GET", "/", "", s)).Code != 200 {
 		t.Fatal("login flood blocked existing session")
@@ -458,7 +475,7 @@ func TestPublicServerBothLoopbackFamiliesAndShutdown(t *testing.T) {
 			}
 			data, err := io.ReadAll(response.Body)
 			response.Body.Close()
-			if err != nil || response.StatusCode != 200 || !strings.Contains(string(data), "Your network, clearly.") {
+			if err != nil || response.StatusCode != 200 || !strings.Contains(string(data), "Sign in to Arxwall") {
 				t.Fatal("real login")
 			}
 			cancel()
