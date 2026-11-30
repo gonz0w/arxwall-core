@@ -1,0 +1,8 @@
+{
+  "source_repository": "https://github.com/gonz0w/arxwall-core",
+  "source_revision": "60aff84e2a01012704baa08be0f4529a3689def4",
+  "source_file": "docs/contracts/services-v1-examples.json",
+  "sha256": "fe5f301ab135e39459424b38485da5ba5dc9b67ec21b279ad9c4a547af382373",
+  "license": "BSD-3-Clause",
+  "kind": "synthetic-contract-vectors-not-native-evidence"
+}

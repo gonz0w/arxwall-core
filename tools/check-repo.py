@@ -21,6 +21,8 @@ REQUIRED = (
     ".github/PULL_REQUEST_TEMPLATE.md", ".github/dependabot.yml",
     ".github/workflows/repository.yml", "docs/templates/TDD_TEMPLATE.md",
 )
+WORKFLOW_ROOTS = {Path(".github/workflows"), Path("console/.github/workflows"),
+                  Path("conformance/.github/workflows")}
 EXCLUDED = {".git", ".tools", "__pycache__"}
 TEXT_SUFFIXES = {".md", ".py", ".sh", ".c", ".h", ".yml", ".yaml", ".json", ".txt", ".toml", ".go", ".mod", ".sum"}
 errors = []
@@ -104,7 +106,7 @@ for path in sorted(ROOT.rglob("*")):
         except (ValueError, yaml.YAMLError) as exc:
             error(rel, f"invalid configuration: {exc}")
             continue
-        if rel.parts[:2] == (".github", "workflows"):
+        if rel.parent in WORKFLOW_ROOTS:
             if not isinstance(data, dict) or not isinstance(data.get("jobs"), dict):
                 error(rel, "workflow must define jobs")
                 continue

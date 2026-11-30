@@ -1,0 +1,8 @@
+{
+  "source_repository": "https://github.com/gonz0w/arxwall-core",
+  "source_revision": "68b8826ca66ed1848580a50fb6ae8681dd4bfc28",
+  "source_file": "docs/contracts/pf-v1-examples.json",
+  "sha256": "9e8081077e83f9d3d79cb6f7074fbe7ced21e6926b1ced1f44bbbee116ba67ed",
+  "license": "BSD-3-Clause",
+  "purpose": "Published synthetic aggregate PF vectors; no native observations or usable credential"
+}

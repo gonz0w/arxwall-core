@@ -1,0 +1,12 @@
+{
+  "name": "htmx",
+  "version": "2.0.11",
+  "license": "BSD-0-Clause",
+  "source": "https://github.com/bigskysoftware/htmx/tree/v2.0.11",
+  "asset_url": "https://raw.githubusercontent.com/bigskysoftware/htmx/v2.0.11/dist/htmx.min.js",
+  "asset_sha256": "d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717",
+  "asset_integrity": "sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg",
+  "license_url": "https://raw.githubusercontent.com/bigskysoftware/htmx/v2.0.11/LICENSE",
+  "license_sha256": "d3d2456f76414f2456104660ebd65aff1c04cd7966b942bdabd63f3cdb316a38",
+  "verified_date": "2026-10-10"
+}

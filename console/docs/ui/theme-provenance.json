@@ -1,0 +1,12 @@
+{
+  "source_repository": "https://github.com/gonz0w/horvium",
+  "local_source_revision": "318ef8ac155f4004051ad6f4287fa8de2109a5a5",
+  "review_date": "2026-10-08",
+  "license": "BSD-3-Clause",
+  "source_file": "internal/console/assets/console.css",
+  "source_sha256": "fdc2d1361d4ce22f58ad46a96ed87e1450b3368188027c55c6aaf97284d20daa",
+  "adaptations": [
+    "Arxwall navigation and read-only observation layouts; typography and light/dark design tokens retained"
+  ],
+  "scope": "CSS baseline only; no authentication or native code copied"
+}

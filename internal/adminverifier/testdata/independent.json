@@ -1,0 +1,5 @@
+{
+  "provenance": "PUBLIC SYNTHETIC fixed ascending bytes0..31; independent Python hashlib/base64, no product code or RNG. Never a real credential.",
+  "record_sha256": "454546193dab61c4c5ab78a60a75e632373bd0939d1e1fe92220c5cacc16b339",
+  "verifier_hex": "c8b3df9e3def484176421c452fe0d75b1252282d1d88b64af4436b9786a2c49f"
+}

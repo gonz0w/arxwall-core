@@ -1,0 +1,1821 @@
+{
+  "independent_checks_passed": true,
+  "independent_components_passed": true,
+  "independent_pf_checks_passed": true,
+  "observation_snapshot_unchanged": true,
+  "bootstrap_key_rejected": true,
+  "vm_teardown": true,
+  "baseline_unchanged": true,
+  "source_inputs_unchanged": true,
+  "counter_oracle_refusals": true,
+  "counter_oracle_preflight": true,
+  "pf_kernel_oracle_preflight": true,
+  "pf_kernel_oracle_refusals": true,
+  "resource_meter_selftest": true,
+  "resource_meter_owned_check": true,
+  "resource_meter_refusals": true,
+  "schema": 1,
+  "date": "2026-10-13",
+  "kind": "independent-native-process-resource-meter-calibration-and-applicability-not-performance-or-full-m1-acceptance",
+  "candidate_revisions": {
+    "core": "11d4c31849d4ca80d74bc7ca5e7d7b3dfc3f8242",
+    "console": "22772925fc12e881f426ada9960ee0156b839521",
+    "conformance": "f124d1011ff138849884a500b5373cf776b7d8e5"
+  },
+  "working_tree_dirty": false,
+  "candidate_source_files": {
+    "core": [
+      {
+        "path": ".go-version",
+        "sha256": "a8844fbc8c3eb51c26ed00aec4cd5a5a9d647f849c6ead07bcc83ed24c4a7718"
+      },
+      {
+        "path": "cmd/arxwall-core/main.go",
+        "sha256": "a2e7db008c821750ab36a44d2fa1290151fcbb7cc9356d4d5d0b2704999036a1"
+      },
+      {
+        "path": "cmd/arxwallctl/main.go",
+        "sha256": "fafefcf8609054d754337ea2ba29b4ff62c79be119c439080adb559f8316b099"
+      },
+      {
+        "path": "docs/contracts/history-v1-examples.json",
+        "sha256": "c46f637f2dbe15321900d22a2c8a6c5882cf3a9c6e6c4ff96fe6ef7f0f336967"
+      },
+      {
+        "path": "docs/contracts/management-v1-examples.json",
+        "sha256": "94c5e133e294426695b14ef9c170b8024229cc60fc509ee26c9716aafb2cb566"
+      },
+      {
+        "path": "docs/contracts/pf-rules-v1-examples.json",
+        "sha256": "85accd0d76c22eb916afaa1016bb8d0e867ad7e0aad6ace055e6c263c7cadbcc"
+      },
+      {
+        "path": "docs/contracts/services-v1-examples.json",
+        "sha256": "fe5f301ab135e39459424b38485da5ba5dc9b67ec21b279ad9c4a547af382373"
+      },
+      {
+        "path": "go.mod",
+        "sha256": "e91e63d194ad25056fcd6da3aed8e8ba33a713a502525a1f61746a571be10a85"
+      },
+      {
+        "path": "internal/commands/commands_test.go",
+        "sha256": "96b7ad2b67e7f65734edd604dbd395d48ac07af071da541cca75219d7306aeef"
+      },
+      {
+        "path": "internal/commands/core.go",
+        "sha256": "7bac3abc72845455b7e4fbe9eee158ac28c936dc5d75e150d21b99236f9a6668"
+      },
+      {
+        "path": "internal/commands/ctl.go",
+        "sha256": "a1c5021c9fa76d8d0f8fff04e5e162b7288ebb898910a7be0dac38df0b4776db"
+      },
+      {
+        "path": "internal/commands/history_test.go",
+        "sha256": "d870c52611e931e671e46514c6562062204bf9407a4d61c752c5806c9baab430"
+      },
+      {
+        "path": "internal/commands/rules_test.go",
+        "sha256": "5b1e41cb2e91dfb76ad8af4d3def82ab9a49fbb706eaf4ea2c181fec8dfc3fed"
+      },
+      {
+        "path": "internal/commands/services_test.go",
+        "sha256": "0cf43bc9e761c41b8ed0bf5ef596c366182d9508a7eb3fe6d6039e2148c2b2a0"
+      },
+      {
+        "path": "internal/inventory/collect.go",
+        "sha256": "721d9fe149ae48d0de8600f4b91739684c274b5d2ff0e4611602ddc42bdbd0bf"
+      },
+      {
+        "path": "internal/inventory/collect_test.go",
+        "sha256": "81cbc24a2e576e8e5c09a5d965928792a4fee60705df158b80907bf490ab2088"
+      },
+      {
+        "path": "internal/inventory/execute_unavailable.go",
+        "sha256": "cc917e8d7d7c054d1ed12c1d85041effc047ed7cd8257120b884cda5f8076323"
+      },
+      {
+        "path": "internal/inventory/execute_unix.go",
+        "sha256": "500ad67017f756da77d79f10e0827ad25708ca649759b2619f9fd67f73f96f15"
+      },
+      {
+        "path": "internal/inventory/execute_unix_test.go",
+        "sha256": "b7964d89c0cadd949b221d335d1ba013629bd2cd27350924fd937d0baf471b3f"
+      },
+      {
+        "path": "internal/inventory/native_openbsd_test.go",
+        "sha256": "d736178da724bbf19de38eed7a9fa6b2b4831a9f6a32d8713e0d1b5642112d4b"
+      },
+      {
+        "path": "internal/inventory/parse.go",
+        "sha256": "6fc2b37523d144187163312dc3ba5633d7962925870ed8f309d208e4668c1fd2"
+      },
+      {
+        "path": "internal/inventory/parse_test.go",
+        "sha256": "13c7de220b2be8b50893c5260bc81e558cf3059399510ebb8f8e7fb874107b1d"
+      },
+      {
+        "path": "internal/inventory/profile_openbsd.go",
+        "sha256": "dc69913e6607e519bd6cd02c7c31e2c619780186c196e53accf00953b498b11a"
+      },
+      {
+        "path": "internal/inventory/profile_unavailable.go",
+        "sha256": "44ed1ac9e1d3eaaf28328d5a0217492683aed75af9633390114d8caae0ce52ec"
+      },
+      {
+        "path": "internal/inventory/services.go",
+        "sha256": "ab5080126b084405e35365db7401f349a20b95c4dc87b8fadf325583c17b5d72"
+      },
+      {
+        "path": "internal/inventory/services_native_openbsd_test.go",
+        "sha256": "aab6228c47fe0e59e022f03eb35146f5251a71c23617d2caec6141c80255ae32"
+      },
+      {
+        "path": "internal/inventory/services_runner_test.go",
+        "sha256": "af29c4087a33727ece9c6e21b56cbd0ba23e6ced00bfb0db8fa56dd3a77072c8"
+      },
+      {
+        "path": "internal/inventory/services_test.go",
+        "sha256": "e8cce1c19d22dcb8839d218be019594839b5d8e1953c7ef473c37a72fd5c18c9"
+      },
+      {
+        "path": "internal/inventory/types.go",
+        "sha256": "7072ec6980b33a7d867a8541def9921c02b01556d1196a9ed06422c81ff1d619"
+      },
+      {
+        "path": "internal/inventory/wait_cgo.go",
+        "sha256": "69893b1d138c7bf0b7dc88738e0627e38de616985f969da06a986933a84032aa"
+      },
+      {
+        "path": "internal/inventory/wait_unavailable.go",
+        "sha256": "3ea535e5a5b5e920d3e0abf603f8a4a9d2f19da11ca60247fc59d0d46c595f68"
+      },
+      {
+        "path": "internal/inventory/wait_unavailable_test.go",
+        "sha256": "afb47735cb998f2dc369a3567f08029f8867ec43e6ff3b6d2eea014f4a1b5bdb"
+      },
+      {
+        "path": "internal/management/client.go",
+        "sha256": "c0d0f6e655460d7711749489fffb8f12e40f7eca7a762ff7400d1dc70058c58b"
+      },
+      {
+        "path": "internal/management/client_test.go",
+        "sha256": "71bc8f16d2c78304641495f50204343d8ad4207ea3a5d133afacf9084c5a891e"
+      },
+      {
+        "path": "internal/management/credential.go",
+        "sha256": "a911dec153695d374561247f4bbb08b91d1b589c21209debaf78e70f5f471d74"
+      },
+      {
+        "path": "internal/management/credential_symlink_test.go",
+        "sha256": "e97803ceccb654af9dfc17105eb92bcafc75532f39e36ae6f8bd12d1b2d871f9"
+      },
+      {
+        "path": "internal/management/history.go",
+        "sha256": "f521c5545aaa844946ca45b7cee6f355867d4d328ddec089eae9d585e1ff986e"
+      },
+      {
+        "path": "internal/management/history_test.go",
+        "sha256": "fdd10355f0251e07072ead91107cfce4b7745f7fd4f2156d2a70f2d9e5321c1d"
+      },
+      {
+        "path": "internal/management/pf_test.go",
+        "sha256": "276f9e15b03fbea8c4327aac1123470adf8e838727ed55e97f616f106175eb1a"
+      },
+      {
+        "path": "internal/management/routes.go",
+        "sha256": "063d106649e3c15ad4a21fab178e79e1616eb2abcdd7a3514717f55360e6aa33"
+      },
+      {
+        "path": "internal/management/rules.go",
+        "sha256": "a1e8b76e6e5b0bc2faa5ec393bc8472f97300bb6036788fbe1918341300c2091"
+      },
+      {
+        "path": "internal/management/rules_test.go",
+        "sha256": "c88bbfd2714b824e48d0aa83f29c7f8eef8cc129f5f293e72ff20281b65b4ee3"
+      },
+      {
+        "path": "internal/management/server.go",
+        "sha256": "4d22fbf85a8bea8bdc420f0431093d7dffdfc0d120dd16ed0458e75fedf7215a"
+      },
+      {
+        "path": "internal/management/server_test.go",
+        "sha256": "a395132a294ce05456238175677a0486ce45ba2f95d39519c964d76e5ce53fb7"
+      },
+      {
+        "path": "internal/management/services.go",
+        "sha256": "69f74bb267699d65b6606cfa19cd0c0ce243e74d9e6b699059d61de116fc9570"
+      },
+      {
+        "path": "internal/management/services_test.go",
+        "sha256": "655516a84d9395b906f53882266220da5422f6853a5d99e138f897808b83a05e"
+      },
+      {
+        "path": "internal/management/wire.go",
+        "sha256": "a551b7c6ce18e1ab9d63c9dffb60c90fcec064e0a060bf20b17e04e3cf7cf755"
+      },
+      {
+        "path": "internal/observation/cache.go",
+        "sha256": "a8a7b7c81c8c70087757ff914b23c3ede2ec22f7c19e52e1ad6e5aae601cb2a1"
+      },
+      {
+        "path": "internal/observation/cache_test.go",
+        "sha256": "9f427388a3652dc74f72731e9e84d6112d8b7a7b467bf68b3b1413aa3b62f543"
+      },
+      {
+        "path": "internal/observation/history.go",
+        "sha256": "35f7b9dc31debd6d59b812f44d1a140671846c6d54d26bf284d459147a5f797c"
+      },
+      {
+        "path": "internal/observation/history_test.go",
+        "sha256": "8d5db7a84737b3d86e08923254425ed2f27e59b1f85fa5836751f70b4eadca17"
+      },
+      {
+        "path": "internal/observation/ownership.go",
+        "sha256": "f4e21977e94419a9486b76df7927226b93787ebb9921ccb713fbaf1e076c61e0"
+      },
+      {
+        "path": "internal/observation/pf.go",
+        "sha256": "b79cca5699fb239a0ae1a728e9ebff6cc5db5e4440ef42f45a952a57ddcf2ba8"
+      },
+      {
+        "path": "internal/observation/pf_test.go",
+        "sha256": "41e30e49d73c9520f49523ce147768d6343093f914f04ce365ae875d700d243e"
+      },
+      {
+        "path": "internal/observation/rules.go",
+        "sha256": "a88b206e6001c4414f083d7769326fd621db51e73286a68aa9b3e0a96f55875e"
+      },
+      {
+        "path": "internal/observation/rules_test.go",
+        "sha256": "bbe200eab2fffbd0750ea645ca0b36e51921d440bb1b74e2a84715d08ca34e7f"
+      },
+      {
+        "path": "internal/observation/services_test.go",
+        "sha256": "9f03229c112b079baafbbecd9c3ece15d6b4d1758533748e825ee1108bc5a642"
+      },
+      {
+        "path": "internal/pfhelper/client.go",
+        "sha256": "b0a4277e9799ab7e469bb5cce0a4acceff6a2738ed2dd349ae62dc1b7b3ec4f0"
+      },
+      {
+        "path": "internal/pfhelper/client_native_openbsd_test.go",
+        "sha256": "2e06d03472cbaa46ba5c0f50c6c1cdf7dd9e9cf10e4bec76392ac29445c99a75"
+      },
+      {
+        "path": "internal/pfhelper/client_openbsd.go",
+        "sha256": "a4ee42ff7d895db509c297f7b28b7c38f6a47a859246ab26af8ac4821a535151"
+      },
+      {
+        "path": "internal/pfhelper/client_test.go",
+        "sha256": "a18d8f1e476ef7fa0a93f546d090d2978585bd09c133f0185f695f5ef7c25bd4"
+      },
+      {
+        "path": "internal/pfhelper/client_unavailable.go",
+        "sha256": "cf03c5e9d5264a3e799aca86f25d2ef0fbd0190986fec7eb302493470a6f4fe7"
+      },
+      {
+        "path": "internal/pfhelper/native_openbsd_test.go",
+        "sha256": "50ace573b20045692719ee80764e3f235a765264d0a985d1a3a85c56fad6bae8"
+      },
+      {
+        "path": "internal/pfhelper/protocol.go",
+        "sha256": "d3720ceed6cde4b8773d48a3d459f3a5cab6349b7d22c9b6fffbff08147382ba"
+      },
+      {
+        "path": "internal/pfhelper/protocol_test.go",
+        "sha256": "39c402c05afa19f2075136490329c3229ce4eb2bda60012f2cb2c96948a6482f"
+      },
+      {
+        "path": "internal/pfhelper/rules_native_openbsd_test.go",
+        "sha256": "3f6e3a4322c35d2f62f88914ebd0fb74d81f5128474cf4596de366ce5474e2ac"
+      },
+      {
+        "path": "internal/pfhelper/server.go",
+        "sha256": "6d66c8e6e2f6b525eb8193ea3221d46e2f3275ce92ab65d7d555b5a7243f3b93"
+      },
+      {
+        "path": "internal/pfhelper/server_test.go",
+        "sha256": "ab587e741268fb225917b29b0ae2620c81378628d44fe7f19675da67b849eff8"
+      },
+      {
+        "path": "internal/pfhelper/socket.go",
+        "sha256": "e08fc29bb09d6350ead7c58897e5f1de66791cec0cc41ef1406fcd5b22de74ba"
+      },
+      {
+        "path": "internal/pfhelper/start.go",
+        "sha256": "8aa95770d4815ac4a259ac954959a4d7080548a1926865f69303067444f35be4"
+      },
+      {
+        "path": "internal/pfhelper/start_openbsd.go",
+        "sha256": "0c2e0426872fcf68739ca97a5503dc3f34637e6a1e40349b5dfc8ff8c60a41ed"
+      },
+      {
+        "path": "internal/pfhelper/start_unavailable.go",
+        "sha256": "1b697d09d50533a97a2d909e97268a1aa8fbaeb2c5c9e5767ee4bdf59ab008a3"
+      },
+      {
+        "path": "internal/pfhelper/start_unavailable_test.go",
+        "sha256": "d452b52732cc16f7248432f4faad8046b738237e3d1960d9c9aa71700caa2009"
+      },
+      {
+        "path": "internal/pfruleworker/client.go",
+        "sha256": "2c68c3ea0ef7817b198b3a5f0979b700a3c914699f438e0259094154e834a3c0"
+      },
+      {
+        "path": "internal/pfruleworker/client_openbsd.go",
+        "sha256": "512ced901a060e5a6e2c8dd56994e2769fb71d95fea06d18a078fd0eb719ecf2"
+      },
+      {
+        "path": "internal/pfruleworker/client_test.go",
+        "sha256": "15c7b1b356ba26b9bf2d0202672573cdf98ada6136b80b422fa35ce5cc021ec1"
+      },
+      {
+        "path": "internal/pfruleworker/client_unavailable.go",
+        "sha256": "cb2d4a331f40267f5455f14761f7f72e36ce1faa539dbc619627ef6925a70ef4"
+      },
+      {
+        "path": "internal/pfruleworker/collect.go",
+        "sha256": "dbd9a8673f36d454997a07e676c9fd7f404d1a9c8f54de664cb50c0d6531b67e"
+      },
+      {
+        "path": "internal/pfruleworker/collect_test.go",
+        "sha256": "3203bb877dfd1b7b39dde1de69b49769f32c4501072b0f5b36a0326f2e91ab2e"
+      },
+      {
+        "path": "internal/pfruleworker/frame.go",
+        "sha256": "1d2e58012fcbedeb11c177591f31d603e42cefeb8d58724287260a5818241533"
+      },
+      {
+        "path": "internal/pfruleworker/frame_test.go",
+        "sha256": "7885b2dd5df9ee4b2ff10f14c093d90ccaab4e0d7f7e670c110a60fb82f6f600"
+      },
+      {
+        "path": "internal/pfruleworker/listener.go",
+        "sha256": "7061da070aa4fd49f33bb8b2792fe2a849af31c8a8f1328648eba937c1ea6fe9"
+      },
+      {
+        "path": "internal/pfruleworker/listener_native_openbsd_test.go",
+        "sha256": "7296f9ed0c801156420af398ab2d7eff9afe689084187c829d9deadff09a3a5d"
+      },
+      {
+        "path": "internal/pfruleworker/listener_path.go",
+        "sha256": "3e2de2da718d0e64c1b23a23f689bca12d4f645cdde552f1e01a56bbf9cf4243"
+      },
+      {
+        "path": "internal/pfruleworker/listener_path_fixture.go",
+        "sha256": "a04635b36903516a30919b21d5acd557c320dd684894ffcdbc09c2ab2158f23f"
+      },
+      {
+        "path": "internal/pfruleworker/listener_test.go",
+        "sha256": "fab8573feac990ef95a7dcf89f2754e35f747f5d2229fcc9c33cc5b753f0ed10"
+      },
+      {
+        "path": "internal/pfruleworker/native_openbsd_test.go",
+        "sha256": "637cd3afa0a7bf071fdb25ae74447a0fbd33253ca30260958aad6bdeeba0a572"
+      },
+      {
+        "path": "internal/pfruleworker/supervise.go",
+        "sha256": "919f32ed45760c31072bb8fc58b4048b3d7dc5a1fcb97b74fb4f8121849294c4"
+      },
+      {
+        "path": "internal/pfruleworker/supervise_openbsd.go",
+        "sha256": "55fe3852ff7277e0a3d84f5a30a59a598eb83ba20ad8c0066a00bcc42e71100a"
+      },
+      {
+        "path": "internal/pfruleworker/supervise_test.go",
+        "sha256": "24c4558b167a3e738d9e863cae31edde60f180b36bb525eb460951906b2a26e5"
+      },
+      {
+        "path": "internal/pfruleworker/supervise_unavailable.go",
+        "sha256": "ff5d175b1e270117e68ee35d3e18363c713fd774bf47dcec3ddc00da7cef03c9"
+      },
+      {
+        "path": "internal/pfruleworker/supervise_unavailable_test.go",
+        "sha256": "4abab616c5aa90f12cb2ce356b0392ad5d20d7cb11442358e63145e517cc0c45"
+      },
+      {
+        "path": "internal/pfruleworker/supervision_native_openbsd_test.go",
+        "sha256": "c88ed1434002c0c2a683ae758bbe5d74077309682ac2d2be54823f99c02e0e89"
+      },
+      {
+        "path": "internal/pfruleworker/transport_native_openbsd_test.go",
+        "sha256": "5c563a8dcb2476c1982d73ca40805c748429db5658fe5f18c6f464ff67f8fabe"
+      },
+      {
+        "path": "internal/platform/openbsd/pf.go",
+        "sha256": "33d6276ef7413860d586341dff1e69ab60dcfd717c6681e82e5ea8c8c4503cf6"
+      },
+      {
+        "path": "internal/platform/openbsd/pf_inherited.go",
+        "sha256": "bd3a686ab3c86d860fbf8235124341d53d5cf1101cb70f7891d2169e5fbda778"
+      },
+      {
+        "path": "internal/platform/openbsd/pf_inherited_openbsd.go",
+        "sha256": "3143af27738dcaa5f505e418bc63c876dd092c8674bd177ec6272f3ec2fef4fb"
+      },
+      {
+        "path": "internal/platform/openbsd/pf_inherited_unavailable.go",
+        "sha256": "b9abf29506a8c9de04d514a523e8390da2b33e731069f3f494204c004d450b72"
+      },
+      {
+        "path": "internal/platform/openbsd/pf_inherited_unavailable_test.go",
+        "sha256": "dc14f24f4eed3c3f09c32d00b6544eb0d7efe372eadfdfee19b84b075a19fc4c"
+      },
+      {
+        "path": "internal/platform/openbsd/pf_openbsd.go",
+        "sha256": "3314e264187aa80fb88a0d3340f03aa0a65bc42932c33888e571a73fc00a3bdb"
+      },
+      {
+        "path": "internal/platform/openbsd/pf_rules.go",
+        "sha256": "cab7917595bca398d6ae171d4066887fb63874e3cd954047d31df10f737eedcc"
+      },
+      {
+        "path": "internal/platform/openbsd/pf_rules_openbsd.go",
+        "sha256": "b124906f748eac7328dfb19743550b65127066ef05fb5940cbafbf41ca24b6bd"
+      },
+      {
+        "path": "internal/platform/openbsd/pf_rules_test.go",
+        "sha256": "975118be2ac3e775f96ebeee47f8e61c5cc1eb313b7dd7e40ca3f8369a379dc8"
+      },
+      {
+        "path": "internal/platform/openbsd/pf_rules_unavailable.go",
+        "sha256": "f1d4ca4554458d2f212e660843c426b589bfb7b108577553cdb24e5177424bae"
+      },
+      {
+        "path": "internal/platform/openbsd/pf_rules_unavailable_test.go",
+        "sha256": "92aeb3fabccb05375485334e7121fd1c1e5e8346f3111f525f37805ebfc7a6f1"
+      },
+      {
+        "path": "internal/platform/openbsd/pf_test.go",
+        "sha256": "15a0530ab6bdf74edb4cf5401a0c671c5cfcf7ff713dd630deba4963721e2ca4"
+      },
+      {
+        "path": "internal/platform/openbsd/pf_unavailable.go",
+        "sha256": "6d4b586857192d0eaaabb8e6ac400ced05459303612e7c3fd53f5457f8e8aca8"
+      },
+      {
+        "path": "internal/platform/openbsd/security.go",
+        "sha256": "43b86c78da493d93cc57af6eca2306269d3ec3f8fcc3f695938989c335635774"
+      },
+      {
+        "path": "internal/platform/openbsd/security_openbsd.go",
+        "sha256": "fc85c7f2d29f100fa61e8a4d4fc482b6a6d895134ff7aaed4cf5546d608ce5b8"
+      },
+      {
+        "path": "internal/platform/openbsd/security_openbsd_test.go",
+        "sha256": "b69d39be4741dab952dafa5ea00eafb6f3b02187f7aaa37490d970b5457faa1d"
+      },
+      {
+        "path": "internal/platform/openbsd/security_test.go",
+        "sha256": "e71eaa4e1f84a02bf32a20899cef6764ad238fcd094028ea43b047b2c57d7160"
+      },
+      {
+        "path": "internal/platform/openbsd/security_unavailable.go",
+        "sha256": "dd456689af3db23f7e9726a40880cea6aa9fd44a4314f98721e77a4126fb663a"
+      },
+      {
+        "path": "internal/platform/openbsd/security_unavailable_test.go",
+        "sha256": "9933600a8174d9837f6134eb90f39952fde6657f91ec2629d2648235cfd86e3e"
+      },
+      {
+        "path": "tools/go-artifacts.json",
+        "sha256": "b8ae96b80dc1cce4162235a2203b79ae5d50da83190dac947cf4a33ac31723e5"
+      },
+      {
+        "path": "tools/go.sh",
+        "sha256": "877359491721f8dfbc1e28bea2e27581ae226ac1d140380682f35686a773fdf8"
+      },
+      {
+        "path": "tools/native-bindings.py",
+        "sha256": "3b055baeec28e8d32b18c44e736c0406413dfd2734e495c3fa818eebfbf74174"
+      },
+      {
+        "path": "tools/native-helper/launcher.c",
+        "sha256": "dc0d9a3921f7728c0e136d7f5b66167fe01d3a6e72b593963c86532eb40c5629"
+      },
+      {
+        "path": "tools/native-spike.py",
+        "sha256": "9dd284197dea533fe736c4e7dd8ca926ee1b4883282e6854ef3a86bb02f9a1ed"
+      },
+      {
+        "path": "tools/native-spike/README.md",
+        "sha256": "855d7abc185cb04f7ffe56a7875dfefcf019c36aa7f2f9dcee42467cdb153dca"
+      },
+      {
+        "path": "tools/native-spike/boundary.c",
+        "sha256": "6c01983cf11e1e02002f63ee5c57644b920754903c4e32f0d1557d8c003e5310"
+      },
+      {
+        "path": "tools/native-spike/go/main.go",
+        "sha256": "438f7c81c8cb85b0f8dfdcbe4bf24e156a4c6654e0f1c797759e3df0bba9f477"
+      },
+      {
+        "path": "tools/native-spike/go/main_test.go",
+        "sha256": "3da3186d9037c226a3272c8ec3aeffc9c87cd1247253ed73e5ba404ecb6bf31c"
+      },
+      {
+        "path": "tools/native-spike/testdata/README.md",
+        "sha256": "c51d35cb755a189150aa23fb813a2fdfd1d311733924d0c3b49aa0905f5c9c0c"
+      },
+      {
+        "path": "tools/native-spike/testdata/openbsd-7.9/ifconfig-a.txt",
+        "sha256": "4fa35438cf9ee475e23a7c64edd1904653e1e74b83f784b0eeb3b1981a1c41fd"
+      },
+      {
+        "path": "tools/native-spike/testdata/openbsd-7.9/netstat-inb.txt",
+        "sha256": "94009819e36dcf619bb079ecd9671a7db27a77b910b2d4a3b7f684e548dacef3"
+      },
+      {
+        "path": "tools/native-spike/testdata/openbsd-7.9/netstat-rn.txt",
+        "sha256": "fbcd24ef0d86c676fb0a86a9b987d40b6342c80b565a71883c522f99deef73f9"
+      },
+      {
+        "path": "tools/native-spike/testdata/openbsd-7.9/os.txt",
+        "sha256": "2a61891de1e22e5a323219b40963f2c5b1c5cbc082fddd0851bd18fedfcec9f9"
+      },
+      {
+        "path": "tools/native-spike/testdata/openbsd-7.9/pf-info.txt",
+        "sha256": "99944dc6930d2494cab43061b3fdc9842a3e3e5e7d93225b442f0df868b9c493"
+      },
+      {
+        "path": "tools/native-spike/testdata/openbsd-7.9/pf-labels.txt",
+        "sha256": "0b98884e78e365104b0af7527351ed870463dc339e33faa8cfe65979000d2e90"
+      },
+      {
+        "path": "tools/native-startup.py",
+        "sha256": "9d8f299d697acce84ea1fb549add06ffb0a0a4deca904c615635e4ae3f84c4b3"
+      },
+      {
+        "path": "tools/native-startup/history.go",
+        "sha256": "7c1b2e16f373e765218c17d84d414058ea6c0a174c1dd4c3e041a6d27e9614bb"
+      },
+      {
+        "path": "tools/native-startup/probe.go",
+        "sha256": "de0ed55a80efe6544d1d4bda1746ae66ca0d7e2b98c8a6ea2fd8b061944dab7d"
+      },
+      {
+        "path": "tools/native-startup/services.go",
+        "sha256": "4495d4c6f8992a0a736627b0d1e26b4377942f0b6f519d452915148b7429e086"
+      },
+      {
+        "path": "tools/native-vm.json",
+        "sha256": "00963f8d1c29ab84d33614e455735cd67b9582958c2dee02d258a0d7f736955e"
+      }
+    ],
+    "console": [
+      {
+        "path": ".go-version",
+        "sha256": "a8844fbc8c3eb51c26ed00aec4cd5a5a9d647f849c6ead07bcc83ed24c4a7718"
+      },
+      {
+        "path": "cmd/arxwall-console/main.go",
+        "sha256": "7fdc9390f3c41a3e55cd89aff50f85afb1f31429c6dba1f3c54bdfed5debfd64"
+      },
+      {
+        "path": "go.mod",
+        "sha256": "04be1b49795d3b4b15606323ed5e281d983721621ca2fb5d4ef932a089e8e200"
+      },
+      {
+        "path": "internal/backend/client.go",
+        "sha256": "c2fa56da713a6988c54c156c492a5f4a1753a945b76c89df21ce7f6e52ebbb66"
+      },
+      {
+        "path": "internal/backend/client_test.go",
+        "sha256": "7de2766a1f3efa3d492d078b1279c95fd10b22d575c16bdb764e967763cfb1a2"
+      },
+      {
+        "path": "internal/backend/encoding_regression_test.go",
+        "sha256": "f7c3d5744c89e857974a4c219c2a586af84b985dc55c455130581d1e15b28266"
+      },
+      {
+        "path": "internal/backend/history.go",
+        "sha256": "d8c196469f76dd2d5909b8ddf337d9252689236d0bc5486cf0905b2012f60012"
+      },
+      {
+        "path": "internal/backend/history_test.go",
+        "sha256": "3bda24b31d370c29bfd1c6270ac0a31820d3ccf37759255f986b8f5c5d8e48d6"
+      },
+      {
+        "path": "internal/backend/pf_test.go",
+        "sha256": "e7cb44f09e07fe97e2d6cb981dd76a2c664f2ebf722c98e2fb17264404579634"
+      },
+      {
+        "path": "internal/backend/rules.go",
+        "sha256": "c5a6ff31da8f3a64a8e746d95550ebf8ea8e0fdcb4af011aa2ac8194690d8bbc"
+      },
+      {
+        "path": "internal/backend/rules_test.go",
+        "sha256": "e82c615c2ad94cfd0ea1aaa9b0511e7c4bfae9f2a6147b40f7eacf6f4e42a0a8"
+      },
+      {
+        "path": "internal/backend/services.go",
+        "sha256": "a4271392ac74eecea9213cc3180de27cb2bc9a9f32ff03dc71cfa7db2735203f"
+      },
+      {
+        "path": "internal/backend/services_test.go",
+        "sha256": "b512fb27d90b5c7af8e4d73df0d9ca8ea314ee0196787bb604e0b6ad392e94e6"
+      },
+      {
+        "path": "internal/backend/wire.go",
+        "sha256": "4f6a6ff74c07f13353cc31446a80d89ed31e623d8bf8377122a25c4e523e2655"
+      },
+      {
+        "path": "internal/command/command.go",
+        "sha256": "7885eef563abd513986c6ebdb422789416d57a52f620cc25fb4ed5d33c7bd01e"
+      },
+      {
+        "path": "internal/command/command_test.go",
+        "sha256": "f8230b3b1aa06c5ca16c594b68719fbf4db7d5ab7599d78f4384e85779bd8dc5"
+      },
+      {
+        "path": "internal/console/assets/console.css",
+        "sha256": "fef1c0a206d24b791a0830c7b7d0affe3570f28f4f49f262332d1494a9b681d8"
+      },
+      {
+        "path": "internal/console/assets/console.js",
+        "sha256": "7d48f22db7a776c81cbc0932be4e7087988e5b50b0513a6ef97bcb5dd15a82a9"
+      },
+      {
+        "path": "internal/console/assets/htmx.min.js",
+        "sha256": "d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717"
+      },
+      {
+        "path": "internal/console/auth.go",
+        "sha256": "e64d37643e99de7f347a1a20121f4f711c67cee3d2d4887ba1212d03905dd920"
+      },
+      {
+        "path": "internal/console/pf_test.go",
+        "sha256": "92d7865c4f57861f2bc187c6a3853b6c54e71b742f4d29f3b014a554bfa4aa93"
+      },
+      {
+        "path": "internal/console/reload_test.go",
+        "sha256": "6c3571be33d189a4cf1285368975d803ccd06dec9d258d6744ae25aed3eddfe3"
+      },
+      {
+        "path": "internal/console/rules_test.go",
+        "sha256": "69e8c557f21e44cc60ad6efce71db6de3aa709e0cda8e4fa2c6ee082b6a6af8d"
+      },
+      {
+        "path": "internal/console/server.go",
+        "sha256": "55316b8b47d7a518904a5f6d5b2bf1570a2dff357757204c47889f1458821303"
+      },
+      {
+        "path": "internal/console/server_test.go",
+        "sha256": "86c46e62a074e311d7ca5d4f2af9d5b451a22b0b968a61e63774b324946f2b92"
+      },
+      {
+        "path": "internal/console/services_test.go",
+        "sha256": "c52c7f00e172eedef8f2e36ae76bc12f8fcf23584940a912f8e5fa5f0f6f4938"
+      },
+      {
+        "path": "internal/console/templates/console.html",
+        "sha256": "ad6780fbe0342a5c96fa6e3951742c82a98d6b85a1d9a0e9019e18b2d63298cb"
+      },
+      {
+        "path": "internal/console/traffic.go",
+        "sha256": "df666957d04fd24dced90dd91f903060dd36f8f98816cb1d198fa5b0e5d2aeeb"
+      },
+      {
+        "path": "internal/console/traffic_selection.go",
+        "sha256": "b91c9c1d02b3a36597cafba5f664b8131e77d3d537880263a999cad0fcd492f6"
+      },
+      {
+        "path": "internal/console/traffic_test.go",
+        "sha256": "33b441f5e31bbf29337aca2a442d917a752b906397323520901dee5378b3c783"
+      },
+      {
+        "path": "internal/console/traffic_window_test.go",
+        "sha256": "038b079a1d57befb2ee9ebf580189261c01273bc631b66c818308b1c9416e02c"
+      },
+      {
+        "path": "internal/console/views.go",
+        "sha256": "3c66e7b8d03143ea3f7068879349ccb2ec78371d7dd4898343ebee8e65c4d3a2"
+      },
+      {
+        "path": "internal/privatefile/privatefile.go",
+        "sha256": "0aa9d98a2a8cafc2ba09fe25b9ddaf741dc237ad04ac7f53031ff7abca144339"
+      },
+      {
+        "path": "internal/privatefile/privatefile_test.go",
+        "sha256": "c9d69b20b408fe67d856034b54a576487f36fdb5f9cbb701608a1a011e46d516"
+      },
+      {
+        "path": "third_party/htmx-LICENSE.txt",
+        "sha256": "d3d2456f76414f2456104660ebd65aff1c04cd7966b942bdabd63f3cdb316a38"
+      },
+      {
+        "path": "third_party/htmx.json",
+        "sha256": "2c46741100d2d0c7583a95e51e458bff41f6d775135d289b429bb72ff0c02102"
+      },
+      {
+        "path": "tools/go-artifacts.json",
+        "sha256": "b8ae96b80dc1cce4162235a2203b79ae5d50da83190dac947cf4a33ac31723e5"
+      },
+      {
+        "path": "tools/go.sh",
+        "sha256": "877359491721f8dfbc1e28bea2e27581ae226ac1d140380682f35686a773fdf8"
+      }
+    ],
+    "conformance": [
+      {
+        "path": ".go-version",
+        "sha256": "a8844fbc8c3eb51c26ed00aec4cd5a5a9d647f849c6ead07bcc83ed24c4a7718"
+      },
+      {
+        "path": "cmd/arxwall-check/main.go",
+        "sha256": "80382ca36ae66f243a7b386c8210bb2d6dcecf18d7bc707c40f0a7d7db43229c"
+      },
+      {
+        "path": "cmd/arxwall-history-check/main.go",
+        "sha256": "eec4c92b953edc4f927ae65b6a748a72cefe898eb275b620ee2303bea9bc5586"
+      },
+      {
+        "path": "cmd/arxwall-pf-check/main.go",
+        "sha256": "6235e1bafc3248e383ddcadeeed5c81932464761ddf6e65ac6de61fc315881cd"
+      },
+      {
+        "path": "cmd/arxwall-rule-check/main.go",
+        "sha256": "43681bda7aaa839d5ac18153f983e820806f2398850bb75e0e9a0acc75859568"
+      },
+      {
+        "path": "cmd/arxwall-service-check/main.go",
+        "sha256": "b70779276cbb9b823286a8756555e253538138a62412e99fb8feadcc932ea70c"
+      },
+      {
+        "path": "go.mod",
+        "sha256": "d23d06657cefd1da74c144ca2e2b4a2f53d12631a74828f26e6d72c0ebfb3295"
+      },
+      {
+        "path": "internal/readcheck/console_forwarding.go",
+        "sha256": "715fe7db758f09b7fda22c413896518f57677bc5ae99e11a26d3aeac1ded5e94"
+      },
+      {
+        "path": "internal/readcheck/console_forwarding_test.go",
+        "sha256": "21535e2f81cc2cc534704d32dd44ca9997a7e82b45fe3c640fca67d6d62c833d"
+      },
+      {
+        "path": "internal/readcheck/contract.go",
+        "sha256": "06262f17c597fb657c9fdc098a6e6a07c9def16364da5bbdf8f249fca6021922"
+      },
+      {
+        "path": "internal/readcheck/core_forwarding.go",
+        "sha256": "55b01abf9fc2d40dd88eedad7f5108d0dd5630a4e380647e7cfc653d798af847"
+      },
+      {
+        "path": "internal/readcheck/core_forwarding_test.go",
+        "sha256": "6e786e84156182b4fe3b7ba470b0f745c44cead1c58f0fe1ca4ab64ee6f0e974"
+      },
+      {
+        "path": "internal/readcheck/counters.go",
+        "sha256": "a1344d26ab655982d211335c107ca48b61b3776c857ce7e3fc959043d67435b5"
+      },
+      {
+        "path": "internal/readcheck/counters_test.go",
+        "sha256": "d2f9a9ebdc69509e253c2accb9b010bfc84532e233dcc0c4eb69bd0fd9aa9d7c"
+      },
+      {
+        "path": "internal/readcheck/enhancement_test.go",
+        "sha256": "cde3abd08f6951f0b91f1f654cf96655dced13d4948bce88fcb0c7d87023a402"
+      },
+      {
+        "path": "internal/readcheck/fixtures/history-v1-examples.json",
+        "sha256": "c46f637f2dbe15321900d22a2c8a6c5882cf3a9c6e6c4ff96fe6ef7f0f336967"
+      },
+      {
+        "path": "internal/readcheck/fixtures/management-v1-examples.json",
+        "sha256": "94c5e133e294426695b14ef9c170b8024229cc60fc509ee26c9716aafb2cb566"
+      },
+      {
+        "path": "internal/readcheck/fixtures/pf-rules-v1-examples.json",
+        "sha256": "85accd0d76c22eb916afaa1016bb8d0e867ad7e0aad6ace055e6c263c7cadbcc"
+      },
+      {
+        "path": "internal/readcheck/fixtures/pf-v1-examples.json",
+        "sha256": "9e8081077e83f9d3d79cb6f7074fbe7ced21e6926b1ced1f44bbbee116ba67ed"
+      },
+      {
+        "path": "internal/readcheck/fixtures/provenance.json",
+        "sha256": "95bf9b8456c8e305b9f6d945cc56586dd77803fd61160ac5fd6de3810581b571"
+      },
+      {
+        "path": "internal/readcheck/fixtures/services-v1-examples.json",
+        "sha256": "fe5f301ab135e39459424b38485da5ba5dc9b67ec21b279ad9c4a547af382373"
+      },
+      {
+        "path": "internal/readcheck/history.go",
+        "sha256": "885934a75583727997efc8a2010bf6d055c7c881a21cb8e8cfe3b3b67819ef21"
+      },
+      {
+        "path": "internal/readcheck/history_counter_recovery_run.go",
+        "sha256": "f1dcb7e6a5966ec7347d600680556921578ee3c71e3b7b5e346b46132683e914"
+      },
+      {
+        "path": "internal/readcheck/history_counter_recovery_test.go",
+        "sha256": "7820be69be67c12588525d0cd073c1cf57e091234ecb5ed629a190cfdbf20ca7"
+      },
+      {
+        "path": "internal/readcheck/history_fault_run.go",
+        "sha256": "7098398ba2679dbda1b624380b085bb1ca821c2de57460681a23b615df65dd55"
+      },
+      {
+        "path": "internal/readcheck/history_fault_test.go",
+        "sha256": "0759025a77fa32a71415052db0a2cccc389d5e6050292e24ccceb5347a8f9590"
+      },
+      {
+        "path": "internal/readcheck/history_flags_run.go",
+        "sha256": "eb253ef8e5a9e49989a1ce50a433e6636c874f6f81f447a0d8a757caab21f6ae"
+      },
+      {
+        "path": "internal/readcheck/history_flags_test.go",
+        "sha256": "2d0bc2ce0656bb40e95189442d148314c4c3f69549bd00d9ff560f44bbe2b5cd"
+      },
+      {
+        "path": "internal/readcheck/history_identity_run.go",
+        "sha256": "f030c3e4a76f4b30b3dd98dfa75021aa853e20765317e58606a144de0d535bd1"
+      },
+      {
+        "path": "internal/readcheck/history_identity_test.go",
+        "sha256": "b1362e8597e6815dc52b5317c27c95d038b1295432285f1e6955d433b323512b"
+      },
+      {
+        "path": "internal/readcheck/history_initial_identity_run.go",
+        "sha256": "f39e51ee270f704f97383796f676a3d1026877857e6e24a39445af285e24d3fe"
+      },
+      {
+        "path": "internal/readcheck/history_initial_identity_test.go",
+        "sha256": "91f552c933f667e1f74481d598e6b483e35251f7252f6cb104b20fc5b45ea710"
+      },
+      {
+        "path": "internal/readcheck/history_mtu_run.go",
+        "sha256": "4a4c2a08e9dbc9b5dd65c2fc221cb97832e04ffe4d6422d9367006dcb8509b28"
+      },
+      {
+        "path": "internal/readcheck/history_mtu_test.go",
+        "sha256": "2923b790d750856fa7b1ae2ea1ecabc225832d51065e0116744759eedb130e8f"
+      },
+      {
+        "path": "internal/readcheck/history_output_run.go",
+        "sha256": "f3a7595659d2c8abb399f170f58f347ad368c07e703dd81da8701f44b42ece22"
+      },
+      {
+        "path": "internal/readcheck/history_output_test.go",
+        "sha256": "bff3c9852716e380b198202c1c16e5f27b08bce9ec27030a989d9d898a3724e6"
+      },
+      {
+        "path": "internal/readcheck/history_pressure_run.go",
+        "sha256": "10f2c44f0e476b5c89370afb0145bf5d4737605935dee320d7afd411a8092fd2"
+      },
+      {
+        "path": "internal/readcheck/history_pressure_test.go",
+        "sha256": "865cded55a5f5a23f50bae6a2db2dcc1ae93e29229f75e8cdc8de252e29fcf6c"
+      },
+      {
+        "path": "internal/readcheck/history_recreation_run.go",
+        "sha256": "e649f075f58d89ed5115318fd88119f369df2020c14bf4527d225f5dc94835f1"
+      },
+      {
+        "path": "internal/readcheck/history_recreation_test.go",
+        "sha256": "822e15f8344b57cc2225063b1cbe7dbab7effa33bed82177f8402c75b77c57ae"
+      },
+      {
+        "path": "internal/readcheck/history_run.go",
+        "sha256": "79168e59c0b4e2451745a278b7f7abb21ba634a18508dba796764c142f00d4db"
+      },
+      {
+        "path": "internal/readcheck/history_test.go",
+        "sha256": "881dad3b90ed3f694ce5065b8f213f6b5a2f6e6d9b12c1b04edd11c1dd0fbfd3"
+      },
+      {
+        "path": "internal/readcheck/history_timing_run.go",
+        "sha256": "6dad2ae8edc9626c27e151fd462987215a1332925991ee1bae703ff2fdf24219"
+      },
+      {
+        "path": "internal/readcheck/history_timing_test.go",
+        "sha256": "faf74bdd636f385bee4100213d89ee909d3f7076eeb1694158aeb70ed6b8c94a"
+      },
+      {
+        "path": "internal/readcheck/http.go",
+        "sha256": "2f39225e3adc301afbe5631ace9326455606de0df624e1f929e43c4ecdeb5fd6"
+      },
+      {
+        "path": "internal/readcheck/pf.go",
+        "sha256": "83dec73b9cd95bfecf1d631c1e8c67ee80b31b088e6596ed00975f3c30cb5e1b"
+      },
+      {
+        "path": "internal/readcheck/pf_concurrent.go",
+        "sha256": "2bd329c0f1c0f0dc7f448eb7bab89dedda51e40b18e5d3f24568731c7dac0555"
+      },
+      {
+        "path": "internal/readcheck/pf_concurrent_openbsd_test.go",
+        "sha256": "97ba03433ed8aaae3bbf731e7e058a7eaba30e372dde84e92babf6b8ad7ac600"
+      },
+      {
+        "path": "internal/readcheck/pf_concurrent_test.go",
+        "sha256": "feaccff63333401ccc3e1e007a8934b63a8d830492d0cf447421864a8eaa3365"
+      },
+      {
+        "path": "internal/readcheck/pf_forwarding.go",
+        "sha256": "23c4d18dcf645b4fc177d7621393aa8cc169748ef6b640b2e33706a8b4370211"
+      },
+      {
+        "path": "internal/readcheck/pf_forwarding_test.go",
+        "sha256": "e660fc710649f2745caf57bb94b2291253507133b3398bd6d145becc197d8937"
+      },
+      {
+        "path": "internal/readcheck/pf_freshness_test.go",
+        "sha256": "77298eda946da006e3efa3f9d711d757c868004e3cf2f2a622657873004fd827"
+      },
+      {
+        "path": "internal/readcheck/pf_held_kill.go",
+        "sha256": "850ca482c0e77a5fe18560afe59a2f5ead8d17b0d672ec8523115e9e9d1f94a4"
+      },
+      {
+        "path": "internal/readcheck/pf_held_kill_openbsd_test.go",
+        "sha256": "a1d87506db5ba39fd1bd795bc24585349a2ab2019dc9de03668e88cef4dde5cd"
+      },
+      {
+        "path": "internal/readcheck/pf_held_kill_test.go",
+        "sha256": "5f0dfa84c0d876de9114c183fec8a0ed8d20d1612ba49291443b6a0779fddaf0"
+      },
+      {
+        "path": "internal/readcheck/pf_malformed.go",
+        "sha256": "3f8ac6c3428a9dc23ec5e9dd84e73bfea5f4ca4fad74220ba90d6ddffb93c441"
+      },
+      {
+        "path": "internal/readcheck/pf_malformed_openbsd_test.go",
+        "sha256": "1374446daafe82c548afc32181f35d1b8e218d87fbe59946c967c89e96d2a2cc"
+      },
+      {
+        "path": "internal/readcheck/pf_malformed_test.go",
+        "sha256": "8a60a4ecdc9cbc5d265a0cce304a4cd22567a45dfa8c79da908b1ce48e89eaef"
+      },
+      {
+        "path": "internal/readcheck/pf_peers.go",
+        "sha256": "550f50c72f4cf8923603ec644d9570ae772f742cf6ecb3a2e40c1bdcd885658d"
+      },
+      {
+        "path": "internal/readcheck/pf_peers_openbsd.go",
+        "sha256": "2d583d16d3d7abd8dcefb30b23e723a7bdf991b1ad26eef4f84873ee604e3d80"
+      },
+      {
+        "path": "internal/readcheck/pf_peers_openbsd_test.go",
+        "sha256": "5bf4ef151efdfdaf2701a0260dcae80fb87a62aefe9da66210b1dc7264332c67"
+      },
+      {
+        "path": "internal/readcheck/pf_peers_other.go",
+        "sha256": "afea6ff1984707ddb9cce2160c5068c18363e3934e9dbd807ec7ab41ab312de2"
+      },
+      {
+        "path": "internal/readcheck/pf_peers_test.go",
+        "sha256": "02f1ee1936bf5cac1558d4ce7429d7e3e528b0c8edd032c2258b53ca003a07f3"
+      },
+      {
+        "path": "internal/readcheck/pf_pressure.go",
+        "sha256": "64fe2ddf74f4a59abafa9414a1f1f24af722dca4087be0d193efca60b5197fea"
+      },
+      {
+        "path": "internal/readcheck/pf_pressure_test.go",
+        "sha256": "20641cb0f7d0e52fb2930629415897b6f86e93f25a9f90416113af942e6988a0"
+      },
+      {
+        "path": "internal/readcheck/pf_run.go",
+        "sha256": "3adc83874d767d4cf8c6ad7713cf1f2882f1698251dbfeaed11fccbe183f2c5e"
+      },
+      {
+        "path": "internal/readcheck/pf_sandbox.go",
+        "sha256": "bd683eeab51c881b4eae56c74c1bcb1877595484608e6bb4d839a12cfb17b4ef"
+      },
+      {
+        "path": "internal/readcheck/pf_sandbox_test.go",
+        "sha256": "aa095205d570a724cdc9a769a4fdc5d1d08d80e5991c754334057b6b83e966fb"
+      },
+      {
+        "path": "internal/readcheck/pf_slow.go",
+        "sha256": "368498e86c9660285bd6a7b03555a48243b7a6dcbcb9bd5b3cf78f48fe741557"
+      },
+      {
+        "path": "internal/readcheck/pf_slow_openbsd_test.go",
+        "sha256": "369411e1df422d5fbc8e697e7be24cf071997016ea34232fb6e289b53e026c0d"
+      },
+      {
+        "path": "internal/readcheck/pf_slow_test.go",
+        "sha256": "26ae9527c049dbb90ec68f2f44119ea2ec03d09930f3425291148a6ffde74c03"
+      },
+      {
+        "path": "internal/readcheck/pf_synthetic.go",
+        "sha256": "0f140f94573e7fd02461ad9d84aa4b582398e4e4cd31590e517d8695bb603ba7"
+      },
+      {
+        "path": "internal/readcheck/pf_test.go",
+        "sha256": "122d8dedd64c4b8f9bc6fc395bdfa50c32f10f78d1854e4ecdcbcf83e59f0b3f"
+      },
+      {
+        "path": "internal/readcheck/process.go",
+        "sha256": "9d0f802381d38056889c2bdd764d76a33720bfd1349a659385ec67b643c05a42"
+      },
+      {
+        "path": "internal/readcheck/readcheck_test.go",
+        "sha256": "a6218b2742647d790064b8170ee9ea837ffbfbcaeb705c3861e0d64b41d3a1de"
+      },
+      {
+        "path": "internal/readcheck/resources.go",
+        "sha256": "03555435c61ddfc32697a95d6cc67dd0e17d1c2d34da8234014501b98e996ca5"
+      },
+      {
+        "path": "internal/readcheck/resources_test.go",
+        "sha256": "ed987372953c64139cebc330fd82eb66250cf8f593d6e4141decd5ef4c6f9e86"
+      },
+      {
+        "path": "internal/readcheck/routes.go",
+        "sha256": "81a3fcb629265e02adbb702f74c7a72a00a3292053235c20ec452b38d47409b6"
+      },
+      {
+        "path": "internal/readcheck/routes_test.go",
+        "sha256": "533a7ca09fa05d73bfc6fe6821540907b64e32d635f237b21c739df2162da113"
+      },
+      {
+        "path": "internal/readcheck/rules.go",
+        "sha256": "fea5b4edfbc54bbdf5e196fff9770851078767b089249cd647ce390900d3e35f"
+      },
+      {
+        "path": "internal/readcheck/rules_admission_forwarding.go",
+        "sha256": "4bb8ca61ebf397437ddaea29ff29436b72ceca78aec97072a6aa001acc0cb68a"
+      },
+      {
+        "path": "internal/readcheck/rules_admission_forwarding_test.go",
+        "sha256": "a90b67980959b30ba5aded1319693aaf4317fad9fdf91eabe180067bc20cfbcc"
+      },
+      {
+        "path": "internal/readcheck/rules_forwarding.go",
+        "sha256": "9389ac6643e2a8ee5a0db55f65bb72fd78d1a80f09b005d1fcfbf23430dbbd89"
+      },
+      {
+        "path": "internal/readcheck/rules_forwarding_test.go",
+        "sha256": "6e87cd64d4811e8afc9683812a0286a5d6a318f9ab229a96773ef1c6275bef1c"
+      },
+      {
+        "path": "internal/readcheck/rules_run.go",
+        "sha256": "26e9ca852e7a11ca48b1fc4be122e550352a7ec19faa6d062991d728e7b26861"
+      },
+      {
+        "path": "internal/readcheck/rules_synthetic.go",
+        "sha256": "dff4ccab312ada7483cbadfc4fc44c38d363a47ce5167b345297e692f9b902b5"
+      },
+      {
+        "path": "internal/readcheck/rules_test.go",
+        "sha256": "9c0234322e69615f95ead978d08b83888d03cfc6a2c108ca04efeb1e86b6451f"
+      },
+      {
+        "path": "internal/readcheck/run.go",
+        "sha256": "c521ff756b9febb71682d5f153a0a081725b4fbb7e460364281c47c261168268"
+      },
+      {
+        "path": "internal/readcheck/services.go",
+        "sha256": "bb76294e14d0ccda15144dfc2b19dc7475c46c3659b473b0ed77871929c86a05"
+      },
+      {
+        "path": "internal/readcheck/services_run.go",
+        "sha256": "cc3be4d2f9d3ba9d7e45717b1ab7aa06c1fee5d8fb1f84960f27cd387fdf2c75"
+      },
+      {
+        "path": "internal/readcheck/services_test.go",
+        "sha256": "ebe64847a376d464dab7641ad1df27a2313004e5e4edda3b1d96f0f682a0d590"
+      },
+      {
+        "path": "internal/readcheck/traffic_window.go",
+        "sha256": "d7f115caf70d4acc2f4b5e7f3c8b35a54873907bc717d7da5491ee3f46680345"
+      },
+      {
+        "path": "internal/readcheck/traffic_window_fixtures.go",
+        "sha256": "65391ee181a5e0f98db01af9f6bc378d7ab020268897c3d8d47c9eedab51fed3"
+      },
+      {
+        "path": "internal/readcheck/traffic_window_test.go",
+        "sha256": "24f2a4773221a2cd1f7db0eb191cf1f613186de9e380038ccf104601030e7251"
+      },
+      {
+        "path": "testdata/management-v1-examples.json",
+        "sha256": "94c5e133e294426695b14ef9c170b8024229cc60fc509ee26c9716aafb2cb566"
+      },
+      {
+        "path": "testdata/provenance.json",
+        "sha256": "13459618d391465038a96566b53d1f953798830e2fa82f3edd785911ac652467"
+      },
+      {
+        "path": "tools/go-artifacts.json",
+        "sha256": "b8ae96b80dc1cce4162235a2203b79ae5d50da83190dac947cf4a33ac31723e5"
+      },
+      {
+        "path": "tools/go.sh",
+        "sha256": "877359491721f8dfbc1e28bea2e27581ae226ac1d140380682f35686a773fdf8"
+      },
+      {
+        "path": "tools/native-counters/oracle.c",
+        "sha256": "1bb659f00eb2bcb54adeb29393c571a1584f8241ed7a2ae976c9404e86397a5d"
+      },
+      {
+        "path": "tools/native-history.py",
+        "sha256": "4af9148f5ab6431d1a3c54a427a5a0fd7649260bd0e9edbb1903fa49444bda5f"
+      },
+      {
+        "path": "tools/native-history/flags-fixture.c",
+        "sha256": "46942baccb71ec0cc60cc1a92f360d4d57346701afe16c497f66c446e49b0203"
+      },
+      {
+        "path": "tools/native-history/flags-oracle.c",
+        "sha256": "8adc893472624db92ec3b2535eee1fec5508aaac7cc31ba53ba49b96ec033850"
+      },
+      {
+        "path": "tools/native-history/mtu-fixture.c",
+        "sha256": "c377988ae753fd9294a702e7f0ae7e1412bf9d288799a3fea1883128aa75de26"
+      },
+      {
+        "path": "tools/native-history/netstat-fixture.c",
+        "sha256": "6a2aa5c8672eac14bf3882e030cce939449fe30cdac7236033bdb86be376da66"
+      },
+      {
+        "path": "tools/native-history/recreation-fixture.c",
+        "sha256": "3ad3cc17f7aeda367fb904bc2fbf264b564b8c4c503cb0c00d472ef03ecdba88"
+      },
+      {
+        "path": "tools/native-pf/kernel-oracle.c",
+        "sha256": "0f78a933a4d681217926f69a38d2b57a59f1add18e615d85aa7a104ccae9a9b6"
+      },
+      {
+        "path": "tools/native-read.py",
+        "sha256": "51e0acfe7153563e4cd9ea1e0e0a444da7a84f7e27f4fa5c9f109f31c23e9dff"
+      },
+      {
+        "path": "tools/native-resources/meter.c",
+        "sha256": "938324bf17386b349f79fafa7883f023718f1cfe7600c2613be8112695d8e7aa"
+      },
+      {
+        "path": "tools/native-rules.py",
+        "sha256": "d9394a3efd9632a390e50e3a7884ae66a5b39699dce566f5c3980579be0dcd71"
+      },
+      {
+        "path": "tools/native-services.py",
+        "sha256": "d22dcb6007d4ffdbbc56b9dcb1648efc2a27c9767e29a264127b4e8d6db97fff"
+      },
+      {
+        "path": "tools/native-services/fixture.c",
+        "sha256": "9fb74d7515e76ac2dc59d9618567a0f0d0daf66291fec509663886b2cf4e43f3"
+      },
+      {
+        "path": "tools/native-services/ps-fixture.c",
+        "sha256": "05373a5b810a59313f89d398b61295d88f39fde60d5f5dabfabb3ed0658e880d"
+      },
+      {
+        "path": "tools/tests/test_native_forwarding.py",
+        "sha256": "11f94bef5e6b82d82705c3b2c218103eb9e5a1b620c5564a63210d4f5440b15c"
+      },
+      {
+        "path": "tools/tests/test_native_forwarding_admission.py",
+        "sha256": "99ab8db8d7e79beac50b43f4340f9a8aed5ddc1769e32a51bd724b851158f930"
+      },
+      {
+        "path": "tools/tests/test_native_forwarding_console.py",
+        "sha256": "f48c275b096a08420391257610f6d68326190228b6598c33826d042a38b2afc6"
+      },
+      {
+        "path": "tools/tests/test_native_forwarding_core.py",
+        "sha256": "b77e069b50dc8be39d748f1075baa877399733d0e9af2c85055389ef01aae8d9"
+      },
+      {
+        "path": "tools/tests/test_native_forwarding_pf.py",
+        "sha256": "21e1a2a64d002c18c89dda0f42011cb68d8b6e4bfd34c39201545044f6e40b79"
+      },
+      {
+        "path": "tools/tests/test_native_forwarding_rules.py",
+        "sha256": "a16e44864280bc16f177be1a3ccb7aed701bc22cc8ce755e04695dea23f19e05"
+      },
+      {
+        "path": "tools/tests/test_native_history.py",
+        "sha256": "c1c11f24487e92c14a64014e8ed67df8d11909d7630363c77674e58ad482103b"
+      },
+      {
+        "path": "tools/tests/test_native_read.py",
+        "sha256": "3d7ac51e0549dfe119eac219924423970240c5e0b09a5c2a80aa14cb8be0fe97"
+      },
+      {
+        "path": "tools/tests/test_native_rules.py",
+        "sha256": "a3ceea6e15acdfb097c5cc0e4b0bb5ef91fc43358de2d97c1a5613ea0312ec02"
+      },
+      {
+        "path": "tools/tests/test_native_services.py",
+        "sha256": "e306f86254ddc6b4357e11ee82c4390d61d157433294fcaec7605307622c22b9"
+      }
+    ]
+  },
+  "source_signature_validation": {
+    "core": "GitHub merge signature verified valid",
+    "console": "GitHub merge signature verified valid",
+    "conformance": "SSH signature and author DCO verified"
+  },
+  "vm": {
+    "os": "OpenBSD",
+    "release": "7.9",
+    "arch": "amd64",
+    "baseline_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062",
+    "qemu": "QEMU emulator version 11.1.1",
+    "host_arch": "arm64",
+    "acceleration": "TCG",
+    "cpu": 4,
+    "memory_mib": 4096,
+    "network": "isolated-user-network-loopback-ssh",
+    "host_mounts": false
+  },
+  "patches": [
+    "001_xserver",
+    "002_smtpd",
+    "003_vmd",
+    "004_elf",
+    "005_sysv",
+    "006_nfs",
+    "007_ipsec",
+    "008_npppd",
+    "009_iked",
+    "010_ifioctl",
+    "011_nipledge",
+    "012_kernproc",
+    "013_ttyioctl",
+    "014_expat"
+  ],
+  "route_counts": [
+    {
+      "family": 4,
+      "rows": 8
+    },
+    {
+      "family": 6,
+      "rows": 14
+    }
+  ],
+  "counter_rows": 4,
+  "native_oracle_inputs": [
+    {
+      "path": "/usr/bin/fstat",
+      "sha256": "35b468540045362663e573c3e80817688d844750756f633d87ecb2081a0da5b3"
+    },
+    {
+      "path": "/bin/ps",
+      "sha256": "afd77007d5bc79f5f905ed0be5271ddbcf53ff3b020873f91263e1c6d4da2b5e"
+    },
+    {
+      "path": "/bin/sleep",
+      "sha256": "fc9258ca27eff1c8cecb8deae37d1457133d55f69f01e748e94e1bc7e0d9dbbd"
+    },
+    {
+      "path": "/usr/include/sys/sysctl.h",
+      "sha256": "f7b6e6f36cf847837cd415a6b7ac8a241cc53eb4dfd0ec5620dde6fa6783fbe2"
+    },
+    {
+      "path": "/usr/include/signal.h",
+      "sha256": "a89726a711e0d694c2ac7fea5ff1fb28913362ef92bf09ecaa56cfd2f1c83047"
+    },
+    {
+      "path": "/usr/include/sys/signal.h",
+      "sha256": "ceb5391411190ff2a6ac70d0ffa4e6a316975c6e9dd54bbc4fcfadc4d178e6f2"
+    },
+    {
+      "path": "/usr/include/sys/proc.h",
+      "sha256": "0d6de30b2e871cad48aff057d189ed9a50b9f86992d443b3792dbf2ffec1d272"
+    },
+    {
+      "path": "/usr/include/sys/pledge.h",
+      "sha256": "e7db7132fccb5389c73c84f572b9b72b23c2648743511b498bb1a72374685bf3"
+    },
+    {
+      "path": "/sbin/route",
+      "sha256": "d7b379e08dc780338234a437df7ae1048885fa4858bb6ed70f940a0e05f959df"
+    },
+    {
+      "path": "/usr/bin/netstat",
+      "sha256": "1fd711b15dc3439fd4668f5ac3c2077e206beaf642736bc25652bf8404727787"
+    },
+    {
+      "path": "/usr/include/net/route.h",
+      "sha256": "43bab7e2ba32f9cf39e17f7c39c9adcff353980dbcf9475cbb2d2cb967b62dec"
+    },
+    {
+      "path": "/usr/include/netinet/in.h",
+      "sha256": "3213aed35c6cd76766c6f8b533606a194984e3a25734895e09b4b23df29625c9"
+    },
+    {
+      "path": "/usr/include/sys/socket.h",
+      "sha256": "f0cc1f30c9d92a18f70931077d4e3acdf1b12a3c8d13334442339edf3c40b4d5"
+    }
+  ],
+  "counter_native_inputs": [
+    {
+      "path": "/usr/bin/cc",
+      "sha256": "73dc85f4e36988e9478ab8fe2df0af486b9112400f94c35bdf4561d2153a40f8"
+    },
+    {
+      "path": "/usr/bin/netstat",
+      "sha256": "1fd711b15dc3439fd4668f5ac3c2077e206beaf642736bc25652bf8404727787"
+    },
+    {
+      "path": "/usr/include/ifaddrs.h",
+      "sha256": "9e0f87c412be2c9e350932df941ca04818b62003e4aa4671fddc613110a50791"
+    },
+    {
+      "path": "/usr/include/net/if.h",
+      "sha256": "949213b8d9836fecbc9968d850c1aea34027261b2072f4a6e4d1e5c4a587e5bc"
+    },
+    {
+      "path": "/usr/include/net/if_dl.h",
+      "sha256": "c67dbe9223e143d285fe1e5af9dc7652c6ac694d57ff86498adc1647b28e0446"
+    },
+    {
+      "path": "/usr/include/sys/socket.h",
+      "sha256": "f0cc1f30c9d92a18f70931077d4e3acdf1b12a3c8d13334442339edf3c40b4d5"
+    },
+    {
+      "path": "/usr/lib/libc.so.103.0",
+      "sha256": "4a4cf09305d0d7c5df9f6166651426a871a2ba2c430d171aaf176753729de9c4"
+    }
+  ],
+  "go_archive_sha256": "db0566b3b3ddf6eda09cb3434a9401eb2583ffa539475e45592812813f11c792",
+  "native_go_version": "go version go1.27.1 openbsd/amd64",
+  "compiler_version": [
+    "OpenBSD clang version 19.1.7",
+    "Target: amd64-unknown-openbsd7.9",
+    "Thread model: posix",
+    "InstalledDir: /usr/bin"
+  ],
+  "core_build_info": [
+    "arxwall-core: go1.27.1",
+    "\tpath\tgithub.com/gonz0w/arxwall-core/cmd/arxwall-core",
+    "\tmod\tgithub.com/gonz0w/arxwall-core\t(devel)\t",
+    "\tbuild\t-buildmode=exe",
+    "\tbuild\t-compiler=gc",
+    "\tbuild\t-trimpath=true",
+    "\tbuild\tCGO_ENABLED=1",
+    "\tbuild\tGOARCH=amd64",
+    "\tbuild\tGOOS=openbsd",
+    "\tbuild\tGOAMD64=v1"
+  ],
+  "console_build_info": [
+    "arxwall-console: go1.27.1",
+    "\tpath\tgithub.com/gonz0w/arxwall-console/cmd/arxwall-console",
+    "\tmod\tgithub.com/gonz0w/arxwall-console\t(devel)\t",
+    "\tbuild\t-buildmode=exe",
+    "\tbuild\t-compiler=gc",
+    "\tbuild\t-trimpath=true",
+    "\tbuild\tCGO_ENABLED=0",
+    "\tbuild\tGOARCH=amd64",
+    "\tbuild\tGOOS=openbsd",
+    "\tbuild\tGOAMD64=v1"
+  ],
+  "checker_build_info": [
+    "arxwall-check: go1.27.1",
+    "\tpath\tgithub.com/gonz0w/arxwall-conformance/cmd/arxwall-check",
+    "\tmod\tgithub.com/gonz0w/arxwall-conformance\t(devel)\t",
+    "\tbuild\t-buildmode=exe",
+    "\tbuild\t-compiler=gc",
+    "\tbuild\t-trimpath=true",
+    "\tbuild\tCGO_ENABLED=0",
+    "\tbuild\tGOARCH=amd64",
+    "\tbuild\tGOOS=openbsd",
+    "\tbuild\tGOAMD64=v1"
+  ],
+  "pf_checker_build_info": [
+    "arxwall-pf-check: go1.27.1",
+    "\tpath\tgithub.com/gonz0w/arxwall-conformance/cmd/arxwall-pf-check",
+    "\tmod\tgithub.com/gonz0w/arxwall-conformance\t(devel)\t",
+    "\tbuild\t-buildmode=exe",
+    "\tbuild\t-compiler=gc",
+    "\tbuild\t-trimpath=true",
+    "\tbuild\tCGO_ENABLED=0",
+    "\tbuild\tGOARCH=amd64",
+    "\tbuild\tGOOS=openbsd",
+    "\tbuild\tGOAMD64=v1"
+  ],
+  "actual_executables": [
+    {
+      "path": "arxwall-check",
+      "sha256": "4a742f75cfcbb194e85235eb5310fca3a346c6dd184cde66c86666a18570160d"
+    },
+    {
+      "path": "arxwall-console",
+      "sha256": "006f4fa61a27fa848290ed0aebeefed79e1cb285e68b4d32d6456afaf63dd678"
+    },
+    {
+      "path": "arxwall-pf-check",
+      "sha256": "0ad2764e2a004dbc0090a6bf42ee6b2a9576d3256cf38610f179992506af1b3c"
+    },
+    {
+      "path": "counter-oracle",
+      "sha256": "0d1c6689fd807c77ffd1a7693d8ae7b96707090f3e10a2857c815c1b510c128f"
+    },
+    {
+      "path": "helper.test",
+      "sha256": "58d37b09ebb70edb1b3587da4691eb2697e097ddd9090c81d059d9ea6926443e"
+    },
+    {
+      "path": "launcher",
+      "sha256": "05ad72f301e2766f3fe295de0b107ca29341360985c049f650ccd9669218b07e"
+    },
+    {
+      "path": "pf-kernel-oracle",
+      "sha256": "9e3460e7537f5b85f1a3109ff54fdd9b333b7d81a277acb2fa2ac793638906e9"
+    },
+    {
+      "path": "readcheck.test",
+      "sha256": "2fc4c01cb6959c828abd9162e2f420c8b45c4d01d0505858223acda6a74947e2"
+    },
+    {
+      "path": "resource-meter",
+      "sha256": "f5e38df65e77c9cbb287bd0d52cf1267f4bb8e1c40840aaf65fe9680834b4d84"
+    }
+  ],
+  "native_startup_inputs": [
+    {
+      "path": "/bsd",
+      "sha256": "a39ec03060c0f0f679e7fc1df7746658c8b33de6e18bc626a38993c8703c08a0"
+    },
+    {
+      "path": "disposable-startup/arxwall-core",
+      "sha256": "f4728cd581386a6316a94526a6af51200303821494c71e4c72a0030864c127a4"
+    },
+    {
+      "path": "disposable-startup/arxwallctl",
+      "sha256": "5ca677b59f463bc4942cac29d8ddbae5d586f39df4dcfb5ea9bf7214bac81f74"
+    },
+    {
+      "path": "disposable-startup/commands.test",
+      "sha256": "267689d1ac908877439dcc512208e8aec60c7099dbb4e14f7c7bd1bad62ae775"
+    },
+    {
+      "path": "disposable-startup/management.test",
+      "sha256": "36fc21ca41958f903802df7fd2e72b198a596f4ef77b25850131ace6b2d0c48a"
+    },
+    {
+      "path": "disposable-startup/probe",
+      "sha256": "7b99ae3fea4df12a85825f0c4b427df64f2a030b45801e4f01be9886274cc398"
+    },
+    {
+      "path": "/usr/include/sys/wait.h",
+      "sha256": "51aa03831684df5e1f7ab7f72c7bf5f11b996c8ba5e84f4a835e4c8482eb0240"
+    }
+  ],
+  "native_tools": [
+    {
+      "path": "/sbin/ifconfig",
+      "sha256": "d47a4a7ab5a949d44c7025720476dddc66321a87173e521ad3faae8a2268ba35"
+    },
+    {
+      "path": "/sbin/pfctl",
+      "sha256": "f3f1b3a73ad259741f0128d135b1a311b8e165c2a2bd3eedb94f987891978c2e"
+    },
+    {
+      "path": "/sbin/sysctl",
+      "sha256": "1a1d45212dc89001f8af6e3ea70189aea03e83b3e400a0239b79966ef253b900"
+    },
+    {
+      "path": "/usr/bin/cc",
+      "sha256": "73dc85f4e36988e9478ab8fe2df0af486b9112400f94c35bdf4561d2153a40f8"
+    },
+    {
+      "path": "/usr/bin/netstat",
+      "sha256": "1fd711b15dc3439fd4668f5ac3c2077e206beaf642736bc25652bf8404727787"
+    },
+    {
+      "path": "/usr/sbin/rcctl",
+      "sha256": "9052558023c181bd8bae8b8a28cc6e77a09be4318e645bdfcd0d988936810608"
+    }
+  ],
+  "snapshots": {
+    "config-files": {
+      "before_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "after_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "unchanged": true
+    },
+    "pf-rules": {
+      "before_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "after_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "unchanged": true
+    },
+    "forwarding": {
+      "before_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "after_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "unchanged": true
+    },
+    "routes": {
+      "before_sha256": "7b05cde99c42c34ea19ffd63e3793c7a5835122f0d8a56e8c757796820bc2a0b",
+      "after_sha256": "1bc9b50e13b44d9d22f5fb011cf0ced9900e0d508ee7b11a8b3c79741c13aeb0",
+      "unchanged": false,
+      "topology_unchanged": true
+    },
+    "services": {
+      "before_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+      "after_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+      "unchanged": true
+    }
+  },
+  "ordinary_composition": {
+    "version": 1,
+    "kind": "independent-read-composition-not-full-m1-acceptance",
+    "profile": "openbsd-7.9-amd64",
+    "passed": [
+      "explicit-bootstrap",
+      "backend-authority-and-authentication",
+      "public-pages-and-cli",
+      "independent-native-os-and-interface-facts",
+      "browser-login-and-selected-facts",
+      "independent-native-route-api-cli-console-and-pages",
+      "independent-native-counter-api-cli-console-and-pages",
+      "history-selector-boundary",
+      "history-public-api-cli-and-cache",
+      "history-native-counter-page-oracle",
+      "history-synthetic-console-chart-and-table",
+      "history-window-summary-and-selection",
+      "pf-synthetic-console-facts-and-freshness",
+      "rules-synthetic-console-pages-and-freshness",
+      "csrf-origin-refresh-and-logout",
+      "console-restart-invalidates-session",
+      "core-outage-restart-and-expiry",
+      "history-restart-expiry",
+      "owned-process-and-listener-shutdown"
+    ],
+    "route_counts": [
+      {
+        "family": 4,
+        "rows": 8
+      },
+      {
+        "family": 6,
+        "rows": 14
+      }
+    ],
+    "counter_rows": 4
+  },
+  "pf_composition": {
+    "version": 1,
+    "kind": "independent-pf-resource-meter-held-session-kill-slow-client-sandbox-concurrent-malformed-peer-denial-freshness-descriptor-pressure-and-idle-composition-not-full-m1-acceptance",
+    "profile": "openbsd-7.9-amd64",
+    "passed": [
+      "pf-missing-api-cli-console",
+      "pf-helper-authority-and-request-denial",
+      "pf-native-oracle-api-cli-console-and-cache",
+      "owned-core-console-pf-resource-meter-identity-and-monotonic-snapshots",
+      "pf-helper-wrong-primary-group-peer-denial",
+      "pf-helper-wrong-supplementary-group-peer-denial",
+      "pf-helper-malformed-request-denial-closure-and-restoration",
+      "pf-helper-concurrent-mixed-requests-closure-and-restoration",
+      "pf-helper-slow-idle-and-queued-read-closure-and-restoration",
+      "pf-successful-selection-ages-stale-with-immutable-facts",
+      "pf-helper-repeated-descriptors-cleanup-and-pinned-facts",
+      "pf-helper-authorized-idle-deadline-cleanup-and-pinned-facts",
+      "pf-helper-kernel-sandbox-and-read-only-capability",
+      "pf-helper-accepted-idle-sigkill-no-fact-eof-and-reaping",
+      "pf-helper-outage-retains-stale-facts",
+      "pf-helper-restart-recovers-same-core",
+      "pf-restart-expires-selection",
+      "pf-owned-process-and-listener-shutdown"
+    ]
+  },
+  "component_test_names": [
+    "FuzzHistoryEnvelopeAndHTML",
+    "FuzzKernelCounterAndPublicRows",
+    "FuzzPFContractAndNativeText",
+    "FuzzPublicEnvelope",
+    "FuzzRouteOracleAndPublicTopology",
+    "FuzzRuleEnvelopeAndNativeOracle",
+    "FuzzServicePublicAndKernelEnvelope",
+    "TestAdmissionDescriptorProfileHasNoPFOrOutsideHandles",
+    "TestAdmissionForwardingRequiresNativeDisposableAuthority",
+    "TestAdmissionJournalRejectsUnknownOwnershipAndState",
+    "TestAdmissionOwnershipRefusesWrongParentExtraEntryAndWorker",
+    "TestAdmissionProbeOutputRequiresExactZeroFactCompletion",
+    "TestAuthorityExecutionAndOutputBounds",
+    "TestCandidateEnvironmentIsClean",
+    "TestCommandFailureOracleRequiresDistinctStatusAndBoundedNullGap",
+    "TestConsoleForwardingRefusesMissingOrImplicitCandidates",
+    "TestCoreForwardingRefusesImplicitCandidates",
+    "TestCounterAttemptLedgerRejectsUnboundedOrNonfixedEvents",
+    "TestCounterBracketRejectsResetIdentityMissingAndSubstitution",
+    "TestCounterHTMLRejectsCrossRowMixingAndPrecisionLoss",
+    "TestCounterObservedZeroMTUIsExactAndMissingIsRejected",
+    "TestCounterSuccessfulIntervalAndPinnedPage",
+    "TestDelayedNativeHistoryGapRequiresExactPredecessorAndHonestFacts",
+    "TestDelayedNativeHistoryGapThirtySecondBoundaryAndGenuineZero",
+    "TestForwardingControlRefusesSkippedRepeatedAndOversizedCommands",
+    "TestHTMLOracleRejectsWrongRowsAndChartCoordinates",
+    "TestHTTPIsolationAndDisclosureFailures",
+    "TestHistoryPauseCancellationAndExactGenerationBoundaries",
+    "TestHistorySampleCapAndGapRecovery",
+    "TestIndependentHistoryRejectsContradictions",
+    "TestIndependentHistoryVectorsAndIntegerRounding",
+    "TestIndependentPFHTMLRejectsFabricatedFacts",
+    "TestIndependentPFNativeTextOracle",
+    "TestIndependentPFPublicSemantics",
+    "TestIndependentRouteUtilityTopology",
+    "TestIndependentWeightedAndIdentityWindowLiterals",
+    "TestIndependentWindowSummaryRejectsWrongEvidence",
+    "TestKernelCounterFrameAndExactBounds",
+    "TestLiveRuleFragmentAllowsOnlyOrderedRequestTime",
+    "TestMalformedRuleFactsCursorsAndOrdering",
+    "TestMalformedSuccessCannotPass",
+    "TestMissingEmptyAndDecoderBounds",
+    "TestNativeBracketRefreshDrainsPeriodicCollectionBeforeSelectingFreshCounters",
+    "TestNativeCounterRecoveryRequiresExactExpectedCommandFailure",
+    "TestNativeCounterRecoveryRequiresFirstBaselineAfterActualDenial",
+    "TestNativeCounterRetentionOracleRejectsPartialRowsAndRetimedFacts",
+    "TestNativeFailureHistoryOracleRejectsInventedFactsAndWrongSource",
+    "TestNativeFlagsExactTransitionAndRestorationKeepTotalsWithoutSlope",
+    "TestNativeFlagsOracleRequiresExactUnsignedShortCanonicalFrame",
+    "TestNativeFlagsResumptionChecksEveryAdjacentSourceDifference",
+    "TestNativeFlagsTransitionRejectsFabricatedCluesRatesResetsAndTiming",
+    "TestNativeFlagsTransitionRequiresExactFirstPublicationAndPrefix",
+    "TestNativeHistoryCounterSourceUsesDecodedExactPublicRows",
+    "TestNativeIdentityGapPrefixAndEveryAppendedPointAreMandatory",
+    "TestNativeIdentityRecoveryEstablishesExactBaselineBeforeContinuousRate",
+    "TestNativeIdentityRetentionAndPageParityRejectRetimedOrPartialInventory",
+    "TestNativeIdentitySourceRequiresNullCluesAndExactCounterRows",
+    "TestNativeIdentityUnavailableKeepsExactTotalsAndRefusesRetainedClues",
+    "TestNativeInitialIdentityEveryGapStartsAtSequenceOne",
+    "TestNativeInitialIdentityExactCounterSourceWithoutInventoryClues",
+    "TestNativeInitialIdentityMissingInventoryHasNoInventedFactsOrCount",
+    "TestNativeInitialIdentityPendingStartupStillSelectsExactFirstPublication",
+    "TestNativeInitialIdentityPinnedPrefixAndSeparateAttemptMustMatch",
+    "TestNativeInitialIdentityRecoveryCannotBridgeOrSkipFirstReadyPoint",
+    "TestNativeMTUExactTransitionAndRestorationKeepTotalsWithoutSlope",
+    "TestNativeMTUIdentityRequiresIndependentKernelIndexAndMTU",
+    "TestNativeMTUResumptionChecksEveryAdjacentSourceDifference",
+    "TestNativeMTUTransitionRejectsFabricatedCluesRatesResetsAndTiming",
+    "TestNativeMTUTransitionRequiresExactFirstPublicationAndPrefix",
+    "TestNativeRecreationMissingFactsCannotBecomeZeroOrRetainedIdentity",
+    "TestNativeRecreationMissingPublicRowsAndExactSourceAttempts",
+    "TestNativeRecreationRejectsSkippedBaselineAndModifiedPrefix",
+    "TestNativeRecreationRequiresIndependentNativePresenceZeroAndClues",
+    "TestNativeRecreationZeroBaselineMissingAndReusedIdentity",
+    "TestNativeTimingResumptionRequiresEveryAdjacentDeltaAndUnchangedGap",
+    "TestNumberedRuleOracleAllowsOnlyKnownTrackingHeadings",
+    "TestNumberedRuleOracleAndMonotonicBracket",
+    "TestOwnedHistoryCoreStateAndChildlessSnapshotRefuseAmbiguity",
+    "TestPFConcurrentCohortHasOnlyFixedMixedRequests",
+    "TestPFConcurrentFramesRejectSubstitutedFactsAndDenials",
+    "TestPFConcurrentNativeCohortRequiresAllRequestsAndServerEOF",
+    "TestPFControllerRefusesPortableOrUnprivileged",
+    "TestPFForwardingRefusesImplicitAndNonNativeCandidates",
+    "TestPFForwardingRetentionRefusesZeroFreshFactsAndChangedSuccessfulTimes",
+    "TestPFHeldLifecycleRejectsPrematureEOFAndPoisonedAcknowledgements",
+    "TestPFHeldNativeClientRequiresIdleSilenceAndNoFactServerEOF",
+    "TestPFHeldPeerRequiresReciprocalOwnedSocketAndExactBaseline",
+    "TestPFIdleRequiresServerClosureBeforeClientDeadline",
+    "TestPFKernelProfileRejectsMalformedMetadata",
+    "TestPFKernelProfileRequiresSavedIDsEmptyGroupsAndExactSandbox",
+    "TestPFMalformedAuthorityRejectsSubstitutedIDsAndGroups",
+    "TestPFMalformedDenialRejectsFactsWrongStatusAndCorruptFrames",
+    "TestPFMalformedModesRefuseOrdinaryCallerAndUnknownPackets",
+    "TestPFMalformedNativeExchangeRequiresDenialThenServerEOF",
+    "TestPFNativeDescriptorTableCountsSlotsAndRejectsFalseBaselines",
+    "TestPFPeerDiagnosticsExposeOnlyExactFixedStages",
+    "TestPFPeerModesRefuseOrdinaryComponentCaller",
+    "TestPFPeerNativeEOFContainsOnlyReceiveInputFlags",
+    "TestPFPeerProbeRequiresExactUIDGIDAndSupplementaryGroups",
+    "TestPFPeerRefusalRequiresNoFactsAndActualBoundedClosure",
+    "TestPFReadOnlyCapabilityRejectsWritableForeignAndDisplacedDescriptors",
+    "TestPFSelectionAllowsFreshnessOnlyAndRejectsSubstitutedImmutableFacts",
+    "TestPFSlowIdleRequiresServerClosureNoFactsAndNativeBudget",
+    "TestPFSlowNativeCohortRequiresQueuedPacketAndBothServerClosures",
+    "TestPFSuccessfulFactsRequireHonestReadTimeFreshness",
+    "TestPinnedFailureSectionsPermitFreshnessProjectionOnly",
+    "TestPinnedPressureBurstActuallyOverlapsAndRejectsFalseResults",
+    "TestPressureRefreshOracleRejectsScheduledAndMalformedThrottle",
+    "TestPressureRequiresActiveSingleAttemptAndExactFirstNullGap",
+    "TestPublishedContractAndPrecision",
+    "TestPublishedRulePagesAndAbsence",
+    "TestRefreshRespectsBoundedThrottleWithoutMaskingRefusals",
+    "TestResourceMeterRequiresExactTypedIdentityUnitsAndCounters",
+    "TestResourcePairsRejectIdentityReplacementPrivilegeAndCPUDecrease",
+    "TestReviewedLocalScriptsOnly",
+    "TestRouteHTMLChecksEveryCellInItsOwnRow",
+    "TestRoutePinnedPublicPageParityRetainsFactsAndTimes",
+    "TestRouteTopologyRejectsChangedFieldsAndMultiplicity",
+    "TestRouteUtilityRefusesMalformedWholeTables",
+    "TestRuleControllerRefusesPortableAndImplicitInvocation",
+    "TestRuleForwardingIdleInventoryRefusesSurvivorsAndUnknownOwnership",
+    "TestRuleForwardingRefusesUnqualifiedHosts",
+    "TestRuleForwardingRetainsEveryRowCounterAndSuccessfulTime",
+    "TestRuleHTMLRejectsFabricatedRowsAndTimes",
+    "TestServiceContractRefusesContradictions",
+    "TestServiceControllerRefusesImplicitOrPortableCandidates",
+    "TestServiceEvidenceContainsOnlyPublicAggregateCounts",
+    "TestServicePublicVectorsAndUnknownHealth",
+    "TestServiceRetentionAndIndependentKernelOracle"
+  ],
+  "conformance_root_refusal": true,
+  "pf_controller_unprivileged_refusal": true,
+  "probes": {
+    "independent-read-composition": {
+      "exit": 0,
+      "stdout": "{\"version\": 1, \"kind\": \"independent-read-composition-not-full-m1-acceptance\", \"profile\": \"openbsd-7.9-amd64\", \"passed\": [\"explicit-bootstrap\", \"backend-authority-and-authentication\", \"public-pages-and-cli\", \"independent-native-os-and-interface-facts\", \"browser-login-and-selected-facts\", \"independent-native-route-api-cli-console-and-pages\", \"independent-native-counter-api-cli-console-and-pages\", \"history-selector-boundary\", \"history-public-api-cli-and-cache\", \"history-native-counter-page-oracle\", \"history-synthetic-console-chart-and-table\", \"history-window-summary-and-selection\", \"pf-synthetic-console-facts-and-freshness\", \"rules-synthetic-console-pages-and-freshness\", \"csrf-origin-refresh-and-logout\", \"console-restart-invalidates-session\", \"core-outage-restart-and-expiry\", \"history-restart-expiry\", \"owned-process-and-listener-shutdown\"], \"route_counts\": [{\"family\": 4, \"rows\": 8}, {\"family\": 6, \"rows\": 14}], \"counter_rows\": 4}",
+      "stderr": ""
+    },
+    "independent-pf-composition": {
+      "exit": 0,
+      "stdout": "{\"version\": 1, \"kind\": \"independent-pf-resource-meter-held-session-kill-slow-client-sandbox-concurrent-malformed-peer-denial-freshness-descriptor-pressure-and-idle-composition-not-full-m1-acceptance\", \"profile\": \"openbsd-7.9-amd64\", \"passed\": [\"pf-missing-api-cli-console\", \"pf-helper-authority-and-request-denial\", \"pf-native-oracle-api-cli-console-and-cache\", \"owned-core-console-pf-resource-meter-identity-and-monotonic-snapshots\", \"pf-helper-wrong-primary-group-peer-denial\", \"pf-helper-wrong-supplementary-group-peer-denial\", \"pf-helper-malformed-request-denial-closure-and-restoration\", \"pf-helper-concurrent-mixed-requests-closure-and-restoration\", \"pf-helper-slow-idle-and-queued-read-closure-and-restoration\", \"pf-successful-selection-ages-stale-with-immutable-facts\", \"pf-helper-repeated-descriptors-cleanup-and-pinned-facts\", \"pf-helper-authorized-idle-deadline-cleanup-and-pinned-facts\", \"pf-helper-kernel-sandbox-and-read-only-capability\", \"pf-helper-accepted-idle-sigkill-no-fact-eof-and-reaping\", \"pf-helper-outage-retains-stale-facts\", \"pf-helper-restart-recovers-same-core\", \"pf-restart-expires-selection\", \"pf-owned-process-and-listener-shutdown\"]}",
+      "stderr": ""
+    },
+    "pf-controller-unprivileged-refusal": {
+      "exit": 1,
+      "refused": true
+    }
+  },
+  "attempts": [
+    {
+      "sequence": 1,
+      "candidate": "f124d1011ff138849884a500b5373cf776b7d8e5",
+      "qualified": true
+    }
+  ],
+  "resource_meter_calibration": {
+    "checks": [
+      "exact-kernel-process-identity",
+      "rss-native-page-units-and-touch-growth",
+      "process-cpu-includes-live-and-joined-worker",
+      "cpu-getrusage-self-bracket"
+    ],
+    "page_bytes": 4096,
+    "touched_bytes": 8388608,
+    "rss_growth_bytes": 8568832,
+    "worker_cpu_us": 100000,
+    "live_process_cpu_growth_us": 150000,
+    "process_cpu_growth_us": 150000,
+    "cpu_bracket": [
+      160000,
+      160000,
+      160000
+    ]
+  },
+  "resource_native_inputs": [
+    {
+      "path": "/usr/include/sys/sysctl.h",
+      "sha256": "f7b6e6f36cf847837cd415a6b7ac8a241cc53eb4dfd0ec5620dde6fa6783fbe2"
+    },
+    {
+      "path": "/usr/include/sys/proc.h",
+      "sha256": "0d6de30b2e871cad48aff057d189ed9a50b9f86992d443b3792dbf2ffec1d272"
+    },
+    {
+      "path": "/usr/include/signal.h",
+      "sha256": "a89726a711e0d694c2ac7fea5ff1fb28913362ef92bf09ecaa56cfd2f1c83047"
+    },
+    {
+      "path": "/usr/include/sys/resource.h",
+      "sha256": "c9d4aadbc3c16e131cc6ddc94890bdc1e3c37cfb24ac648c5f49d606022b2b67"
+    },
+    {
+      "path": "/usr/include/pthread.h",
+      "sha256": "fed91cec79916a3a7309b03ef8165646f74e90041cd678bf9dc14a6f806f1585"
+    },
+    {
+      "path": "/usr/include/time.h",
+      "sha256": "d0b83ce895c792f0d134ce055913a3c37798793f8622c0c45300e14e0226d253"
+    },
+    {
+      "path": "/usr/include/unistd.h",
+      "sha256": "4e5550917ee8d873109873960df3c5792ba0c513ee76aa7f5de71d97a802bdd8"
+    },
+    {
+      "path": "/usr/lib/clang/19/include/stdatomic.h",
+      "sha256": "728b690f127fc85faa32b9031e3a0019da92f77db92ca91b749571e45617a9ea"
+    },
+    {
+      "path": "/usr/lib/libpthread.so.28.1",
+      "sha256": "28c1d73b08d065b2d9d18e333a67baa2768e657ebe5192260f1123355a50b289"
+    }
+  ],
+  "validation": {
+    "foundation": "make check lint test secrets go-check",
+    "python_tests": 63,
+    "go_race": "passed",
+    "bounded_fuzz_targets": 7,
+    "native_fuzz": "seed corpora only",
+    "core_startup_suites": "compiled only; not executed by this profile",
+    "executed_source_unchanged": "verified committed/current blobs before and after native qualification"
+  },
+  "scope": [
+    "independent native KERN_PROC_PID current RSS pages/native page size/byte conversion and process user/system/total CPU with private identity and six credentials",
+    "root-only exact typed selftest with fixed 8 MiB page touch, observed at least 4 MiB RSS growth and at least 100 ms thread CPU within a two-second monotonic bound",
+    "atomic live-worker snapshot and joined-worker snapshot both include measured thread CPU; independent before/after RUSAGE_SELF brackets process CPU",
+    "actual owned base sleep current RSS matches native ps KiB bracket, exact SIGTERM reaping and reaped-PID no-fact refusal",
+    "five mandatory unprivileged/zero/noncanonical/unknown/extra-argument refusals",
+    "two actual owned Core/Console/PF helper samples each with exact six expected IDs, stable private birth identity/native page units and nondecreasing separate/total CPU",
+    "all seventeen prior PF and nineteen ordinary behavior/oracle/authority/preservation/cleanup gates remain required"
+  ],
+  "oracle_component_regressions": [
+    "TestResourceMeterRequiresExactTypedIdentityUnitsAndCounters",
+    "TestResourcePairsRejectIdentityReplacementPrivilegeAndCPUDecrease"
+  ],
+  "limitations": [
+    "calibration fixtures and applicability only, no product CPU percentage/memory/latency budget or passing performance verdict",
+    "declared small/stress fixture, combined peak/transient-child/PSS/shared-page accounting, five-minute idle CPU, ten-reader p95 and physical AMD64 budgets remain unexecuted",
+    "no history mutation or dual-stack forwarding-fault requalification, active worker interruption, arbitrary orphan discovery or exhaustive confinement",
+    "no hardware throughput, external wire metering or real browser/accessibility acceptance",
+    "Conformance #18 retains both benchmark criteria and its #17 delivery dependency; full M1 remains open"
+  ]
+}

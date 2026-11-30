@@ -39,9 +39,14 @@ or partially applied policy. These are reviewable safety bounds, not measured
 network scale or throughput support.
 
 A plan expires after five minutes and binds one candidate. The guardian permits
-one outstanding apply. Its confirmation deadline is fixed at 120 seconds from
-successful arming **before** any native mutation; preparation/activation time
-consumes this budget. No reset, extension, pause or confirmation by timer expiry.
+one outstanding apply. Its confirmation-admission deadline is fixed at 120 seconds
+from successful arming **before** any native mutation; activation time consumes
+this budget. No admission-timer reset, extension, pause or confirmation by expiry. The
+maintainer's 2026-10-22 [watchdog decision](../../adr/0029-guardian-watchdog-boot.md)
+permits timely admitted confirmation to settle durably afterward, without a
+competing rollback. Admission is not confirmed success. A lost response/reset may
+select the candidate only through qualified authoritative recovery. Hardware,
+storage fencing and recovery-first boot remain unqualified; writes stay disabled.
 Performance targets and supported fixture sizes need separate measured receipts.
 
 ## Operator review and failure behavior

@@ -1,0 +1,4 @@
+native/guardian/tests/testdata/commission-v2/enrollment.bin 6eadc739c0813bf1166f46d83e925bbf1bf9f81eacd94673d4b25059e79d4f9c
+native/guardian/tests/testdata/commission-v2/initial-boot.bin 9a8ae12908da24c3a92fffe14f4ca74011c6e521973186cc430f8ffdad7b84f9
+native/guardian/tests/testdata/commission-v2/initial-selector.bin d62a9f4d169ed28659c67e1485121658c2e3bba6d6288f03f2f27b0ea683eb68
+native/guardian/tests/testdata/commission-v2/format.bin 2ef8013f3fd8d28078633b5575cf15aa5b899346fe2c4a5137639b3584286996
