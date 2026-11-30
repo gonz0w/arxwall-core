@@ -49,6 +49,7 @@ source-package commissioned-package:
 	install -d -m 0755 '${STAGE}/usr/local/sbin' '${STAGE}/usr/local/bin' '${STAGE}/usr/local/libexec' '${STAGE}/usr/local/share/arxwall' '${WORK}/gotmp'
 	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=1 CC=/usr/bin/cc "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false -ldflags='-linkmode external -extldflags "-static"' -o '${STAGE}/usr/local/sbin/arxwall-core' ./cmd/arxwall-core
 	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=1 CC=/usr/bin/cc "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false -ldflags='-linkmode external -extldflags "-static"' -o '${STAGE}/usr/local/bin/arxwallctl' ./cmd/arxwallctl
+	cd '${ROOT}/console' && env ${ARXWALL_GO_ENV} CGO_ENABLED=0 "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false -o '${STAGE}/usr/local/bin/arxwall-console' ./cmd/arxwall-console
 	cd '${ROOT}' && env ${ARXWALL_GO_ENV} ${COMPILER_GO} "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false ${COMPILER_FLAGS} -o '${STAGE}/usr/local/libexec/arxwall-policy-compiler' ./cmd/arxwall-policy-compiler
 	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=0 "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false ${VERIFIER_FLAGS} -o '${STAGE}/usr/local/libexec/arxwall-lan-verifier' ./cmd/arxwall-lan-verifier
 .if make(commissioned-package)
@@ -61,9 +62,14 @@ source-package commissioned-package:
 	/usr/bin/cc -std=c11 -O2 -static -Wall -Wextra -Werror ${GUARDIAN_FLAGS} ${INSTALL} ${GUARDIAN_EXTRA} '${ROOT}/native/guardian/guardian-main.c' -o '${STAGE}/usr/local/libexec/arxwall-guardian'
 	/usr/bin/cc -std=c11 -O2 -static -Wall -Wextra -Werror ${INSTALL} '${ROOT}/native/guardian/boot-main.c' -o '${STAGE}/usr/local/libexec/arxwall-policy-boot'
 	/usr/bin/cc -std=c11 -O2 -static -Wall -Wextra -Werror ${COMMISSION_FLAGS} ${COMMON} ${COMMISSION_EXTRA} '${ROOT}/native/guardian/initial.c' '${ROOT}/native/guardian/commission-v2.c' '${ROOT}/native/guardian/store-v2-platform.c' '${ROOT}/native/guardian/commission-entry.c' '${ROOT}/native/guardian/commission-grant.c' '${ROOT}/native/guardian/commission-main.c' -o '${STAGE}/usr/local/libexec/arxwall-commission-initial'
-	chmod 0555 '${STAGE}/usr/local/sbin/arxwall-core' '${STAGE}/usr/local/bin/arxwallctl' '${STAGE}/usr/local/libexec/arxwall-policy-compiler' '${STAGE}/usr/local/libexec/arxwall-lan-verifier'
+	chmod 0555 '${STAGE}/usr/local/bin/arxwall-console' '${STAGE}/usr/local/sbin/arxwall-core' '${STAGE}/usr/local/bin/arxwallctl' '${STAGE}/usr/local/libexec/arxwall-policy-compiler' '${STAGE}/usr/local/libexec/arxwall-lan-verifier'
 	chmod 0500 '${STAGE}/usr/local/libexec/arxwall-guardian' '${STAGE}/usr/local/libexec/arxwall-policy-boot' '${STAGE}/usr/local/libexec/arxwall-commission-initial'
 	install -m 0444 '${ROOT}/LICENSE' '${STAGE}/usr/local/share/arxwall/LICENSE'
+	install -m 0444 console-startup.md '${STAGE}/usr/local/share/arxwall/console-startup.md'
+	install -d -m 0755 '${STAGE}/usr/local/share/arxwall/licenses/console' '${STAGE}/usr/local/share/arxwall/licenses/htmx'
+	install -m 0444 '${ROOT}/console/LICENSE' '${STAGE}/usr/local/share/arxwall/licenses/console/LICENSE'
+	install -m 0444 '${ROOT}/console/third_party/htmx-LICENSE.txt' '${STAGE}/usr/local/share/arxwall/licenses/htmx/LICENSE'
+	install -m 0444 '${ROOT}/console/third_party/htmx.json' '${STAGE}/usr/local/share/arxwall/licenses/htmx/source.json'
 	install -m 0444 README.md '${STAGE}/usr/local/share/arxwall/package-source.md'
 	install -d -m 0755 '${STAGE}/usr/local/share/arxwall/licenses/go' '${STAGE}/usr/local/share/arxwall/licenses/golang.org-x-crypto' '${STAGE}/usr/local/share/arxwall/licenses/golang.org-x-net' '${STAGE}/usr/local/share/arxwall/licenses/golang.org-x-sys' '${STAGE}/usr/local/share/arxwall/licenses/golang.org-x-text'
 	@set -eu; arxwall_go_root="$$(cat '${WORK}/go-root')"; \

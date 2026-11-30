@@ -1,6 +1,6 @@
 # OpenBSD 8.0 candidate package
 
-The ordinary Core package installs seven executables. Its guardian requires a
+The ordinary Core package installs eight executables. Its guardian requires a
 separately qualified commissioning and boot profile before it can manage PF.
 The sealed VM workflow is described below. Issue #63 tracks appliance startup.
 
@@ -37,18 +37,29 @@ commissioning the gateway and qualifying hardware are separate steps.
 |---|---|---|
 | sbin/arxwall-core | root:wheel0555 | cmd/arxwall-core, native CGo enabled |
 | bin/arxwallctl | root:wheel0555 | cmd/arxwallctl, native CGo enabled |
+| bin/arxwall-console | root:wheel0555 | console/cmd/arxwall-console, unprivileged Go/HTML/CSS/HTMX public-contract client |
 | libexec/arxwall-policy-compiler | root:wheel0555 | cmd/arxwall-policy-compiler, fixed no-argv operation |
 | libexec/arxwall-lan-verifier | root:wheel0555 | fixed inherited-descriptor independent TLS confirmation leaf; admission remains false |
 | libexec/arxwall-guardian | root:wheel0500 | same-process protected V2 boot, retained install owner and fixed Core PLAN/STATUS source |
 | libexec/arxwall-policy-boot | root:wheel0500 | actual fixed opener and initial/pending reader |
 | libexec/arxwall-commission-initial | root:wheel0500 | actual fixed ABI and initial placement transaction |
 
-The exact PLIST also contains the project license and this package source note.
+The exact PLIST also contains the project license, this package source note and
+the [installed foreground Console guide](console-startup.md). Console templates,
+CSS, JavaScript and pinned HTMX are embedded in its executable; no CDN or runtime
+asset fetch is needed. The public HTMX BSD-0-Clause license and exact asset/source
+pin are installed under `share/arxwall/licenses/htmx`. Console’s project license,
+including its adapted CSS notice, is installed separately under
+`share/arxwall/licenses/console/LICENSE`. The package starts nothing
+and creates no Console/Core account, credential or state directory. An operator
+may explicitly run the installed Core and Console as an ordinary user on literal
+loopback HTTP, using the guide. This read-only development transport does not
+inherit the commissioned guardian or LAN verifier authority.
 It installs Go `LICENSE`/`PATENTS` under `share/arxwall/licenses/go` and fixed
 vendored `golang.org/x/{crypto,net,sys,text}` `LICENSE`/`PATENTS` under their
 respective `share/arxwall/licenses/golang.org-x-*` directories, root:wheel0444.
 The recipe captures the pinned build tool's `go env GOROOT` once, verifies its
-`bin/go` is 1.27.3, uses that executable for all four Go images and copies notices
+`bin/go` is 1.27.3, uses that executable for all five Go images and copies notices
 from that same root. Missing notice files stop packaging; they are never fetched
 or silently omitted. The present go.mod declares no external module dependency.
 This fixed notice set is not a general dependency-license certification: changed
@@ -69,7 +80,7 @@ until exit and requires both kernel forwarding settings to be off for boot.
 The advisory lock serializes these Arxwall entries. Early boot sequencing must
 still exclude other PF and forwarding writers.
 
-The seven executables belong to one package. The ordinary guardian and
+The eight executables belong to one package. The ordinary guardian and
 commissioning entry refuse writable startup. The guardian links the boot and
 installation code with the [Core intent channel](../../docs/contracts/observed-compiler-v1.md)
 in one process. Its sealed lab variant can take a policy through review, apply,

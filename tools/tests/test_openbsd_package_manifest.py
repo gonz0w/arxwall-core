@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: BSD-3-Clause
+"""Portable package-source guard; native pkg_create/install remain required."""
+from pathlib import Path
+import unittest
+
+
+class OpenBSDPackageManifestTests(unittest.TestCase):
+    def test_ordinary_and_commissioned_paths_are_unique_and_inert(self):
+        package = Path(__file__).resolve().parents[2] / 'packaging/openbsd'
+        for manifests in (('PLIST',), ('PLIST', 'PLIST.commissioned')):
+            with self.subTest(manifests=manifests):
+                paths = []
+                for manifest in manifests:
+                    for line in (package / manifest).read_text().splitlines():
+                        fields = line.split()
+                        if not fields or fields[0] in ('@comment', '@owner', '@group', '@mode'):
+                            continue
+                        if fields[0] in ('@bin', '@dir'):
+                            paths.append(fields[1])
+                        else:
+                            self.assertFalse(fields[0].startswith('@'), line)
+                            paths.append(fields[0])
+                self.assertEqual(len(paths), len(set(paths)), 'duplicate package path')
+                self.assertIn('bin/arxwall-console', paths)
+                self.assertIn('share/arxwall/console-startup.md', paths)
+                self.assertIn('share/arxwall/licenses/console/LICENSE', paths)
+                self.assertIn('share/arxwall/licenses/htmx/LICENSE', paths)
+                self.assertIn('share/arxwall/licenses/htmx/source.json', paths)
+
+
+if __name__ == '__main__':
+    unittest.main()
