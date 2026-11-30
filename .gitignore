@@ -20,3 +20,4 @@ __pycache__/
 /console/.tools
 /conformance/.tools
 /packaging/openbsd/.source-package/
+/packaging/openbsd/.commissioned-package/

@@ -14,6 +14,7 @@
 #include <unistd.h>
 
 #define INSTALLER_CHANNEL 7
+#define INSTALLER_REPLY_TIMEOUT_MS 30000
 
 static int acquired_root = -1;
 static int attempted, close_attempted;
@@ -97,9 +98,21 @@ arx_guardian_installer_grant_release(void)
 int
 arx_guardian_installer_grant_complete(void)
 {
+    struct pollfd ready = {.fd = INSTALLER_CHANNEL, .events = POLLIN};
+    char reply[2];
+    struct iovec bytes = {.iov_base = reply, .iov_len = sizeof(reply)};
+    struct msghdr message = {.msg_iov = &bytes, .msg_iovlen = 1};
+
     if (arx_guardian_installer_grant_current() || arx_guardian_installer_grant_release())
         return -1;
-    return send(INSTALLER_CHANNEL, "C", 1, MSG_NOSIGNAL) == 1 ? 0 : -1;
+    /* The supervisor can close after replying. Read a queued reply even when
+     * poll also reports a hangup, and accept only the single completion byte. */
+    int confirmed = send(INSTALLER_CHANNEL, "C", 1, MSG_NOSIGNAL | MSG_DONTWAIT) == 1 &&
+        poll(&ready, 1, INSTALLER_REPLY_TIMEOUT_MS) == 1 &&
+        (ready.revents & POLLIN) && !(ready.revents & (POLLERR | POLLNVAL)) &&
+        recvmsg(INSTALLER_CHANNEL, &message, MSG_DONTWAIT) == 1 &&
+        !(message.msg_flags & (MSG_TRUNC | MSG_CTRUNC)) && reply[0] == 'C';
+    return !close(INSTALLER_CHANNEL) && confirmed ? 0 : -1;
 }
 
 int
@@ -122,7 +135,7 @@ arx_guardian_installer_grant_acquire(void)
         return -1;
     attempted = 1;
     if (send(INSTALLER_CHANNEL, "G", 1, MSG_NOSIGNAL) != 1 ||
-        poll(&ready, 1, 30000) != 1 || !(ready.revents & POLLIN) ||
+        poll(&ready, 1, INSTALLER_REPLY_TIMEOUT_MS) != 1 || !(ready.revents & POLLIN) ||
         recvmsg(INSTALLER_CHANNEL, &message, MSG_CMSG_CLOEXEC) != 1)
         return -1;
     for (struct cmsghdr *item = CMSG_FIRSTHDR(&message); item;

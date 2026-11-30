@@ -231,7 +231,7 @@ int main(int argc,char **argv)
  if(!strcmp(mode,"scan-low-fd"))low_scan=1;
  if(!strcmp(mode,"orphan-pending"))preload("job1-pending",candidate());
  if(!strcmp(mode,"orphan-terminal")){preload("job1-confirmed",NULL);preload_confirmation("job1-confirmation");}
- if(!strcmp(mode,"retention-eligible")||!strcmp(mode,"retention-preserve-unknown")){
+ if(!strcmp(mode,"retention-eligible")||!strcmp(mode,"retention-preserve-unknown")||!strncmp(mode,"commissioned-",13)){
   preload("job1-pending",candidate());preload("job1-confirmed",NULL);preload_confirmation("job1-confirmation");
   preload("job2-cc-pending",initial());preload("job2-cc-confirmed",NULL);preload_confirmation("job2-cc-confirmation");preload("later-boot",NULL);
   memcpy(nodes[child(root,"current.record")].bytes,v2("later-boot-selector")->bytes,160);
@@ -250,6 +250,21 @@ int main(int argc,char **argv)
   if(!strcmp(mode,"scan-low-fd")){CHECK(descriptors[2].node==genroot&&!descriptors[2].attempted&&!descriptors[2].closed);}
   return 0;}
  CHECK(!opened&&s);
+#if defined(ARX_COMMISSIONED_BOOT) && defined(ARX_V2_PRIVATE_FIXTURE)
+ if (!strncmp(mode,"commissioned-",13)) {
+  struct generation *tip=find(s,v2("later-boot")->hash);
+  CHECK(tip);
+  if (!strcmp(mode,"commissioned-stale")) tip=find(s,v2("job1-confirmed")->hash);
+  int accepted=!strcmp(mode,"commissioned-valid");
+  CHECK((commissioned_history(s,tip,0)==0)==accepted);
+  if (accepted) {
+   now+=ARX_GUARDIAN_V2_RETENTION_NS;
+   CHECK(!arx_guardian_v2_retire_eligible(s,install)&&!removes);
+   CHECK(!commissioned_history(s,tip,0));
+  }
+  return 0;
+ }
+#endif
  if(!strcmp(mode,"retention-selected-old")||!strcmp(mode,"retention-duplicate")){
   matches(s,"later-cr-boot");now+=ARX_GUARDIAN_V2_RETENTION_NS;int result=arx_guardian_v2_retire_eligible(s,install);
   struct arx_guardian_v2_apply_binding next=binding("job3-after-cr-boot");compiler_selected=2;
