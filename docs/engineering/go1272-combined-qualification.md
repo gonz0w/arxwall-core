@@ -11,7 +11,8 @@ for this bounded qualification; it does not grant release or appliance authority
 The [historical paired packet](paired-go1272-qualification.md) and its failed,
 missing and portable observations retain their original source boundaries.
 
-The new combined candidate merges current Core main into the exact Core #90 head
+The new combined candidate merges Core main `997db71185eec288ade9ba260d318e2b1714b254`
+and the reviewed #161 topic `b8c95fc` into the exact Core #90 head
 `70282feb7cb5c286c9866e8d015204731e668649`. It applies the original Console #35
 `3f80f61911cf18a06996df099599786763956abc` and Conformance #102
 `8b782b47d33e8a4eaf0817f34112e21e52d3ccb5` changes to their combined modules.

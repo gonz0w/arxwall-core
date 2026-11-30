@@ -537,6 +537,8 @@ footer {
 @media(max-width:900px) { .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 @media(max-width:720px) { .overview-links { grid-template-columns:1fr } .metrics { gap:18px } }
 
+@media(max-width:480px) { .metrics { grid-template-columns:1fr } }
+
 /* Bounded server-rendered interval chart; pattern distinguishes direction. */
 .chart-scroll { overflow:auto; border:1px solid var(--rule); background:var(--surface); border-radius:3px }
 .chart-scroll:focus-visible { outline-offset:3px }
