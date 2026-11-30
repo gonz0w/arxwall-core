@@ -1,21 +1,34 @@
 # Explicit Console development startup
 
-Build with pinned tools and run Core using its development guide. Then, as the
-same unprivileged identity with access to Core's private credential directory:
+Use two terminals under the same unprivileged account. Start at the product
+repository root with the pinned build tools available. In the first terminal,
+follow [Run Core and its CLI in development](../../../docs/engineering/development-startup.md)
+and leave Core listening on `127.0.0.1:8181`. In the second terminal, start
+from the same repository root. On first use, build Console and create its
+private browser credential.
 
 ```sh
+cd console
 make build
 mkdir -m 700 "$PWD/.tools/console-state"
 .tools/build/arxwall-console init --state-dir "$PWD/.tools/console-state"
+```
+
+For this and subsequent sessions, run the following from `console/`. If you
+chose different Core state or port settings, substitute the values used by
+the first terminal.
+
+```sh
 .tools/build/arxwall-console serve --development \
   --state-dir "$PWD/.tools/console-state" \
-  --core-state-dir "/absolute/path/to/Core/private-state" \
+  --core-state-dir "$(cd ../.tools/development-state && pwd)" \
   --core-endpoint 127.0.0.1:8181 --listen 127.0.0.1:8191
 ```
 
-Open the printed literal loopback address. Read console.token locally from the
-private Console directory and enter it in the password field. Keep it out of
-logs, shell arguments, environment variables, commits and screenshots. It is
+Open **http://127.0.0.1:8191/** in your browser. Enter the contents of
+`.tools/console-state/console.token` from the Console directory in the
+**Console token** field. A successful sign-in opens **Overview**. Keep the token
+out of logs, shell arguments, environment variables, commits and screenshots. It is
 distinct from Core's management.token; that credential stays in Console's backend.
 The server never prints either credential. `init` refuses existing files; `serve`
 requires existing private state and the explicit development flag.
@@ -32,6 +45,16 @@ development. Preserve Console's original literal Host/Origin authority; a tunnel
 at a different browser port requires a separately designed browser transport and
 is not silently trusted. Core's backend may use a different tunnel port through
 `--core-authority` with its original loopback IP:port. Public HTTPS is later work.
+
+On macOS, Overview can report **Host facts unavailable** and collection
+results of **unsupported**. The loopback services are running. Native OpenBSD
+observations require an OpenBSD collector. The **Access** view needs the
+separately attached PF observer.
+
+If a sign-in form expires or another tab replaces it, choose **Open a new
+sign-in form** and enter the token again. If a reload loses its connection,
+the current view stays visible. Restore the connection and select **Reload
+view** again.
 
 Full-page navigation/forms need no JavaScript. Reload view preserves the exact
 URL selection and manually updates workspace with locally pinned HTMX when

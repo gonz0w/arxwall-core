@@ -36,6 +36,8 @@
   document.addEventListener("htmx:afterRequest", function (event) {
     if (!reload(event)) return;
     document.getElementById("workspace").removeAttribute("aria-busy");
-    if (event.detail.failed) status("Reload failed. Displayed facts were not updated; use the normal link to retry.");
+    if (event.detail.failed || event.detail.xhr.status === 0) {
+      status("Reload failed. The displayed observation is unchanged. Select Reload view to try again.");
+    }
   });
 })();
