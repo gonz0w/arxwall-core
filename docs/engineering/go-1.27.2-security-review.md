@@ -93,7 +93,14 @@ logs are retained in the task audit evidence.
 Permanent scanner adoption and required CI enforcement remain a separate reviewed
 suite quality-profile decision. No runtime module graph changed.
 
-### Unexecuted qualification
+### Combined repository qualification
+
+The [December OpenBSD 7.9 results](../research/M1/combined-go1272-openbsd79-2026-12-01.md)
+record the combined candidate, native test outcomes and earlier failed runs.
+The [November receipt](../research/M1/combined-go1272-openbsd79-2026-11-29.json)
+identifies the earlier three-module portable and native inputs.
+
+### Qualification at the October source review
 
 Native status: **NOT_RUN** at the patched candidates. Paired local product
 composition is also **NOT_RUN**; this source-only pass did not create product
