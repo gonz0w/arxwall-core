@@ -131,7 +131,7 @@ func fileRuleAuthority(f os.FileInfo) [3]uint32 {
 // All three permanently dropped clients acknowledge readiness before any is
 // released. This proves overlapping prepared process lifetimes, not a claim that
 // every short-lived kernel socket is simultaneously live.
-func rulePeerMixed(ctx context.Context) bool {
+func rulePeerMixed(ctx context.Context) string {
 	return rulePeerMixedWith(ctx, func(ctx context.Context, mode int) *exec.Cmd {
 		return exec.CommandContext(ctx, rulePeerProgram, strconv.Itoa(mode), "mixed")
 	})
@@ -139,7 +139,8 @@ func rulePeerMixed(ctx context.Context) bool {
 
 // Private executable seam tests ownership/barrier failures; native execution
 // above always chooses the one hash-verified fixed fixture, never caller input.
-func rulePeerMixedWith(ctx context.Context, create func(context.Context, int) *exec.Cmd) bool {
+// The result is empty on success, otherwise a fixed lifecycle label only.
+func rulePeerMixedWith(ctx context.Context, create func(context.Context, int) *exec.Cmd) string {
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	type child struct {
@@ -148,7 +149,7 @@ func rulePeerMixedWith(ctx context.Context, create func(context.Context, int) *e
 	}
 	children := []child{}
 	var waits sync.WaitGroup
-	results := make(chan bool, 3)
+	results := make(chan string, 3)
 	defer func() {
 		cancel()
 		for _, c := range children {
@@ -160,7 +161,7 @@ func rulePeerMixedWith(ctx context.Context, create func(context.Context, int) *e
 	for mode := 1; mode <= 3; mode++ {
 		r, w, e := os.Pipe()
 		if e != nil {
-			return false
+			return "setup/pipe"
 		}
 		c := create(ctx, mode)
 		c.Env = cleanEnvironment()
@@ -172,13 +173,13 @@ func rulePeerMixedWith(ctx context.Context, create func(context.Context, int) *e
 		if e != nil {
 			r.Close()
 			w.Close()
-			return false
+			return "setup/stdout"
 		}
 		if c.Start() != nil {
 			r.Close()
 			w.Close()
 			output.Close()
-			return false
+			return "setup/start"
 		}
 		r.Close()
 		reader := bufio.NewReader(io.LimitReader(output, 4097))
@@ -190,41 +191,54 @@ func rulePeerMixedWith(ctx context.Context, create func(context.Context, int) *e
 			if !ok {
 				_ = c.Cancel()
 				_ = c.Wait()
-				return false
+				if ctx.Err() != nil {
+					return "deadline"
+				}
+				return "readiness"
 			}
 		case <-ctx.Done():
 			_ = c.Cancel()
 			_ = c.Wait()
-			return false
+			return "deadline"
 		}
 		waits.Add(1)
 		go func(mode int) {
 			defer waits.Done()
 			data, e := io.ReadAll(io.LimitReader(reader, 4097))
-			result := e == nil && len(data) <= 4096 && validRulePeerProbe(data, mode)
-			result = c.Wait() == nil && ctx.Err() == nil && result
-			results <- result
+			failure := ""
+			if e != nil || len(data) > 4096 {
+				failure = "read"
+			} else if !validRulePeerProbe(data, mode) {
+				failure = "invalid-receipt"
+			}
+			if e := c.Wait(); e != nil && failure == "" {
+				failure = "wait"
+			}
+			if ctx.Err() != nil {
+				failure = "deadline"
+			}
+			results <- failure
 		}(mode)
 	}
 	for _, c := range children {
 		if _, e := c.release.Write([]byte{'g'}); e != nil {
-			return false
+			return "release/write"
 		}
 		if c.release.Close() != nil {
-			return false
+			return "release/close"
 		}
 	}
 	for range 3 {
 		select {
-		case ok := <-results:
-			if !ok {
-				return false
+		case failure := <-results:
+			if failure != "" {
+				return failure
 			}
 		case <-ctx.Done():
-			return false
+			return "deadline"
 		}
 	}
-	return true
+	return ""
 }
 func (s *suite) rulePeerDenials(a, b *client, dir string, core *service, listener *ruleListener, prior object) (next object, err error) {
 	s.stage = "rules-peer-denial-owned-idle-precondition"
@@ -286,7 +300,12 @@ func (s *suite) rulePeerDenials(a, b *client, dir string, core *service, listene
 		s.pass(s.stage)
 	}
 	s.stage = rulePeerChecks[3]
-	if !rulePeerMixed(s.ctx) || !check() {
+	if failure := rulePeerMixed(s.ctx); failure != "" {
+		s.stage += "/" + failure
+		return nil, errContract
+	}
+	if !check() {
+		s.stage += "/post-run-cleanup"
 		return nil, errContract
 	}
 	for mode := 1; mode <= 3; mode++ {

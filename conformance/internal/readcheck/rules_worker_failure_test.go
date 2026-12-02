@@ -2,10 +2,16 @@
 package readcheck
 
 import (
+	"context"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"reflect"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"testing"
+	"time"
 )
 
 func publicWorkerFailureExample(t *testing.T) (object, object) {
@@ -37,6 +43,66 @@ func publicWorkerFailureExample(t *testing.T) (object, object) {
 	sec["attempt_started"] = "2026-10-08T00:00:05Z"
 	sec["attempt_completed"] = "2026-10-08T00:00:06Z"
 	return before, after
+}
+
+func TestDrainedRuleSelectionPinsLastCompletedPage(t *testing.T) {
+	earlier, stale := publicWorkerFailureExample(t)
+	last := timingClone(t, earlier)
+	lastID := nextHistoryGeneration(generation(earlier))
+	obj(last["observation"])["generation"] = lastID
+	obj(stale["observation"])["generation"] = nextHistoryGeneration(lastID)
+	for _, page := range []object{last, stale} {
+		obj(obj(page["page"])["items"].([]any)[0])["bytes_in"] = "123"
+	}
+	summary, err := decode(examples(t)["summary"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	var calls atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		var response object
+		switch step := calls.Add(1); step {
+		case 1, 2:
+			if r.URL.RequestURI() == "/api/v1/observations/current" {
+				response = timingClone(t, summary)
+				o := obj(response["observation"])
+				if step == 1 {
+					o["collecting"], o["generation"] = true, generation(earlier)
+				} else {
+					o["collecting"], o["generation"] = false, lastID
+				}
+			}
+		case 3:
+			if r.URL.RequestURI() == ruleResource+"?generation="+lastID {
+				response = last
+			}
+		}
+		if response == nil {
+			http.Error(w, "unexpected request", http.StatusBadRequest)
+			return
+		}
+		if err := json.NewEncoder(w).Encode(response); err != nil {
+			t.Error(err)
+		}
+	}))
+	defer server.Close()
+	rows, _, err := rulePage(last, lastID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	s := &suite{ctx: ctx, stage: "test-drain"}
+	client := newClient(strings.TrimPrefix(server.URL, "http://"), "fixture", false)
+	pinned, err := s.finalRuleSelection(client, rows, func() ([]object, error) { return rows, nil })
+	if err != nil || generation(pinned) != lastID || calls.Load() != 3 {
+		t.Fatalf("final selection: stage=%s err=%v requests=%d", s.stage, err, calls.Load())
+	}
+	if !reflect.DeepEqual(pinned["page"], stale["page"]) || reflect.DeepEqual(earlier["page"], stale["page"]) {
+		t.Fatal("retained facts must match the final successful page")
+	}
 }
 
 func TestPublicWorkerFailureRetainsExactNativeFacts(t *testing.T) {

@@ -194,6 +194,57 @@ func (s *suite) ruleStable(a *client, old string) (object, error) {
 	s.stage += "/stable-counter-bracket"
 	return nil, errContract
 }
+
+// drainRuleSelection captures the last facts collected by the healthy listener.
+// Reading an earlier generation leaves a window for a valid periodic refresh.
+func (s *suite) drainRuleSelection(a *client, listener **ruleListener, previous object) (object, error) {
+	group := s.stage
+	s.stage = group + "/native-predecessor"
+	lower, err := s.ruleOracle()
+	if err != nil {
+		return nil, err
+	}
+	if _, err = s.ruleStable(a, generation(previous)); err != nil {
+		return nil, err
+	}
+	s.stage = group + "/healthy-listener-drain"
+	if err = (*listener).stop(); err != nil {
+		return nil, err
+	}
+	*listener = nil
+	s.stage = group + "/drained-journal"
+	if !ruleJournal("") {
+		return nil, errContract
+	}
+	s.stage = group
+	return s.finalRuleSelection(a, lower, s.ruleOracle)
+}
+
+func (s *suite) finalRuleSelection(a *client, lower []object, upperOracle func() ([]object, error)) (object, error) {
+	group := s.stage
+	s.stage = group + "/final-idle-generation"
+	idle, err := s.ruleIdle(a)
+	if err != nil {
+		return nil, err
+	}
+	id := generation(idle)
+	s.stage = group + "/final-pinned-page"
+	page, err := api(a, s.ctx, ruleResource+"?generation="+url.QueryEscape(id), 200)
+	if err != nil {
+		return nil, err
+	}
+	rows, _, err := rulePage(page, id)
+	if err != nil {
+		return nil, err
+	}
+	s.stage = group + "/final-native-bracket"
+	upper, err := upperOracle()
+	if err != nil || !ruleBracket(lower, rows, upper) {
+		return nil, errContract
+	}
+	return page, nil
+}
+
 func (s *suite) rulePages(a, b *client, dir string, v object) bool {
 	expected, _, e := rulePage(v, generation(v))
 	if e != nil {
@@ -385,30 +436,9 @@ func RunRules(ctx context.Context, c RuleConfig) (report Report, err error) {
 		}
 	}
 	s.pass(s.stage)
-	s.stage = "rules-listener-outage-retains-stale-facts/native-predecessor"
-	lower, e := s.ruleOracle()
+	s.stage = "rules-listener-outage-retains-stale-facts"
+	ready, e = s.drainRuleSelection(a, &listener, ready)
 	if e != nil {
-		return report, s.fail()
-	}
-	if _, e = s.ruleStable(a, generation(ready)); e != nil {
-		return report, s.fail()
-	}
-	s.stage = "rules-listener-outage-retains-stale-facts/healthy-listener-drain"
-	if listener.stop() != nil || !ruleJournal("") {
-		return report, s.fail()
-	}
-	listener = nil
-	// A periodic successful collection may finish after an earlier selection.
-	// Drain first, select final retained facts, and bracket that real collection.
-	s.stage = "rules-listener-outage-retains-stale-facts/final-retained-selection"
-	idle, e := s.ruleIdle(a)
-	if e != nil {
-		return report, s.fail()
-	}
-	ready, e = api(a, ctx, ruleResource+"?generation="+generation(idle), 200)
-	rows, _, pe := rulePage(ready, generation(idle))
-	upper, oe := s.ruleOracle()
-	if e != nil || pe != nil || oe != nil || !ruleBracket(lower, rows, upper) {
 		return report, s.fail()
 	}
 	s.stage = "rules-listener-outage-retains-stale-facts/explicit-failed-refresh"
@@ -463,50 +493,72 @@ func RunRules(ctx context.Context, c RuleConfig) (report Report, err error) {
 	if e != nil {
 		return report, s.fail()
 	}
-	s.stage = "rules-failed-dispatch-preserves-interlock"
-	if listener.stop() != nil || !ruleJournal("") {
+	const dispatch = "rules-failed-dispatch-preserves-interlock"
+	s.stage = dispatch
+	recovered, e = s.drainRuleSelection(a, &listener, recovered)
+	if e != nil {
 		return report, s.fail()
 	}
-	listener = nil
+	s.stage = dispatch + "/remove-drained-socket"
 	if os.Remove(ruleSocket) != nil {
 		return report, s.fail()
 	}
+	s.stage = dispatch + "/install-fixture"
 	if _, ok := command(ctx, "/usr/bin/install", "-m", "555", "/home/arxwall-listener-fixtures/child-2", ruleImage); !ok {
 		return report, s.fail()
 	}
+	s.stage = dispatch + "/listener-start"
 	listener, e = startRuleListener(ctx)
-	if e != nil || !s.pfRefresh(a) {
+	if e != nil {
 		return report, s.fail()
 	}
+	s.stage = dispatch + "/request-refresh"
+	if !s.pfRefresh(a) {
+		return report, s.fail()
+	}
+	s.stage = dispatch + "/await-stale-observation"
 	fatalSummary, e := s.ruleWait(a, generation(recovered), "stale", "native-error")
 	if e != nil {
 		return report, s.fail()
 	}
 	select {
 	case e := <-listener.done:
+		listener = nil
 		var exit *exec.ExitError
 		if !errors.As(e, &exit) || exit.ExitCode() != 70 {
-			listener = nil
+			s.stage = dispatch + "/listener-exit-status"
 			return report, s.fail()
 		}
-		listener = nil
 	case <-time.After(10 * time.Second):
+		s.stage = dispatch + "/listener-exit-deadline"
 		return report, s.fail()
 	}
+	s.stage = dispatch + "/journal-after-exit"
 	if !ruleJournal("!") {
 		return report, s.fail()
 	}
+	s.stage = dispatch + "/read-stale-page"
 	fatal, e := api(a, ctx, ruleResource+"?generation="+generation(fatalSummary), 200)
-	if e != nil || !s.ruleCompare(a, b, coreDir, fatal) || !reflect.DeepEqual(fatal["page"], recovered["page"]) {
+	if e != nil || !s.ruleCompare(a, b, coreDir, fatal) {
 		return report, s.fail()
 	}
+	s.stage = dispatch + "/retained-page"
+	if !reflect.DeepEqual(fatal["page"], recovered["page"]) {
+		return report, s.fail()
+	}
+	s.stage = dispatch + "/remove-stopped-socket"
 	if os.Remove(ruleSocket) != nil {
 		return report, s.fail()
 	}
-	if !ruleRestartRefused(ctx) || !ruleJournal("!") {
+	s.stage = dispatch + "/restart-refusal"
+	if !ruleRestartRefused(ctx) {
 		return report, s.fail()
 	}
-	s.pass(s.stage)
+	s.stage = dispatch + "/journal-after-restart-refusal"
+	if !ruleJournal("!") {
+		return report, s.fail()
+	}
+	s.pass(dispatch)
 	s.stage = "rules-core-restart-expires-api-cli-and-html"
 	oldID := generation(recovered)
 	firstPage, e := api(a, ctx, ruleResource+"?generation="+oldID+"&limit=1", 200)

@@ -59,10 +59,13 @@ fixture operations and product assertions. The receipt retained only the
 group name and exit status. Both runs preserved their source, snapshots
 and base image and shut down their guests. Neither run recorded a host sleep.
 
-The next fixture change should distinguish preparation, response validation
-and cleanup failures using fixed, non-sensitive diagnostics. Portable fake
-processes can test the diagnostic paths. The original native assertions
-and deadlines still apply before this candidate can merge.
+The follow-up fixture reports fixed failure labels for caller preparation,
+result validation and cleanup. The failed-dispatch test now takes its
+comparison page after the healthy listener has stopped and any collection in
+flight has finished. A periodic refresh could previously advance the counters
+after the expected page was saved. This race can produce a false mismatch.
+The two earlier reports do not establish which assertion actually failed.
+The original rule-suite acceptance criteria and deadlines still apply.
 
 ## Coverage from the earlier revision
 
