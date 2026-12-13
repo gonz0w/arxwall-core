@@ -101,7 +101,26 @@ cc -Wall -Wextra -Werror -O2 -o /home/arxwall-inventory/counters tools/native-in
             report['probes'][name] = {'exit': rc, 'stdout': out.decode(), 'stderr': err.decode()}
             passed = passed and rc == 0
             print(name + ': exit ' + str(rc), flush=True)
+        if passed and os.environ.get('ARXWALL_INVENTORY_CPU') == '1':
+            script = ("ulimit -c 0; su -m nobody -c '/home/arxwall-inventory/inventory.test "
+                      "-test.run=^$ -test.bench=^BenchmarkNativeInventoryCPU$ -test.benchtime=30x -test.timeout=3m'")
+            rc, out, err = VM.remote(config, script, timeout=240)
+            passed = rc == 0 and not err and out.rstrip().endswith(b'PASS') and valid_cpu_batches(out)
+            report['probes']['inventory-cpu'] = {'exit': rc, 'stdout': out.decode(), 'stderr': err.decode()}
+            print('Inventory CPU batches complete: ' + str(passed), flush=True)
         report['inventory_tests_passed'] = passed
+
+
+def valid_cpu_batches(output):
+    names = []
+    for line in output.splitlines():
+        if line.startswith(b'BenchmarkNativeInventoryCPU/'):
+            fields = line.split()
+            if (fields[1:2] != [b'30'] or
+                    not {b'user-us/op', b'system-us/op', b'child-us/op'} <= set(fields)):
+                return False
+            names.append(fields[0].split(b'/')[1].split(b'-')[0])
+    return names == b'collect os interfaces counters ipv4 ipv6 services replay'.split()
 
 
 if __name__ == '__main__':

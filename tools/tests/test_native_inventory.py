@@ -34,6 +34,15 @@ class NativeInventoryTests(unittest.TestCase):
                 self.assertEqual(len(archive.getnames()), 7)
             self.assertNotIn(b'private-fixture-value', data)
 
+    def test_cpu_diagnostics_require_complete_fixed_batches(self):
+        sample = b'BenchmarkNativeInventoryCPU/%s-4 30 1 ns/op 2 user-us/op 3 system-us/op 4 child-us/op'
+        lines = [sample % name for name in b'collect os interfaces counters ipv4 ipv6 services replay'.split()]
+        complete = b'\n'.join(lines)
+        self.assertTrue(INVENTORY.valid_cpu_batches(complete))
+        for invalid in (b'', complete.replace(b'30', b'29'), complete.replace(b'child-us/op', b''),
+                        b'\n'.join(lines[:-1]), complete + b'\n' + lines[-1]):
+            self.assertFalse(INVENTORY.valid_cpu_batches(invalid))
+
     def test_root_failure_cannot_publish_success(self):
         report = {'probes': {}}
         experiment = INVENTORY.InventoryExperiment(Path('/fixture/unused'))
