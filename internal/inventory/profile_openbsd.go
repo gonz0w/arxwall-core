@@ -6,6 +6,7 @@ package inventory
 import (
 	"os"
 	"runtime"
+	"syscall"
 )
 
 func nativeProfile() Status {
@@ -17,3 +18,5 @@ func nativeProfile() Status {
 	}
 	return Ready
 }
+
+func nativeQuery(key string) (string, error) { return syscall.Sysctl(key) }

@@ -48,11 +48,12 @@ func BenchmarkNativeInventoryCPU(b *testing.B) {
 			s.IPv4Routes.Status == Ready && s.IPv6Routes.Status == Ready && s.Services.Status == Ready
 	}
 	batch("collect", func() bool { return complete(Collect(ctx)) })
+	batch("os", func() bool { return readIdentity(ctx, nativeQuery).Status == Ready })
 	for _, read := range []struct {
 		name string
 		op   command
 	}{
-		{"os", osRead}, {"interfaces", interfacesRead}, {"counters", countersRead},
+		{"interfaces", interfacesRead}, {"counters", countersRead},
 		{"ipv4", ipv4Read}, {"ipv6", ipv6Read}, {"services", servicesRead},
 	} {
 		batch(read.name, func() bool {
@@ -66,7 +67,12 @@ func BenchmarkNativeInventoryCPU(b *testing.B) {
 		captured = append(captured, r)
 		return r
 	}
-	if !complete(collect(ctx, record, Ready)) {
+	values := make(map[string]string)
+	if !complete(collect(ctx, record, Ready, func(key string) (string, error) {
+		value, err := nativeQuery(key)
+		values[key] = value
+		return value, err
+	})) {
 		b.Fatal("cannot capture replay input")
 	}
 	batch("replay", func() bool {
@@ -76,6 +82,6 @@ func BenchmarkNativeInventoryCPU(b *testing.B) {
 			remaining = remaining[1:]
 			return r
 		}
-		return complete(collect(ctx, replay, Ready)) && len(remaining) == 0
+		return complete(collect(ctx, replay, Ready, func(key string) (string, error) { return values[key], nil })) && len(remaining) == 0
 	})
 }

@@ -3,4 +3,8 @@
 
 package inventory
 
+import "errors"
+
 func nativeProfile() Status { return Unsupported }
+
+func nativeQuery(string) (string, error) { return "", errors.New("unsupported inventory platform") }

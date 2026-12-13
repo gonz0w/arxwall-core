@@ -4,10 +4,10 @@ package inventory
 import (
 	"context"
 	"errors"
+	"os"
 	"time"
 )
 
-var osRead = command{"/sbin/sysctl", []string{"kern.ostype", "kern.osrelease", "hw.machine"}}
 var interfacesRead = command{"/sbin/ifconfig", []string{"-Aa"}}
 var countersRead = command{"/usr/bin/netstat", []string{"-inb"}}
 var ipv4Read = command{"/usr/bin/netstat", []string{"-rn", "-T", "0", "-f", "inet"}}
@@ -17,12 +17,12 @@ var servicesRead = command{"/bin/ps", []string{"-A", "-o", "state=,ucomm="}}
 
 type runner func(context.Context, command, time.Duration, int) execution
 
-// Collect performs six sequential fixed reads with a shared fifteen-second
+// Collect performs a fixed identity check and five sequential commands with a shared fifteen-second
 // context. Call from the collection scheduler, never an HTTP handler.
 // OpenBSD 7.9 AMD64 and a non-root process are required. No files or host network
 // settings are changed. This component does not install a confinement policy.
 func Collect(ctx context.Context) Snapshot {
-	return collect(ctx, execute, nativeProfile())
+	return collect(ctx, execute, nativeProfile(), nativeQuery)
 }
 func readSection[T any](ctx context.Context, run runner, op command, parse func([]byte) (T, error)) Section[T] {
 	s := Section[T]{Started: time.Now().UTC()}
@@ -31,8 +31,6 @@ func readSection[T any](ctx context.Context, run runner, op command, parse func(
 	if r.status == Ready {
 		facts, err := parse(r.stdout)
 		switch {
-		case errors.Is(err, errUnsupported):
-			s.Status = Unsupported
 		case errors.Is(err, errLimit):
 			s.Status = LimitExceeded
 		case err != nil:
@@ -44,7 +42,7 @@ func readSection[T any](ctx context.Context, run runner, op command, parse func(
 	s.Completed = time.Now().UTC()
 	return s
 }
-func collect(parent context.Context, run runner, profile Status) Snapshot {
+func collect(parent context.Context, run runner, profile Status, query func(string) (string, error)) Snapshot {
 	s := Snapshot{}
 	if profile != Ready {
 		now := time.Now().UTC()
@@ -58,7 +56,7 @@ func collect(parent context.Context, run runner, profile Status) Snapshot {
 	}
 	ctx, cancel := context.WithTimeout(parent, 15*time.Second)
 	defer cancel()
-	s.OS = readSection(ctx, run, osRead, parseOS)
+	s.OS = readIdentity(ctx, query)
 	if s.OS.Status != Ready {
 		// Do not interpret networking output against an unidentified release.
 		now := time.Now().UTC()
@@ -82,4 +80,51 @@ func collect(parent context.Context, run runner, profile Status) Snapshot {
 	s.IPv6Routes = readSection(ctx, run, ipv6Read, func(b []byte) ([]Route, error) { return parseRoutes(b, 6) })
 	s.Services = readSection(ctx, run, servicesRead, parseServices)
 	return s
+}
+
+// Read the same three immutable kernel strings on every collection. Keep
+// the release gate ahead of any utility launch, even after a successful read.
+func readIdentity(parent context.Context, query func(string) (string, error)) Section[OS] {
+	ctx, cancel := context.WithTimeout(parent, 3*time.Second)
+	defer cancel()
+	deadline, _ := ctx.Deadline()
+	start := time.Now()
+	finish := func(status Status, facts *OS) Section[OS] {
+		end := time.Now()
+		if ctx.Err() != nil {
+			status, facts = contextStatus(ctx), nil
+		} else if !end.Before(deadline) {
+			status, facts = Timeout, nil
+		}
+		return Section[OS]{Status: status, Facts: facts, Started: start.UTC(), Completed: end.UTC()}
+	}
+	var identity OS
+	for _, field := range [...]struct {
+		key   string
+		value *string
+	}{
+		{"kern.ostype", &identity.Name},
+		{"kern.osrelease", &identity.Release},
+		{"hw.machine", &identity.Architecture},
+	} {
+		if ctx.Err() != nil || !time.Now().Before(deadline) {
+			return finish(Timeout, nil)
+		}
+		value, err := query(field.key)
+		switch {
+		case errors.Is(err, os.ErrPermission):
+			return finish(PermissionDenied, nil)
+		case err != nil:
+			return finish(NativeError, nil)
+		case len(value) > maxLine:
+			return finish(LimitExceeded, nil)
+		case value == "":
+			return finish(Malformed, nil)
+		}
+		*field.value = value
+	}
+	if identity != (OS{"OpenBSD", "7.9", "amd64"}) {
+		return finish(Unsupported, nil)
+	}
+	return finish(Ready, &identity)
 }
