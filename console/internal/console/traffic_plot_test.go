@@ -65,6 +65,15 @@ func TestTrafficPlotSelectedHistoryOnly(t *testing.T) {
 	if reads != before+1 || strings.Contains(body, "<script>bad()") || !strings.Contains(body, "<svg") || !strings.Contains(body, "Exact source values") {
 		t.Fatal("unsafe or missing ordinary evidence")
 	}
+	// The reload handler clears these static descendants in bulk. A new
+	// HTMX control here would need its own cleanup before removal.
+	for start, end := range map[string]string{`<svg class="traffic-chart"`: "</svg>", "<tbody>": "</tbody>"} {
+		_, rest, found := strings.Cut(body, start)
+		group, _, closed := strings.Cut(rest, end)
+		if !found || !closed || strings.Contains(group, "hx-") || strings.Contains(group, "<form") {
+			t.Errorf("expected static traffic markup in %s", start)
+		}
+	}
 	const marker = `<template id="traffic-chart-data">`
 	_, part, ok := strings.Cut(body, marker)
 	raw, _, end := strings.Cut(part, "</template>")

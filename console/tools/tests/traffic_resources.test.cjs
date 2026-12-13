@@ -14,7 +14,9 @@ function simulate(hash) {
   document.createElement = tag => tag === "button" ? button : tag === "pre" ? output : panel;
   document.body = {prepend() {}};
   document.getElementById = () => null;
+  document.querySelectorAll = () => [];
   window.ResizeObserver = class {};
+  if (hash === "#resources-svg" || hash === "#resources-repeat") window.uPlot = class {};
   const context = {
     window, document, location: {hash}, EventTarget: class extends EventTarget {},
     requestAnimationFrame: queueMicrotask, PageTransitionEvent: Event,
@@ -45,4 +47,15 @@ test("failed initialization stops before any snapshot request", async () => {
   assert.equal(output.dataset.stage, "failed");
   assert.ok(button.disabled);
   assert.deepEqual(snapshots, []);
+});
+
+test("repeat and SVG comparisons are explicit and reject the wrong fixture", async () => {
+  for (const hash of ["#resources-repeat", "#resources-svg"]) {
+    const {button, snapshots, output} = simulate(hash);
+    assert.match(button.textContent, /Start/);
+    await button.onclick();
+    assert.equal(output.dataset.stage, "failed");
+    assert.match(output.textContent, hash === "#resources-svg" ? /expected SVG only/ : /ownership/);
+    assert.deepEqual(snapshots, []);
+  }
 });
