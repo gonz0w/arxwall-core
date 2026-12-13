@@ -195,7 +195,31 @@ func (s *suite) historyPublic(a, b *client, coreDir string) (string, error) {
 	}
 	s.pass("history-public-api-cli-and-cache")
 	s.pass("history-native-counter-page-oracle")
+
+	// Inspect the last complete pair from the original generation after Core
+	// advances. Both representations must still agree with the cached history.
+	selection := url.Values{"interface": {name}, "generation": {id},
+		"interval": {text(points[len(points)-1]["generation"])}}
+	path := "/traffic?" + selection.Encode()
+	s.stage = "history-native-pinned-interval/full"
+	full, e := b.get(s.ctx, path)
+	if e != nil || !strings.Contains(string(full.body), localEnhancement) || !pinnedHistoryDetail(full, h, selection) {
+		return "", errContract
+	}
+	s.stage = "history-native-pinned-interval/fragment"
+	part, e := b.fragment(s.ctx, path)
+	if e != nil || !workspaceFragment(part) || !pinnedHistoryDetail(part, h, selection) {
+		return "", errContract
+	}
+	s.pass("history-native-pinned-interval-full-and-fragment")
 	return name, nil
+}
+
+func pinnedHistoryDetail(r response, v object, selection url.Values) bool {
+	return r.status == 200 && historyHTML(r.body, v) &&
+		trafficSummaryHTML(r.body, v, time.Time{}, time.Time{}) &&
+		trafficLinksHTML(r.body, v, selection) &&
+		strings.Contains(string(r.body), `Right-hand source generation <code>`+selection.Get("interval")+`</code>`)
 }
 
 // syntheticHistory starts the actual selected Console against an owned fixed
@@ -343,7 +367,7 @@ func (s *suite) syntheticHistory() (err error) {
 			mu.RLock()
 			once := calls == before+1
 			mu.RUnlock()
-			if err != nil || selected.status != 200 || !once || !historyHTML(selected.body, v) || !trafficSummaryHTML(selected.body, v, time.Time{}, time.Time{}) || !trafficLinksHTML(selected.body, v, q) || !strings.Contains(string(selected.body), `Right-hand source generation <code>`+q.Get("interval")+`</code>`) {
+			if err != nil || !once || !pinnedHistoryDetail(selected, v, q) {
 				return errContract
 			}
 		}
@@ -454,6 +478,18 @@ func (s *suite) historyExpiry(a, b *client, coreDir, name, selected string) bool
 	if e != nil || !apiFailure(fromCLI, "generation_expired") {
 		return false
 	}
-	r, e := b.get(s.ctx, historyBrowserPath(name, selected))
-	return e == nil && r.status == 410 && htmlGeneration(r.body) == "" && !strings.Contains(string(r.body), "<svg") && strings.Contains(string(r.body), "generation_expired")
+	path := historyBrowserPath(name, selected)
+	full, e := b.get(s.ctx, path)
+	if e != nil || !expiredHistory(full) {
+		return false
+	}
+	part, e := b.fragment(s.ctx, path)
+	return e == nil && workspaceFragment(part) && expiredHistory(part)
+}
+
+func expiredHistory(r response) bool {
+	body := string(r.body)
+	return r.status == 410 && htmlGeneration(r.body) == "" && safeHTMLScripts(r.body) &&
+		strings.Contains(body, "generation_expired") && !strings.Contains(body, "<svg") &&
+		!strings.Contains(body, `id="traffic-sources"`) && !strings.Contains(body, `id="traffic-chart-data"`)
 }

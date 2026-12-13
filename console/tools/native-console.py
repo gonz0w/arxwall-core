@@ -7,6 +7,7 @@ import os
 import re
 from pathlib import Path
 import subprocess
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT.parent
@@ -38,6 +39,20 @@ def process_names(data):
     return ('\n'.join(sorted(set(rows))) + '\n').encode()
 
 
+def wait_for_boot_build(config):
+    # The stock guest can still be building its next kernel after SSH is up.
+    # Wait only during preparation. Never filter names or retry either snapshot.
+    previous = None
+    for attempt in range(1, 25):
+        if attempt > 1:
+            time.sleep(5)
+        names = process_names(VM.required(config, SERVICE_SNAPSHOT, timeout=15))
+        if names == previous and {b'make', b'ctfconv'}.isdisjoint(names.splitlines()):
+            return attempt
+        previous = names
+    raise ValueError('guest boot build did not settle')
+
+
 def configure_snapshots():
     VM.SNAPSHOTS = dict(VM.SNAPSHOTS, services=SERVICE_SNAPSHOT)
     original = VM.snapshot
@@ -62,7 +77,9 @@ def source_hashes():
         files += sorted(path.rglob('*.go'))
     files += [ROOT / 'internal/console/assets/console.css', ROOT / 'internal/console/templates/console.html',
               ROOT / 'internal/console/assets/console.js', ROOT / 'internal/console/assets/htmx.min.js',
-              ROOT / 'third_party/htmx.json', ROOT / 'third_party/htmx-LICENSE.txt']
+              ROOT / 'internal/console/assets/traffic.js', ROOT / 'internal/console/assets/uPlot.iife.min.js',
+              ROOT / 'internal/console/assets/uPlot.min.css', ROOT / 'third_party/uplot.json',
+              ROOT / 'third_party/uplot-LICENSE.txt', ROOT / 'third_party/htmx.json', ROOT / 'third_party/htmx-LICENSE.txt']
     if any(path.is_symlink() or not path.is_file() or any(parent.is_symlink() for parent in path.parents) for path in files):
         raise ValueError('invalid Console input file')
     return {str(path.relative_to(ROOT)): VM.digest(path) for path in files}
@@ -80,6 +97,24 @@ def core_hashes():
     if any(path.is_symlink() or not path.is_file() for path in files):
         raise ValueError('invalid Core input file')
     return {str(path.relative_to(CORE)): VM.digest(path) for path in files}
+
+
+def required_checks(name):
+    if name.endswith('root-refusal'):
+        return {'TestRootCommandRefusal' if name == 'command-root-refusal' else 'TestRootServerRefusal'}
+    package = name.split('-')[0]
+    directory = CORE / 'internal/management' if package == 'core' else ROOT / 'internal' / package
+    expected = set()
+    for path in directory.glob('*_test.go'):
+        expected.update(re.findall(r'^func ((?:Test|Fuzz)\w+)\(', path.read_text(), re.M))
+    # These opt-in servers wait for a human or browser driver. Keep their
+    # automated session, asset and rendering tests mandatory in the guest.
+    if package == 'console':
+        expected -= {'TestTrafficBrowserPreview', 'TestReloadBrowserPreview',
+                     'TestRuleBrowserPreview', 'TestServiceBrowserPreview',
+                     'TestServiceCheckBrowserPreview', 'TestTrafficQualification',
+                     'TestAuthenticatedTrafficBrowser'}
+    return expected - {'TestRootServerRefusal', 'TestRootCommandRefusal'}
 
 
 class ConsoleExperiment:
@@ -152,6 +187,7 @@ class ConsoleExperiment:
             VM.required(config, 'chmod 644 ' + destination)
             if VM.required(config, 'sha256 -q ' + destination).decode().strip() != VM.digest(source):
                 raise ValueError('guest wire example integrity failure')
+        report['boot_census_samples'] = wait_for_boot_build(config)
         report['kernel_sha256'] = VM.required(config, 'sha256 -q /bsd').decode().strip()
         info = subprocess.check_output(['sh', 'tools/go.sh', 'version', '-m', '.tools/build/arxwall-console-openbsd-amd64'], cwd=ROOT, text=True)
         report['console_build_info'] = info.splitlines()
@@ -169,14 +205,7 @@ class ConsoleExperiment:
         for name, script in scripts:
             rc, out, err = VM.remote(config, 'ulimit -c 0; ' + script, timeout=120)
             report['probes'][name] = {'exit': rc, 'stdout': out.decode(), 'stderr': err.decode()}
-            directory = CORE / 'internal/management' if name.startswith('core-') else ROOT / ('internal/' + name.split('-')[0])
-            expected = set()
-            for path in directory.glob('*_test.go'):
-                expected.update(re.findall(r'^func ((?:Test|Fuzz)\w+)\(', path.read_text(), re.M))
-            if name.endswith('root-refusal'):
-                expected = {'TestRootCommandRefusal' if name == 'command-root-refusal' else 'TestRootServerRefusal'}
-            else:
-                expected -= {'TestRootServerRefusal', 'TestRootCommandRefusal', 'TestTrafficBrowserPreview', 'TestReloadBrowserPreview', 'TestRuleBrowserPreview', 'TestServiceBrowserPreview', 'TestServiceCheckBrowserPreview'}
+            expected = required_checks(name)
             actual = set(re.findall(r'^--- PASS: ((?:Test|Fuzz)\w+) ', out.decode(), re.M))
             report['probes'][name]['required_checks'] = sorted(expected)
             report['probes'][name]['required_checks_passed'] = bool(expected) and expected <= actual and '\nPASS\n' in '\n' + out.decode()

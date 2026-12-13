@@ -25,6 +25,14 @@ exercise the arithmetic, source-order and lifetime boundaries.
 collection and counter-page parity remain separate assertions. Receipts identify
 source closure, profile, unchanged disposable baseline and teardown.
 
+For [Core #137](https://github.com/gonz0w/arxwall-core/issues/137), the
+twentieth ordinary check, `history-native-pinned-interval-full-and-fragment`,
+uses real loopback samples after a newer generation is available. Require
+the selected endpoint, exact source rows, summary, SVG and navigation pins
+in both responses. On restart, require expiry in both modes with no SVG,
+source table or chart data. The [OpenBSD receipt](../research/M1/traffic-openbsd-2026-12-13.md)
+distinguishes these checks from the guest component tests.
+
 No enhanced chart asset, browser chart-data endpoint, real-browser matrix,
 forwarding throughput/resource budget or full M1 acceptance is qualified here.
 The broader parent issue and remaining chart/CSP work stay open.

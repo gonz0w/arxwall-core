@@ -68,7 +68,8 @@ refusals; omitting a gate or relabelling historical evidence cannot qualify.
 
 Run `make check lint test secrets go-check go-race go-fuzz`, freeze clean signed
 Core/Console/Conformance source closures, and run `make native-read`. Require all
-native independent Test/Fuzz seed groups, nineteen ordinary/eighteen PF gates,
+native independent Test/Fuzz seed groups, all [ordinary checks](M1-traffic-window.md),
+eighteen PF gates,
 existing kernel/counter oracle preflight/refusals and checker/controller authority
 refusals, observation/config preservation, bootstrap rejection, owned process/
 listener cleanup, VM teardown, base integrity and unchanged selected inputs.
