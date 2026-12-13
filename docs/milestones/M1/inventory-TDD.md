@@ -22,6 +22,15 @@ their eventual success, failure or timeout. PERF-01 separates opt-in CPU
 batches from the five-minute process and reaped-child measurement. See the
 [OpenBSD results](../../../conformance/docs/research/M1/idle-cpu-2026-12-13.md).
 
+The [startup cost experiment](../../research/M1/startup-cost-2026-12-13.md)
+pairs each fixed utility with a compiled no-op in the same executor. Exercise
+the measurement path for success, failure and timeout. Check group absence
+and result visibility after reaping. Normal collection supplies no sampler.
+Require all five pairs, 20 measurements per arm, consistent timing and CPU
+totals, three accepted host-load windows and the ordinary inventory gates.
+A busy window cannot count toward the required three. A timeout waiting for
+spare capacity leaves the experiment unqualified.
+
 The native fixture populates only three loopback aliases before baseline snapshots.
 It does not modify persistent configuration or the lab. Counter oracles bracket
 real reads because SSH traffic changes counts. Route comparison excludes only
@@ -34,8 +43,8 @@ the unprivileged run is expected and covered by the separate required root run.
 
 A bounded fuzz target exercises every parser; selected lists must remain within
 limits. Native source transfer allows only inventory Go files, the required
-OpenBSD platform package's non-test Go files, the counter oracle, Go module
-and four synthetic format fixtures. Symlinks/credentials/unrelated source
+OpenBSD platform package's non-test Go files, the counter oracle, the no-op C
+control, Go module and four synthetic format fixtures. Symlinks/credentials/unrelated source
 are excluded and any required native failure prevents a successful receipt.
 
 No authentication, HTTP/cache/generation retention, counter-reset/rate calculation,

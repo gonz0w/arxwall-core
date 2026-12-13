@@ -1,0 +1,1635 @@
+{
+  "schema": 1,
+  "kind": "OpenBSD startup cost diagnostic",
+  "date": "2026-12-13",
+  "host_logical_cpus": 18,
+  "first_attempt": {
+    "source_revision": "de6fcecd32325b877b642bc23d28b56026962f85",
+    "startup_busy_timeout": [
+      57,
+      65,
+      62,
+      81,
+      87,
+      73,
+      68,
+      66,
+      61,
+      60,
+      63,
+      61,
+      60,
+      63,
+      55,
+      60,
+      60,
+      58,
+      56,
+      57,
+      58,
+      56,
+      58,
+      55,
+      58,
+      54,
+      53,
+      56,
+      55,
+      63,
+      54,
+      54,
+      52,
+      56,
+      55,
+      50,
+      61,
+      72,
+      65,
+      66,
+      65,
+      63,
+      64,
+      65,
+      57,
+      57,
+      63,
+      58,
+      64,
+      59,
+      64,
+      67,
+      76,
+      80,
+      79,
+      100,
+      92,
+      89,
+      93,
+      86
+    ],
+    "inventory_tests_passed": false,
+    "bootstrap_key_rejected": true,
+    "observation_snapshot_unchanged": true,
+    "vm_teardown": true,
+    "baseline_unchanged": true
+  },
+  "bootstrap_key_rejected": true,
+  "observation_snapshot_unchanged": true,
+  "vm_teardown": true,
+  "baseline_unchanged": true,
+  "inventory_tests_passed": true,
+  "source_revision": "11058e3559cbac52e3150b78c9ab701e9fe40716",
+  "vm": {
+    "os": "OpenBSD",
+    "release": "7.9",
+    "arch": "amd64",
+    "baseline_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062",
+    "qemu": "QEMU emulator version 11.1.1",
+    "host_arch": "arm64",
+    "acceleration": "TCG",
+    "cpu": 4,
+    "memory_mib": 4096,
+    "network": "isolated-user-network-loopback-ssh",
+    "host_mounts": false
+  },
+  "native_go_version": "go version go1.27.1 openbsd/amd64",
+  "go_archive_sha256": "db0566b3b3ddf6eda09cb3434a9401eb2583ffa539475e45592812813f11c792",
+  "compiler_version": [
+    "OpenBSD clang version 19.1.7",
+    "Target: amd64-unknown-openbsd7.9",
+    "Thread model: posix",
+    "InstalledDir: /usr/bin"
+  ],
+  "patches": [
+    "001_xserver",
+    "002_smtpd",
+    "003_vmd",
+    "004_elf",
+    "005_sysv",
+    "006_nfs",
+    "007_ipsec",
+    "008_npppd",
+    "009_iked",
+    "010_ifioctl",
+    "011_nipledge",
+    "012_kernproc",
+    "013_ttyioctl",
+    "014_expat"
+  ],
+  "inventory_native_sha256": {
+    "/home/arxwall-inventory/inventory.test": "e155c2cf71be24b5a3f10d9f26aabeda028ec51fd7a76d761ab9721042e1835c",
+    "/home/arxwall-inventory/counters": "46dbce4e39d5d7ef90b71a102fd3d9c9523160ce8653b8298d6db7ecb8983dba",
+    "/home/arxwall-inventory/noop": "c345b405cffd908389ba49d41440e567c4625e64f786017947772377a151a573",
+    "/bin/ps": "afd77007d5bc79f5f905ed0be5271ddbcf53ff3b020873f91263e1c6d4da2b5e",
+    "/usr/include/sys/resource.h": "c9d4aadbc3c16e131cc6ddc94890bdc1e3c37cfb24ac648c5f49d606022b2b67",
+    "/usr/include/sys/wait.h": "51aa03831684df5e1f7ab7f72c7bf5f11b996c8ba5e84f4a835e4c8482eb0240",
+    "/usr/include/net/if.h": "949213b8d9836fecbc9968d850c1aea34027261b2072f4a6e4d1e5c4a587e5bc",
+    "/usr/include/ifaddrs.h": "9e0f87c412be2c9e350932df941ca04818b62003e4aa4671fddc613110a50791",
+    "/bsd": "0a98f8314736901f5b6a050d41e8b7fa6699e73812a81cb075ccbe5d9e8b3cc2",
+    "/sbin/route": "d7b379e08dc780338234a437df7ae1048885fa4858bb6ed70f940a0e05f959df"
+  },
+  "guest_command_sha256": {
+    "/usr/bin/cc": "73dc85f4e36988e9478ab8fe2df0af486b9112400f94c35bdf4561d2153a40f8",
+    "/sbin/sysctl": "1a1d45212dc89001f8af6e3ea70189aea03e83b3e400a0239b79966ef253b900",
+    "/sbin/ifconfig": "d47a4a7ab5a949d44c7025720476dddc66321a87173e521ad3faae8a2268ba35",
+    "/usr/bin/netstat": "1fd711b15dc3439fd4668f5ac3c2077e206beaf642736bc25652bf8404727787",
+    "/sbin/pfctl": "f3f1b3a73ad259741f0128d135b1a311b8e165c2a2bd3eedb94f987891978c2e",
+    "/usr/sbin/rcctl": "9052558023c181bd8bae8b8a28cc6e77a09be4318e645bdfcd0d988936810608"
+  },
+  "fixture_population": "two IPv4 loopback aliases and one long IPv6 loopback alias before baseline",
+  "snapshots": {
+    "config-files": {
+      "before_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "after_sha256": "c6c8ca7289e947e6e00ce5cc6c6b3ac76e595ec2f6b3abef2dccabf0f8ceab4a",
+      "unchanged": true
+    },
+    "pf-rules": {
+      "before_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "after_sha256": "dbe3b274e68f67fd68ec29aa6ad49b0de44f5e6646dedc3b24517da5ba945fec",
+      "unchanged": true
+    },
+    "forwarding": {
+      "before_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "after_sha256": "3293c13f03c18797db290be22ddcf02790369eb86255c6e0f1caffb131aef54c",
+      "unchanged": true
+    },
+    "routes": {
+      "before_sha256": "834f7d6629e0494047f9fd21c5b3f44552fc181ca880f294017385d38d142cb8",
+      "after_sha256": "3e96bb9ea78efe945b8a82d4551d70ff7eb9d3a5933948939e5e77719bc14a35",
+      "unchanged": false,
+      "topology_unchanged": true
+    },
+    "services": {
+      "before_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+      "after_sha256": "fef7587463b15a09d09691ba5b0a4459b403281f97454667f7cd50aa10d35051",
+      "unchanged": true
+    }
+  },
+  "startup_windows": [
+    {
+      "pre_busy_pct": [
+        81,
+        83,
+        84,
+        79,
+        78,
+        76,
+        74,
+        83,
+        78,
+        73,
+        77,
+        75,
+        83,
+        87,
+        98,
+        98,
+        87,
+        85,
+        86,
+        80,
+        75,
+        76,
+        77,
+        74,
+        75,
+        71,
+        71,
+        72,
+        71,
+        69,
+        83,
+        94,
+        85,
+        88,
+        93,
+        89,
+        99,
+        96,
+        91,
+        83,
+        69,
+        62,
+        66,
+        76,
+        76,
+        77,
+        77,
+        73,
+        79,
+        63,
+        48,
+        55,
+        65,
+        54,
+        58,
+        65,
+        79,
+        86,
+        66,
+        65,
+        58,
+        53,
+        50,
+        51,
+        62,
+        67,
+        73,
+        69,
+        67,
+        66,
+        66,
+        69,
+        79,
+        70,
+        82,
+        86,
+        95,
+        94,
+        78,
+        72,
+        75,
+        83,
+        81,
+        76,
+        75,
+        68,
+        73,
+        68,
+        66,
+        70,
+        66,
+        66,
+        66,
+        73,
+        70,
+        86,
+        91,
+        98,
+        84,
+        78,
+        72,
+        72,
+        72,
+        78,
+        67,
+        67,
+        72,
+        73,
+        78,
+        74,
+        70,
+        70,
+        65,
+        67,
+        66,
+        79,
+        78,
+        95,
+        86,
+        74,
+        68,
+        66,
+        65,
+        68,
+        64,
+        68,
+        65,
+        67,
+        63,
+        60,
+        62,
+        67,
+        61,
+        71,
+        67,
+        79,
+        89,
+        97,
+        80,
+        79,
+        72,
+        73,
+        76,
+        69,
+        70,
+        77,
+        74,
+        84,
+        86,
+        83,
+        77,
+        71,
+        59,
+        60,
+        65,
+        75,
+        85,
+        93,
+        75,
+        71,
+        68,
+        66,
+        68,
+        64,
+        64,
+        63,
+        65,
+        64,
+        70,
+        70,
+        64,
+        62,
+        65,
+        63,
+        78,
+        86,
+        95,
+        81,
+        72,
+        67,
+        69,
+        68,
+        64,
+        65,
+        67,
+        73,
+        70,
+        70,
+        71,
+        69,
+        69,
+        68,
+        69,
+        79,
+        77,
+        90,
+        90,
+        77,
+        69,
+        74,
+        71,
+        72,
+        65,
+        63,
+        66,
+        70,
+        64,
+        63,
+        64,
+        62,
+        66,
+        66,
+        64,
+        79,
+        86,
+        95,
+        90,
+        77,
+        68,
+        65,
+        69,
+        65,
+        63,
+        67,
+        66,
+        65,
+        63,
+        64,
+        62,
+        67,
+        59,
+        64,
+        72,
+        70,
+        92,
+        97,
+        84,
+        74,
+        70,
+        73,
+        70,
+        65,
+        64,
+        63,
+        66,
+        54,
+        53,
+        62,
+        70,
+        70,
+        69,
+        70,
+        85,
+        90,
+        90,
+        79,
+        63,
+        66,
+        55,
+        55,
+        61,
+        52,
+        81,
+        65,
+        64,
+        62,
+        55,
+        52,
+        46,
+        51
+      ],
+      "busy_pct": [
+        75,
+        75,
+        85,
+        91,
+        97,
+        87,
+        81,
+        81,
+        78,
+        76,
+        63
+      ],
+      "accepted": false,
+      "pairs": {
+        "counters": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 285352467,
+            "TotalWallNS": 850882446,
+            "StartUserNS": 20000000,
+            "StartSystemNS": 170000000,
+            "ParentUserNS": 40000000,
+            "ParentSystemNS": 430000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 150000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 290052507,
+            "TotalWallNS": 1039427635,
+            "StartUserNS": 30000000,
+            "StartSystemNS": 110000000,
+            "ParentUserNS": 80000000,
+            "ParentSystemNS": 330000000,
+            "ChildUserNS": 100000000,
+            "ChildSystemNS": 290000000
+          }
+        },
+        "interfaces": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 297682247,
+            "TotalWallNS": 845640716,
+            "StartUserNS": 0,
+            "StartSystemNS": 110000000,
+            "ParentUserNS": 60000000,
+            "ParentSystemNS": 240000000,
+            "ChildUserNS": 10000000,
+            "ChildSystemNS": 130000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 289349345,
+            "TotalWallNS": 864786446,
+            "StartUserNS": 30000000,
+            "StartSystemNS": 110000000,
+            "ParentUserNS": 170000000,
+            "ParentSystemNS": 250000000,
+            "ChildUserNS": 20000000,
+            "ChildSystemNS": 190000000
+          }
+        },
+        "ipv4": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 314698379,
+            "TotalWallNS": 855908783,
+            "StartUserNS": 20000000,
+            "StartSystemNS": 140000000,
+            "ParentUserNS": 110000000,
+            "ParentSystemNS": 290000000,
+            "ChildUserNS": 30000000,
+            "ChildSystemNS": 130000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 308036637,
+            "TotalWallNS": 1113755798,
+            "StartUserNS": 20000000,
+            "StartSystemNS": 120000000,
+            "ParentUserNS": 80000000,
+            "ParentSystemNS": 280000000,
+            "ChildUserNS": 30000000,
+            "ChildSystemNS": 400000000
+          }
+        },
+        "ipv6": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 298438210,
+            "TotalWallNS": 843349081,
+            "StartUserNS": 20000000,
+            "StartSystemNS": 140000000,
+            "ParentUserNS": 60000000,
+            "ParentSystemNS": 350000000,
+            "ChildUserNS": 50000000,
+            "ChildSystemNS": 140000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 291012963,
+            "TotalWallNS": 1214988220,
+            "StartUserNS": 0,
+            "StartSystemNS": 170000000,
+            "ParentUserNS": 100000000,
+            "ParentSystemNS": 390000000,
+            "ChildUserNS": 110000000,
+            "ChildSystemNS": 400000000
+          }
+        },
+        "services": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 289713636,
+            "TotalWallNS": 830473145,
+            "StartUserNS": 20000000,
+            "StartSystemNS": 130000000,
+            "ParentUserNS": 80000000,
+            "ParentSystemNS": 270000000,
+            "ChildUserNS": 10000000,
+            "ChildSystemNS": 180000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 319989551,
+            "TotalWallNS": 860689558,
+            "StartUserNS": 30000000,
+            "StartSystemNS": 140000000,
+            "ParentUserNS": 120000000,
+            "ParentSystemNS": 280000000,
+            "ChildUserNS": 30000000,
+            "ChildSystemNS": 100000000
+          }
+        }
+      }
+    },
+    {
+      "pre_busy_pct": [
+        55,
+        68,
+        67,
+        68,
+        67,
+        67,
+        69,
+        69,
+        70,
+        71,
+        79,
+        83,
+        97,
+        90,
+        84,
+        72,
+        73,
+        81,
+        76,
+        73,
+        70,
+        68,
+        66,
+        65,
+        68,
+        69,
+        67,
+        67,
+        68,
+        80,
+        78,
+        83,
+        81,
+        77,
+        76,
+        77,
+        74,
+        68,
+        66,
+        67,
+        65,
+        65,
+        67,
+        65,
+        66,
+        64,
+        69,
+        81,
+        88,
+        97,
+        92,
+        76,
+        71,
+        73,
+        75,
+        73,
+        70,
+        75,
+        69,
+        66,
+        67,
+        65,
+        54,
+        56,
+        77,
+        82,
+        64,
+        67,
+        87,
+        81,
+        70,
+        63,
+        73,
+        79,
+        67,
+        57,
+        57,
+        58,
+        63,
+        62,
+        79,
+        71,
+        59,
+        52,
+        62,
+        63,
+        75,
+        77,
+        87,
+        60,
+        53,
+        52,
+        51,
+        50,
+        42
+      ],
+      "busy_pct": [
+        50,
+        46,
+        42,
+        48,
+        43,
+        45,
+        51,
+        49,
+        65
+      ],
+      "accepted": true,
+      "pairs": {
+        "counters": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 228075913,
+            "TotalWallNS": 761671384,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 80000000,
+            "ParentUserNS": 60000000,
+            "ParentSystemNS": 160000000,
+            "ChildUserNS": 20000000,
+            "ChildSystemNS": 90000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 221186212,
+            "TotalWallNS": 834716702,
+            "StartUserNS": 0,
+            "StartSystemNS": 100000000,
+            "ParentUserNS": 90000000,
+            "ParentSystemNS": 200000000,
+            "ChildUserNS": 60000000,
+            "ChildSystemNS": 190000000
+          }
+        },
+        "interfaces": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 224717387,
+            "TotalWallNS": 729279841,
+            "StartUserNS": 0,
+            "StartSystemNS": 130000000,
+            "ParentUserNS": 40000000,
+            "ParentSystemNS": 290000000,
+            "ChildUserNS": 10000000,
+            "ChildSystemNS": 90000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 223284243,
+            "TotalWallNS": 776107023,
+            "StartUserNS": 30000000,
+            "StartSystemNS": 100000000,
+            "ParentUserNS": 100000000,
+            "ParentSystemNS": 170000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 110000000
+          }
+        },
+        "ipv4": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 225681477,
+            "TotalWallNS": 725897008,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 90000000,
+            "ParentUserNS": 80000000,
+            "ParentSystemNS": 220000000,
+            "ChildUserNS": 30000000,
+            "ChildSystemNS": 100000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 236386190,
+            "TotalWallNS": 903411467,
+            "StartUserNS": 40000000,
+            "StartSystemNS": 110000000,
+            "ParentUserNS": 100000000,
+            "ParentSystemNS": 260000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 240000000
+          }
+        },
+        "ipv6": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 226487162,
+            "TotalWallNS": 738203879,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 60000000,
+            "ParentUserNS": 50000000,
+            "ParentSystemNS": 220000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 70000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 224987532,
+            "TotalWallNS": 956650913,
+            "StartUserNS": 30000000,
+            "StartSystemNS": 60000000,
+            "ParentUserNS": 80000000,
+            "ParentSystemNS": 180000000,
+            "ChildUserNS": 10000000,
+            "ChildSystemNS": 320000000
+          }
+        },
+        "services": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 223578694,
+            "TotalWallNS": 757431185,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 110000000,
+            "ParentUserNS": 70000000,
+            "ParentSystemNS": 240000000,
+            "ChildUserNS": 20000000,
+            "ChildSystemNS": 120000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 230779893,
+            "TotalWallNS": 688917726,
+            "StartUserNS": 30000000,
+            "StartSystemNS": 90000000,
+            "ParentUserNS": 90000000,
+            "ParentSystemNS": 240000000,
+            "ChildUserNS": 0,
+            "ChildSystemNS": 50000000
+          }
+        }
+      }
+    },
+    {
+      "pre_busy_pct": [
+        74,
+        75,
+        55,
+        51,
+        44
+      ],
+      "busy_pct": [
+        49,
+        46,
+        45,
+        45,
+        45,
+        46,
+        46,
+        49,
+        46
+      ],
+      "accepted": true,
+      "pairs": {
+        "counters": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 223208540,
+            "TotalWallNS": 778248352,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 130000000,
+            "ParentUserNS": 80000000,
+            "ParentSystemNS": 210000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 110000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 222601473,
+            "TotalWallNS": 803139224,
+            "StartUserNS": 20000000,
+            "StartSystemNS": 100000000,
+            "ParentUserNS": 40000000,
+            "ParentSystemNS": 200000000,
+            "ChildUserNS": 60000000,
+            "ChildSystemNS": 170000000
+          }
+        },
+        "interfaces": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 228495520,
+            "TotalWallNS": 773083174,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 70000000,
+            "ParentUserNS": 40000000,
+            "ParentSystemNS": 250000000,
+            "ChildUserNS": 10000000,
+            "ChildSystemNS": 120000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 226950071,
+            "TotalWallNS": 782030675,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 100000000,
+            "ParentUserNS": 100000000,
+            "ParentSystemNS": 250000000,
+            "ChildUserNS": 20000000,
+            "ChildSystemNS": 130000000
+          }
+        },
+        "ipv4": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 225801602,
+            "TotalWallNS": 766837684,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 90000000,
+            "ParentUserNS": 50000000,
+            "ParentSystemNS": 170000000,
+            "ChildUserNS": 30000000,
+            "ChildSystemNS": 90000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 227265197,
+            "TotalWallNS": 872634372,
+            "StartUserNS": 0,
+            "StartSystemNS": 100000000,
+            "ParentUserNS": 50000000,
+            "ParentSystemNS": 220000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 220000000
+          }
+        },
+        "ipv6": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 226939178,
+            "TotalWallNS": 772782573,
+            "StartUserNS": 30000000,
+            "StartSystemNS": 140000000,
+            "ParentUserNS": 50000000,
+            "ParentSystemNS": 250000000,
+            "ChildUserNS": 20000000,
+            "ChildSystemNS": 80000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 228818750,
+            "TotalWallNS": 1004863468,
+            "StartUserNS": 30000000,
+            "StartSystemNS": 60000000,
+            "ParentUserNS": 100000000,
+            "ParentSystemNS": 170000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 300000000
+          }
+        },
+        "services": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 226325692,
+            "TotalWallNS": 761735363,
+            "StartUserNS": 20000000,
+            "StartSystemNS": 100000000,
+            "ParentUserNS": 70000000,
+            "ParentSystemNS": 270000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 80000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 227099812,
+            "TotalWallNS": 695663836,
+            "StartUserNS": 0,
+            "StartSystemNS": 50000000,
+            "ParentUserNS": 30000000,
+            "ParentSystemNS": 120000000,
+            "ChildUserNS": 10000000,
+            "ChildSystemNS": 80000000
+          }
+        }
+      }
+    },
+    {
+      "pre_busy_pct": [
+        41,
+        48,
+        52
+      ],
+      "busy_pct": [
+        82,
+        61,
+        49,
+        49,
+        49,
+        45,
+        46,
+        49,
+        51
+      ],
+      "accepted": false,
+      "pairs": {
+        "counters": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 227750451,
+            "TotalWallNS": 734827752,
+            "StartUserNS": 30000000,
+            "StartSystemNS": 120000000,
+            "ParentUserNS": 120000000,
+            "ParentSystemNS": 230000000,
+            "ChildUserNS": 10000000,
+            "ChildSystemNS": 90000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 237674619,
+            "TotalWallNS": 875462663,
+            "StartUserNS": 20000000,
+            "StartSystemNS": 90000000,
+            "ParentUserNS": 60000000,
+            "ParentSystemNS": 180000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 250000000
+          }
+        },
+        "interfaces": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 224343596,
+            "TotalWallNS": 765224910,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 80000000,
+            "ParentUserNS": 70000000,
+            "ParentSystemNS": 210000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 100000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 230652777,
+            "TotalWallNS": 807433904,
+            "StartUserNS": 0,
+            "StartSystemNS": 90000000,
+            "ParentUserNS": 90000000,
+            "ParentSystemNS": 280000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 120000000
+          }
+        },
+        "ipv4": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 228299405,
+            "TotalWallNS": 758326823,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 110000000,
+            "ParentUserNS": 90000000,
+            "ParentSystemNS": 200000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 120000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 231315432,
+            "TotalWallNS": 902604939,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 50000000,
+            "ParentUserNS": 50000000,
+            "ParentSystemNS": 170000000,
+            "ChildUserNS": 80000000,
+            "ChildSystemNS": 210000000
+          }
+        },
+        "ipv6": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 226043811,
+            "TotalWallNS": 775149636,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 120000000,
+            "ParentUserNS": 80000000,
+            "ParentSystemNS": 220000000,
+            "ChildUserNS": 10000000,
+            "ChildSystemNS": 150000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 226188800,
+            "TotalWallNS": 954382751,
+            "StartUserNS": 20000000,
+            "StartSystemNS": 120000000,
+            "ParentUserNS": 80000000,
+            "ParentSystemNS": 250000000,
+            "ChildUserNS": 100000000,
+            "ChildSystemNS": 230000000
+          }
+        },
+        "services": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 225672816,
+            "TotalWallNS": 748621124,
+            "StartUserNS": 20000000,
+            "StartSystemNS": 100000000,
+            "ParentUserNS": 70000000,
+            "ParentSystemNS": 250000000,
+            "ChildUserNS": 0,
+            "ChildSystemNS": 110000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 231683078,
+            "TotalWallNS": 687520899,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 90000000,
+            "ParentUserNS": 60000000,
+            "ParentSystemNS": 240000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 40000000
+          }
+        }
+      }
+    },
+    {
+      "pre_busy_pct": [
+        42,
+        40,
+        40
+      ],
+      "busy_pct": [
+        51,
+        48,
+        52,
+        60,
+        81,
+        67,
+        53,
+        48,
+        48,
+        42
+      ],
+      "accepted": false,
+      "pairs": {
+        "counters": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 246781921,
+            "TotalWallNS": 794229437,
+            "StartUserNS": 30000000,
+            "StartSystemNS": 90000000,
+            "ParentUserNS": 70000000,
+            "ParentSystemNS": 160000000,
+            "ChildUserNS": 30000000,
+            "ChildSystemNS": 130000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 235848131,
+            "TotalWallNS": 878304365,
+            "StartUserNS": 20000000,
+            "StartSystemNS": 110000000,
+            "ParentUserNS": 90000000,
+            "ParentSystemNS": 270000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 300000000
+          }
+        },
+        "interfaces": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 249157921,
+            "TotalWallNS": 774760481,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 100000000,
+            "ParentUserNS": 30000000,
+            "ParentSystemNS": 190000000,
+            "ChildUserNS": 10000000,
+            "ChildSystemNS": 100000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 237202213,
+            "TotalWallNS": 778197788,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 90000000,
+            "ParentUserNS": 50000000,
+            "ParentSystemNS": 210000000,
+            "ChildUserNS": 50000000,
+            "ChildSystemNS": 90000000
+          }
+        },
+        "ipv4": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 242289174,
+            "TotalWallNS": 775522307,
+            "StartUserNS": 0,
+            "StartSystemNS": 110000000,
+            "ParentUserNS": 70000000,
+            "ParentSystemNS": 250000000,
+            "ChildUserNS": 20000000,
+            "ChildSystemNS": 120000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 239019202,
+            "TotalWallNS": 969713189,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 130000000,
+            "ParentUserNS": 20000000,
+            "ParentSystemNS": 240000000,
+            "ChildUserNS": 50000000,
+            "ChildSystemNS": 280000000
+          }
+        },
+        "ipv6": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 241131209,
+            "TotalWallNS": 786640480,
+            "StartUserNS": 20000000,
+            "StartSystemNS": 90000000,
+            "ParentUserNS": 60000000,
+            "ParentSystemNS": 190000000,
+            "ChildUserNS": 10000000,
+            "ChildSystemNS": 120000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 242626089,
+            "TotalWallNS": 996570233,
+            "StartUserNS": 0,
+            "StartSystemNS": 80000000,
+            "ParentUserNS": 50000000,
+            "ParentSystemNS": 230000000,
+            "ChildUserNS": 100000000,
+            "ChildSystemNS": 230000000
+          }
+        },
+        "services": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 238133059,
+            "TotalWallNS": 810037031,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 100000000,
+            "ParentUserNS": 80000000,
+            "ParentSystemNS": 200000000,
+            "ChildUserNS": 30000000,
+            "ChildSystemNS": 120000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 241722900,
+            "TotalWallNS": 739527509,
+            "StartUserNS": 20000000,
+            "StartSystemNS": 110000000,
+            "ParentUserNS": 50000000,
+            "ParentSystemNS": 230000000,
+            "ChildUserNS": 30000000,
+            "ChildSystemNS": 90000000
+          }
+        }
+      }
+    },
+    {
+      "pre_busy_pct": [
+        39,
+        41,
+        42
+      ],
+      "busy_pct": [
+        48,
+        48,
+        46,
+        44,
+        45,
+        48,
+        66,
+        74,
+        76,
+        58
+      ],
+      "accepted": true,
+      "pairs": {
+        "counters": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 239306949,
+            "TotalWallNS": 773193517,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 120000000,
+            "ParentUserNS": 90000000,
+            "ParentSystemNS": 250000000,
+            "ChildUserNS": 10000000,
+            "ChildSystemNS": 110000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 239132907,
+            "TotalWallNS": 859185735,
+            "StartUserNS": 20000000,
+            "StartSystemNS": 100000000,
+            "ParentUserNS": 110000000,
+            "ParentSystemNS": 280000000,
+            "ChildUserNS": 70000000,
+            "ChildSystemNS": 210000000
+          }
+        },
+        "interfaces": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 252747487,
+            "TotalWallNS": 783195906,
+            "StartUserNS": 10000000,
+            "StartSystemNS": 90000000,
+            "ParentUserNS": 100000000,
+            "ParentSystemNS": 240000000,
+            "ChildUserNS": 0,
+            "ChildSystemNS": 120000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 249134735,
+            "TotalWallNS": 826452806,
+            "StartUserNS": 20000000,
+            "StartSystemNS": 110000000,
+            "ParentUserNS": 80000000,
+            "ParentSystemNS": 320000000,
+            "ChildUserNS": 20000000,
+            "ChildSystemNS": 150000000
+          }
+        },
+        "ipv4": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 238540935,
+            "TotalWallNS": 780882209,
+            "StartUserNS": 0,
+            "StartSystemNS": 120000000,
+            "ParentUserNS": 90000000,
+            "ParentSystemNS": 220000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 100000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 238379458,
+            "TotalWallNS": 916512014,
+            "StartUserNS": 0,
+            "StartSystemNS": 110000000,
+            "ParentUserNS": 60000000,
+            "ParentSystemNS": 250000000,
+            "ChildUserNS": 70000000,
+            "ChildSystemNS": 210000000
+          }
+        },
+        "ipv6": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 241481251,
+            "TotalWallNS": 767568503,
+            "StartUserNS": 0,
+            "StartSystemNS": 110000000,
+            "ParentUserNS": 60000000,
+            "ParentSystemNS": 210000000,
+            "ChildUserNS": 40000000,
+            "ChildSystemNS": 70000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 236307966,
+            "TotalWallNS": 994494269,
+            "StartUserNS": 0,
+            "StartSystemNS": 100000000,
+            "ParentUserNS": 20000000,
+            "ParentSystemNS": 240000000,
+            "ChildUserNS": 70000000,
+            "ChildSystemNS": 270000000
+          }
+        },
+        "services": {
+          "Control": {
+            "Count": 20,
+            "StartWallNS": 246590835,
+            "TotalWallNS": 780253914,
+            "StartUserNS": 0,
+            "StartSystemNS": 150000000,
+            "ParentUserNS": 70000000,
+            "ParentSystemNS": 290000000,
+            "ChildUserNS": 50000000,
+            "ChildSystemNS": 90000000
+          },
+          "Utility": {
+            "Count": 20,
+            "StartWallNS": 249851864,
+            "TotalWallNS": 700963389,
+            "StartUserNS": 30000000,
+            "StartSystemNS": 70000000,
+            "ParentUserNS": 90000000,
+            "ParentSystemNS": 200000000,
+            "ChildUserNS": 30000000,
+            "ChildSystemNS": 60000000
+          }
+        }
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "path": ".go-version",
+      "sha256": "a8844fbc8c3eb51c26ed00aec4cd5a5a9d647f849c6ead07bcc83ed24c4a7718"
+    },
+    {
+      "path": "go.mod",
+      "sha256": "e91e63d194ad25056fcd6da3aed8e8ba33a713a502525a1f61746a571be10a85"
+    },
+    {
+      "path": "internal/inventory/collect.go",
+      "sha256": "b266a5d177ed795698ea3ed43169a33b9fc7578d2df63b6a3c75c88dbc62a91e"
+    },
+    {
+      "path": "internal/inventory/collect_test.go",
+      "sha256": "6ab65b59ab9a31a0253d0a4ea53c4107a65190fd37ed4947c2c038d2c9bd95ef"
+    },
+    {
+      "path": "internal/inventory/cpu_openbsd_test.go",
+      "sha256": "b0bef63eb695b7297aaa8d36154757abe26609c345ca872e369bf96bd9559b8b"
+    },
+    {
+      "path": "internal/inventory/execute_unavailable.go",
+      "sha256": "cc917e8d7d7c054d1ed12c1d85041effc047ed7cd8257120b884cda5f8076323"
+    },
+    {
+      "path": "internal/inventory/execute_unix.go",
+      "sha256": "df9fa3bae205fe327f77343b26fb7512207d8d8498bf116204ccb96c35be20ff"
+    },
+    {
+      "path": "internal/inventory/execute_unix_test.go",
+      "sha256": "0ef3a7c6346d38a74212fa2e334244decee57252d047b04918126cfd0a6d1cb3"
+    },
+    {
+      "path": "internal/inventory/native_openbsd_test.go",
+      "sha256": "d473faa61ce8d4e888fa39bc84e8d7f52f8057951ab24c3435c59a23fb620586"
+    },
+    {
+      "path": "internal/inventory/parse.go",
+      "sha256": "1593453761c5c19dd33fa3e0606c588ccffd25e6623bbd3e097cf812cdf60f54"
+    },
+    {
+      "path": "internal/inventory/parse_test.go",
+      "sha256": "51e53b19235d7dff9eeeda2a3b20ffd2a3a5d303c3c5a1d0a380b6cb96533082"
+    },
+    {
+      "path": "internal/inventory/profile_openbsd.go",
+      "sha256": "e8c363672a19b123bb1c5061a5a21da9a0adbcdd8aa85141a14fc6632ab0e054"
+    },
+    {
+      "path": "internal/inventory/profile_unavailable.go",
+      "sha256": "fd1c0201f7fcbc889865b7ebbb9a017c9102d1e9c8a37fca74c984f4ed7110fd"
+    },
+    {
+      "path": "internal/inventory/services.go",
+      "sha256": "ab5080126b084405e35365db7401f349a20b95c4dc87b8fadf325583c17b5d72"
+    },
+    {
+      "path": "internal/inventory/services_native_openbsd_test.go",
+      "sha256": "aab6228c47fe0e59e022f03eb35146f5251a71c23617d2caec6141c80255ae32"
+    },
+    {
+      "path": "internal/inventory/services_runner_test.go",
+      "sha256": "015b97981b9fc9edb93529aebb714efb81c564830c05cc37f8eac750f943251f"
+    },
+    {
+      "path": "internal/inventory/services_test.go",
+      "sha256": "e8cce1c19d22dcb8839d218be019594839b5d8e1953c7ef473c37a72fd5c18c9"
+    },
+    {
+      "path": "internal/inventory/startup_openbsd_test.go",
+      "sha256": "fffffcbec53aaebea159d7fa44eb7c6e9d1133f4fe26a68825400a5b7eefd86d"
+    },
+    {
+      "path": "internal/inventory/types.go",
+      "sha256": "b965790874ab64a58541033fc7afd59b7a6346f78f6290483ec69fd8b8a8b012"
+    },
+    {
+      "path": "internal/inventory/wait_cgo.go",
+      "sha256": "69893b1d138c7bf0b7dc88738e0627e38de616985f969da06a986933a84032aa"
+    },
+    {
+      "path": "internal/inventory/wait_unavailable.go",
+      "sha256": "3ea535e5a5b5e920d3e0abf603f8a4a9d2f19da11ca60247fc59d0d46c595f68"
+    },
+    {
+      "path": "internal/inventory/wait_unavailable_test.go",
+      "sha256": "afb47735cb998f2dc369a3567f08029f8867ec43e6ff3b6d2eea014f4a1b5bdb"
+    },
+    {
+      "path": "internal/platform/openbsd/pf.go",
+      "sha256": "33d6276ef7413860d586341dff1e69ab60dcfd717c6681e82e5ea8c8c4503cf6"
+    },
+    {
+      "path": "internal/platform/openbsd/pf_inherited.go",
+      "sha256": "bd3a686ab3c86d860fbf8235124341d53d5cf1101cb70f7891d2169e5fbda778"
+    },
+    {
+      "path": "internal/platform/openbsd/pf_inherited_openbsd.go",
+      "sha256": "3143af27738dcaa5f505e418bc63c876dd092c8674bd177ec6272f3ec2fef4fb"
+    },
+    {
+      "path": "internal/platform/openbsd/pf_inherited_unavailable.go",
+      "sha256": "b9abf29506a8c9de04d514a523e8390da2b33e731069f3f494204c004d450b72"
+    },
+    {
+      "path": "internal/platform/openbsd/pf_openbsd.go",
+      "sha256": "3314e264187aa80fb88a0d3340f03aa0a65bc42932c33888e571a73fc00a3bdb"
+    },
+    {
+      "path": "internal/platform/openbsd/pf_rules.go",
+      "sha256": "cab7917595bca398d6ae171d4066887fb63874e3cd954047d31df10f737eedcc"
+    },
+    {
+      "path": "internal/platform/openbsd/pf_rules_openbsd.go",
+      "sha256": "b124906f748eac7328dfb19743550b65127066ef05fb5940cbafbf41ca24b6bd"
+    },
+    {
+      "path": "internal/platform/openbsd/pf_rules_unavailable.go",
+      "sha256": "f1d4ca4554458d2f212e660843c426b589bfb7b108577553cdb24e5177424bae"
+    },
+    {
+      "path": "internal/platform/openbsd/pf_unavailable.go",
+      "sha256": "6d4b586857192d0eaaabb8e6ac400ced05459303612e7c3fd53f5457f8e8aca8"
+    },
+    {
+      "path": "internal/platform/openbsd/security.go",
+      "sha256": "43b86c78da493d93cc57af6eca2306269d3ec3f8fcc3f695938989c335635774"
+    },
+    {
+      "path": "internal/platform/openbsd/security_openbsd.go",
+      "sha256": "fc85c7f2d29f100fa61e8a4d4fc482b6a6d895134ff7aaed4cf5546d608ce5b8"
+    },
+    {
+      "path": "internal/platform/openbsd/security_unavailable.go",
+      "sha256": "dd456689af3db23f7e9726a40880cea6aa9fd44a4314f98721e77a4126fb663a"
+    },
+    {
+      "path": "tools/go-artifacts.json",
+      "sha256": "b8ae96b80dc1cce4162235a2203b79ae5d50da83190dac947cf4a33ac31723e5"
+    },
+    {
+      "path": "tools/go.sh",
+      "sha256": "3b9d416655273c4855cd3795bc85d0e1bd55701deda7da276567e5e98e228e18"
+    },
+    {
+      "path": "tools/native-bindings.py",
+      "sha256": "3b055baeec28e8d32b18c44e736c0406413dfd2734e495c3fa818eebfbf74174"
+    },
+    {
+      "path": "tools/native-inventory.py",
+      "sha256": "cc2aa36f5c9ec96c849a452926c09322a000f15f82f7b6a6835726095a4c29bb"
+    },
+    {
+      "path": "tools/native-inventory/counters.c",
+      "sha256": "1d2bdf27e7132cfd96ae96ba72c7c838853f3923412ce381473e60640546019d"
+    },
+    {
+      "path": "tools/native-inventory/noop.c",
+      "sha256": "853b0aaa1017df585adf67e5c2212f0fecfa2fc227c894b6fdfac37eb52de102"
+    },
+    {
+      "path": "tools/native-spike.py",
+      "sha256": "9dd284197dea533fe736c4e7dd8ca926ee1b4883282e6854ef3a86bb02f9a1ed"
+    },
+    {
+      "path": "tools/native-spike/README.md",
+      "sha256": "855d7abc185cb04f7ffe56a7875dfefcf019c36aa7f2f9dcee42467cdb153dca"
+    },
+    {
+      "path": "tools/native-spike/boundary.c",
+      "sha256": "6c01983cf11e1e02002f63ee5c57644b920754903c4e32f0d1557d8c003e5310"
+    },
+    {
+      "path": "tools/native-spike/go/main.go",
+      "sha256": "438f7c81c8cb85b0f8dfdcbe4bf24e156a4c6654e0f1c797759e3df0bba9f477"
+    },
+    {
+      "path": "tools/native-spike/go/main_test.go",
+      "sha256": "3da3186d9037c226a3272c8ec3aeffc9c87cd1247253ed73e5ba404ecb6bf31c"
+    },
+    {
+      "path": "tools/native-spike/testdata/README.md",
+      "sha256": "c51d35cb755a189150aa23fb813a2fdfd1d311733924d0c3b49aa0905f5c9c0c"
+    },
+    {
+      "path": "tools/native-spike/testdata/openbsd-7.9/ifconfig-a.txt",
+      "sha256": "4fa35438cf9ee475e23a7c64edd1904653e1e74b83f784b0eeb3b1981a1c41fd"
+    },
+    {
+      "path": "tools/native-spike/testdata/openbsd-7.9/netstat-inb.txt",
+      "sha256": "94009819e36dcf619bb079ecd9671a7db27a77b910b2d4a3b7f684e548dacef3"
+    },
+    {
+      "path": "tools/native-spike/testdata/openbsd-7.9/netstat-rn.txt",
+      "sha256": "fbcd24ef0d86c676fb0a86a9b987d40b6342c80b565a71883c522f99deef73f9"
+    },
+    {
+      "path": "tools/native-spike/testdata/openbsd-7.9/os.txt",
+      "sha256": "2a61891de1e22e5a323219b40963f2c5b1c5cbc082fddd0851bd18fedfcec9f9"
+    },
+    {
+      "path": "tools/native-spike/testdata/openbsd-7.9/pf-info.txt",
+      "sha256": "99944dc6930d2494cab43061b3fdc9842a3e3e5e7d93225b442f0df868b9c493"
+    },
+    {
+      "path": "tools/native-spike/testdata/openbsd-7.9/pf-labels.txt",
+      "sha256": "0b98884e78e365104b0af7527351ed870463dc339e33faa8cfe65979000d2e90"
+    },
+    {
+      "path": "tools/native-vm.json",
+      "sha256": "00963f8d1c29ab84d33614e455735cd67b9582958c2dee02d258a0d7f736955e"
+    }
+  ],
+  "checks": {
+    "inventory-root-refusal": {
+      "PASS": [
+        "TestNativeRootCollectionIsRefused"
+      ],
+      "SKIP": []
+    },
+    "inventory-unprivileged": {
+      "PASS": [
+        "TestCollectionKeepsIndependentFailuresAndTimestamps",
+        "TestUnsupportedAndRootProfilesNeverExecute",
+        "TestIdentityFailureStopsCommands",
+        "TestIdentityCancellationStopsQueries",
+        "TestCommandBoundaries",
+        "TestMeasuredCommandRetainsCleanupAndResult",
+        "TestExitedLeaderCannotLeaveDescendantHoldingPipes",
+        "TestCanceledReadDoesNotStartChild",
+        "TestParentDeadlineRemainsTimeout",
+        "TestLostChildOwnershipNeverSignalsAReusedGroup",
+        "TestTransferredWaitUnwindNeverSignalsOrWaitsAgain",
+        "TestNativeUnprivilegedInventory",
+        "TestNativeFormatFacts",
+        "TestAliasesAndLongIPv6ArePreserved",
+        "TestRoutesRetainMultipathAndEmptyTable",
+        "TestRejectMalformedNativeFormats",
+        "TestListAndTextLimitsRejectWholeSection",
+        "TestServiceRunnerReapsAndClosesOwnedResources",
+        "TestServiceParserPresenceStatesAndExactNames",
+        "TestServiceParserRejectsIncompleteAndUnfamiliarOutput",
+        "TestServiceParserAllocationAndCountBounds",
+        "TestServiceReadFailureHasNoFacts",
+        "FuzzNativeParsers",
+        "FuzzServices"
+      ],
+      "SKIP": [
+        "TestNativeRootCollectionIsRefused",
+        "TestNativeServiceFixture"
+      ]
+    }
+  }
+}
