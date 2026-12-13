@@ -7,6 +7,7 @@ import os
 import re
 from pathlib import Path
 import subprocess
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT.parent
@@ -36,6 +37,20 @@ def process_names(data):
                               any(ord(c) < 32 or ord(c) > 126 for c in row) for row in rows):
         raise ValueError('invalid process-name snapshot')
     return ('\n'.join(sorted(set(rows))) + '\n').encode()
+
+
+def wait_for_boot_build(config):
+    # The stock guest can still be building its next kernel after SSH is up.
+    # Wait only during preparation. Never filter names or retry either snapshot.
+    previous = None
+    for attempt in range(1, 25):
+        if attempt > 1:
+            time.sleep(5)
+        names = process_names(VM.required(config, SERVICE_SNAPSHOT, timeout=15))
+        if names == previous and {b'make', b'ctfconv'}.isdisjoint(names.splitlines()):
+            return attempt
+        previous = names
+    raise ValueError('guest boot build did not settle')
 
 
 def configure_snapshots():
@@ -172,6 +187,7 @@ class ConsoleExperiment:
             VM.required(config, 'chmod 644 ' + destination)
             if VM.required(config, 'sha256 -q ' + destination).decode().strip() != VM.digest(source):
                 raise ValueError('guest wire example integrity failure')
+        report['boot_census_samples'] = wait_for_boot_build(config)
         report['kernel_sha256'] = VM.required(config, 'sha256 -q /bsd').decode().strip()
         info = subprocess.check_output(['sh', 'tools/go.sh', 'version', '-m', '.tools/build/arxwall-console-openbsd-amd64'], cwd=ROOT, text=True)
         report['console_build_info'] = info.splitlines()

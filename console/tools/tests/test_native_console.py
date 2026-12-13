@@ -12,6 +12,19 @@ SPEC.loader.exec_module(NATIVE)
 
 
 class NativeConsoleTests(unittest.TestCase):
+    def test_boot_work_must_finish_before_two_matching_complete_censuses(self):
+        with patch.object(NATIVE, 'VM') as vm, patch.object(NATIVE.time, 'sleep') as sleep:
+            vm.required.side_effect = [b'make\n', b'make\n', b'ctfconv\n', b'ps\n', b'ps\nsshd\n', b'sshd\nps\n']
+            self.assertEqual(NATIVE.wait_for_boot_build('/config'), 6)
+            self.assertEqual(sleep.call_count, 5)
+            vm.required.side_effect = None
+            vm.required.return_value = b'make\n'
+            with self.assertRaisesRegex(ValueError, 'settle'):
+                NATIVE.wait_for_boot_build('/config')
+            vm.required.return_value = b''
+            with self.assertRaises(ValueError):
+                NATIVE.wait_for_boot_build('/config')
+
     def test_preparation_transport_is_scoped_and_never_retries(self):
         experiment = NATIVE.ConsoleExperiment()
         with patch.object(NATIVE, 'VM') as vm:
