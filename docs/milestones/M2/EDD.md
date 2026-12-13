@@ -13,6 +13,12 @@ a stable ID, preserves unrelated objects and revalidates the whole policy
 before emitting canonical JSON. Review compares two supplied policies and
 grants no authority to plan, apply or confirm a change.
 
+The offline exposure command displays the [F-P01/1](publication-preview.md)
+review of one policy and its declared network facts. It uses the compiler's
+normalized surviving sources, both tuples, linked rule, revisions and coverage
+gaps. Only publication entries count as forwards. Missing facts or a refused
+compilation leave the report unavailable, with no count or partial rows.
+
 For gateway operations, Console/CLI use the authenticated management API. Core validates bounded typed
 input, prepares reviewable plans and reports jobs. The compiler consumes the
 validated model and fixed profile, without network/DNS lookups. The guardian

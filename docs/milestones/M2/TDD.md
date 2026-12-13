@@ -10,6 +10,12 @@ ordered moves, disabled rules and linked publication references. Verify that
 refused edits emit no candidate. Exercise the guest CLI before
 Core initialization and compare ordered snapshots using synthetic data.
 
+For P-EXPOSURE, compare each displayed mapping with the independent
+publication vectors, including shared allows, exclusions, revisions, coverage
+gaps and source NAT alone. Verify that every refusal leaves stdout empty.
+In the guest, check the translated port and source restriction, then declare
+a conflicting listener and require failure without a report.
+
 | Case | Exercise and independent expected result |
 |---|---|
 | P-INPUT | Duplicate/unknown keys, invalid UTF-8/surrogates, oversized arrays/strings/body, CIDR/port/family mismatch, dangling/repeated IDs, raw PF/path/shell/DNS selectors: reject before native access |

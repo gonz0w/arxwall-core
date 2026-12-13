@@ -11,7 +11,7 @@ qualification requirements.
 
 Start at the repository root with the pinned Go tools installed. Use a fresh
 directory for output. Redirecting to the input file can erase it before the
-program starts. The two included examples use documentation addresses.
+program starts. The included examples use documentation addresses.
 
 ```sh
 umask 077
@@ -45,12 +45,59 @@ Expect `Changed rule allow-web`, with enabled and disabled snapshots at
 position 1. Discard the new file to abandon any draft change. The original
 and the running firewall remain untouched.
 
+## Check a port forward
+
+Use the same `ctl` from the walkthrough. This second example supplies a
+policy and a [declared network](../milestones/M2/publication-preview.md).
+Neither document comes from a live gateway.
+
+```sh
+published=cmd/arxwallctl/testdata/published-web.json
+network=cmd/arxwallctl/testdata/declared-network.json
+cat "$published" "$network" | "$ctl" draft exposure
+```
+
+Expect one static IPv4 port forward.
+
+```text
+public-web  tcp wan 198.51.100.1:8443 -> lan 192.0.2.20:443
+    Allow rule published-web
+    Sources after exclusions [203.0.113.0/25]
+```
+
+The draft asks for two source ranges. The declared protected prefixes
+exclude `203.0.113.128/25`, leaving just the range shown. The linked allow
+also applies to traffic routed directly to the target. Compare both the
+policy and facts revisions when reviewing a change. Check the limitations
+printed below the mappings.
+
+To try a conflict, declare a local listener on the same address and port
+in a copy of the example.
+
+```sh
+sed 's/"listeners": \[\]/"listeners": [{"address":"198.51.100.1","protocol":"tcp","port":8443}]/' \
+  "$network" > "$work/conflict.json"
+cat "$published" "$work/conflict.json" | "$ctl" draft exposure
+```
+
+Expect exit 1, `Exposure unavailable` on standard error and no report.
+Check address ownership, routes, protected prefixes, listener inventory
+and earlier matching rules before retrying. The compiler can refuse several
+conditions for the same reason. Never interpret refusal as zero forwards.
+
+A successful count of zero covers only declared static IPv4 port forwards.
+Outbound source NAT adds no forward. Directly routed access, IPv6 access,
+actual listeners, established sessions and Internet reachability require
+separate review.
+
 ## Command reference
 
 Each invocation starts with `arxwallctl draft`. Supply the base policy first
 on standard input. When a second document is required, concatenate the two
 JSON objects as above. Each object is limited to 256 KiB. The entire input
 including whitespace is capped at 256 KiB for one document or 512 KiB for two.
+For `exposure` the policy gets 256 KiB including the gap between objects,
+and the facts get 64 KiB including trailing whitespace, for 320 KiB total.
 
 | Operation | Second object | Result |
 | --- | --- | --- |
@@ -62,6 +109,7 @@ including whitespace is capped at 256 KiB for one document or 512 KiB for two.
 | `enable ID` or `disable ID` | None | Change the enabled flag in place |
 | `remove ID` | None | Delete that rule |
 | `review` | Proposed policy | Compare revisions, ordered rules, zones, services, translations and management path |
+| `exposure` | Declared network facts | Show IPv4 port forwards with linked rules and source restrictions |
 
 Use the stable ID, never a displayed position. Positions count from one.
 First-match order matters for enabled rules. An earlier denial can shadow
@@ -95,3 +143,13 @@ policy output. All 11 native composition checks passed. The observation
 snapshot stayed unchanged and the harness verified guest teardown and the
 original baseline. This test covers local editing only. It gives no evidence
 of packet handling, installed 8.0 behavior or recovery from a live change.
+
+The follow-up on the same guest profile used signed implementation
+`29709dafd120e745c885a471628e86398b593961`. All 167 recorded input hashes
+matched. The guest CLI SHA-256 was
+`dc3504afef0f53d11b5a1722eb0cfb5927ba049a8eb1ebcc8b54f15a7fda088a`.
+All four suites passed again, including 12 composition checks. The new
+unprivileged check verified a translated port and surviving source range
+before startup, then refused a conflicting declared listener with no report.
+The observation snapshot and original baseline stayed unchanged and the
+guest was torn down. The same qualification limits apply.
