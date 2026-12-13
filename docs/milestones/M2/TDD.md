@@ -4,6 +4,12 @@ Status: **Proposed obligations; every case below is unexecuted by this packet.**
 Date: 2026-10-16. [PRD](PRD.md), [EDD](EDD.md),
 [policy v1](../../contracts/policy-v1.md), [change plans v1](../../contracts/change-plans-v1.md).
 
+For the [offline drafting path](../../engineering/firewall-drafts.md), test
+P-INPUT and P-CANON with malformed and oversized documents, stable IDs,
+ordered moves, disabled rules and linked publication references. Verify that
+refused edits emit no candidate. Exercise the guest CLI before
+Core initialization and compare ordered snapshots using synthetic data.
+
 | Case | Exercise and independent expected result |
 |---|---|
 | P-INPUT | Duplicate/unknown keys, invalid UTF-8/surrogates, oversized arrays/strings/body, CIDR/port/family mismatch, dangling/repeated IDs, raw PF/path/shell/DNS selectors: reject before native access |

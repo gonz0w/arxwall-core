@@ -7,7 +7,13 @@ Date: 2026-10-16. Related: [PRD](PRD.md), [Test Design](TDD.md),
 
 ## Roles and trust
 
-Console/CLI use the authenticated management API. Core validates bounded typed
+[Offline rule drafts](../../engineering/firewall-drafts.md) use bounded
+standard input before any service or credential lookup. Each edit selects
+a stable ID, preserves unrelated objects and revalidates the whole policy
+before emitting canonical JSON. Review compares two supplied policies and
+grants no authority to plan, apply or confirm a change.
+
+For gateway operations, Console/CLI use the authenticated management API. Core validates bounded typed
 input, prepares reviewable plans and reports jobs. The compiler consumes the
 validated model and fixed profile, without network/DNS lookups. The guardian
 independently validates authorization/context, regenerates/verifies the approved
