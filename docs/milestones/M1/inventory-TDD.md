@@ -14,6 +14,14 @@ Related: [requirements](PRD.md), [engineering](EDD.md),
 | M1-007 / PARSE-01 | Truncation, invalid UTF-8/control bytes, duplicate selected records, changed headers, bad mask/prefix, negative/overflow counters, oversized lists/lines/output | Whole section rejected; bounded allocations/lists; no guessed or prefix facts |
 | M1-009 / BUILD-01 | Local race/fuzz, native CGo compilation, independent disposable tests and snapshots | Exact source/toolchain/binary/header/kernel hashes, required root and unprivileged tests, VM teardown and unchanged baseline |
 
+For [#146](https://github.com/gonz0w/arxwall-core/issues/146), compare the
+three fixed identity queries with the independent base utility. Exercise
+cancellation between queries, refusal, missing values, wrong release and
+deadline expiry. Require commands that close both streams early to preserve
+their eventual success, failure or timeout. PERF-01 separates opt-in CPU
+batches from the five-minute process and reaped-child measurement. See the
+[OpenBSD results](../../../conformance/docs/research/M1/idle-cpu-2026-12-13.md).
+
 The native fixture populates only three loopback aliases before baseline snapshots.
 It does not modify persistent configuration or the lab. Counter oracles bracket
 real reads because SSH traffic changes counts. Route comparison excludes only
@@ -25,8 +33,9 @@ nobody and separately require root refusal. The root-only entry point's skip in
 the unprivileged run is expected and covered by the separate required root run.
 
 A bounded fuzz target exercises every parser; selected lists must remain within
-limits. Native source transfer allows only inventory Go files, the counter oracle,
-Go module and four synthetic format fixtures. Symlinks/credentials/unrelated source
+limits. Native source transfer allows only inventory Go files, the required
+OpenBSD platform package's non-test Go files, the counter oracle, Go module
+and four synthetic format fixtures. Symlinks/credentials/unrelated source
 are excluded and any required native failure prevents a successful receipt.
 
 No authentication, HTTP/cache/generation retention, counter-reset/rate calculation,
