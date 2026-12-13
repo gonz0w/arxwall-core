@@ -1,0 +1,30 @@
+{
+  "version": "1.6.32",
+  "revision": "e995b061e9fc5476a6d862cd2fb2ebc7452ca012",
+  "assets": {
+    "uPlot.iife.min.js": {
+      "sha256": "19c8d4c6ad88929a79f4ae49d6f7161566dfd0ba3d15cc495e974f787eb78f1f",
+      "bytes": 51081,
+      "integrity": "sha384-Gx3t0zdBAuQOuvvmaLZj7HKEiSgWTAs+VdtNY7wt19QDPTDQjFIwAuXDj0zeN00c"
+    },
+    "uPlot.min.css": {
+      "sha256": "df630c6a8d6f8eeaff264b50f73ce5b114f646ffd9a0bb74f049b0a00135fa04",
+      "bytes": 1857,
+      "integrity": "sha384-IfV0B7MIOYuO95kO9G5ySKPz/85zqFNOAs8iy4tkK5zd9izhJAB8b7lHrwYqqmYE"
+    },
+    "LICENSE": {
+      "bytes": 1078,
+      "sha256": "8f989229699b4fe2f1a0432d0e9edc338a8a911e250e2d1b01ecd770a5f5b1bd",
+      "local_sha256": "3421f0033bae76860e165efab33d4bbbcc2d8fc1a4a708ef4f6742eef434ab47",
+      "local_change": "Appended the repository-required final LF to the upstream license."
+    },
+    "traffic.js": {
+      "sha256": "09d4620f1168e746fcf032d2d6c0cf9959fb92870560084ea0e7f6dd737838ae",
+      "bytes": 7731,
+      "integrity": "sha384-PxeLWRHldnqQ4MCWRoFyWsx2nFbKxfOGVO8zyBDBsdMKbGdnMlVZoGUdVveFVjbX"
+    }
+  },
+  "name": "uPlot",
+  "source": "https://github.com/leeoniya/uPlot/tree/e995b061e9fc5476a6d862cd2fb2ebc7452ca012",
+  "license": "MIT"
+}

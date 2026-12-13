@@ -31,11 +31,13 @@ type reader interface {
 	Read(context.Context, string, url.Values) (backend.Document, error)
 }
 type handler struct {
-	authority string
-	backend   reader
-	auth      *auth
-	template  *template.Template
-	slots     chan struct{}
+	// Only isolated test previews supply the chart distribution.
+	trafficPreview *embed.FS
+	authority      string
+	backend        reader
+	auth           *auth
+	template       *template.Template
+	slots          chan struct{}
 }
 type Server struct {
 	http     *http.Server
@@ -358,6 +360,17 @@ func fragmentRequest(r *http.Request) bool {
 }
 func (h *handler) asset(w http.ResponseWriter, r *http.Request) bool {
 	media := map[string]string{"/assets/console.css": "text/css", "/assets/console.js": "text/javascript", "/assets/htmx.min.js": "text/javascript"}
+	files := &assets
+	if h.trafficPreview != nil {
+		switch r.URL.Path {
+		case "/assets/traffic.js", "/assets/uPlot.iife.min.js":
+			files = h.trafficPreview
+			media[r.URL.Path] = "text/javascript"
+		case "/assets/uPlot.min.css":
+			files = h.trafficPreview
+			media[r.URL.Path] = "text/css"
+		}
+	}
 	kind, ok := media[r.URL.Path]
 	if !ok {
 		return false
@@ -366,7 +379,7 @@ func (h *handler) asset(w http.ResponseWriter, r *http.Request) bool {
 		deny(w, 400)
 		return true
 	}
-	data, err := assets.ReadFile(r.URL.Path[1:])
+	data, err := files.ReadFile(r.URL.Path[1:])
 	if err != nil {
 		deny(w, 500)
 		return true

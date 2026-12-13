@@ -32,6 +32,7 @@ type navItem struct {
 	Active      bool
 }
 type viewData struct {
+	TrafficPreview                                                 bool
 	Title, Path, Description, CSRF, Error, ErrorCode, Notice, Next string
 	Doc                                                            backend.Document
 	Nav                                                            []navItem
@@ -70,6 +71,7 @@ func (h *handler) page(w http.ResponseWriter, r *http.Request, s session, notice
 	}
 	d := viewData{Title: v.Title, Path: r.URL.Path, Description: v.Description, CSRF: s.csrf, Notice: notice, Selected: q.Get("generation") != "" || q.Get("cursor") != "", Current: r.URL.Path, Reload: r.URL.RequestURI()}
 	if v.Resource == "history" {
+		d.TrafficPreview = h.trafficPreview != nil
 		d.Current += "?" + url.Values{"interface": {q.Get("interface")}}.Encode()
 	}
 	for _, path := range []string{"/", "/networks", "/access", "/vpn", "/traffic", "/system"} {
@@ -139,6 +141,9 @@ func (h *handler) page(w http.ResponseWriter, r *http.Request, s session, notice
 					d.Doc = backend.Document{}
 				} else {
 					d.Reload = d.Chart.Reload
+					if d.TrafficPreview {
+						d.Chart.Data = d.Chart.plotJSON(d.Doc.Observation.Generation)
+					}
 				}
 			}
 			if p := d.Doc.Page; p != nil && p.Next != nil {
