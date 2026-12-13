@@ -23,7 +23,7 @@ HISTORY_EXAMPLES = Path('docs/contracts/history-v1-examples.json')
 SERVICE_EXAMPLES = Path('docs/contracts/services-v1-examples.json')
 CHECK_EXAMPLES = Path('docs/contracts/service-checks-v1-examples.json')
 CLI_CHECKS = {
-    'offline-draft-edit-review-refusal',
+    'offline-draft-edit-review-refusal', 'offline-exposure-and-listener-conflict',
     'explicit-bootstrap-and-observation', 'independent-http-authentication',
     'generation-bound-paging-interface-oracle', 'wire-totals-pf-gap-and-refresh',
     'signal-shutdown-and-restart-expiry', 'history-native-counter-oracle-and-delta',

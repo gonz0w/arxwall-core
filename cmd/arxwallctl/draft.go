@@ -20,9 +20,12 @@ Usage
   arxwallctl draft move ID before OTHER
   arxwallctl draft move ID last
   arxwallctl draft review
+  arxwallctl draft exposure
 
 Read a policy from stdin. For add or replace, follow it with one complete
-rule object. For review, follow it with the proposed policy. Edits write
+rule object. For review, follow it with the proposed policy. For exposure,
+follow it with declared-static-publication-v1 facts to check IPv4 port
+forwards offline. Live reachability remains unknown. Edits write
 a validated draft to stdout. Redirect to a new file, never the input file.
 Use stable rule IDs. The first enabled matching rule takes precedence.`
 
@@ -33,7 +36,7 @@ func parseEdit(args []string) (policy.RuleEdit, bool) {
 	}
 	e.Action = args[0]
 	switch e.Action {
-	case "list", "review":
+	case "list", "review", "exposure":
 		return e, len(args) == 1
 	case "add":
 		if len(args) == 1 {
@@ -66,23 +69,36 @@ func parseEdit(args []string) (policy.RuleEdit, bool) {
 
 // RawMessage frames adjacent JSON objects without repairing invalid text,
 // losing duplicate keys or interpreting numbers before strict policy parsing.
-func draftInput(in io.Reader, pair bool) (*policy.Candidate, []byte, error) {
+func draftInput(in io.Reader, action string) (*policy.Candidate, []byte, error) {
 	const limit = 256 * 1024
 	maximum := limit
-	if pair {
+	switch action {
+	case "review", "add", "replace":
 		maximum *= 2
+	case "exposure":
+		maximum += 64 * 1024
 	}
 	data, err := io.ReadAll(io.LimitReader(in, int64(maximum)+1))
 	if err != nil || len(data) > maximum {
 		return nil, nil, policy.ErrInput
 	}
-	if !pair {
+	if maximum == limit {
 		c, err := policy.ParseCandidate(data)
 		return c, nil, err
 	}
 	dec := json.NewDecoder(bytes.NewReader(data))
 	var first, second json.RawMessage
-	if dec.Decode(&first) != nil || dec.Decode(&second) != nil || dec.Decode(new(json.RawMessage)) != io.EOF {
+	if dec.Decode(&first) != nil || dec.Decode(&second) != nil {
+		return nil, nil, policy.ErrInput
+	}
+	if action == "exposure" {
+		// Keep padding in the compiler's byte budgets. Inter-object whitespace
+		// belongs to the policy. The facts parser also checks for trailing data.
+		split := int(dec.InputOffset()) - len(second)
+		c, err := policy.ParseCandidate(data[:split])
+		return c, data[split:], err
+	}
+	if dec.Decode(new(json.RawMessage)) != io.EOF {
 		return nil, nil, policy.ErrInput
 	}
 	c, err := policy.ParseCandidate(first)
@@ -102,7 +118,11 @@ func draft(args []string, in io.Reader, out, diagnostic io.Writer) int {
 		fmt.Fprintln(diagnostic, draftHelp)
 		return 2
 	}
-	base, extra, err := draftInput(in, edit.Action == "review" || edit.Action == "add" || edit.Action == "replace")
+	base, extra, err := draftInput(in, edit.Action)
+	if err != nil && edit.Action == "exposure" {
+		fmt.Fprintln(diagnostic, "Exposure unavailable. Supply a valid policy followed by declared-static-publication-v1 facts.")
+		return 1
+	}
 	if err != nil {
 		fmt.Fprintln(diagnostic, "Expected a complete policy and any required second object on stdin.")
 		return 1
@@ -111,6 +131,8 @@ func draft(args []string, in io.Reader, out, diagnostic io.Writer) int {
 	switch edit.Action {
 	case "list":
 		result, err = listDraft(base)
+	case "exposure":
+		result, err = exposureDraft(base, extra)
 	case "review":
 		var next *policy.Candidate
 		next, err = policy.ParseCandidate(extra)

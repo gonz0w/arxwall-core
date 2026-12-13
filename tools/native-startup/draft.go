@@ -55,5 +55,26 @@ func qualifyDraft(control string) error {
 		return failure
 	}
 	fmt.Println("PASS offline-draft-edit-review-refusal")
+
+	const incoming = `"rules":[{"id":"public","name":"Published","enabled":true,"action":"allow","family":"ipv4",
+ "source":{"zone_id":"wan","cidrs":["203.0.113.0/24"]},"destination":{"zone_id":"lan","cidrs":["192.0.2.20/32"]},
+ "service_id":"web","log":"none"}],"translations":[{"id":"via-wan","kind":"publish-ipv4","ingress_zone_id":"wan",
+ "external_address":"198.51.100.1","external_port":8443,"protocol":"tcp","target_zone_id":"lan",
+ "target_address":"192.0.2.20","target_port":443,"access_rule_id":"public"}]`
+	const facts = `{"version":1,"profile":"declared-static-publication-v1","routing_domain":0,"management_zone_id":"lan",
+ "interfaces":[{"name":"em1","index":2,"addresses":["192.0.2.1/24"]},{"name":"em0","index":1,"addresses":["198.51.100.1/24"]}],
+ "routes":[{"prefix":"0.0.0.0/0","interface":"em0"},{"prefix":"192.0.2.0/24","interface":"em1"}],
+ "protected_prefixes":["203.0.113.128/25"],"additional_gateway_addresses":[],"listeners":[]}`
+	published := strings.Replace(base, `"rules":[],"translations":[]`, incoming, 1)
+	preview, err := run(published+facts, "exposure")
+	if err != nil || !strings.Contains(preview, "tcp wan 198.51.100.1:8443 -> lan 192.0.2.20:443") ||
+		!strings.Contains(preview, "Allow rule public\n") || !strings.Contains(preview, "Sources after exclusions [203.0.113.0/25]") {
+		return fmt.Errorf("offline publication preview failed")
+	}
+	conflict := strings.Replace(facts, `"listeners":[]`, `"listeners":[{"address":"198.51.100.1","protocol":"tcp","port":8443}]`, 1)
+	if out, err := run(published+conflict, "exposure"); err == nil || out != "" || ctx.Err() != nil {
+		return fmt.Errorf("conflicting publication was not refused cleanly")
+	}
+	fmt.Println("PASS offline-exposure-and-listener-conflict")
 	return nil
 }
