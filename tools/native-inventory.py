@@ -92,16 +92,19 @@ def startup_windows(config, report):
               "-test.run=^$ -test.bench=^BenchmarkNativeStartup$ -test.benchtime=20x -test.timeout=2m'")
     windows = report['startup_windows'] = []
     accepted = 0
+    remaining = 600  # shared one-second preflight samples across all attempts
     for _ in range(6):
         # Bounded wait for spare capacity. Include SSH, guest calibration and
         # the final overlapping second in the measured host-load envelope.
         samples = []
-        for _ in range(60):
+        while remaining:
+            remaining -= 1
             samples.append(host_busy())
             if len(samples) >= 3 and sum(samples[-3:]) <= 150:
                 break
         else:
             report['startup_busy_timeout'] = samples
+            print('Insufficient spare CPU for three controlled windows.', flush=True)
             return False
         during = []
         with ThreadPoolExecutor(max_workers=1) as pool:

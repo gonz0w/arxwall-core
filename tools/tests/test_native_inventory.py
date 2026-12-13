@@ -82,19 +82,20 @@ class NativeInventoryTests(unittest.TestCase):
         with patch.object(INVENTORY, 'host_busy', return_value=51), patch.object(INVENTORY.VM, 'remote') as remote:
             self.assertFalse(INVENTORY.startup_windows(None, report))
             remote.assert_not_called()
-        self.assertEqual(len(report['startup_busy_timeout']), 60)
+        self.assertEqual(len(report['startup_busy_timeout']), 600)
         self.assertEqual(report['startup_windows'], [])
 
     def test_rejected_windows_do_not_count_towards_three(self):
         report = {}
         with patch.object(INVENTORY, 'ThreadPoolExecutor') as pool, \
                 patch.object(INVENTORY, 'startup_rows', return_value={}), \
-                patch.object(INVENTORY, 'host_busy', side_effect=[42, 42, 42, 81, 50, 50] + [40] * 18):
+                patch.object(INVENTORY, 'host_busy', side_effect=[70] * 60 + [42, 42, 42, 81, 50, 50] + [40] * 18):
             job = pool.return_value.__enter__.return_value.submit.return_value
             job.done.side_effect = [False, False, False, True] * 4
             job.result.return_value = (0, b'', b'')
             self.assertTrue(INVENTORY.startup_windows(None, report))
         self.assertEqual([w['accepted'] for w in report['startup_windows']], [False, True, True, True])
+        self.assertEqual(len(report['startup_windows'][0]['pre_busy_pct']), 63)
 
     def test_root_failure_cannot_publish_success(self):
         report = {'probes': {}}
