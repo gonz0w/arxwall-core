@@ -10,7 +10,9 @@ Download `dist/uPlot.iife.min.js`, `dist/uPlot.min.css` and `LICENSE` from
 `https://raw.githubusercontent.com/leeoniya/uPlot/e995b061e9fc5476a6d862cd2fb2ebc7452ca012/`
 into an ignored `.tools/chart-csp-spike/` directory. Preserve the upstream MIT
 license there. The server refuses nonregular files, wrong sizes or SHA-256 hashes
-against [pins](pins.json) before opening a socket. No download is automatic.
+against [pins](pins.json) before opening a socket. The chart page also uses the
+[Console HTMX pin](../../console/third_party/htmx.json) and its local bytes.
+No download is automatic.
 
 ```sh
 node tools/chart-csp-spike/server.cjs .tools/chart-csp-spike
@@ -18,7 +20,8 @@ node tools/chart-csp-spike/server.cjs .tools/chart-csp-spike
 
 Optional research-server regressions use only Node's standard library and the
 same ignored pins. They check strict headers, exact routes, early capture order,
-and refusal of tampered/symlinked assets before a socket opens:
+Console HTMX config and integrity, inert fragments, shadow-style failures and
+refusal of tampered/symlinked assets before a socket opens.
 
 ```sh
 ARXWALL_CHART_ASSETS=.tools/chart-csp-spike node --test tools/chart-csp-spike/server.test.cjs
@@ -26,19 +29,30 @@ ARXWALL_CHART_ASSETS=.tools/chart-csp-spike node --test tools/chart-csp-spike/se
 
 These checks are outside required CI and do not qualify browser execution.
 
-Open the printed ephemeral `127.0.0.1` URL in an actual browser. `/` runs bounded
-initialization, painted-canvas, resize, destruction and 100 create/destroy cycles,
-then deliberately blocked eval/inline-script/style-attribute controls. The HTML
-page displays the complete result. `/baseline` runs a chart-free control under
-the same CSP and records unexpected violations. Record each page's results,
-browser/OS/DPR, Node version and fixture/asset hashes, then close the tab and stop
-the server with SIGINT; verify it no longer accepts connections.
+Open the printed ephemeral `127.0.0.1` origin in an actual browser. Keep the
+tab in the foreground until it displays a JSON result for each path.
+
+1. `/baseline` loads neither HTMX nor uPlot. Expect zero events.
+2. `/` checks inert template data, painted canvas and resize. It clicks Reload
+   view 100 times using HTMX to alternate two fixed fragments. Each swap must
+   destroy the chart before removing the old workspace, settle a new workspace
+   and mount one chart with the next value. The last chart must resize, paint
+   and tear down. Expect only the three enforced eval, inline script and style
+   attribute controls.
+3. Repeat with `/baseline#shadow-control` and `/#shadow-control`. The opt-in
+   synthetic annotation style must trigger an extra enforced `style-src-elem`
+   violation on both pages. Expect **both results to fail** and retain that
+   event. This does not reproduce any specific extension's code.
+
+Record each page's results, browser/OS/DPR, Node version and fixture/asset
+hashes, then close the tab, stop the server with SIGINT and verify it no longer
+accepts connections.
 
 Negative control code stays confined to this research fixture. Do not copy its
 `new Function` or inline-element insertion into Console. Unknown violations keep
 the zero-violation check failed even if the baseline matches. DOM root removal
-does not prove absence of detached listeners, retained heap, real HTMX lifecycle
-or correct interval plotting; the fixture uses simple synthetic linear data.
+does not prove absence of detached listeners, bounded heap, authenticated Console
+behavior or correct interval plotting. The fixture uses synthetic linear data.
 
 The [implementation packet](../../docs/milestones/M1/traffic-dashboard/README.md)
 requires separate actual Console, interval, CSP, all-browser, no-JS, accessibility
