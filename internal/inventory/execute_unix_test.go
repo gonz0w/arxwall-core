@@ -57,6 +57,27 @@ func TestCommandBoundaries(t *testing.T) {
 		t.Fatal("missing executable", r)
 	}
 }
+func TestMeasuredCommandRetainsCleanupAndResult(t *testing.T) {
+	for _, tc := range []struct {
+		script string
+		want   Status
+	}{
+		{"printf fact", Ready},
+		{"printf fact; exit 1", NativeError},
+		{"printf fact; sleep 2", Timeout},
+	} {
+		var sample launchSample
+		r, f := executeOwned(context.Background(), command{"/bin/sh", []string{"-c", tc.script}}, 500*time.Millisecond, 128, &sample, nil)
+		if r.status != tc.want || !f.signaled || !f.reaped || sample.elapsed <= 0 || sample.beforeErr != nil || sample.afterErr != nil {
+			t.Fatal("measurement changed command status or ownership", r.status, f)
+		}
+		if tc.want == Ready && string(r.stdout) != "fact" || tc.want != Ready && r.stdout != nil {
+			t.Fatal("measurement changed result visibility")
+		}
+		assertTerminalAbsence(t, f.pid)
+	}
+}
+
 func TestExitedLeaderCannotLeaveDescendantHoldingPipes(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "child-pid")
 	script := fmt.Sprintf("sleep 2 & echo $! > '%s'; exit 0", p)
@@ -105,7 +126,7 @@ func TestParentDeadlineRemainsTimeout(t *testing.T) {
 
 func TestLostChildOwnershipNeverSignalsAReusedGroup(t *testing.T) {
 	observed := false
-	r, facts := executeOwned(context.Background(), command{"/bin/sh", []string{"-c", "printf fact"}}, time.Second, 128,
+	r, facts := executeOwned(context.Background(), command{"/bin/sh", []string{"-c", "printf fact"}}, time.Second, 128, nil,
 		func(pid int) {
 			if err := reapTransferredFixture(pid); err != nil {
 				t.Fatal(err)
@@ -149,7 +170,7 @@ func TestTransferredWaitUnwindNeverSignalsOrWaitsAgain(t *testing.T) {
 			go func() {
 				defer close(done)
 				defer func() { _ = recover() }()
-				_, _ = executeOwned(context.Background(), command{"/bin/sh", []string{"-c", "printf finite"}}, time.Second, 128,
+				_, _ = executeOwned(context.Background(), command{"/bin/sh", []string{"-c", "printf finite"}}, time.Second, 128, nil,
 					func(born int) {
 						pid = born
 						if err := reapTransferredFixture(born); err != nil {

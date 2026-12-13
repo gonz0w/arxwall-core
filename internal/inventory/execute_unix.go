@@ -63,7 +63,7 @@ func (c *capture) drain(r io.Reader, stdout bool) {
 }
 
 func execute(parent context.Context, op command, budget time.Duration, outputLimit int) execution {
-	result, _ := executeOwned(parent, op, budget, outputLimit, nil)
+	result, _ := executeOwned(parent, op, budget, outputLimit, nil, nil)
 	return result
 }
 
@@ -77,10 +77,19 @@ type cleanupFacts struct {
 	waitErr  error
 }
 
+// launchSample is only supplied by the fixed native diagnostic. It records
+// the parent around Start, including installation of the cleanup guard.
+// No hooks or assertions run while the child is in our custody.
+type launchSample struct {
+	before, after       syscall.Rusage
+	beforeErr, afterErr error
+	elapsed             time.Duration
+}
+
 // transfer is a private test-only sole-wait handoff. Custody is surrendered
 // BEFORE entering it, even if it panics or calls Goexit. The recipient must reap
 // its finite fixture. Production has no callbacks during the ownership interval.
-func executeOwned(parent context.Context, op command, budget time.Duration, outputLimit int, transfer func(int)) (result execution, facts cleanupFacts) {
+func executeOwned(parent context.Context, op command, budget time.Duration, outputLimit int, sample *launchSample, transfer func(int)) (result execution, facts cleanupFacts) {
 	if !waitAvailable {
 		return execution{status: Unsupported}, facts
 	}
@@ -108,6 +117,11 @@ func executeOwned(parent context.Context, op command, budget time.Duration, outp
 	cmd.Stdout = outW
 	cmd.Stderr = errW
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	var started time.Time
+	if sample != nil {
+		sample.beforeErr = syscall.Getrusage(syscall.RUSAGE_SELF, &sample.before)
+		started = time.Now()
+	}
 	if err := cmd.Start(); err != nil {
 		if errors.Is(err, os.ErrPermission) {
 			return execution{status: PermissionDenied}, facts
@@ -141,6 +155,10 @@ func executeOwned(parent context.Context, op command, budget time.Duration, outp
 		}
 	}
 	defer finish() // Installed immediately after birth, without fallible hooks.
+	if sample != nil {
+		sample.elapsed = time.Since(started)
+		sample.afterErr = syscall.Getrusage(syscall.RUSAGE_SELF, &sample.after)
+	}
 	if transfer != nil {
 		reserved = false
 		transfer(facts.pid)
