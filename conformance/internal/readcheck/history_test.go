@@ -202,3 +202,16 @@ func FuzzHistoryEnvelopeAndHTML(f *testing.F) {
 		_ = trafficSummaryHTML(body, v, time.Time{}, time.Time{})
 	})
 }
+
+func TestExpiredTrafficCannotRetainEvidence(t *testing.T) {
+	r := response{status: 410, body: []byte("<p>generation_expired</p>")}
+	if !expiredHistory(r) {
+		t.Fatal("missing history explanation rejected")
+	}
+	for _, stale := range []string{`<svg></svg>`, `<div id="traffic-sources"></div>`,
+		`<template id="traffic-chart-data"></template>`, `<script>bad()</script>`} {
+		if expiredHistory(response{status: 410, body: append(r.body, stale...)}) {
+			t.Errorf("expired history retained %s", stale)
+		}
+	}
+}

@@ -62,7 +62,9 @@ def source_hashes():
         files += sorted(path.rglob('*.go'))
     files += [ROOT / 'internal/console/assets/console.css', ROOT / 'internal/console/templates/console.html',
               ROOT / 'internal/console/assets/console.js', ROOT / 'internal/console/assets/htmx.min.js',
-              ROOT / 'third_party/htmx.json', ROOT / 'third_party/htmx-LICENSE.txt']
+              ROOT / 'internal/console/assets/traffic.js', ROOT / 'internal/console/assets/uPlot.iife.min.js',
+              ROOT / 'internal/console/assets/uPlot.min.css', ROOT / 'third_party/uplot.json',
+              ROOT / 'third_party/uplot-LICENSE.txt', ROOT / 'third_party/htmx.json', ROOT / 'third_party/htmx-LICENSE.txt']
     if any(path.is_symlink() or not path.is_file() or any(parent.is_symlink() for parent in path.parents) for path in files):
         raise ValueError('invalid Console input file')
     return {str(path.relative_to(ROOT)): VM.digest(path) for path in files}
@@ -80,6 +82,24 @@ def core_hashes():
     if any(path.is_symlink() or not path.is_file() for path in files):
         raise ValueError('invalid Core input file')
     return {str(path.relative_to(CORE)): VM.digest(path) for path in files}
+
+
+def required_checks(name):
+    if name.endswith('root-refusal'):
+        return {'TestRootCommandRefusal' if name == 'command-root-refusal' else 'TestRootServerRefusal'}
+    package = name.split('-')[0]
+    directory = CORE / 'internal/management' if package == 'core' else ROOT / 'internal' / package
+    expected = set()
+    for path in directory.glob('*_test.go'):
+        expected.update(re.findall(r'^func ((?:Test|Fuzz)\w+)\(', path.read_text(), re.M))
+    # These opt-in servers wait for a human or browser driver. Keep their
+    # automated session, asset and rendering tests mandatory in the guest.
+    if package == 'console':
+        expected -= {'TestTrafficBrowserPreview', 'TestReloadBrowserPreview',
+                     'TestRuleBrowserPreview', 'TestServiceBrowserPreview',
+                     'TestServiceCheckBrowserPreview', 'TestTrafficQualification',
+                     'TestAuthenticatedTrafficBrowser'}
+    return expected - {'TestRootServerRefusal', 'TestRootCommandRefusal'}
 
 
 class ConsoleExperiment:
@@ -169,14 +189,7 @@ class ConsoleExperiment:
         for name, script in scripts:
             rc, out, err = VM.remote(config, 'ulimit -c 0; ' + script, timeout=120)
             report['probes'][name] = {'exit': rc, 'stdout': out.decode(), 'stderr': err.decode()}
-            directory = CORE / 'internal/management' if name.startswith('core-') else ROOT / ('internal/' + name.split('-')[0])
-            expected = set()
-            for path in directory.glob('*_test.go'):
-                expected.update(re.findall(r'^func ((?:Test|Fuzz)\w+)\(', path.read_text(), re.M))
-            if name.endswith('root-refusal'):
-                expected = {'TestRootCommandRefusal' if name == 'command-root-refusal' else 'TestRootServerRefusal'}
-            else:
-                expected -= {'TestRootServerRefusal', 'TestRootCommandRefusal', 'TestTrafficBrowserPreview', 'TestReloadBrowserPreview', 'TestRuleBrowserPreview', 'TestServiceBrowserPreview', 'TestServiceCheckBrowserPreview'}
+            expected = required_checks(name)
             actual = set(re.findall(r'^--- PASS: ((?:Test|Fuzz)\w+) ', out.decode(), re.M))
             report['probes'][name]['required_checks'] = sorted(expected)
             report['probes'][name]['required_checks_passed'] = bool(expected) and expected <= actual and '\nPASS\n' in '\n' + out.decode()

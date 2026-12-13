@@ -59,6 +59,8 @@ class NativeConsoleTests(unittest.TestCase):
                      'testdata/history-provenance.json', 'docs/ui/theme-provenance.json',
                      'internal/console/assets/console.css', 'internal/console/templates/console.html',
                      'internal/console/assets/console.js', 'internal/console/assets/htmx.min.js',
+                     'internal/console/assets/traffic.js', 'internal/console/assets/uPlot.iife.min.js',
+                     'internal/console/assets/uPlot.min.css', 'third_party/uplot.json', 'third_party/uplot-LICENSE.txt',
                      'third_party/htmx.json', 'third_party/htmx-LICENSE.txt')
             for name in files:
                 path = root / name
@@ -73,12 +75,21 @@ class NativeConsoleTests(unittest.TestCase):
                 self.assertIn('testdata/pf-v1-examples.json', NATIVE.source_hashes())
                 self.assertIn('testdata/pf-rules-v1-examples.json', NATIVE.source_hashes())
                 self.assertIn('testdata/pf-rules-provenance.json', NATIVE.source_hashes())
+                selected = NATIVE.source_hashes()
+                for path in files:
+                    self.assertIn(path, selected)
                 target = root / 'testdata/pf-rules-v1-examples.json'
                 target.unlink()
                 target.symlink_to(root / 'testdata/management-v1-examples.json')
                 with self.assertRaises(ValueError):
                     NATIVE.source_hashes()
 
+
+    def test_native_chart_assertions_are_required_but_interactive_servers_are_separate(self):
+        checks = NATIVE.required_checks('console-unprivileged')
+        self.assertTrue({'TestTrafficPreviewSession', 'TestTrafficPlotSelectedHistoryOnly',
+                         'TestPlotClippedSourcesAndUnavailableRates'} <= checks)
+        self.assertTrue({'TestAuthenticatedTrafficBrowser', 'TestTrafficQualification'}.isdisjoint(checks))
 
     def test_every_probe_is_required(self):
         for failed in range(8):
