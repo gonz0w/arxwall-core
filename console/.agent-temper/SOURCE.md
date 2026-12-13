@@ -6,8 +6,8 @@ resources, fallback and action authority. GitHub and strict-test-first profiles
 remain inactive; bundled presence does not select a profile.
 
 Repository: https://github.com/gonz0w/agent-temper
-Revision: `38582d6f08504a82b5990ce83a1aad30357828cb`
-Tree: `41a8ecb69ec2a0f765b74a4ea1f823d9b3c36f61`
+Revision: `94c09a95c1915c4cf07f81e98971f60e7767a2d2`
+Tree: `3fefeaff939c5d05cc1c61a71ba19f209648c595`
 - Previous adoption: `588698ff019fbde5bfc01f426c02af66c4987b6d`, recoverable in consumer history.
 - Historical routing update: [Terra routing issue](https://github.com/gonz0w/arxwall-console/issues/42).
 - Rights: complete upstream [BSD-3-Clause license](LICENSE). Original consumer
@@ -62,3 +62,5 @@ Current template refresh: https://github.com/gonz0w/arxwall-core/issues/153
 Step-specific guidance adoption: https://github.com/gonz0w/arxwall-core/issues/155.
 
 Engineering and verification guidance adopted through https://github.com/gonz0w/arxwall-core/issues/165.
+
+Focused checks and development guidance adopted through https://github.com/gonz0w/arxwall-core/issues/172.
