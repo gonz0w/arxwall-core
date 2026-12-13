@@ -31,7 +31,11 @@ func (f readerFunc) Read(c context.Context, r string, q url.Values) (backend.Doc
 }
 func fixture(t *testing.T) (*handler, string, *atomic.Int32) {
 	t.Helper()
-	directory := t.TempDir()
+	return fixtureIn(t, t.TempDir())
+}
+
+func fixtureIn(t *testing.T, directory string) (*handler, string, *atomic.Int32) {
+	t.Helper()
 	os.Chmod(directory, 0o700)
 	if privatefile.Create(directory) != nil {
 		t.Fatal("credential")

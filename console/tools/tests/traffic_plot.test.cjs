@@ -55,6 +55,7 @@ function preview(intervals) {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../../internal/console/assets/traffic.js"), "utf8"), context);
   if (frame) frame();
   return {state, click(x) { host.dispatchEvent(Object.assign(new Event("click"), {clientX: x, clientY: 1})); },
+    ratio(device, library) { context.devicePixelRatio = device; Plot.pxRatio = library; },
     hide() { window.dispatchEvent(new Event("pagehide")); },
     settle() { document.dispatchEvent(new Event("htmx:afterSettle")); },
     lateResize() { resize(); },
@@ -105,4 +106,20 @@ test("ambiguous, collapsed and excessive intervals cannot select guessed evidenc
   assert.deepEqual(p.state.clicks, []);
   assert.equal(preview([interval(10, 10, "a", 2)]).state.created, 0);
   assert.equal(preview(Array(360).fill(interval(0, 1, "a", 2))).state.created, 0);
+});
+
+test("a missed display change cannot select evidence through stale pixels", () => {
+  for (const [device, library] of [[3, 1], [3, 3], [2, 1]]) {
+    const p = preview([interval(0, 10, "a", 0)]);
+    p.ratio(device, library);
+    p.click(5);
+    assert.deepEqual(p.state.clicks, []);
+    assert.equal(p.state.destroyed, 1);
+    assert.deepEqual(p.state.canvas, {width: 0, height: 0});
+    p.ratio(1, 1);
+    p.lateResize();
+    p.flush();
+    p.click(5);
+    assert.deepEqual(p.state.clicks, ["a"]);
+  }
 });
