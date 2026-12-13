@@ -22,7 +22,7 @@ function preview(intervals) {
   workspace.querySelectorAll = () => links;
   workspace.classList = {add() {}, remove() {}};
   host.clientWidth = 500;
-  host.querySelector = () => ({width: 500, height: 280});
+  host.querySelector = () => state.canvas;
   host.replaceChildren = () => {};
   class Path2D {
     constructor() { this.commands = []; }
@@ -33,6 +33,8 @@ function preview(intervals) {
     static pxRatio = 1;
     constructor(opts) {
       state.created++;
+      this.ctx = {canvas: {width: 500, height: 280}};
+      state.canvas = this.ctx.canvas;
       this.over = {getBoundingClientRect: () => ({left: 0, top: 0, width: 50, height: 100})};
       for (const s of opts.series.slice(1)) state.paths.push(s.paths(this).stroke.commands);
     }
@@ -75,6 +77,7 @@ test("separate paths and half-open selection preserve zero, touching edges and g
   p.click(10);
   assert.equal(p.state.clicks.length, 3);
   assert.equal(p.state.destroyed, 1);
+  assert.deepEqual(p.state.canvas, {width: 0, height: 0});
 });
 test("ambiguous, collapsed and excessive intervals cannot select guessed evidence", () => {
   const p = preview([interval(0, 15, "a", 2), interval(10, 20, "b", 3)]);

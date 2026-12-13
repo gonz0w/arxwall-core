@@ -84,7 +84,13 @@
       frame = 0;
       workspace.classList.remove("traffic-live");
       feedback.textContent = fallback;
-      if (plot) plot.destroy();
+      if (plot) {
+        const canvas = plot.ctx.canvas;
+        plot.destroy();
+        // A browser can retain a disposed library instance after DOM removal.
+        // Release the backing store without waiting for garbage collection.
+        canvas.width = canvas.height = 0;
+      }
       plot = null;
       host.replaceChildren();
     }
@@ -144,6 +150,8 @@
       observer.disconnect();
       listeners.abort();
       reset();
+      links.clear();
+      data.intervals.length = 0;
     };
   }
 
