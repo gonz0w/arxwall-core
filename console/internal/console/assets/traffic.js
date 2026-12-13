@@ -5,6 +5,7 @@
   const fallback = "Interactive chart unavailable. Use the static chart and source table below.";
   const hint = "Point to an interval for its rates or select it to inspect the source. Gaps have no estimate.";
   let active;
+  let suspended = false;
 
   function readData(workspace) {
     const raw = workspace.querySelector("#traffic-chart-data").content.textContent;
@@ -96,6 +97,7 @@
     }
     function draw() {
       frame = 0;
+      if (listeners.signal.aborted) return;
       const width = Math.min(1440, host.clientWidth);
       if (width < 240 || !(devicePixelRatio > 0 && devicePixelRatio <= 2) ||
           !window.uPlot || uPlot.pxRatio !== devicePixelRatio) return reset();
@@ -110,7 +112,7 @@
       } catch (_) { reset(); }
     }
     function schedule() {
-      if (!frame) frame = requestAnimationFrame(draw);
+      if (!listeners.signal.aborted && !frame) frame = requestAnimationFrame(draw);
     }
     function rebuild() {
       reset();
@@ -160,6 +162,7 @@
     active = null;
   }
   function mount() {
+    if (suspended) return;
     const workspace = document.getElementById("workspace");
     if (active && active.workspace === workspace) return;
     destroy();
@@ -173,10 +176,17 @@
     if (event.detail.elt === active?.workspace) destroy();
   });
   document.addEventListener("htmx:afterSettle", mount);
+  function suspend() {
+    suspended = true;
+    destroy();
+  }
   document.addEventListener("submit", event => {
-    if (event.target.matches('form[action="/logout"]') && !event.defaultPrevented) destroy();
+    if (event.target.matches('form[action="/logout"]') && !event.defaultPrevented) suspend();
   });
-  window.addEventListener("pagehide", destroy);
-  window.addEventListener("pageshow", mount);
+  window.addEventListener("pagehide", suspend);
+  window.addEventListener("pageshow", () => {
+    suspended = false;
+    mount();
+  });
   mount();
 })();

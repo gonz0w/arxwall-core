@@ -387,6 +387,7 @@ footer {
   z-index:3
 }
 .skip:focus {
+  position:fixed;
   top:10px
 }
 .login-body {
@@ -589,5 +590,5 @@ footer {
 a.secondary { display:inline-block; border:1px solid var(--control-rule); border-radius:3px; background:var(--surface); color:var(--ink); padding:8px 15px; font-weight:600; text-decoration:none }
 a.secondary:hover { background:var(--hover) }
 .reload-status { color:var(--muted); font-size:.85rem }
-.reload-status:empty { display:none }
+.reload-status:empty { margin:0 }
 #workspace[aria-busy=true] #reload-view { cursor:progress; opacity:.7 }

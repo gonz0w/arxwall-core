@@ -51,6 +51,17 @@ func TestTrafficPlotSelectedHistoryOnly(t *testing.T) {
 	d.History.Interface = "</template><script>bad()</script>&\"\u2028雪"
 	before := reads
 	body := get(path)
+	for _, want := range []string{`href="#traffic-sources"`, `id="traffic-sources"`, `href="#traffic-end-of-table"`, `id="traffic-end-of-table"`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("missing source navigation %s", want)
+		}
+	}
+	for _, sample := range d.History.Samples {
+		label := `aria-label="Inspect source interval`
+		if !strings.Contains(body, label+" ending "+chartTime(sample.CounterCompleted)) {
+			t.Error("source link has no contextual accessible name")
+		}
+	}
 	if reads != before+1 || strings.Contains(body, "<script>bad()") || !strings.Contains(body, "<svg") || !strings.Contains(body, "Exact source values") {
 		t.Fatal("unsafe or missing ordinary evidence")
 	}

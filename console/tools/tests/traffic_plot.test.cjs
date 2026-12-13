@@ -10,7 +10,7 @@ const {test} = require("node:test");
 function preview(intervals) {
   const document = new EventTarget(), window = new EventTarget();
   const workspace = new EventTarget(), host = new EventTarget(), feedback = {};
-  let frame, observer, theme = new EventTarget();
+  let frame, observer, resize, theme = new EventTarget();
   const state = {created: 0, destroyed: 0, clicks: [], paths: []};
   const links = intervals.map(p => ({dataset: {trafficGeneration: p.right_generation},
     click() { state.clicks.push(p.right_generation); }}));
@@ -48,12 +48,18 @@ function preview(intervals) {
     getComputedStyle: () => ({getPropertyValue: () => "#000", position: "absolute"}),
     requestAnimationFrame: fn => { frame = fn; return 1; }, cancelAnimationFrame: () => { frame = null; },
     ResizeObserver: class {
+      constructor(callback) { resize = callback; }
       observe() { observer = true; }
       disconnect() { observer = false; }
     }};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../../internal/console/assets/traffic.js"), "utf8"), context);
   if (frame) frame();
   return {state, click(x) { host.dispatchEvent(Object.assign(new Event("click"), {clientX: x, clientY: 1})); },
+    hide() { window.dispatchEvent(new Event("pagehide")); },
+    settle() { document.dispatchEvent(new Event("htmx:afterSettle")); },
+    lateResize() { resize(); },
+    flush() { if (frame) frame(); },
+    pending() { return !!frame; },
     restore() { window.dispatchEvent(new Event("pageshow")); },
     replace() {
       theme.dispatchEvent(new Event("change"));
@@ -64,6 +70,20 @@ function preview(intervals) {
 }
 
 const interval = (x1, x2, id, value) => ({x1, x2, right_generation: id, receive_y: value, send_y: 5});
+test("late resize and settle cannot resurrect a hidden workspace", () => {
+  const p = preview([interval(0, 10, "a", 0)]);
+  p.hide();
+  p.lateResize();
+  p.settle();
+  assert.equal(p.pending(), false);
+  p.restore();
+  p.restore();
+  p.flush();
+  assert.equal(p.state.created, 2);
+  assert.equal(p.state.destroyed, 1);
+  p.click(5);
+  assert.deepEqual(p.state.clicks, ["a"]);
+});
 test("separate paths and half-open selection preserve zero, touching edges and gaps", () => {
   const p = preview([interval(0, 10, "a", 0), interval(10, 20, "b", 7), interval(30, 40, "c", 1)]);
   assert.deepEqual(p.state.paths[0], [["move", 0, 0], ["line", 10, 0], ["move", 10, 7],
