@@ -95,12 +95,15 @@
       plot = null;
       host.replaceChildren();
     }
+    function supportedRatio() {
+      return devicePixelRatio > 0 && devicePixelRatio <= 2 &&
+        window.uPlot && uPlot.pxRatio === devicePixelRatio;
+    }
     function draw() {
       frame = 0;
       if (listeners.signal.aborted) return;
       const width = Math.min(1440, host.clientWidth);
-      if (width < 240 || !(devicePixelRatio > 0 && devicePixelRatio <= 2) ||
-          !window.uPlot || uPlot.pxRatio !== devicePixelRatio) return reset();
+      if (width < 240 || !supportedRatio()) return reset();
       try {
         if (!plot) plot = createPlot(host, data, width);
         else if (plot.width !== width) plot.setSize({width, height: 280});
@@ -120,6 +123,9 @@
     }
     function inspect(event) {
       if (!plot) return;
+      // A display change can arrive without resize or dppxchange. Do not
+      // select a source through a canvas whose scale we cannot verify.
+      if (!supportedRatio()) return reset();
       const rect = plot.over.getBoundingClientRect();
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;

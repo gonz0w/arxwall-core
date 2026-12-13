@@ -19,9 +19,9 @@
       "local_change": "Appended the repository-required final LF to the upstream license."
     },
     "traffic.js": {
-      "sha256": "d98a62a2e46cf34e1de4d3bd14e8bb7bf3b035dc896aa5d1b0a8a72be7a9fc9e",
-      "bytes": 8272,
-      "integrity": "sha384-FBhd7C79Sb0r7S7gwwctTaxo3i2NSd/BDCjpK5uhfTas2YOCYvYnCsoGUYgHuv8L"
+      "sha256": "6a59507ad5552983ac51316a14c18a55b4f92ca029071c1550a749a288958b02",
+      "bytes": 8527,
+      "integrity": "sha384-Qtm8tJ5uSCfNQjUZPYgsz3wW50FQpf9c1M7xETmVfL5i49Q4gxxa1hh4VoimKHGJ"
     }
   },
   "name": "uPlot",
