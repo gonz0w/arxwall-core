@@ -6,29 +6,73 @@
   const result = {...await capture.environment(), kind: "synthetic-chart-csp",
     checks: {}, violations: capture.violations};
   const settled = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  try {
-    capture.setPhase("chart");
+  function mount(expected) {
     const data = JSON.parse(document.getElementById("chart-data").content.textContent);
-    result.checks.non_executable_data = data.x.length === 3 && data.receive[1] === 100;
+    if (data.x.length !== 3 || data.receive[1] !== expected ||
+        !data.marker.startsWith("</template>") || document.getElementById("escaped-probe"))
+      throw new Error("Unexpected chart data");
     const root = document.getElementById("chart");
     const options = {width: 640, height: 280, scales: {x: {time: false}},
       series: [{}, {label: "Receive B/s", stroke: "blue"}, {label: "Send B/s", stroke: "teal", dash: [6, 4]}]};
-    let plot = new uPlot(options, [data.x, data.receive, data.send], root);
-    await settled();
-    let canvas = root.querySelector("canvas");
-    result.checks.initialization = root.querySelectorAll(".uplot").length === 1 && canvas.width > 0;
-    result.checks.canvas_painted = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some(x => x !== 0);
+    const plot = new uPlot(options, [data.x, data.receive, data.send], root);
+    return plot;
+  }
+  function painted(plot) {
+    const canvas = plot.root.querySelector("canvas");
+    return canvas.width > 0 && canvas.getContext("2d")
+      .getImageData(0, 0, canvas.width, canvas.height).data.some(x => x !== 0);
+  }
+  async function resize(plot) {
     plot.setSize({width: 320, height: 220});
     await settled();
-    result.checks.resize = plot.width === 320 && plot.height === 220 && plot.root.getBoundingClientRect().width === 320;
-    plot.destroy();
-    result.checks.destruction = root.children.length === 0;
-    for (let i = 0; i < 100; i++) {
-      plot = new uPlot(options, [data.x, data.receive, data.send], root);
+    return plot.width === 320 && plot.height === 220 && plot.root.getBoundingClientRect().width === 320 && painted(plot);
+  }
+  async function reload(plot) {
+    const old = document.getElementById("workspace");
+    let cleaned = false;
+    function cleanup(event) {
+      if (event.detail.elt !== old) return;
       plot.destroy();
-      if (root.children.length !== 0) throw new Error("Detached root remains");
+      cleaned = old.isConnected && old.querySelector("#chart").children.length === 0;
+    }
+    const listeners = new AbortController();
+    const options = {signal: listeners.signal};
+    let deadline;
+    try {
+      await new Promise((resolve, reject) => {
+        deadline = setTimeout(() => reject(new Error("Reload timed out")), 10000);
+        document.addEventListener("htmx:beforeCleanupElement", cleanup, options);
+        document.addEventListener("htmx:afterSettle", event => {
+          if (event.detail.elt === document.getElementById("workspace")) resolve();
+        }, options);
+        old.querySelector("#reload-view").click();
+      });
+      if (!cleaned || old.isConnected) throw new Error("Workspace cleanup failed");
+    } finally {
+      clearTimeout(deadline);
+      listeners.abort();
+    }
+  }
+  try {
+    capture.setPhase("chart");
+    let plot = mount(100);
+    result.checks.non_executable_data = true;
+    await settled();
+    result.checks.initialization = document.querySelectorAll("#chart .uplot").length === 1;
+    result.checks.canvas_painted = painted(plot);
+    result.checks.resize = await resize(plot);
+    capture.setPhase("htmx-replacement");
+    result.replacements = 0;
+    for (let i = 1; i <= 100; i++) {
+      await reload(plot);
+      plot = mount(i % 2 ? 200 : 100);
+      if (document.querySelectorAll("#chart .uplot").length !== 1) throw new Error("Expected one chart");
+      result.replacements++;
     }
     result.checks.repeated_root_cleanup = true;
+    result.checks.replacement_resize = await resize(plot);
+    plot.destroy();
+    result.checks.destruction = document.getElementById("chart").children.length === 0;
     await settled();
     result.checks.no_pre_control_csp_violation = result.violations.length === 0;
     // Prove the policy is enforced, rather than trusting only the header.

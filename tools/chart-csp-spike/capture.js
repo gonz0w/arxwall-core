@@ -8,9 +8,20 @@
   document.addEventListener("securitypolicyviolation", event => {
     if (violations.length === 256) { overflow++; return; }
     violations.push({phase, directive: event.effectiveDirective, blocked: event.blockedURI,
-      source: event.sourceFile.replace(location.origin, "loopback"),
+      source: (event.sourceFile || "").replace(location.origin, "loopback"),
       line: event.lineNumber, column: event.columnNumber, disposition: event.disposition});
   });
+  // Opt-in reproduction of an external annotation style. Both pages MUST fail.
+  if (location.hash === "#shadow-control") {
+    document.addEventListener("DOMContentLoaded", () => {
+      const host = document.createElement("div");
+      host.id = "synthetic-annotation-root";
+      document.body.append(host);
+      const style = document.createElement("style");
+      style.textContent = ".annotation-selection-cursor{}.interaction-layer{}";
+      host.attachShadow({mode: "open"}).append(style);
+    }, {once: true});
+  }
   const fingerprintStyles = async () => {
     const styles = [];
     let visited = 0;
