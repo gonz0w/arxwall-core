@@ -148,35 +148,47 @@ func executeOwned(parent context.Context, op command, budget time.Duration, outp
 	}
 	_ = outW.Close()
 	_ = errW.Close()
-	wg.Go(func() { c.drain(outR, true) })
-	wg.Go(func() { c.drain(errR, false) })
-	done := make(chan struct{})
-	go func() { wg.Wait(); close(done) }()
-	interrupted := false
-	observeFailed := false
-	streamsDone := false
-	exited := false
-	ticker := time.NewTicker(10 * time.Millisecond)
-	defer ticker.Stop()
-	for !streamsDone || !exited {
+	// Neither a running command nor an exited leader with inherited pipes
+	// can finish before both drains return. Wait for those events instead of
+	// polling waitid throughout every read. Buffered sends also let finish
+	// join both drains when cancellation wins.
+	drained := make(chan struct{}, 2)
+	wg.Go(func() { c.drain(outR, true); drained <- struct{}{} })
+	wg.Go(func() { c.drain(errR, false); drained <- struct{}{} })
+	pending := 2
+	for pending > 0 && ctx.Err() == nil {
 		select {
-		case <-done:
-			streamsDone = true
-			done = nil
-		case <-ticker.C:
-			var observeErr error
-			exited, observeErr = childExited(facts.pid)
-			if observeErr != nil && !errors.Is(observeErr, syscall.EINTR) {
-				observeFailed = true
-				reserved = false // ECHILD or unknown error never grants a new signal/wait.
-			}
+		case <-drained:
+			pending--
 		case <-ctx.Done():
-			interrupted = true
-		}
-		if interrupted || observeFailed {
-			break
 		}
 	}
+	streamsDone := pending == 0
+	exited := false
+	var retry *time.Ticker
+	// EOF alone cannot prove exit. Check the reserved leader immediately,
+	// retrying only if it closed its descriptors before exiting or waitid
+	// was interrupted. Never reap before final group cleanup.
+	for streamsDone && ctx.Err() == nil {
+		var observeErr error
+		exited, observeErr = childExited(facts.pid)
+		if observeErr != nil && !errors.Is(observeErr, syscall.EINTR) {
+			reserved = false // ECHILD or unknown error never grants a new signal/wait.
+			break
+		}
+		if exited {
+			break
+		}
+		if retry == nil {
+			retry = time.NewTicker(10 * time.Millisecond)
+			defer retry.Stop()
+		}
+		select {
+		case <-ctx.Done():
+		case <-retry.C:
+		}
+	}
+	interrupted := ctx.Err() != nil
 	finish()
 	killErr := facts.killErr
 	err = facts.waitErr
@@ -187,7 +199,7 @@ func executeOwned(parent context.Context, op command, budget time.Duration, outp
 		return execution{status: contextStatus(parent)}, facts
 	case interrupted:
 		return execution{status: Timeout}, facts
-	case observeFailed || c.readError:
+	case !reserved || c.readError:
 		return execution{status: NativeError}, facts
 	// Darwin can return EPERM when the group contains only an exited child.
 	// All executed utilities are unprivileged and cannot change user identity;
@@ -198,7 +210,7 @@ func executeOwned(parent context.Context, op command, budget time.Duration, outp
 	case err != nil:
 		return execution{status: NativeError}, facts
 	default:
-		return execution{Ready, append([]byte(nil), c.stdout.Bytes()...)}, facts
+		return execution{Ready, c.stdout.Bytes()}, facts
 	}
 }
 

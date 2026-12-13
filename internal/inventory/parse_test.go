@@ -179,3 +179,29 @@ func FuzzNativeParsers(f *testing.F) {
 		}
 	})
 }
+
+// The base utility remains an independent native identity oracle.
+var osRead = command{"/sbin/sysctl", []string{"kern.ostype", "kern.osrelease", "hw.machine"}}
+var errUnsupported = errors.New("unsupported native inventory profile")
+
+func parseOS(data []byte) (OS, error) {
+	ls, err := lines(data)
+	if err != nil {
+		return OS{}, err
+	}
+	if len(ls) != 3 {
+		return OS{}, errMalformed
+	}
+	keys := []string{"kern.ostype=", "kern.osrelease=", "hw.machine="}
+	values := make([]string, 3)
+	for i, key := range keys {
+		if !strings.HasPrefix(ls[i], key) {
+			return OS{}, errMalformed
+		}
+		values[i] = strings.TrimPrefix(ls[i], key)
+	}
+	if values[0] != "OpenBSD" || values[1] != "7.9" || values[2] != "amd64" {
+		return OS{}, errUnsupported
+	}
+	return OS{values[0], values[1], values[2]}, nil
+}

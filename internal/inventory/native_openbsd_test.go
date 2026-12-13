@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 type nativeCounter struct {
@@ -136,6 +137,11 @@ func TestNativeUnprivilegedInventory(t *testing.T) {
 	if os.Getuid() == 0 || os.Geteuid() == 0 {
 		t.Fatal("run only as the disposable unprivileged fixture identity")
 	}
+	oracle := execute(context.Background(), osRead, 3*time.Second, maxOutput)
+	identity, err := parseOS(oracle.stdout)
+	if oracle.status != Ready || err != nil {
+		t.Fatal("independent identity utility failed")
+	}
 	before := oracleCounters(t)
 	before4 := independentRouteRows(t, 4)
 	before6 := independentRouteRows(t, 6)
@@ -146,7 +152,7 @@ func TestNativeUnprivilegedInventory(t *testing.T) {
 			t.Fatalf("native section failed: %+v", s)
 		}
 	}
-	if s.OS.Facts.Name != "OpenBSD" || s.OS.Facts.Release != "7.9" || s.OS.Facts.Architecture != "amd64" {
+	if s.OS.Facts == nil || *s.OS.Facts != identity || s.OS.Facts.Name != "OpenBSD" || s.OS.Facts.Release != "7.9" || s.OS.Facts.Architecture != "amd64" {
 		t.Fatal("OS mismatch")
 	}
 	ifs, e := net.Interfaces()

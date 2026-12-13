@@ -19,11 +19,13 @@ FAILURE = ROOT / '.tools/native-inventory-failure.json'
 
 
 def inventory_files():
-    directories = ['internal', 'internal/inventory', 'tools', 'tools/native-inventory',
+    directories = ['internal', 'internal/inventory', 'internal/platform', 'internal/platform/openbsd',
+                   'tools', 'tools/native-inventory',
                    'tools/native-spike', 'tools/native-spike/testdata', 'tools/native-spike/testdata/openbsd-7.9']
     if any((ROOT / path).is_symlink() for path in directories):
         raise ValueError('symlinked inventory source directory')
     files = [ROOT / 'go.mod', *sorted((ROOT / 'internal/inventory').glob('*.go')),
+             *(p for p in sorted((ROOT / 'internal/platform/openbsd').glob('*.go')) if not p.name.endswith('_test.go')),
              ROOT / 'tools/native-inventory/counters.c']
     files += [ROOT / 'tools/native-spike/testdata/openbsd-7.9' / name
               for name in ('os.txt', 'ifconfig-a.txt', 'netstat-inb.txt', 'netstat-rn.txt')]
@@ -101,7 +103,26 @@ cc -Wall -Wextra -Werror -O2 -o /home/arxwall-inventory/counters tools/native-in
             report['probes'][name] = {'exit': rc, 'stdout': out.decode(), 'stderr': err.decode()}
             passed = passed and rc == 0
             print(name + ': exit ' + str(rc), flush=True)
+        if passed and os.environ.get('ARXWALL_INVENTORY_CPU') == '1':
+            script = ("ulimit -c 0; su -m nobody -c '/home/arxwall-inventory/inventory.test "
+                      "-test.run=^$ -test.bench=^BenchmarkNativeInventoryCPU$ -test.benchtime=30x -test.timeout=3m'")
+            rc, out, err = VM.remote(config, script, timeout=240)
+            passed = rc == 0 and not err and out.rstrip().endswith(b'PASS') and valid_cpu_batches(out)
+            report['probes']['inventory-cpu'] = {'exit': rc, 'stdout': out.decode(), 'stderr': err.decode()}
+            print('Inventory CPU batches complete: ' + str(passed), flush=True)
         report['inventory_tests_passed'] = passed
+
+
+def valid_cpu_batches(output):
+    names = []
+    for line in output.splitlines():
+        if line.startswith(b'BenchmarkNativeInventoryCPU/'):
+            fields = line.split()
+            if (fields[1:2] != [b'30'] or
+                    not {b'user-us/op', b'system-us/op', b'child-us/op'} <= set(fields)):
+                return False
+            names.append(fields[0].split(b'/')[1].split(b'-')[0])
+    return names == b'collect os interfaces counters ipv4 ipv6 services replay'.split()
 
 
 if __name__ == '__main__':
@@ -111,7 +132,11 @@ if __name__ == '__main__':
         if rc or changes:
             raise ValueError('commit the inventory candidate before qualification')
         VM.run(None, InventoryExperiment(BINDING.fetch_go()), REPORT, FAILURE)
-        if not json.loads(REPORT.read_text())['inventory_tests_passed']:
+        result = json.loads(REPORT.read_text())
+        if not (result['inventory_tests_passed'] and not result['working_tree_dirty']
+                and all(VM.digest(ROOT / path) == sha for path, sha in result['source_sha256'].items())
+                and result['bootstrap_key_rejected'] and result['observation_snapshot_unchanged']
+                and result['vm_teardown'] and result['baseline_unchanged']):
             raise SystemExit('Native inventory tests failed; private diagnostic receipt retained.')
     except (OSError, ValueError, subprocess.SubprocessError):
         raise SystemExit('Native inventory qualification failed; no raw credentials printed.')

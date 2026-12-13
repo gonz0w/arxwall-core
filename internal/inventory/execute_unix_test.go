@@ -27,6 +27,9 @@ func TestCommandBoundaries(t *testing.T) {
 		want         Status
 	}{
 		{"ready", "printf fact", time.Second, 128, Ready},
+		{"early-eof-success", "printf fact; exec 1>&- 2>&-; sleep 0.1; exit 0", time.Second, 128, Ready},
+		{"early-eof-failure", "printf fact; exec 1>&- 2>&-; sleep 0.1; exit 7", time.Second, 128, NativeError},
+		{"early-eof-deadline", "printf fact; exec 1>&- 2>&-; sleep 2", 100 * time.Millisecond, 128, Timeout},
 		{"nonzero", "printf sensitive >&2; exit 7", time.Second, 128, NativeError},
 		{"overflow", "i=0; while [ \"$i\" -lt 256 ]; do printf abcdef; printf ABCDEF >&2; i=$((i+1)); done", time.Second, 127, LimitExceeded},
 		{"deadline", "sleep 2 & wait", 50 * time.Millisecond, 128, Timeout},
@@ -35,6 +38,9 @@ func TestCommandBoundaries(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			start := time.Now()
 			r := execute(context.Background(), command{"/bin/sh", []string{"-c", tc.script}}, tc.budget, tc.cap)
+			if tc.want == Ready && strings.HasPrefix(tc.name, "early-eof") && string(r.stdout) != "fact" {
+				t.Fatal("missing output from command that closed its streams early")
+			}
 			if r.status != tc.want || r.status != Ready && r.stdout != nil || time.Since(start) > 2*time.Second {
 				t.Fatalf("bounded failure/facts: %+v", r)
 			}
