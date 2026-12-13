@@ -17,11 +17,14 @@ import (
 // Opt-in browser instrumentation is served only on this disposable loopback
 // listener. Use /traffic?interface=em0 without the fragment for manual checks.
 func TestTrafficQualification(t *testing.T) {
-	if os.Getenv("ARXWALL_TRAFFIC_QUALIFY") != "1" {
+	mode := os.Getenv("ARXWALL_TRAFFIC_QUALIFY")
+	if mode != "1" && mode != "svg" {
 		t.Skip("manual browser qualification")
 	}
 	h, _, _ := fixture(t)
-	h.trafficPreview = &plotAssets
+	if mode == "1" {
+		h.trafficPreview = &plotAssets
+	}
 	doc := syntheticTraffic(t, 360, false)
 	probe, err := os.ReadFile("testdata/traffic-browser.js")
 	if err != nil {
@@ -64,7 +67,13 @@ func TestTrafficQualification(t *testing.T) {
 	})
 	server.Start()
 	defer server.Close()
-	fmt.Println("Synthetic qualification:", server.URL+"/traffic?interface=em0#qualify")
-	fmt.Println("Heap checkpoints:", server.URL+"/traffic?interface=em0#resources")
+	page := server.URL + "/traffic?interface=em0"
+	if mode == "svg" {
+		fmt.Println("SVG control:", page+"#resources-svg")
+	} else {
+		fmt.Println("Synthetic qualification:", page+"#qualify")
+		fmt.Println("Heap checkpoints:", page+"#resources")
+		fmt.Println("Repeated checkpoints:", page+"#resources-repeat")
+	}
 	<-t.Context().Done()
 }

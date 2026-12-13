@@ -32,6 +32,19 @@
     d.shouldSwap = valid;
     d.isError = !valid;
   });
+  // outerHTML inserts the new workspace before cleaning the old one.
+  // Drop the static rows and SVG paths in bulk so HTMX need not allocate
+  // cleanup events and per-node state for thousands of plain elements.
+  // Leave interactive controls and the plot to their normal teardown.
+  document.addEventListener("htmx:beforeCleanupElement", function (event) {
+    const old = event.detail.elt;
+    if (!currentRequest || old.id !== "workspace" || !old.isConnected) return;
+    const next = document.getElementById("workspace");
+    if (!next || next === old || old.previousElementSibling !== next) return;
+    for (const group of old.querySelectorAll("#traffic-sources tbody, svg.traffic-chart")) {
+      group.replaceChildren();
+    }
+  });
   document.addEventListener("htmx:afterSwap", function (event) {
     if (!reload(event) || event.detail.xhr !== currentRequest) return;
     // HTMX can retain the request element past an outerHTML swap. Release
@@ -50,6 +63,9 @@
     document.getElementById("workspace").removeAttribute("aria-busy");
     if (event.detail.failed || event.detail.xhr.status === 0) {
       status("Reload failed. The displayed observation is unchanged. Select Reload view to try again.");
+    } else if (event.detail.requestConfig.elt.isConnected) {
+      // A cancelled outerHTML swap leaves the original link connected.
+      status("Reload cancelled. The displayed observation is unchanged.");
     }
   });
   window.addEventListener("pagehide", () => {

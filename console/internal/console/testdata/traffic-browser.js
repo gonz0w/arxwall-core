@@ -2,7 +2,11 @@
 // Loaded only by TestTrafficQualification. Never served by the Console binary.
 (() => {
   "use strict";
-  if (!["#qualify", "#controlled", "#resources"].includes(location.hash)) return;
+  const mode = location.hash;
+  const svgControl = mode === "#resources-svg";
+  const repeat = mode === "#resources-repeat" || svgControl;
+  const resources = mode === "#resources" || repeat;
+  if (!resources && mode !== "#qualify" && mode !== "#controlled") return;
   const result = {swaps: 0, violations: [], failures: []};
   const by = id => document.getElementById(id);
   const frames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -47,11 +51,16 @@
       super.disconnect();
     }
   };
-  function ownership(expected) {
+  function ownership(available) {
+    const expected = svgControl ? 0 : available;
     check(plots === expected && observers === expected && handlers === expected * 5, "ownership");
     check(document.querySelectorAll(".uplot").length === expected, "chart roots");
     check(!!by("traffic-chart-data") === !!expected, "stale data");
-    check(document.querySelectorAll("tbody tr").length === expected * 360, "table");
+    if (svgControl) {
+      check(!window.uPlot && !by("traffic-plot") && !document.querySelector("canvas"), "expected SVG only");
+      check(document.querySelectorAll("svg.traffic-chart").length === available, "SVG control");
+    }
+    check(document.querySelectorAll("tbody tr").length === available * 360, "table");
   }
   function measure(key, begin) {
     const elapsed = performance.measure(key, {start: begin.startTime}).duration;
@@ -81,7 +90,7 @@
   }
   async function swap(expire) {
     const old = by("workspace"), canvas = old.querySelector("canvas"), link = by("reload-view");
-    if (location.hash === "#controlled") {
+    if (mode === "#controlled") {
       retired.workspace.push(new WeakRef(old));
       if (canvas) {
         retired.canvas.push(new WeakRef(canvas));
@@ -125,7 +134,7 @@
     // Start the instrumented series after all deferred assets have loaded.
     await frames();
     dispatchEvent(new PageTransitionEvent("pagehide", {persisted: true}));
-    instrumentPlots();
+    if (!svgControl) instrumentPlots();
     dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
     await frames();
     ownership(1);
@@ -174,6 +183,7 @@
     document.body.prepend(panel);
 
     const steps = ["Empty", "Warm", "After 100"];
+    if (repeat) steps.push("After 200");
     const samples = [];
     async function checkpoint() {
       const index = samples.length;
@@ -191,17 +201,17 @@
       }
       await frames();
       ownership(index ? 1 : 0);
-      check(result.swaps === [1, 6, 106][index], "swap count");
+      check(result.swaps === [1, 6, 106, 206][index], "swap count");
       check(!result.failures.length && !result.violations.length, "script or CSP error");
       const canvas = document.querySelector("#traffic-plot canvas");
       const backing = canvas ? [canvas.width, canvas.height] : [0, 0];
-      if (index) {
+      if (index && !svgControl) {
         check(backing[0] > 0 && backing[0] <= 2880 && backing[1] > 0 && backing[1] <= 640, "canvas bounds");
         check(JSON.parse(by("traffic-chart-data").content.textContent).intervals.length === 359, "intervals");
       }
       const view = [innerWidth, innerHeight, devicePixelRatio, ...backing];
-      if (index === 2) check(view.every((n, i) => n === samples[1].view[i]), "viewport changed");
-      samples.push({label, swaps: result.swaps, view, plots, observers, handlers});
+      if (index >= 2) check(view.every((n, i) => n === samples[1].view[i]), "viewport changed");
+      samples.push({label, svgControl, swaps: result.swaps, view, plots, observers, handlers});
       output.textContent = JSON.stringify(samples, null, 2);
       await frames();
       if (snapshots) console.takeHeapSnapshot("Arxwall " + label);
@@ -225,12 +235,12 @@
       }
     };
   }
-  if (location.hash === "#resources") {
+  if (resources) {
     window.addEventListener("load", resourcePanel, {once: true});
     return;
   }
   // In a controlled run, collect garbage externally between identical states.
-  if (location.hash === "#controlled") {
+  if (mode === "#controlled") {
     window.retiredWrapper = () => retired.wrapper.find(ref => ref.deref())?.deref();
     window.retiredTraffic = () => Object.fromEntries(Object.entries(retired).map(
       ([key, refs]) => [key, refs.filter(ref => ref.deref()).length]));
