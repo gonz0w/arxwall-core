@@ -2,7 +2,7 @@
 // Loaded only by TestTrafficQualification. Never served by the Console binary.
 (() => {
   "use strict";
-  if (!["#qualify", "#controlled"].includes(location.hash)) return;
+  if (!["#qualify", "#controlled", "#resources"].includes(location.hash)) return;
   const result = {swaps: 0, violations: [], failures: []};
   const by = id => document.getElementById(id);
   const frames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -155,6 +155,79 @@
       result[key] = {samples: times.length, p95: times[Math.ceil(times.length * 0.95) - 1], max: times.at(-1)};
       check(times.length >= 50 && result[key].p95 < (key === "selection" ? 50 : 100), key + " budget");
     }
+  }
+  // Heap snapshots must be read in the engine's own tools. Never treat a
+  // successful snapshot request or a weak reference count as a heap reading.
+  function resourcePanel() {
+    const panel = document.createElement("section");
+    const help = document.createElement("p"), button = document.createElement("button");
+    const output = document.createElement("pre");
+    const snapshots = typeof console.takeHeapSnapshot === "function";
+    help.textContent = snapshots
+      ? "Open Web Inspector and record JavaScript Allocations before starting. Keep this tab visible."
+      : "Collect garbage and measure the tab at each pause before continuing.";
+    button.id = "measure-traffic";
+    button.textContent = "Start memory checks";
+    output.id = "measurements";
+    output.textContent = "Heap bytes pending external measurement.";
+    panel.append(help, button, output);
+    document.body.prepend(panel);
+
+    const steps = ["Empty", "Warm", "After 100"];
+    const samples = [];
+    async function checkpoint() {
+      const index = samples.length;
+      const label = steps[index];
+      if (index === 0) {
+        await start();
+        await swap(true);
+      } else {
+        if (index === 1) await swap(false);
+        const pairs = index === 1 ? 2 : 50;
+        for (let i = 0; i < pairs; i++) {
+          await swap(true);
+          await swap(false);
+        }
+      }
+      await frames();
+      ownership(index ? 1 : 0);
+      check(result.swaps === [1, 6, 106][index], "swap count");
+      check(!result.failures.length && !result.violations.length, "script or CSP error");
+      const canvas = document.querySelector("#traffic-plot canvas");
+      const backing = canvas ? [canvas.width, canvas.height] : [0, 0];
+      if (index) {
+        check(backing[0] > 0 && backing[0] <= 2880 && backing[1] > 0 && backing[1] <= 640, "canvas bounds");
+        check(JSON.parse(by("traffic-chart-data").content.textContent).intervals.length === 359, "intervals");
+      }
+      const view = [innerWidth, innerHeight, devicePixelRatio, ...backing];
+      if (index === 2) check(view.every((n, i) => n === samples[1].view[i]), "viewport changed");
+      samples.push({label, swaps: result.swaps, view, plots, observers, handlers});
+      output.textContent = JSON.stringify(samples, null, 2);
+      await frames();
+      if (snapshots) console.takeHeapSnapshot("Arxwall " + label);
+      output.dataset.stage = label;
+    }
+    button.onclick = async () => {
+      if (button.disabled) return;
+      button.disabled = true;
+      try {
+        do {
+          button.textContent = "Measuring " + steps[samples.length];
+          await checkpoint();
+        } while (snapshots && samples.length < steps.length);
+        const finished = samples.length === steps.length;
+        button.disabled = finished;
+        button.textContent = finished ? "Read heap sizes in browser tools" : "Continue to " + steps[samples.length];
+      } catch (error) {
+        output.dataset.stage = "failed";
+        output.textContent = error.message;
+        button.textContent = "Check failed. Reload to restart.";
+      }
+    };
+  }
+  if (location.hash === "#resources") {
+    window.addEventListener("load", resourcePanel, {once: true});
+    return;
   }
   // In a controlled run, collect garbage externally between identical states.
   if (location.hash === "#controlled") {

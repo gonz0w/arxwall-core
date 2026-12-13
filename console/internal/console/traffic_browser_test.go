@@ -65,5 +65,6 @@ func TestTrafficQualification(t *testing.T) {
 	server.Start()
 	defer server.Close()
 	fmt.Println("Synthetic qualification:", server.URL+"/traffic?interface=em0#qualify")
+	fmt.Println("Heap checkpoints:", server.URL+"/traffic?interface=em0#resources")
 	<-t.Context().Done()
 }
