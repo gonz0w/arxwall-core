@@ -23,3 +23,10 @@ Their complete BSD-3-Clause copyright, conditions and disclaimer are retained in
 [.agent-temper/LICENSE](.agent-temper/LICENSE). The local source record and
 manifest identify the import. Original project licensing in [LICENSE](LICENSE)
 and all other notices remain unchanged; importing the method is not relicensing.
+
+## Traffic chart preview
+
+The test-only browser preview uses the unmodified uPlot 1.6.32 IIFE and CSS,
+copyright (c) 2022 Leon Sorokin, under the [MIT license](third_party/uplot-LICENSE.txt).
+The [inventory](third_party/uplot.json) pins revision, hashes and integrity
+values. Arxwall's traffic.js adapter is BSD-3-Clause.

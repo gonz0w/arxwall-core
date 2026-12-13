@@ -157,9 +157,11 @@ func TestTrafficBrowserPreview(t *testing.T) {
 		t.Skip("manual isolated preview")
 	}
 	h, _, _ := fixture(t)
+	h.trafficPreview = &plotAssets
 	var d backend.Document
 	json.Unmarshal(trafficVectors(t)["zero-delta"], &d)
 	samples := []backend.Sample{d.History.Samples[0]}
+	rx, tx := 0, 0
 	for i := 1; i <= 24; i++ {
 		s := d.History.Samples[1]
 		s.Generation = strings.Split(samples[0].Generation, ".")[0] + "." + strconv.Itoa(i+1)
@@ -167,8 +169,13 @@ func TestTrafficBrowserPreview(t *testing.T) {
 		s.CounterStarted = s.CounterCompleted
 		s.InterfaceCompleted = s.CounterCompleted
 		s.InterfaceStarted = s.CounterCompleted
-		s.Totals = &backend.Totals{Received: strconv.Itoa(i * 1000000), Sent: strconv.Itoa(i * 350000)}
-		s.Delta = &backend.Delta{Totals: backend.Totals{Received: "1000000", Sent: "350000"}, Elapsed: "10000000000"}
+		received, sent := 1000000+(i%7)*200000, 350000+(i%4)*80000
+		if i == 1 {
+			received, sent = 0, 0
+		}
+		rx, tx = rx+received, tx+sent
+		s.Totals = &backend.Totals{Received: strconv.Itoa(rx), Sent: strconv.Itoa(tx)}
+		s.Delta = &backend.Delta{Totals: backend.Totals{Received: strconv.Itoa(received), Sent: strconv.Itoa(sent)}, Elapsed: "10000000000"}
 		if i == 10 || i == 11 {
 			s.Continuity = "counter-unavailable"
 			s.CounterStatus = "timeout"

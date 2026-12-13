@@ -31,9 +31,9 @@ Reviewed specifications and candidate-specific evidence remain in Git.
 
 Core's [dashboard roadmap](https://github.com/gonz0w/arxwall-core/blob/main/docs/milestones/dashboard-roadmap.md)
 and [design/acceptance targets](https://github.com/gonz0w/arxwall-core/blob/main/docs/ui/dashboard-design.md) are
-canonical planning documents for future local uPlot enhancement. Start with one
-interface's public history and exact table. This documentation change installs
-no chart assets and leaves existing SVG/manual HTMX behavior unchanged.
+the basis for the [traffic chart preview](docs/research/M1/traffic-preview-2026-12-13.md).
+The installed Console keeps the SVG and exact table. Only the isolated test
+preview embeds the interactive chart assets.
 
 [Bootstrap status](docs/engineering/bootstrap-status.md) records local CI runner setup and validation.
 

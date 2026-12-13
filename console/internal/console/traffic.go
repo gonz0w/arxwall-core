@@ -19,6 +19,7 @@ type trafficRow struct {
 	Previous                   *backend.Sample
 }
 type trafficInterval struct {
+	Plot                     plotInterval
 	X1, X2, ReceivedY, SentY string
 	Description              string
 }
@@ -34,6 +35,9 @@ type trafficSegment struct {
 	Covered  string
 }
 type trafficChart struct {
+	Data                                               string
+	Span                                               float64
+	Available                                          plotWindow
 	Interface, Start, End, Maximum                     string
 	AvailableStart, AvailableEnd, StartInput, EndInput string
 	Reload, Reset                                      string
@@ -264,6 +268,8 @@ func selectedTrafficChart(h *backend.History, selection trafficSelection, q url.
 	c.Duration = strconv.FormatInt(int64(duration), 10)
 	c.Maximum = rateScale(maximum)
 	span := duration.Seconds()
+	c.Span = span
+	c.Available = plotWindow{utcStamp(availableStart), utcStamp(availableEnd)}
 	if span <= 0 {
 		return c, nil
 	}
@@ -288,7 +294,19 @@ func selectedTrafficChart(h *backend.History, selection trafficSelection, q url.
 		if clipped {
 			description += "; clipped boundary, excluded from summary"
 		}
-		c.Intervals = append(c.Intervals, trafficInterval{X1: coordinate(65 + 640*left.Sub(start).Seconds()/span), X2: coordinate(65 + 640*right.Sub(start).Seconds()/span), ReceivedY: coordinate(230 - 190*rx/maximum), SentY: coordinate(230 - 190*tx/maximum), Description: description})
+		// Both renderers use this exact eligibility decision and clipped time range.
+		p := plotInterval{
+			LeftGeneration: row.Previous.Generation, RightGeneration: row.Sample.Generation,
+			LeftCompleted: utcStamp(row.Previous.CounterCompleted), RightCompleted: utcStamp(row.Sample.CounterCompleted),
+			ReceivedDelta: row.Sample.Delta.Received, SentDelta: row.Sample.Delta.Sent, Elapsed: row.Sample.Delta.Elapsed,
+			ReceiveRate: row.ReceivedRate, SendRate: row.SentRate,
+			X1: left.Sub(start).Seconds(), X2: right.Sub(start).Seconds(), ReceiveY: rx, SendY: tx, Included: !clipped,
+		}
+		c.Intervals = append(c.Intervals, trafficInterval{
+			Plot: p, Description: description,
+			X1: coordinate(65 + 640*p.X1/span), X2: coordinate(65 + 640*p.X2/span),
+			ReceivedY: coordinate(230 - 190*rx/maximum), SentY: coordinate(230 - 190*tx/maximum),
+		})
 	}
 	return c, nil
 }

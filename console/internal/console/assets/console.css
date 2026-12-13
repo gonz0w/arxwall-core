@@ -540,16 +540,27 @@ footer {
 @media(max-width:480px) { .metrics { grid-template-columns:1fr } }
 
 /* Bounded server-rendered interval chart; pattern distinguishes direction. */
+#workspace {
+  --receive:#155aab;
+  --send:#007064;
+}
+@media(prefers-color-scheme:dark) {
+  #workspace { --receive:#84bcff; --send:#55dcc7 }
+}
+#traffic-plot { max-width:1440px; overflow:hidden }
+#traffic-plot .u-over { cursor:crosshair }
+#traffic-feedback { min-height:3.1em; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.traffic-live .chart-scroll { display:none }
 .chart-scroll { overflow:auto; border:1px solid var(--rule); background:var(--surface); border-radius:3px }
 .chart-scroll:focus-visible { outline-offset:3px }
 .traffic-chart { display:block; width:100%; min-width:320px; height:auto }
 .traffic-chart text { fill:var(--ink); font:13px system-ui,sans-serif }
 .chart-axis { stroke:var(--rule); stroke-width:1 }
-.received-line { stroke:var(--accent); stroke-width:3 }
-.sent-line { stroke:var(--ink); stroke-width:2; stroke-dasharray:5 3 }
+.received-line { stroke:var(--receive); stroke-width:3 }
+.sent-line { stroke:var(--send); stroke-width:2; stroke-dasharray:5 3 }
 .chart-legend { display:flex; flex-wrap:wrap; gap:20px; font-size:.85rem }
-.receive-key { color:var(--accent) }
-.send-key { color:var(--ink) }
+.receive-key { color:var(--receive) }
+.send-key { color:var(--send) }
 .chart-window { color:var(--muted); font-size:.8rem; overflow-wrap:anywhere; margin-top:16px }
 
 .collection-detail { margin:20px 0 }
