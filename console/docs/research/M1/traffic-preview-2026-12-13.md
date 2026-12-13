@@ -29,7 +29,7 @@ preview with Ctrl+C when finished.
 
 ## Implementation and review
 
-Candidate `5b7bdf6e8b44a1ccc2f3036da22f9b402cfccf86` shares one Go interval
+Candidate `f86bef68e0f926099b87efa1f5ca1b0a791dcc3a` shares one Go interval
 decision between SVG and canvas. Each estimate has its own horizontal path.
 Selection uses the half-open interval from the left completion up to, but
 excluding, the right completion. Touching intervals select the right one.
@@ -43,7 +43,7 @@ template SHA-384 integrity. On December 13 the selected distribution, license,
 The repository adds one final line feed to the license. Tests verify both
 hashes. The OSV npm query for uplot 1.6.32 returned no matching advisory on
 that date. Review advisories again before release. JS and CSS including the
-adapter total 60,669 bytes. No browser package manager is required.
+adapter total 60,979 bytes. No browser package manager is required.
 
 Run the optional host checks from `console/` with
 
@@ -68,8 +68,8 @@ pagehide/pageshow events exercised teardown and remount. The CSP stayed unchange
 
 | Browser | Canvas backing pixels | DPR | Swaps | Unexpected CSP events | Successful swap p95 |
 |---|---|---|---|---|---|
-| Safari 27.3 | 2468 × 560 | 2 | 100 | 0 | 66 ms |
-| Firefox 162.0 headless | 1088 × 280 | 1 | 100 | 0 | 37 ms |
+| Safari 27.3 | 2468 × 560 | 2 | 100 | 0 | 60 ms |
+| Firefox 162.0 headless | 1088 × 280 | 1 | 100 | 0 | 35 ms |
 | Chrome 159.0.8154.59 headless | 942 × 280 | 1 | 100 | 0 | 39 ms |
 
 Timing covers afterSwap through two animation frames after settle, with 50
@@ -78,20 +78,28 @@ initialization, resize or selection budgets. Safari remote automation remained o
 Chrome also exercised 390 CSS pixels, light and dark themes, reduced motion,
 the 2880 × 560 wide canvas, DPR 3 fallback and restoration, blocked uPlot,
 script-disabled SVG with all 360 rows, pointer-to-link equivalence and logout.
+In a separate Chrome session, blocking a reload retained the same canvas and
+360 rows with a failed-reload announcement. Retry succeeded. Enter on a source
+link opened the detail, and Back returned to one chart and all rows. The browser
+reported `persisted=false`, so Back did not exercise a cached page restoration.
 
 An earlier Chrome run retained a detached workspace through computed style
 captured by a chart callback. The fix reads colors into strings first. Using
 Chrome DevTools Protocol forced garbage collection and Runtime.getHeapUsage
 after four warmup swaps and after the next 100, page JS heap rose from
-1,468,220 to 2,012,640 bytes (+544,420). A separate heap snapshot found only
-the attached workspace. DOM listener counts changed from 39 to 40. These
-whole-page samples do not isolate the chart's own heap or establish zero
+1,469,128 to 1,943,936 bytes (+474,808). An intermediate snapshot after
+the style fix showed only the attached workspace but retained one old canvas
+through the library constructor's cached accessor. Teardown now clears its
+pixel buffer and releases the interval and link references. All three browsers
+checked both dimensions were zero after removal. A final Chrome snapshot
+confirmed one detached 0 × 0 canvas. DOM listener counts changed from 40 to 41.
+These whole-page samples do not isolate the chart's own heap or establish zero
 listener growth. The wide canvas alone needs at least 6,451,200 bytes at
 four bytes per pixel.
 
 Keep the preview disabled in production. Remaining
 [A07 and A08 checks](../../../../docs/milestones/M1/traffic-dashboard/TDD.md)
-include real back-forward cache navigation, transport loss and late responses,
+include real back-forward cache navigation, late responses,
 listener ownership, separate timings and process memory, Firefox/Safari heap
 evidence, accessibility and target hardware. Independent public-to-page
 validation remains with [#147](https://github.com/gonz0w/arxwall-core/issues/147).
