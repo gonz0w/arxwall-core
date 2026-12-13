@@ -23,6 +23,7 @@ HISTORY_EXAMPLES = Path('docs/contracts/history-v1-examples.json')
 SERVICE_EXAMPLES = Path('docs/contracts/services-v1-examples.json')
 CHECK_EXAMPLES = Path('docs/contracts/service-checks-v1-examples.json')
 CLI_CHECKS = {
+    'offline-draft-edit-review-refusal', 'offline-exposure-and-listener-conflict',
     'explicit-bootstrap-and-observation', 'independent-http-authentication',
     'generation-bound-paging-interface-oracle', 'wire-totals-pf-gap-and-refresh',
     'signal-shutdown-and-restart-expiry', 'history-native-counter-oracle-and-delta',
@@ -30,7 +31,7 @@ CLI_CHECKS = {
     'services-cache-api-cli-and-fixture', 'services-restart-expiry',
 }
 DIRECTORIES = ('cmd/arxwall-core', 'cmd/arxwallctl', 'internal/commands',
-               'internal/management', 'internal/observation', 'internal/inventory',
+               'internal/management', 'internal/observation', 'internal/inventory', 'internal/policy',
                'internal/pfhelper', 'internal/pfruleworker', 'internal/ntpdstatus', 'internal/platform/openbsd',
                'tools/native-startup')
 
@@ -42,7 +43,8 @@ def source_files():
         if any((ROOT / parent).is_symlink() for parent in (relative, *relative.parents)):
             raise ValueError('symlinked startup source directory')
     for directory in DIRECTORIES:
-        files += sorted((ROOT / directory).glob('*.go'))
+        files += [p for p in sorted((ROOT / directory).glob('*.go'))
+                  if directory not in ('internal/policy', 'cmd/arxwallctl') or not p.name.endswith('_test.go')]
     if any(path.is_symlink() or not path.is_file() for path in files):
         raise ValueError('invalid startup source input')
     return files

@@ -24,7 +24,7 @@ func Control(ctx context.Context, args []string, out, diagnostic io.Writer) int 
 	limit := flags.String("limit", "", "page limit 1-500")
 	iface := flags.String("interface", "", "cached interface name for history")
 	if flags.Parse(args) != nil || flags.NArg() != 1 || *directory == "" {
-		fmt.Fprintln(diagnostic, "usage: arxwallctl --state-dir ABS [--endpoint IP:port] [selectors] status|current|interfaces|counters|routes|pf|pf-rules|history|services|service-checks|refresh")
+		fmt.Fprintln(diagnostic, "usage: arxwallctl --state-dir ABS [--endpoint IP:port] [selectors] status|current|interfaces|counters|routes|pf|pf-rules|history|services|service-checks|refresh\n       arxwallctl draft --help")
 		return 2
 	}
 	query := url.Values{}

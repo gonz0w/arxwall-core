@@ -1,0 +1,6 @@
+{
+  "id":"allow-web","name":"Web from one LAN client","enabled":true,
+  "action":"allow","family":"ipv4","service_id":"https","log":"none",
+  "source":{"zone_id":"lan","cidrs":["192.0.2.25/32"]},
+  "destination":{"zone_id":"dmz","cidrs":["198.51.100.20/32"]}
+}

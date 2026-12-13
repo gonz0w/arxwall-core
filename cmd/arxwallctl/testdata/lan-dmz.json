@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "profile": "openbsd-7.9-routed-static-v1",
+  "zones": [
+    {"id":"lan","name":"LAN","scope":"local","interfaces":["em1"],"networks":["192.0.2.0/24"]},
+    {"id":"dmz","name":"DMZ","scope":"local","interfaces":["em2"],"networks":["198.51.100.0/24"]}
+  ],
+  "services": [
+    {"id":"https","name":"HTTPS","protocol":"tcp","ports":[{"first":443,"last":443}],"icmp_types":[]}
+  ],
+  "rules": [
+    {
+      "id":"deny-web","name":"Block other web clients","enabled":true,
+      "action":"deny","family":"ipv4","service_id":"https","log":"none",
+      "source":{"zone_id":"lan","cidrs":["192.0.2.0/24"]},
+      "destination":{"zone_id":"dmz","cidrs":["198.51.100.20/32"]}
+    }
+  ],
+  "translations": [],
+  "management_path": {
+    "zone_id":"lan","family":"ipv4","source_cidrs":["192.0.2.10/32"],
+    "destination_address":"192.0.2.1","destination_port":443,
+    "transport_profile":"fresh-authenticated-path-v1"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "profile": "declared-static-publication-v1",
+  "routing_domain": 0,
+  "management_zone_id": "lan",
+  "interfaces": [
+    {
+      "name": "em1",
+      "index": 2,
+      "addresses": [
+        "192.0.2.1/24",
+        "2001:db8:1::1/64",
+        "fe80::1/64"
+      ]
+    },
+    {
+      "name": "em0",
+      "index": 1,
+      "addresses": [
+        "198.51.100.1/24",
+        "2001:db8:2::1/64",
+        "fe80::2/64"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "prefix": "0.0.0.0/0",
+      "interface": "em0"
+    },
+    {
+      "prefix": "::/0",
+      "interface": "em0"
+    },
+    {
+      "prefix": "192.0.2.0/24",
+      "interface": "em1"
+    },
+    {
+      "prefix": "2001:db8:1::/64",
+      "interface": "em1"
+    }
+  ],
+  "protected_prefixes": [
+    "203.0.113.128/25",
+    "2001:db8:feed::/48"
+  ],
+  "additional_gateway_addresses": [
+    "192.0.2.254",
+    "2001:db8:1::fffe"
+  ],
+  "listeners": []
+}
