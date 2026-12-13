@@ -91,8 +91,8 @@ profile. Private PIDs/birth identities, absolute timing rows, names, addresses,
 routes, credentials, raw process records and HTTP bodies stay out of receipts.
 
 Require `make check lint test secrets go-check go-race go-fuzz`, clean signed/DCO
-three-repository candidates, native independent component tests/seeds, nineteen
-ordinary read checks, eighteen ordinary PF checks, twenty-one pilot PF checks,
+Core, Console and Conformance inputs, independent component tests/seeds,
+all [ordinary read checks](M1-traffic-window.md), eighteen ordinary PF checks, twenty-one pilot PF checks,
 controller/root refusals, calibrated meter/oracles, configuration/PF/forwarding/
 topology/service preservation, bootstrap-key rejection, owned process/socket/state
 cleanup, VM teardown, immutable base and all selected source inputs before a
