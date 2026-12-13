@@ -26,6 +26,8 @@ class NativeStartupTests(unittest.TestCase):
             (root / STARTUP.SERVICE_EXAMPLES).write_text('{}\n')
             (root / STARTUP.CHECK_EXAMPLES).write_text('{}\n')
             (root / 'cmd/arxwall-core/main.go').write_text('package fixture\n')
+            (root / 'internal/policy/draft.go').write_text('package policy\n')
+            (root / 'internal/policy/draft_test.go').write_text('package policy\n')
             (root / '.tools/management.token').write_text('private-fixture-value')
             with patch.object(STARTUP, 'ROOT', root):
                 data = STARTUP.source_archive()
@@ -33,7 +35,9 @@ class NativeStartupTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     STARTUP.source_archive()
             with tarfile.open(fileobj=io.BytesIO(data)) as archive:
-                self.assertEqual(len(archive.getnames()), 7)
+                self.assertEqual(len(archive.getnames()), 8)
+                self.assertIn('internal/policy/draft.go', archive.getnames())
+                self.assertNotIn('internal/policy/draft_test.go', archive.getnames())
             self.assertNotIn(b'private-fixture-value', data)
 
     def test_each_required_probe_failure_prevents_success(self):

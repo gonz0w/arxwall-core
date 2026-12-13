@@ -126,6 +126,9 @@ func qualify(core, control string, native, fixture bool) error {
 	if os.Getuid() == 0 || os.Geteuid() == 0 {
 		return failure
 	}
+	if err := qualifyDraft(control); err != nil {
+		return err
+	}
 	directory, err := os.MkdirTemp("", "arxwall-startup-")
 	if err != nil {
 		return failure
