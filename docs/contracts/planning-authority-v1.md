@@ -10,7 +10,13 @@ to prepare, apply or confirm a change.
 
 ## Availability and identity
 
-The default executable and `NewServer` leave this operation unavailable.
+The ordinary executable, development mode and `NewServer` leave this operation
+unavailable. Only the commissioned build selects `arxwall_commissioned`.
+Its argument-free `serve-planning` subcommand runs as `_arxcore`. It refuses
+root, loads both protected verifiers and requires a successful guardian read
+before binding `127.0.0.1:8181`. Startup never substitutes observation data
+for missing authority. Each subsequent request performs its own read.
+See the [commissioned package guide](../../packaging/openbsd/README.md#provision-the-planning-reader).
 On OpenBSD 8.0 amd64 with cgo, an integrating caller can use `ListenPlanning`
 with a literal loopback address, the observation cache and its credential.
 This entry point loads and closes the protected profile and checks credential
@@ -40,8 +46,14 @@ three fields, without escapes, duplicate keys or trailing values.
 | `verifier` | `sha256:` plus the nonzero lowercase hex digest of the canonical 43-character unpadded base64url bearer text |
 
 The planner and observation verifiers must differ. Each bearer authenticates
-only its own operations. The caller must provision and rotate credentials
-separately. The loader retains the identity and verifier for its lifetime.
+only its own operations. The commissioned reader loads `observation.sha256`
+from the same protected directory and applies the same file checks.
+This file contains only 64
+lowercase hexadecimal characters and a final LF. Its digest covers the
+canonical observation bearer text without the LF. The distinct formats
+prevent swapping the two files. Both verifiers are held for the process
+lifetime. A separate explicit operator step provisions credentials once.
+There is no automatic reload or rotation.
 
 ## Backend exchange
 
@@ -110,6 +122,8 @@ HTTP refusals and confirmed fields. [OpenBSD tests](../../internal/management/pl
 use local socket pairs to check framing, peer refusal and cancellation.
 The separate [installed read check](../research/M2/installed-planning-read-openbsd80-2026-12-13.md)
 matched the selected manifest through the real guardian and loopback HTTP
-server on a disposable commissioned guest. Protected deployment, credential
+server on a disposable commissioned guest. The [packaged check](../research/M2/packaged-planning-openbsd80-2026-12-13.md)
+exercises local credential provisioning and foreground restart with the
+installed executable. Automatic startup, credential distribution and
 rotation, sustained pressure and stale-plan refusal through the authenticated
 workflow remain open.

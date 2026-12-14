@@ -20,6 +20,16 @@ Check the selector, live PF rules and watchdog before and after. Require
 listener release and a successful read after pressure. Test stale submission
 separately when the authenticated planning operation is available.
 
+For packaged startup on a disposable commissioned guest, verify the
+signature and installed package, then check that installation alone creates
+no profile or listener. Refuse startup before provisioning, wrong roles,
+extra arguments, duplicate setup, writable inputs and verifier reuse.
+[Exercise the installed executable](../../../tools/installed-planning/check-packaged.sh)
+under its dedicated account. Require separate credentials, the exact
+manifest tuple, clean signal shutdown and immediate restart. Repeat after
+cold boot with the original credentials, a fresh epoch and the same policy.
+Compare the selector, PF rules and watchdog before and after each session.
+
 For the [offline drafting path](../../engineering/firewall-drafts.md), test
 P-INPUT and P-CANON with malformed and oversized documents, stable IDs,
 ordered moves, disabled rules and linked publication references. Verify that
