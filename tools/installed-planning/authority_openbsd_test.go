@@ -54,6 +54,15 @@ func TestInstalledPolicyAuthority(t *testing.T) {
 		t.Fatal("cache initialization failed")
 	}
 	dir := t.TempDir()
+	// TempDir inherits the role's umask. Core requires exactly 0700.
+	info, err := os.Stat(dir)
+	if err != nil {
+		t.Fatal("cannot inspect the temporary credential directory")
+	}
+	t.Logf("temporary directory mode before securing it: %04o", info.Mode().Perm())
+	if err := os.Chmod(dir, 0o700); err != nil {
+		t.Fatal("cannot secure the temporary credential directory")
+	}
 	cred, err := management.CreateCredential(dir)
 	if err != nil {
 		t.Fatal("observation credential creation failed")
