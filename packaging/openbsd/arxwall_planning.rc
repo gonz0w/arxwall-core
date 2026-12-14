@@ -1,0 +1,36 @@
+#!/bin/ksh
+# SPDX-License-Identifier: BSD-3-Clause
+# Install explicitly as /etc/rc.d/arxwall_planning on commissioned hosts.
+daemon=/usr/local/sbin/arxwall-core
+daemon_flags=supervise-planning
+daemon_user=_arxcore
+
+# shellcheck disable=SC1091
+. /etc/rc.d/rc.subr
+
+# shellcheck disable=SC2034
+rc_bg=YES
+# shellcheck disable=SC2034
+rc_reload=NO
+pexp="$daemon supervise-planning"
+
+rc_pre() {
+    ulimit -c 0
+    [ "$daemon_user" = _arxcore ] && [ "$daemon_flags" = supervise-planning ] &&
+        [ -S /var/run/arxwall-guardian/intent.sock ] &&
+        [ -f /etc/arxwall/core/planning-principal.json ] &&
+        [ -f /etc/arxwall/core/observation.sha256 ] &&
+        [ ! -e /etc/arxwall/core/.rotation ]
+}
+
+# Match only the supervisor under its dedicated account. The supervisor
+# owns child termination and waits for the child to release the listener.
+rc_check() {
+    pgrep -q -u _arxcore -xf "$pexp"
+}
+
+rc_stop() {
+    pkill -TERM -u _arxcore -xf "$pexp"
+}
+
+rc_cmd "$1"
