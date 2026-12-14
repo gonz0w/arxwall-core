@@ -47,6 +47,7 @@ if [ "$rotate" = yes ]; then
     [ "$(stat -f '%HT:%u:%g:%Lp' clients)" = 'Directory:0:0:700' ] || refuse
     for f in planning-principal.json observation.sha256; do
         [ "$(stat -f '%HT:%u:%g:%Lp:%l' "$f")" = "Regular File:0:$gid:640:1" ] || refuse
+        [ "$(stat -f %z "$f")" -le 4096 ] || refuse
     done
     /usr/bin/perl -T -MFcntl=:flock -e 'flock(STDIN, LOCK_EX|LOCK_NB) or exit 1' <planning-principal.json || refuse
     old_observation=$(current_digest clients/management.token)
@@ -54,8 +55,14 @@ if [ "$rotate" = yes ]; then
     [ "$old_observation" != "$old_planning" ] || refuse
     printf '%s\n' "$old_observation" | cmp -s - observation.sha256 || refuse
     principal=$(cut -d '"' -f 6 planning-principal.json)
+    [ "${#principal}" -eq 64 ] || refuse
+    case "$principal" in *[!0-9a-f]*) refuse ;; esac
+    [ -n "$(printf '%s' "$principal" | tr -d 0)" ] || refuse
     printf '{"version":1,"principal":"%s","verifier":"sha256:%s"}\n' "$principal" "$old_planning" |
         cmp -s - planning-principal.json || refuse
+    # On OpenBSD new files inherit the directory group. Stage the raw
+    # client pair under wheel even though the live profile uses _arxcore.
+    chgrp wheel .rotation
     trap - EXIT
     cd .rotation
 else
