@@ -30,6 +30,17 @@ manifest tuple, clean signal shutdown and immediate restart. Repeat after
 cold boot with the original credentials, a fresh epoch and the same policy.
 Compare the selector, PF rules and watchdog before and after each session.
 
+Repeat with the service explicitly enabled on the disposable guest.
+Verify the role and parent of the worker, kill only that worker and
+require a new PID under the same supervisor with a matching read.
+Test cancellation and the finite restart budget separately. Refuse
+active, unauthorized, malformed and interrupted rotation. Stop, rotate,
+verify unchanged principal and mode, then require 401 for both old
+tokens and exact reads using the replacements. Cold boot with no manual
+start and compare the retained credentials and the new guardian epoch.
+Check that loss of the supervisor closes the listener. Restart, read,
+stop and disable. Check selector, PF and watchdog within each boot.
+
 For the [offline drafting path](../../engineering/firewall-drafts.md), test
 P-INPUT and P-CANON with malformed and oversized documents, stable IDs,
 ordered moves, disabled rules and linked publication references. Verify that
