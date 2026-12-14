@@ -9,8 +9,16 @@ For C-DRIFT and C-AUTHORITY, exercise the
 and READY replies, different candidate and confirmed revisions, sequence zero
 and the unsigned maximum. Refuse mismatched bindings, ancillary data and
 incomplete or extended frames. Check credential isolation, default route
-absence and shared capacity. Qualify the installed peer and stale submission
-separately from these component tests.
+absence and shared capacity. Hold a socket response open and cancel the
+read. Refuse a non-root peer before writing a request.
+
+For the [installed reader](../../../tools/installed-planning/authority_openbsd_test.go),
+compare the exact HTTP response with the selected generation manifest on a
+disposable commissioned guest. Run as the dedicated role and exercise
+missing and writable profiles, ineligible identities and simultaneous reads.
+Check the selector, live PF rules and watchdog before and after. Require
+listener release and a successful read after pressure. Test stale submission
+separately when the authenticated planning operation is available.
 
 For the [offline drafting path](../../engineering/firewall-drafts.md), test
 P-INPUT and P-CANON with malformed and oversized documents, stable IDs,
