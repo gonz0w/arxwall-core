@@ -20,7 +20,9 @@ product qualification remains open.
 with `arxwallctl draft`. The walkthrough adds a LAN-to-DMZ exception, reviews
 its position and disables it without connecting to a gateway. A second
 example checks a declared IPv4 port forward and shows what happens when
-a local listener conflicts with it.
+a local listener conflicts with it. Use [`draft access`](docs/engineering/firewall-drafts.md#which-rule-wins)
+to see which rule decides a fresh connection and how moving the exception
+changes the result.
 
 The [OpenBSD 8.0 package source](packaging/openbsd/README.md) includes the
 guardian and initial commissioning recipe. Installed guardian and recovery-first

@@ -45,6 +45,71 @@ Expect `Changed rule allow-web`, with enabled and disabled snapshots at
 position 1. Discard the new file to abandon any draft change. The original
 and the running firewall remain untouched.
 
+## Which rule wins?
+
+Use the same `ctl`, `base` and `work` from the first walkthrough. Ask whether
+the LAN client at `192.0.2.25` can start a new TCP connection to the DMZ
+web server on port 443 under each draft. Supply three JSON objects in order.
+Start with the policy, then the declared network facts, then one flow.
+
+```sh
+facts=cmd/arxwallctl/testdata/lan-dmz-network.json
+flow=cmd/arxwallctl/testdata/lan-dmz-flow.json
+cat "$base" "$facts" "$flow" | "$ctl" draft access
+cat "$work/proposed.json" "$facts" "$flow" | "$ctl" draft access
+cat "$work/disabled.json" "$facts" "$flow" | "$ctl" draft access
+```
+
+| Draft | Expected decision | Reason |
+| --- | --- | --- |
+| Original | DENY by rule 1 deny-web | The broader denial matches |
+| Proposed | ALLOW by rule 1 allow-web | The exception matches first, so rule 2 is skipped for this client |
+| Disabled exception | DENY by rule 2 deny-web | Disabled rules retain their positions and grant no access |
+
+A later match can still decide other flows. Move the exception below the
+denial and check the same flow again.
+
+```sh
+"$ctl" draft move allow-web last < "$work/proposed.json" > "$work/reordered.json"
+cat "$work/reordered.json" "$facts" "$flow" | "$ctl" draft access
+```
+
+Expect `DENY by rule 1 deny-web` and a later match for `allow-web`. The
+policy revision changes while the facts revision stays the same. If no
+enabled rule matches a valid routed request, expect `DENY by default`.
+Both allow and deny are successful analyses and return exit 0.
+
+### Describe one fresh flow
+
+The [example flow](../../cmd/arxwallctl/testdata/lan-dmz-flow.json) uses
+zone IDs, canonical numeric addresses of the same family and a destination port.
+
+```json
+{
+  "from": "lan", "source": "192.0.2.25",
+  "to": "dmz", "destination": "198.51.100.20",
+  "protocol": "tcp", "port": 443
+}
+```
+
+Use `tcp` for a new connection or `udp` for a new datagram with a port
+from 1 to 65535. For an ICMP echo request, use `"protocol": "echo"` and
+omit `port`. The address family selects IPv4 type 8 or IPv6 type 128, code 0.
+
+Use the **translated** target zone, address and port for a port forward.
+Review the original mapping and restrictions separately with `draft exposure`.
+Use the original source address. The report shows source NAT only if the
+winning allow translates this source. Existing sessions, replies, required
+control traffic, gateway management and real Internet reachability are
+outside the analysis.
+
+If the result is `Access unavailable`, exit 1, there is no decision.
+Check both zone IDs, address families, longest matching routes and excluded
+addresses. For example, replacing the DMZ server with the gateway's
+`198.51.100.1` is outside routed rule analysis. Check the entire policy and
+facts if the compiler refuses the preview, including unrelated mappings
+and listeners. Discard incomplete output if writing the report fails.
+
 ## Check a port forward
 
 Use the same `ctl` from the walkthrough. This second example supplies a
@@ -93,13 +158,17 @@ separate review.
 ## Command reference
 
 Each invocation starts with `arxwallctl draft`. Supply the base policy first
-on standard input. When a second document is required, concatenate the two
-JSON objects as above. Each object is limited to 256 KiB. The entire input
-including whitespace is capped at 256 KiB for one document or 512 KiB for two.
-For `exposure` the policy gets 256 KiB including the gap between objects,
-and the facts get 64 KiB including trailing whitespace, for 320 KiB total.
+on standard input. Concatenate any additional JSON objects in the order
+shown below. Policy and rule documents are limited to 256 KiB each.
+One document gets 256 KiB total. Editing or reviewing with two documents
+gets 512 KiB total including whitespace.
 
-| Operation | Second object | Result |
+For `exposure` and `access`, allow 256 KiB for policy, 64 KiB for network
+facts and, for `access` only, 1 KiB for the flow. Whitespace between
+documents counts toward the preceding document. Trailing whitespace
+counts toward the last document.
+
+| Operation | Additional input | Result |
 | --- | --- | --- |
 | `list` | None | Revision and all access rules in first-match order |
 | `add [before ID]` | Full rule | Insert at the requested position or append |
@@ -110,6 +179,7 @@ and the facts get 64 KiB including trailing whitespace, for 320 KiB total.
 | `remove ID` | None | Delete that rule |
 | `review` | Proposed policy | Compare revisions, ordered rules, zones, services, translations and management path |
 | `exposure` | Declared network facts | Show IPv4 port forwards with linked rules and source restrictions |
+| `access` | Declared network facts, then one flow | Explain first match or default deny for a fresh routed request |
 
 Use the stable ID, never a displayed position. Positions count from one.
 First-match order matters for enabled rules. An earlier denial can shadow
@@ -153,3 +223,15 @@ unprivileged check verified a translated port and surviving source range
 before startup, then refused a conflicting declared listener with no report.
 The observation snapshot and original baseline stayed unchanged and the
 guest was torn down. The same qualification limits apply.
+
+On 2026-12-13, `make native-startup` also passed all four suites for
+effective access on isolated OpenBSD 7.9 amd64 with Go 1.27.1 and VNC off.
+All 169 recorded input hashes matched the clean signed implementation
+`375e0b4c7d546ac456d07edb6123fc1042ba260e`. The guest CLI SHA-256 was
+`a039283447bb80653f3ee52527faa76de0cb0b2d47da730975a1674d6c6b528f`.
+All 13 composition checks passed. Before Core initialization the unprivileged
+CLI reported the winning exception and later denial, distinguished explicit
+from default denial and refused a protected transit source without a verdict.
+The observation snapshot and original baseline were unchanged after teardown.
+These are CLI results on synthetic inputs. Live traffic and installed 8.0
+qualification remain separate.

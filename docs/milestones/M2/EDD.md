@@ -19,6 +19,23 @@ normalized surviving sources, both tuples, linked rule, revisions and coverage
 gaps. Only publication entries count as forwards. Missing facts or a refused
 compilation leave the report unavailable, with no count or partial rows.
 
+[Effective access for a fresh flow](../../engineering/firewall-drafts.md#which-rule-wins)
+uses the same complete F-P01/1 review. Supply two distinct zone IDs and
+one numeric same-family source and destination after destination translation.
+TCP and UDP specify the destination port. Echo means a code-zero request
+of type 8 or 128. The strict query is bounded to 1 KiB.
+
+Check each host route, address family and zone, including gateway, local
+and transit exclusions, even with no rules. Rebind the declared facts with
+the existing parser and a separate bounded prefix work budget. Verify both
+revisions before reading the compiler's surviving prefixes and services.
+Skip disabled and empty entries. The first matching rule decides. Other
+matches explain ordering only for that tuple. Source NAT comes exclusively
+from the winning allow's matching fragment. Only complete analysis with
+no matches returns default deny. Preserve compiler warnings and withhold
+any verdict on refusal. This supplies no live status, authority, state
+prediction, reverse permission or proof that a public mapping is reachable.
+
 For gateway operations, Console/CLI use the authenticated management API. Core validates bounded typed
 input, prepares reviewable plans and reports jobs. The compiler consumes the
 validated model and fixed profile, without network/DNS lookups. The guardian
