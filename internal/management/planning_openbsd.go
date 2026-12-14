@@ -236,6 +236,31 @@ func LoadPlanner() (*Planner, error) {
 	return &Planner{profile: profile, reader: reader}, nil
 }
 
+// ListenPlanning loads and closes the protected profile and checks credential
+// separation before binding. The caller owns the cache and must run Serve,
+// including when its context is already cancelled, to release the listener.
+func ListenPlanning(address string, cache *observation.Cache, credential Credential) (*Server, string, error) {
+	planner, err := LoadPlanner()
+	if err != nil || !planner.profile.distinctFrom(credential) {
+		return nil, "", ErrPlanning
+	}
+	if cache == nil {
+		return nil, "", ErrListener
+	}
+	listener, err := Listen(address)
+	if err != nil {
+		return nil, "", ErrListener
+	}
+	server, err := NewPlanningServer(listener, cache, credential, planner)
+	if err != nil {
+		if listener.Close() != nil {
+			return nil, "", ErrListener
+		}
+		return nil, "", err
+	}
+	return server, listener.Addr().String(), nil
+}
+
 // NewPlanningServer explicitly opts in on the existing management listener.
 // Normal Core startup and NewServer do not expose this route.
 func NewPlanningServer(listener net.Listener, cache *observation.Cache, credential Credential, planner *Planner) (*Server, error) {
@@ -273,13 +298,9 @@ func (p *Planner) readAuthority(ctx context.Context) (doc planningDocument, err 
 	if e != nil {
 		return doc, ErrPlanning
 	}
-	var closeOnce sync.Once
-	var closeErr error
-	closeOwned := func() { closeOnce.Do(func() { closeErr = conn.Close() }) }
-	stop := context.AfterFunc(ctx, closeOwned)
+	finish := closeOnCancel(ctx, conn)
 	defer func() {
-		stop()
-		closeOwned()
+		closeErr := finish()
 		if closeErr != nil {
 			r.uncertain = true
 		}
@@ -295,9 +316,8 @@ func (p *Planner) readAuthority(ctx context.Context) (doc planningDocument, err 
 	if u.SetDeadline(deadline) != nil {
 		return doc, ErrPlanning
 	}
-	peer, e := openbsd.PeerIdentity(u)
 	after, check := inspectGuardian(r.gid)
-	if e != nil || peer.UID != 0 || peer.GID != 0 || check != nil || !os.SameFile(before, after) {
+	if check != nil || !os.SameFile(before, after) || !guardianPeer(u) {
 		return doc, ErrPlanning
 	}
 	raw, e := authorityExchange(u)
@@ -309,6 +329,20 @@ func (p *Planner) readAuthority(ctx context.Context) (doc planningDocument, err 
 		return doc, ErrPlanning
 	}
 	return authorityDocument(p.profile.principal, raw)
+}
+
+func guardianPeer(u *net.UnixConn) bool {
+	peer, err := openbsd.PeerIdentity(u)
+	return err == nil && peer.UID == 0 && peer.GID == 0
+}
+
+// Cancellation and normal completion share one close and its result.
+func closeOnCancel(ctx context.Context, conn net.Conn) func() error {
+	var once sync.Once
+	var err error
+	closeOwned := func() { once.Do(func() { err = conn.Close() }) }
+	stop := context.AfterFunc(ctx, closeOwned)
+	return func() error { stop(); closeOwned(); return err }
 }
 
 // Supply room for a control header only. Refuse all ancillary data and

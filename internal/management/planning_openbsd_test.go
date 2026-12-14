@@ -5,6 +5,7 @@ package management
 
 import (
 	"bytes"
+	"context"
 	"io"
 	"net"
 	"os"
@@ -12,6 +13,63 @@ import (
 	"testing"
 	"time"
 )
+
+func TestPlanningRefusesUnqualifiedStartup(t *testing.T) {
+	if os.Getuid() != 0 && os.Getuid() != 65534 {
+		return
+	}
+	// Invalid address would fail at Listen. Role refusal must precede bind.
+	s, addr, err := ListenPlanning("invalid", nil, testCredential())
+	if err != ErrPlanning || s != nil || addr != "" {
+		t.Fatal("unqualified caller reached listener setup")
+	}
+}
+
+func TestPlanningCancelAndPeer(t *testing.T) {
+	pair, err := syscall.Socketpair(syscall.AF_UNIX, syscall.SOCK_STREAM, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	peer := os.NewFile(uintptr(pair[1]), "peer")
+	defer peer.Close()
+	f := os.NewFile(uintptr(pair[0]), "client")
+	conn, err := net.FileConn(f)
+	f.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	u := conn.(*net.UnixConn)
+	if os.Geteuid() != 0 && guardianPeer(u) {
+		u.Close()
+		t.Fatal("non-root peer accepted")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	finish := closeOnCancel(ctx, u)
+	defer finish()
+	if err := u.SetDeadline(time.Now().Add(5 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() { _, e := authorityExchange(u); done <- e }()
+	// The peer holds the reply open until context cancellation closes the read.
+	var req [160]byte
+	if _, err := io.ReadFull(peer, req[:]); err != nil || req != authorityRequest() {
+		t.Fatal("missing request")
+	}
+	cancel()
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Fatal("cancelled read succeeded")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("cancelled read waited for socket timeout")
+	}
+	if finish() != nil {
+		t.Fatal("cancel and cleanup closed the socket twice")
+	}
+}
 
 // Synthetic socket pairs exercise framing only, never caller admission.
 func TestPlanningOpenBSDStream(t *testing.T) {

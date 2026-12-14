@@ -11,10 +11,15 @@ to prepare, apply or confirm a change.
 ## Availability and identity
 
 The default executable and `NewServer` leave this operation unavailable.
-On OpenBSD 8.0 amd64 with cgo, an integrating caller must run `LoadPlanner()`
-before `Listen()`, then call `NewPlanningServer` with the existing observation
-credential and the loaded planner. The caller owns startup ordering and
-listener cleanup on failure. There is no new listener or configuration switch.
+On OpenBSD 8.0 amd64 with cgo, an integrating caller can use `ListenPlanning`
+with a literal loopback address, the observation cache and its credential.
+This entry point loads and closes the protected profile and checks credential
+separation before opening the socket. It rechecks identity at composition and
+closes the listener on failure. Success returns the shared server and its
+actual bound address. The caller must run the cache and `Server.Serve` with
+a common cancellation context, cancel both on failure and wait for both
+owners to exit. Even a cancelled startup must enter `Serve` to release the
+listener. No additional port, service or configuration switch is required.
 
 Core checks the dedicated unprivileged `_arxcore` account, group, current
 identity and separation from the compiler and verifier accounts. Only
@@ -102,7 +107,9 @@ unchanged.
 
 [Portable tests](../../internal/management/planning_test.go) cover the profile,
 HTTP refusals and confirmed fields. [OpenBSD tests](../../internal/management/planning_openbsd_test.go)
-use local socket pairs to check transport framing. Neither proves a successful
-installed read. Remaining work includes protected provisioning, actual account
-and peer admission, installed HTTP success, cancellation and resource pressure,
-and stale-plan refusal through the full authenticated workflow.
+use local socket pairs to check framing, peer refusal and cancellation.
+The separate [installed read check](../research/M2/installed-planning-read-openbsd80-2026-12-13.md)
+matched the selected manifest through the real guardian and loopback HTTP
+server on a disposable commissioned guest. Protected deployment, credential
+rotation, sustained pressure and stale-plan refusal through the authenticated
+workflow remain open.
