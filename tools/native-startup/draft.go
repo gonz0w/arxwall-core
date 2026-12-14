@@ -76,5 +76,29 @@ func qualifyDraft(control string) error {
 		return fmt.Errorf("conflicting publication was not refused cleanly")
 	}
 	fmt.Println("PASS offline-exposure-and-listener-conflict")
+
+	const flow = `{"from":"lan","source":"192.0.2.25","to":"wan","destination":"203.0.113.10","protocol":"tcp","port":443}`
+	exception := strings.NewReplacer(`"block"`, `"exception"`, `"deny"`, `"allow"`,
+		`"192.0.2.0/24"`, `"192.0.2.25/32"`, `"0.0.0.0/0"`, `"203.0.113.10/32"`).Replace(rule)
+	ordered, err := run(added+exception, "add", "before", "block")
+	if err != nil {
+		return fmt.Errorf("access fixture edit failed")
+	}
+	allowed, err := run(ordered+facts+flow, "access")
+	if err != nil || !strings.Contains(allowed, "ALLOW by rule 1 exception ") || !strings.Contains(allowed, "Later match 2 block ") {
+		return fmt.Errorf("first match access check failed")
+	}
+	denied, err := run(added+facts+flow, "access")
+	if err != nil || !strings.Contains(denied, "DENY by rule 1 block ") {
+		return fmt.Errorf("explicit denial check failed")
+	}
+	unmatched, err := run(disabled+facts+flow, "access")
+	if err != nil || !strings.Contains(unmatched, "DENY by default") {
+		return fmt.Errorf("default denial check failed")
+	}
+	if out, err := run(ordered+facts+strings.Replace(flow, "203.0.113.10", "203.0.113.200", 1), "access"); err == nil || out != "" || ctx.Err() != nil {
+		return fmt.Errorf("excluded path produced a verdict or timed out")
+	}
+	fmt.Println("PASS offline-access-order-default-and-refusal")
 	return nil
 }

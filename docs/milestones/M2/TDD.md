@@ -24,6 +24,16 @@ gaps and source NAT alone. Verify that every refusal leaves stdout empty.
 In the guest, check the translated port and source restriction, then declare
 a conflicting listener and require failure without a report.
 
+For the offline portion of P-FLOW, P-IPV6 and P-NAT, query the same
+LAN-to-DMZ request before insertion, after insertion, after disabling and
+after moving the exception. Check the first match, later matches, reverse
+initiation, service boundaries, IPv4 and IPv6 echo, post-translation port
+and source NAT only on the winning allow. Verify exact and excessive
+document sizes, invalid addresses, exclusions and missing routes with no
+rules. Every refusal must return no decision. Exercise the unprivileged CLI
+before Core initialization in the guest. Keep independent packet tests,
+state and recovery qualification separate.
+
 | Case | Exercise and independent expected result |
 |---|---|
 | P-INPUT | Duplicate/unknown keys, invalid UTF-8/surrogates, oversized arrays/strings/body, CIDR/port/family mismatch, dangling/repeated IDs, raw PF/path/shell/DNS selectors: reject before native access |
