@@ -21,6 +21,10 @@ class OpenBSDPackageManifestTests(unittest.TestCase):
                             self.assertFalse(fields[0].startswith('@'), line)
                             paths.append(fields[0])
                 self.assertEqual(len(paths), len(set(paths)), 'duplicate package path')
+                self.assertEqual('share/arxwall/provision-planning.sh' in paths,
+                                 'PLIST.commissioned' in manifests)
+                self.assertFalse(any(p.endswith(('.token', 'planning-principal.json',
+                                                 'observation.sha256')) for p in paths))
                 self.assertIn('bin/arxwall-console', paths)
                 self.assertIn('share/arxwall/console-startup.md', paths)
                 self.assertIn('share/arxwall/licenses/console/LICENSE', paths)

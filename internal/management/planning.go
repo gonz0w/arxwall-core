@@ -21,8 +21,20 @@ const planningAuthorityPath = "/api/v1/policy-authority"
 
 var ErrPlanning = errors.New("planning read unavailable or unqualified")
 
-// Parsed profile DATA is not an admitted principal, native owner or scope flag.
-// Only LoadPlanner reads the fixed protected profile under the actual Core role.
+// The observation file is a single canonical SHA-256 digest line. It cannot
+// be substituted for the JSON planning profile or contain a bearer token.
+func parseObservationVerifier(raw []byte) (Credential, error) {
+	if len(raw) != 65 || raw[64] != '\n' {
+		return Credential{}, ErrPlanning
+	}
+	v, e := planningHex(string(raw[:64]))
+	if e != nil {
+		return Credential{}, ErrPlanning
+	}
+	return Credential{verifier: v, valid: true}, nil
+}
+
+// A parsed profile alone is never an admitted principal.
 type planningProfile struct{ principal, verifier [32]byte }
 
 func planningNonzero(b []byte) bool {

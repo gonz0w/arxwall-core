@@ -13,6 +13,16 @@ import (
 	"time"
 )
 
+func TestPlanningRefusesStartupOverrides(t *testing.T) {
+	for _, arg := range []string{"--listen", "--state-dir", "--development", "--pf-helper-socket"} {
+		var out, diag bytes.Buffer
+		code := Core(context.Background(), []string{"serve-planning", arg, "private-fixture"}, &out, &diag)
+		if code != 2 || out.Len() != 0 || strings.Contains(diag.String(), "private-fixture") {
+			t.Fatal("planning startup accepted or reflected arguments")
+		}
+	}
+}
+
 type readyWriter chan string
 
 func (w readyWriter) Write(p []byte) (int, error) { w <- string(p); return len(p), nil }
