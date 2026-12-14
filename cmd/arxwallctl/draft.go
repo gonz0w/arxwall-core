@@ -21,11 +21,16 @@ Usage
   arxwallctl draft move ID last
   arxwallctl draft review
   arxwallctl draft exposure
+  arxwallctl draft access
 
 Read a policy from stdin. For add or replace, follow it with one complete
 rule object. For review, follow it with the proposed policy. For exposure,
 follow it with declared-static-publication-v1 facts to check IPv4 port
-forwards offline. Live reachability remains unknown. Edits write
+forwards offline. For access, supply the same two documents followed by
+one fresh flow after destination translation. Example third document
+  {"from":"lan","source":"192.0.2.25","to":"dmz","destination":"198.51.100.20","protocol":"tcp","port":443}
+Use tcp or udp with a port, or echo without a port.
+Live reachability remains unknown. Edits write
 a validated draft to stdout. Redirect to a new file, never the input file.
 Use stable rule IDs. The first enabled matching rule takes precedence.`
 
@@ -36,7 +41,7 @@ func parseEdit(args []string) (policy.RuleEdit, bool) {
 	}
 	e.Action = args[0]
 	switch e.Action {
-	case "list", "review", "exposure":
+	case "list", "review", "exposure", "access":
 		return e, len(args) == 1
 	case "add":
 		if len(args) == 1 {
@@ -77,6 +82,8 @@ func draftInput(in io.Reader, action string) (*policy.Candidate, []byte, error) 
 		maximum *= 2
 	case "exposure":
 		maximum += 64 * 1024
+	case "access":
+		maximum += 64*1024 + 1024
 	}
 	data, err := io.ReadAll(io.LimitReader(in, int64(maximum)+1))
 	if err != nil || len(data) > maximum {
@@ -91,7 +98,7 @@ func draftInput(in io.Reader, action string) (*policy.Candidate, []byte, error) 
 	if dec.Decode(&first) != nil || dec.Decode(&second) != nil {
 		return nil, nil, policy.ErrInput
 	}
-	if action == "exposure" {
+	if action == "exposure" || action == "access" {
 		// Keep padding in the compiler's byte budgets. Inter-object whitespace
 		// belongs to the policy. The facts parser also checks for trailing data.
 		split := int(dec.InputOffset()) - len(second)
@@ -119,6 +126,10 @@ func draft(args []string, in io.Reader, out, diagnostic io.Writer) int {
 		return 2
 	}
 	base, extra, err := draftInput(in, edit.Action)
+	if err != nil && edit.Action == "access" {
+		fmt.Fprintln(diagnostic, "Access unavailable. Supply a policy, declared network facts and a fresh flow.")
+		return 1
+	}
 	if err != nil && edit.Action == "exposure" {
 		fmt.Fprintln(diagnostic, "Exposure unavailable. Supply a valid policy followed by declared-static-publication-v1 facts.")
 		return 1
@@ -131,6 +142,8 @@ func draft(args []string, in io.Reader, out, diagnostic io.Writer) int {
 	switch edit.Action {
 	case "list":
 		result, err = listDraft(base)
+	case "access":
+		result, err = accessDraft(base, extra)
 	case "exposure":
 		result, err = exposureDraft(base, extra)
 	case "review":

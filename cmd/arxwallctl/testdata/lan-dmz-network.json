@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "profile": "declared-static-publication-v1",
+  "routing_domain": 0,
+  "management_zone_id": "lan",
+  "interfaces": [
+    {"name":"em1","index":2,"addresses":["192.0.2.1/24"]},
+    {"name":"em2","index":3,"addresses":["198.51.100.1/24"]}
+  ],
+  "routes": [
+    {"prefix":"192.0.2.0/24","interface":"em1"},
+    {"prefix":"198.51.100.0/24","interface":"em2"}
+  ],
+  "protected_prefixes": [],
+  "additional_gateway_addresses": [],
+  "listeners": []
+}
