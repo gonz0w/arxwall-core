@@ -151,6 +151,7 @@ func (b *bucket) allow(now time.Time) bool {
 }
 
 type handler struct {
+	planner    *Planner // nil unless explicitly composed by NewPlanningServer
 	authority  string
 	credential Credential
 	source     provider
@@ -202,6 +203,10 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			deny(w, 403, "browser_request_refused", "Use an authenticated backend client.")
 			return
 		}
+	}
+	if h.planner != nil && r.URL.Path == planningAuthorityPath {
+		h.serveAuthority(w, r)
+		return
 	}
 	auth := r.Header.Values("Authorization")
 	if len(auth) != 1 || !strings.HasPrefix(auth[0], "Bearer ") || !h.credential.accepts(strings.TrimPrefix(auth[0], "Bearer ")) {

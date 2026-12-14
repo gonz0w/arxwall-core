@@ -1,6 +1,8 @@
 # Policy plans and change jobs v1 proposal
 
-Status: **Proposed; endpoints, scopes, guardian and verifier are unimplemented.**
+Status: **Proposed public planning and change operations.** The separate
+[confirmed policy read](planning-authority-v1.md) has opt-in backend source.
+Executable startup does not expose it.
 Date: 2026-10-16. Tracks Core #44. Related [policy v1](policy-v1.md),
 [M2 EDD](../milestones/M2/EDD.md), [recovery ADR](../adr/0026-policy-recovery-transaction.md).
 M1 credentials/endpoints/capabilities are not promoted by this proposal.

@@ -4,6 +4,14 @@ Status: **Proposed obligations; every case below is unexecuted by this packet.**
 Date: 2026-10-16. [PRD](PRD.md), [EDD](EDD.md),
 [policy v1](../../contracts/policy-v1.md), [change plans v1](../../contracts/change-plans-v1.md).
 
+For C-DRIFT and C-AUTHORITY, exercise the
+[confirmed policy read](../../contracts/planning-authority-v1.md) with IDLE
+and READY replies, different candidate and confirmed revisions, sequence zero
+and the unsigned maximum. Refuse mismatched bindings, ancillary data and
+incomplete or extended frames. Check credential isolation, default route
+absence and shared capacity. Qualify the installed peer and stale submission
+separately from these component tests.
+
 For the [offline drafting path](../../engineering/firewall-drafts.md), test
 P-INPUT and P-CANON with malformed and oversized documents, stable IDs,
 ordered moves, disabled rules and linked publication references. Verify that

@@ -7,6 +7,11 @@ Date: 2026-10-16. Related: [PRD](PRD.md), [Test Design](TDD.md),
 
 ## Roles and trust
 
+For CHANGE-01, the [confirmed policy read](../../contracts/planning-authority-v1.md)
+requires a dedicated backend credential and guardian operation 3. A review
+must retain the exact epoch, decimal sequence and confirmed revision. On drift
+the caller must obtain a new review before submitting the proposed change.
+
 [Offline rule drafts](../../engineering/firewall-drafts.md) use bounded
 standard input before any service or credential lookup. Each edit selects
 a stable ID, preserves unrelated objects and revalidates the whole policy
