@@ -11,6 +11,12 @@ For CHANGE-01, the [confirmed policy read](../../contracts/planning-authority-v1
 requires a dedicated backend credential and guardian operation 3.
 `ListenPlanning` finishes profile admission and checks credential separation
 before binding one loopback socket for both backend credential classes.
+In the commissioned package, `serve-planning` additionally requires a
+live guardian read before bind. The operator provisions the two distinct
+verifiers locally. Client bearers stay in a separate root-only directory.
+The foreground server runs as `_arxcore` and owns neither installation nor
+credential creation. It does not participate in boot or watchdog decisions.
+
 A review must retain the exact epoch, decimal sequence and confirmed
 revision. On drift
 the caller must obtain a new review before submitting the proposed change.

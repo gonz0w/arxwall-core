@@ -62,66 +62,95 @@ func planningAncestors() bool {
 	return true
 }
 
-func readPlanningProfile(gid uint32) (profile planningProfile, failure error) {
+type planningInputs struct {
+	profile     planningProfile
+	observation Credential
+}
+
+// Read both verifier files under one checked directory before binding.
+func readPlanningInputs(gid uint32, packaged bool) (inputs planningInputs, failure error) {
 	if !planningAncestors() {
-		return profile, ErrPlanning
+		return planningInputs{}, ErrPlanning
 	}
 	before, e := os.Lstat(planningDirectory)
 	if e != nil || !planningMetadata(before, gid, true) {
-		return profile, ErrPlanning
+		return planningInputs{}, ErrPlanning
 	}
 	r, e := os.OpenRoot(planningDirectory)
 	if e != nil {
-		return profile, ErrPlanning
+		return planningInputs{}, ErrPlanning
 	}
 	defer func() {
 		if r.Close() != nil {
-			profile, failure = planningProfile{}, ErrPlanning
+			inputs, failure = planningInputs{}, ErrPlanning
 		}
 	}()
 	held, e := r.Stat(".")
 	if e != nil || !planningMetadata(held, gid, true) || !samePlanningSnapshot(before, held) {
-		return profile, ErrPlanning
+		return planningInputs{}, ErrPlanning
 	}
-	named, e := r.Lstat(planningFile)
-	if e != nil || !planningMetadata(named, gid, false) || named.Size() <= 0 || named.Size() > 4096 {
-		return profile, ErrPlanning
-	}
-	f, e := r.OpenFile(planningFile, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	raw, e := readPlanningFile(r, planningFile, gid)
 	if e != nil {
-		return profile, ErrPlanning
+		return planningInputs{}, ErrPlanning
+	}
+	defer clear(raw)
+	inputs.profile, e = parsePlanningProfile(raw)
+	if e != nil {
+		return planningInputs{}, ErrPlanning
+	}
+	if packaged {
+		obs, err := readPlanningFile(r, "observation.sha256", gid)
+		if err != nil {
+			return planningInputs{}, ErrPlanning
+		}
+		defer clear(obs)
+		inputs.observation, err = parseObservationVerifier(obs)
+		if err != nil || !inputs.profile.distinctFrom(inputs.observation) {
+			return planningInputs{}, ErrPlanning
+		}
+	}
+	end, e := r.Stat(".")
+	if e != nil || !planningMetadata(end, gid, true) || !samePlanningSnapshot(held, end) {
+		return planningInputs{}, ErrPlanning
+	}
+	current, e := os.Lstat(planningDirectory)
+	if e != nil || !planningMetadata(current, gid, true) || !samePlanningSnapshot(end, current) || !planningAncestors() {
+		return planningInputs{}, ErrPlanning
+	}
+	return inputs, nil
+}
+
+func readPlanningFile(r *os.Root, name string, gid uint32) (data []byte, failure error) {
+	named, e := r.Lstat(name)
+	if e != nil || !planningMetadata(named, gid, false) || named.Size() <= 0 || named.Size() > 4096 {
+		return nil, ErrPlanning
+	}
+	f, e := r.OpenFile(name, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	if e != nil {
+		return nil, ErrPlanning
 	}
 	defer func() {
 		if f.Close() != nil {
-			profile, failure = planningProfile{}, ErrPlanning
+			data, failure = nil, ErrPlanning
 		}
 	}()
 	opened, e := f.Stat()
 	if e != nil || !planningMetadata(opened, gid, false) || !samePlanningSnapshot(named, opened) {
-		return profile, ErrPlanning
+		return nil, ErrPlanning
 	}
 	raw, e := io.ReadAll(io.LimitReader(f, 4097))
-	defer clear(raw)
 	if e != nil || int64(len(raw)) != opened.Size() || len(raw) > 4096 {
-		return profile, ErrPlanning
+		return nil, ErrPlanning
 	}
 	after, e := f.Stat()
 	if e != nil || !planningMetadata(after, gid, false) || !samePlanningSnapshot(opened, after) {
-		return profile, ErrPlanning
+		return nil, ErrPlanning
 	}
-	final, e := r.Lstat(planningFile)
+	final, e := r.Lstat(name)
 	if e != nil || !planningMetadata(final, gid, false) || !samePlanningSnapshot(after, final) {
-		return profile, ErrPlanning
+		return nil, ErrPlanning
 	}
-	end, e := r.Stat(".")
-	if e != nil || !planningMetadata(end, gid, true) || !samePlanningSnapshot(held, end) {
-		return profile, ErrPlanning
-	}
-	current, e := os.Lstat(planningDirectory)
-	if e != nil || !planningMetadata(current, gid, true) || !samePlanningSnapshot(end, current) || !planningAncestors() {
-		return profile, ErrPlanning
-	}
-	return parsePlanningProfile(raw)
+	return raw, nil
 }
 
 func roleID(s string) (uint32, bool) {
@@ -229,11 +258,11 @@ func LoadPlanner() (*Planner, error) {
 	if err != nil {
 		return nil, ErrPlanning
 	}
-	profile, err := readPlanningProfile(reader.gid)
+	inputs, err := readPlanningInputs(reader.gid, false)
 	if err != nil {
 		return nil, ErrPlanning
 	}
-	return &Planner{profile: profile, reader: reader}, nil
+	return &Planner{profile: inputs.profile, reader: reader}, nil
 }
 
 // ListenPlanning loads and closes the protected profile and checks credential
@@ -244,6 +273,10 @@ func ListenPlanning(address string, cache *observation.Cache, credential Credent
 	if err != nil || !planner.profile.distinctFrom(credential) {
 		return nil, "", ErrPlanning
 	}
+	return listenAdmitted(address, cache, credential, planner)
+}
+
+func listenAdmitted(address string, cache *observation.Cache, credential Credential, planner *Planner) (*Server, string, error) {
 	if cache == nil {
 		return nil, "", ErrListener
 	}

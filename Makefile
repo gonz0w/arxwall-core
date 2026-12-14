@@ -12,7 +12,7 @@ check:
 	sh tools/check-repo.sh
 
 lint:
-	.tools/bin/shellcheck tools/check-repo.sh tools/go.sh .githooks/commit-msg .githooks/pre-commit packaging/openbsd/check-installed.sh packaging/openbsd/check-libraries.sh packaging/openbsd/commissioned-profile.sh packaging/openbsd/commissioned-setup.sh packaging/openbsd/check-commissioned-history.sh
+	.tools/bin/shellcheck tools/check-repo.sh tools/go.sh .githooks/commit-msg .githooks/pre-commit packaging/openbsd/check-installed.sh packaging/openbsd/check-libraries.sh packaging/openbsd/commissioned-profile.sh packaging/openbsd/commissioned-setup.sh packaging/openbsd/check-commissioned-history.sh packaging/openbsd/provision-planning.sh tools/installed-planning/check-packaged.sh
 	PATH="$(CURDIR)/.tools/bin:$$PATH" .tools/bin/actionlint -config-file .github/actionlint.yaml .github/workflows/repository.yml
 
 test:

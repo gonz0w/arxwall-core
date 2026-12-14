@@ -257,6 +257,60 @@ commands passed; those executables were never run. These checks do not execute
 this native recipe, pkg_create, package installation or OpenBSD8.0 branches, and
 cannot qualify libc/loader closure or an installed firewall.
 
+## Provision the planning reader
+
+Only the commissioned package includes this foreground startup mode and
+the root-owned, mode 0444 provisioning script. Package installation, normal
+boot and the development server never run it. Use a disposable, already
+commissioned OpenBSD 8.0 amd64 appliance with the guardian running. Keep
+the recovery console available. Stop other users of loopback port 8181.
+
+From the local root console, run the following once with no arguments.
+
+```sh
+/bin/ksh /usr/local/share/arxwall/provision-planning.sh
+```
+
+The script checks the system, dedicated group, protected directories and
+guardian socket. It creates `/etc/arxwall/core` exclusively. Existing
+directories, links and partial installations are refused. It generates
+independent 32-byte random credentials and a random planning principal.
+The credentials remain on this appliance. No bearer appears in command
+arguments, environment variables or startup output.
+
+| Under `/etc/arxwall/core` | Ownership and mode | Purpose |
+| --- | --- | --- |
+| `.` | root:_arxcore 0750 | Group access opens only after provisioning |
+| `planning-principal.json` | root:_arxcore 0640 | Read principal and planning verifier |
+| `observation.sha256` | root:_arxcore 0640 | Separate observation verifier |
+| `clients` | root:wheel 0700 | Local operator custody |
+| `clients/management.token` | root:wheel 0600 | Observation client bearer |
+| `clients/planning.token` | root:wheel 0600 | Confirmed policy read bearer |
+
+Do not copy these tokens into shell arguments, shared directories or
+browser sessions. The server uses only the verifiers. Distribution to
+other clients and in-place rotation remain outside this candidate.
+
+From the local root console, launch the unprivileged foreground process.
+
+```sh
+ulimit -c 0
+/usr/sbin/chroot -u _arxcore -g _arxcore / /usr/local/sbin/arxwall-core serve-planning
+```
+
+This command uses the installed account and group. Its filesystem root
+remains `/`. It checks the live guardian before opening `127.0.0.1:8181`.
+The planning credential permits only `GET /api/v1/policy-authority`.
+The observation credential keeps its existing scope. Neither permits
+submitting a plan, authorizing changes or confirming an application.
+
+Stop with Ctrl-C or SIGTERM. Restart with the second command, preserving
+the existing credentials. If setup fails, stop and inspect the protected
+state locally. Do not loosen permissions or automatically replace existing
+credentials. Restore the disposable guest from its known baseline if
+provisioning was interrupted. This mode installs no service and makes no
+changes to the recovery-first boot sequence.
+
 ## Per-install commissioning candidate for the isolated 8.0 amd64 profile
 
 On the offline native builder, an unprivileged account runs

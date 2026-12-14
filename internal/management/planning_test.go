@@ -15,6 +15,21 @@ import (
 	"time"
 )
 
+func TestPlanningObservationVerifier(t *testing.T) {
+	token := strings.Repeat("A", 43)
+	digest := sha256.Sum256([]byte(token))
+	value := hex.EncodeToString(digest[:])
+	c, err := parseObservationVerifier([]byte(value + "\n"))
+	if err != nil || !c.accepts(token) || c.accepts(strings.Repeat("B", 42)+"A") {
+		t.Fatal("incorrect observation verifier")
+	}
+	for _, bad := range []string{"", value, value + "\n\n", strings.ToUpper(value) + "\n", strings.Repeat("0", 64) + "\n", "sha256:" + value + "\n", value + "\r\n", token + "\n"} {
+		if c, err := parseObservationVerifier([]byte(bad)); err == nil || c.valid {
+			t.Fatal("malformed observation verifier accepted")
+		}
+	}
+}
+
 // Synthetic profiles and frames do not establish installation custody.
 func TestPlanningProfileClosedCanonicalFields(t *testing.T) {
 	id, verifier := strings.Repeat("1", 64), strings.Repeat("2", 64)
