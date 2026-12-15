@@ -1,0 +1,134 @@
+// SPDX-License-Identifier: BSD-3-Clause
+package console
+
+import (
+	"context"
+	"crypto/subtle"
+	"encoding/json"
+	"net/http"
+	"time"
+
+	"github.com/gonz0w/arxwall-console/internal/backend"
+)
+
+type gatewayReader interface {
+	Gateway(context.Context, backend.Draft) (backend.GatewayReview, error)
+}
+type choice struct{ Key, Label string }
+type draftField struct {
+	Key, Label, Hint string
+	Choices          []choice
+}
+type draftGroup struct {
+	Title, Description string
+	Fields             []draftField
+}
+type gatewayPage struct {
+	Groups  []draftGroup
+	Review  backend.GatewayReview
+	Failure string
+}
+
+func field(k, l, h string, choices ...choice) draftField { return draftField{k, l, h, choices} }
+func zoneFields(prefix, label string) []draftField {
+	return []draftField{
+		field(prefix+"_addr", label+" gateway", "IPv4 address with prefix, such as 192.168.50.1/24"),
+		field(prefix+"_pool", label+" DHCP range", "Leave blank for automatic or use first IP - last IP."),
+		field(prefix+"_fixed", label+" exclusions and reservations", "Separate entries with commas. Use an IP to exclude it or IP=MAC to reserve it."),
+	}
+}
+func gatewayGroups() []draftGroup {
+	return []draftGroup{
+		{"Internet connection", "Use the interface names on your appliance. The initial names are examples.", []draftField{
+			field("wan", "WAN interface", "For example, em0"),
+			field("wan_mode", "IPv4 configuration", "", choice{"dhcp", "DHCP client"}, choice{"static", "Static address"}),
+			field("wan_addr", "WAN address", "Include the prefix length. Optional for a DHCP lease."),
+			field("next_hop", "Upstream gateway", "Required only for a static WAN."),
+		}},
+		{"Trusted network", "Administration is restricted to LAN.", append([]draftField{field("lan", "LAN interface", "Use a different port from WAN.")}, zoneFields("lan", "LAN")...)},
+		{"DMZ", "Give public-facing servers a separate network. A tagged DMZ uses the LAN port. With no DMZ, all DMZ settings are ignored.", append([]draftField{
+			field("dmz_mode", "Connection", "", choice{"physical", "Separate interface"}, choice{"tagged", "VLAN on LAN"}, choice{"off", "No DMZ"}),
+			field("dmz", "DMZ interface", "Used only for a separate interface."),
+			field("tag", "VLAN tag", "Tagged DMZ only. The switch must support this tag."),
+		}, zoneFields("dmz", "DMZ")...)},
+		{"Client services", "DHCP supplies each zone’s own gateway for routing, DNS and time.", []draftField{
+			field("lease", "Lease duration in hours", "1 to 168 hours"),
+			field("dns", "DNS mode", "", choice{"local", "Local DNSSEC validation"}, choice{"forward", "Forward to external DNS"}),
+			field("forwarders", "DNS forwarders", "One or two IPv4 addresses separated by a comma. No automatic fallback."),
+		}},
+		{"Routing and IPv6", "Include existing networks that must stay separate.", []draftField{
+			field("routes", "Other routed networks", "Comma-separated prefixes. Omit the default route."),
+			field("vpn", "VPN networks", "Comma-separated prefixes."),
+			field("delegation", "IPv6 delegation", "Optional. Supply enough space for a /64 in each internal zone."),
+		}},
+		{"Firewall defaults", "New connections from DMZ to LAN and unsolicited WAN access stay blocked.", []draftField{
+			field("lan_dmz", "LAN to DMZ", "", choice{"allow", "Allow initiated traffic"}, choice{"deny", "Deny new connections"}),
+			field("dmz_web", "DMZ to Internet", "", choice{"web", "Public web only (TCP 80 and 443)"}, choice{"deny", "Deny new connections"}),
+		}},
+	}
+}
+
+func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
+	if r.URL.RawQuery != "" || r.URL.ForceQuery {
+		deny(w, 400)
+		return
+	}
+	g := &gatewayPage{Groups: gatewayGroups()}
+	keys := []string{"version"}
+	for _, group := range g.Groups {
+		for _, f := range group.Fields {
+			keys = append(keys, f.Key)
+		}
+	}
+	var draft backend.Draft
+	download := false
+	if r.Method == http.MethodPost {
+		v, ok := form(w, r, append(keys, "csrf", "action")...)
+		if !ok || subtle.ConstantTimeCompare([]byte(v.Get("csrf")), []byte(s.csrf)) != 1 {
+			deny(w, 403)
+			return
+		}
+		download = v.Get("action") == "download"
+		if !download && v.Get("action") != "review" {
+			deny(w, 400)
+			return
+		}
+		draft = backend.Draft{}
+		for _, k := range keys {
+			draft[k] = v.Get(k)
+		}
+		if draft["version"] != "1" {
+			deny(w, 400)
+			return
+		}
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 6*time.Second)
+	defer cancel()
+	api, available := h.backend.(gatewayReader)
+	var result backend.GatewayReview
+	var err error
+	if available {
+		result, err = api.Gateway(ctx, draft)
+	}
+	valid := available && err == nil && len(result.Draft) == len(keys)
+	for _, k := range keys {
+		_, found := result.Draft[k]
+		valid = valid && found
+	}
+	status := 200
+	if !valid {
+		status = 502
+		g.Failure = "Core could not review this draft. Check the connection and input lengths, then retry."
+		g.Review.Draft = draft
+	} else if download && len(result.Errors) == 0 {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Content-Disposition", `attachment; filename="gateway-draft.json"`)
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(result.Draft)
+		return
+	} else {
+		g.Review = result
+	}
+	h.render(w, status, "page", viewData{Title: "Gateway setup", Path: r.URL.Path, Nav: navigation(r.URL.Path), CSRF: s.csrf, Gateway: g})
+}

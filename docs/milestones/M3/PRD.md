@@ -1,0 +1,21 @@
+# Basic gateway setup
+
+[Core #48](https://github.com/gonz0w/arxwall-core/issues/48) leads the
+[network milestone](https://github.com/gonz0w/arxwall-core/issues/26).
+The [base profile](../../product/base-profile.md) defines the required outcome.
+This first increment lets an operator prepare an editable proposal before
+assigning hardware. No imported values are trusted as observations.
+
+| Requirement | Operator outcome | Acceptance |
+| --- | --- | --- |
+| #48 | Select distinct uplink and internal roles, including a two-port choice. Identify conflicts with known routes and VPNs. | BASE-07,09 |
+| #49 | Review internal DHCP options and split pools around exclusions and reservations. | BASE-01,02,06 |
+| #50 | Keep a stable local DNS and time endpoint with an explicit resolver policy. | BASE-08,11,13 |
+| #51 | Preview distinct internal IPv6 networks only with enough delegated space. | BASE-03,07,10 |
+| #52 | Review the consequences for access, administration, publishing and source NAT. | BASE-03,04,05,11 |
+| #122 | Fix a field without losing the draft and reuse the same input in the CLI. | BASE-14 |
+
+The [design](EDD.md) and [test plan](TDD.md) separate profile review from
+installed service behavior. The latter requires the confirmed generation,
+fresh path, whole-network rollback and explicit confirmation in BASE-12.
+No authority, deadline, live interface discovery or activation is implied by review.

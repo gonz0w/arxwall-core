@@ -16,6 +16,11 @@ public release. Current phase: M1 native observation and read-boundary developme
 Selected native security primitives have component evidence; complete firewall
 product qualification remains open.
 
+[Prepare a gateway draft](docs/engineering/gateway-setup.md) in
+**Networks → Gateway setup** or with `arxwallctl gateway`. Check subnets,
+DHCP pools, DNS and time endpoints, translation and zone access without
+changing the running firewall.
+
 [Try editing firewall rules offline](docs/engineering/firewall-drafts.md)
 with `arxwallctl draft`. The walkthrough adds a LAN-to-DMZ exception, reviews
 its position and disables it without connecting to a gateway. A second

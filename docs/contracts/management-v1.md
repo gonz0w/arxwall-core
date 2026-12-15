@@ -56,14 +56,16 @@ the Core credential entirely in its backend, never in HTML, URLs or browser JS.
 | GET `/api/v1/observations/current/pf` | Configured aggregate PF section at the selected generation; otherwise existing 501 `not_implemented` |
 | GET `/api/v1/observations/current/history` | Required interface and optional generation; bounded cached samples with exact totals/deltas and explicit gaps |
 | GET `/api/v1/observations/current/pf-rules` | Configured labelled main-ruleset counter page, scope and independent section status |
+| GET `/api/v1/gateway-review` | [Draft defaults](gateway-review-v1.md) without observed or live state |
+| POST `/api/v1/gateway-review` | Stateless [draft review](gateway-review-v1.md) with the backend marker and bounded JSON body |
 | POST `/api/v1/refresh` | 202 `scheduled` or `coalesced`; requires `X-Arxwall-Request: 1`; no query or body; never changes host configuration |
 
 Status accepts no query. Current accepts optional `generation`; list routes accept
 `generation`, `limit`, or a sole `cursor` as specified below. PF permits generation
 syntax; without an attached helper client it returns not_implemented before
 reading the cache. Unknown query names,
-duplicates, empty/invalid selectors, encoded paths, request bodies and transfer
-encoding are refused. Methods are exact; HEAD and OPTIONS are not aliases. Status
+duplicates, empty/invalid selectors, encoded paths and transfer encoding
+are refused. Only the gateway review POST accepts a request body. Methods are exact; HEAD and OPTIONS are not aliases. Status
 `implemented.inventory=true` means code exists, not that the native profile is
 available: actual section latest_status values convey availability and failures.
 `implemented.pf=true` means aggregate read transport is explicitly configured;

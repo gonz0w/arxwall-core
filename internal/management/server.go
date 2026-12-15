@@ -219,6 +219,10 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		deny(w, 401, "unauthorized", "Authentication required.")
 		return
 	}
+	if r.URL.Path == "/api/v1/gateway-review" {
+		serveGatewayReview(w, r)
+		return
+	}
 	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 || r.URL.EscapedPath() != r.URL.Path {
 		deny(w, 400, "invalid_request", "Request form refused.")
 		return

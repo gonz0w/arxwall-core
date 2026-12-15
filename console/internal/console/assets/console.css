@@ -592,3 +592,39 @@ a.secondary:hover { background:var(--hover) }
 .reload-status { color:var(--muted); font-size:.85rem }
 .reload-status:empty { margin:0 }
 #workspace[aria-busy=true] #reload-view { cursor:progress; opacity:.7 }
+
+.gateway fieldset,.gateway-review {
+  min-width:0;
+  margin:1.5rem 0;
+  padding:1.2rem;
+  border:1px solid var(--rule);
+  background:var(--surface);
+  border-radius:5px
+}
+.gateway legend {
+  padding:0 .4rem;
+  font-weight:650;
+  font-size:1.14rem
+}
+.draft-fields,.zone-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));
+  gap:1rem
+}
+.draft-fields input,.draft-fields select {width:100%}
+.draft-fields [aria-invalid=true] {border:2px solid var(--accent)}
+.field-hint {
+  margin-top:.3rem;
+  font-size:.86rem;
+  color:var(--muted);
+  overflow-wrap:anywhere
+}
+.field-hint strong {color:var(--accent)}
+.zone-grid {margin-bottom:1rem}
+.zone {background:var(--bg);padding:1rem;border-left:3px solid var(--accent)}
+.zone h3 {margin:0}
+.zone dt {color:var(--muted);font-size:.9rem}
+.zone dd {font-variant-numeric:tabular-nums;margin:0 0 .6rem}
+.gateway {overflow-wrap:anywhere}
+.draft-actions {display:flex;gap:1.3rem;flex-wrap:wrap;align-items:center}
+.gateway [id] {scroll-margin-top:1.2rem}

@@ -11,6 +11,10 @@ Test Design documents. From this directory, read the
 The [migration guide](../docs/engineering/repository-consolidation.md) explains
 all-component checks, retained histories and separate native qualification.
 
+In **Networks → Gateway setup**, [prepare a local gateway draft](../docs/engineering/gateway-setup.md)
+and export it for the CLI. This page requires the matching Core review endpoint.
+It changes no live settings.
+
 From the product root:
 
 ```sh
