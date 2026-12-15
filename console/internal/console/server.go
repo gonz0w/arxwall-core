@@ -22,7 +22,7 @@ import (
 	"github.com/gonz0w/arxwall-console/internal/backend"
 )
 
-//go:embed assets/console.css assets/console.js assets/htmx.min.js templates/console.html
+//go:embed assets/console.css assets/console.js assets/htmx.min.js templates/console.html templates/gateway.html
 var assets embed.FS
 var errBusy = errors.New("Console session capacity reached")
 var ErrStartup = errors.New("Console requires unprivileged loopback development startup")
@@ -111,7 +111,7 @@ func newHandler(listener net.Listener, b reader, directory string) (*handler, er
 			}
 			return *s
 		}}
-	t, err := template.New("console").Funcs(functions).ParseFS(assets, "templates/console.html")
+	t, err := template.New("console").Funcs(functions).ParseFS(assets, "templates/console.html", "templates/gateway.html")
 	if err != nil {
 		return nil, ErrStartup
 	}
@@ -203,7 +203,11 @@ func form(w http.ResponseWriter, r *http.Request, keys ...string) (url.Values, b
 	if err != nil || media != "application/x-www-form-urlencoded" || r.URL.RawQuery != "" {
 		return nil, false
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, 4096)
+	limit := int64(4096)
+	if r.URL.Path == "/networks/setup" {
+		limit = 16384
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, limit)
 	if r.ParseForm() != nil {
 		return nil, false
 	}
@@ -248,7 +252,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// Browser resource probes (notably favicon.ico) must not redirect to login
 	// and replace the signed challenge belonging to the displayed sign-in form.
 	switch r.URL.Path {
-	case "/", "/networks", "/networks/routes", "/traffic", "/system", "/system/services", "/system/checks", "/access", "/access/rules", "/vpn", "/logout", "/refresh":
+	case "/", "/networks", "/networks/setup", "/networks/routes", "/traffic", "/system", "/system/services", "/system/checks", "/access", "/access/rules", "/vpn", "/logout", "/refresh":
 	default:
 		deny(w, http.StatusNotFound)
 		return
@@ -263,6 +267,10 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		} else {
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 		}
+		return
+	}
+	if r.URL.Path == "/networks/setup" {
+		h.gateway(w, r, s)
 		return
 	}
 	if r.Method == "POST" {

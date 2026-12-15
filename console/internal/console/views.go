@@ -32,6 +32,7 @@ type navItem struct {
 	Active      bool
 }
 type viewData struct {
+	Gateway                                                        *gatewayPage
 	TrafficPreview                                                 bool
 	Title, Path, Description, CSRF, Error, ErrorCode, Notice, Next string
 	Doc                                                            backend.Document
@@ -74,10 +75,7 @@ func (h *handler) page(w http.ResponseWriter, r *http.Request, s session, notice
 		d.TrafficPreview = h.trafficPreview != nil
 		d.Current += "?" + url.Values{"interface": {q.Get("interface")}}.Encode()
 	}
-	for _, path := range []string{"/", "/networks", "/access", "/vpn", "/traffic", "/system"} {
-		item := views[path]
-		d.Nav = append(d.Nav, navItem{path, item.Title, r.URL.Path == path || path == "/networks" && r.URL.Path == "/networks/routes" || path == "/access" && r.URL.Path == "/access/rules" || path == "/system" && (r.URL.Path == "/system/services" || r.URL.Path == "/system/checks")})
-	}
+	d.Nav = navigation(r.URL.Path)
 	status := 200
 	if v.Resource != "" {
 		ctx, cancel := context.WithTimeout(r.Context(), 6*time.Second)
@@ -158,4 +156,20 @@ func (h *handler) page(w http.ResponseWriter, r *http.Request, s session, notice
 		w.Header().Set("X-Arxwall-Fragment", "workspace")
 	}
 	h.render(w, status, name, d)
+}
+
+func navigation(selected string) []navItem {
+	switch selected {
+	case "/networks/routes", "/networks/setup":
+		selected = "/networks"
+	case "/access/rules":
+		selected = "/access"
+	case "/system/services", "/system/checks":
+		selected = "/system"
+	}
+	var items []navItem
+	for _, path := range []string{"/", "/networks", "/access", "/vpn", "/traffic", "/system"} {
+		items = append(items, navItem{path, views[path].Title, path == selected})
+	}
+	return items
 }

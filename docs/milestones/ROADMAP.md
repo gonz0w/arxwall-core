@@ -7,9 +7,10 @@ their own detailed PRD, EDD and Test Design before behavior implementation.
 
 For the 0.1 beta, follow [Core #30](https://github.com/gonz0w/arxwall-core/issues/30)
 and the `0.1 beta order` field on the [shared project](https://github.com/users/gonz0w/projects/1).
-Keep security fixes first. Prioritize M2 firewall management and independent
-recovery, then M3 gateway defaults and M7 installation, isolated testing and
-hardware qualification. Existing safety and acceptance requirements still apply.
+Keep security fixes first. Deliver the [M3 gateway setup](M3/PRD.md) and
+M2 management workflows before extended testing. Independent recovery
+remains a prerequisite for activation. M7 installation, isolated testing
+and physical qualification remain separate gates.
 
 | Milestone | Outcome | Exit evidence |
 |---|---|---|
