@@ -11,6 +11,7 @@ import (
 	"net/netip"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/gonz0w/arxwall-console/internal/privatefile"
 )
@@ -78,7 +79,16 @@ func (c *Client) Change(ctx context.Context, q ChangeRequest) (ChangeResult, err
 	req.Header.Set("Authorization", "Bearer "+c.changeToken)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Arxwall-Request", "1")
-	res, e := c.http.Do(req)
+	// Keep the short observation deadlines. Only this bounded change request
+	// waits for a full guardian source read and independent compilation.
+	transport, ok := c.http.Transport.(*http.Transport)
+	if !ok {
+		return empty, ErrConnection
+	}
+	isolated := transport.Clone()
+	isolated.ResponseHeaderTimeout = 21 * time.Second
+	client := &http.Client{Transport: isolated, Timeout: 22 * time.Second, CheckRedirect: c.http.CheckRedirect}
+	res, e := client.Do(req)
 	if e != nil {
 		return empty, ErrConnection
 	}

@@ -39,7 +39,22 @@ func newChangeFixture(t *testing.T) *changeFixture {
 		}
 		return data, b
 	}
-	older, old := read("../policycompiler/testdata/initial-baseline.bin")
+	_, old := read("../policycompiler/testdata/initial-baseline.bin")
+	// The appliance can assign different interface indices on a later boot.
+	// A reconstruction with today's facts cannot prove the original bundle.
+	previousFacts := bytes.Replace(old.DeclaredFacts(), []byte(`"index":2`), []byte(`"index":12`), 1)
+	if bytes.Equal(previousFacts, old.DeclaredFacts()) {
+		t.Fatal("old facts fixture")
+	}
+	req := binary.BigEndian.AppendUint32([]byte("ARXCQ01\n"), uint32(len(old.Policy())))
+	req = binary.BigEndian.AppendUint32(req, uint32(len(previousFacts)))
+	req = append(req, old.Policy()...)
+	req = append(req, previousFacts...)
+	var previous bytes.Buffer
+	if err := policycompiler.Compile(bytes.NewReader(req), &previous); err != nil {
+		t.Fatal(err)
+	}
+	older := previous.Bytes()
 	frame, next := read("../../native/guardian/tests/testdata/pending-candidate.bin")
 	f := &changeFixture{base: make([]byte, 256), view: make([]byte, 512), policy: string(next.Policy())}
 	copy(f.base, "ARXGS02\n")
@@ -56,7 +71,7 @@ func newChangeFixture(t *testing.T) *changeFixture {
 	r[167] = 1
 	f.ready = r
 	v := f.view
-	copy(v, "ARXGV01\n")
+	copy(v, "ARXGV02\n")
 	copy(v[16:], r[16:48])
 	copy(v[48:], r[176:248])
 	hash(v[120:], older)
@@ -67,7 +82,7 @@ func newChangeFixture(t *testing.T) *changeFixture {
 	v[376] = 1
 	hash(v[344:], next.PF())
 	copy(v[408:], "observed-openbsd80-static-v1")
-	for i, b := range [][]byte{old.Policy(), next.Policy(), next.DeclaredFacts(), next.Review()} {
+	for i, b := range [][]byte{old.Policy(), next.Policy(), next.DeclaredFacts(), previousFacts} {
 		binary.BigEndian.PutUint32(f.view[480+4*i:], uint32(len(b)))
 		f.view = append(f.view, b...)
 	}
@@ -100,7 +115,7 @@ func (f *changeFixture) exchange(_ context.Context, req []byte, _ int) ([]byte, 
 		r := bytes.Clone(f.base)
 		r[9] = 1
 		return r, nil
-	case 8:
+	case 12:
 		if !bytes.Equal(req[88:120], f.ready[16:48]) {
 			return nil, ErrPlanning
 		}
@@ -152,6 +167,12 @@ func TestFirewallChangeFlow(t *testing.T) {
 			t.Fatal("corrupt native hash")
 		}
 		f.view[344] ^= 1
+		whole := f.view
+		f.view = whole[:len(whole)-int(binary.BigEndian.Uint32(whole[492:496]))]
+		if _, err := c.run(ctx, check); err == nil {
+			t.Fatal("accepted truncated facts")
+		}
+		f.view = whole
 		r, e := c.run(ctx, check)
 		if e != nil || r.State != "review" || r.Endpoint != "192.0.2.1" || !json.Valid([]byte(r.Diff)) || !strings.Contains(r.Exposure, "translations") || !strings.Contains(r.Native, "+ ") {
 			t.Fatal("review", e, r.Endpoint)

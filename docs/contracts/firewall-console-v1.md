@@ -40,8 +40,21 @@ cannot extend it, provide a receipt or force a competing rollback.
 Bind the plan view to the actual guardian key, submitted canonical candidate,
 confirmed revision, sequence and epoch. Verify the compiler output, explain
 management changes, show exposure and the native difference. Require the
-old compiled bundle to match before using it as a comparison. Only a known
-released activation for this exact attempt can report confirmed or restored.
+old compiled bundle to match before using it as a comparison.
+
+The private V2 source read (operation 12, ARXGV02) uses the same 512-byte
+header as operation 8 and the exact retained plan ID. Its four lengths
+identify confirmed policy, candidate policy, candidate facts and confirmed
+facts. Preserve operation 8 for existing readers. Recompile both sources
+separately. Check both complete framed bundle hashes and candidate PF hash
+before disclosing any diff. A missing section or stale binding refuses the
+whole response. The new read has one nonrenewable ten-second transfer
+window for guarded material reads. The request budgets are 12 seconds for
+the source socket and 18 seconds for Core. Console gives this request
+22 seconds. Ordinary reads, plan expiry, verifier challenges and the
+120-second recovery timer keep their existing limits.
+
+Only a known released activation for this exact attempt can report confirmed or restored.
 Unknown results require reconciliation with the recovery console.
 
 Test C-DRIFT and C-AUTHORITY with wrong roles, malformed frames, changed

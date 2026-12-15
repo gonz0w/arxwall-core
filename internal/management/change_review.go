@@ -15,8 +15,8 @@ import (
 )
 
 // Reproduce the complete fixed compiler frame, including its length table.
-// Use the previous policy with these facts only if it reproduces the exact
-// confirmed bundle. A topology change needs separate recovery planning.
+// Each side uses its own retained facts. Reusing the candidate facts for
+// the installed policy can silently change the baseline of the diff.
 func compiled(c *policy.Candidate, facts, expected []byte) (*policy.FilterPreview, error) {
 	preview, e := policy.CompilePublications(c, facts)
 	if e != nil {
@@ -97,10 +97,10 @@ func (c *changeRelay) review(ctx context.Context, a *changeAttempt, id []byte) (
 		return empty, errConflict
 	}
 	req := authorityRequest()
-	req[8] = 8
+	req[8] = 12
 	copy(req[88:], id)
-	view, e := c.exchange(ctx, req[:], 512+(256+256+64+2048)*1024)
-	if e != nil || len(view) < 512 || string(view[:8]) != "ARXGV01\n" || planningNonzero(view[8:16]) ||
+	view, e := c.exchange(ctx, req[:], 512+(256+256+64+64)*1024)
+	if e != nil || len(view) < 512 || string(view[:8]) != "ARXGV02\n" || planningNonzero(view[8:16]) ||
 		!bytes.Equal(view[16:48], id) || !bytes.Equal(view[48:120], a.base[:]) || !bytes.Equal(view[152:216], raw[88:152]) ||
 		string(bytes.TrimRight(view[216:280], "\x00")) != "openbsd-7.9-routed-static-publish-v1" ||
 		string(bytes.TrimRight(view[408:472], "\x00")) != "observed-openbsd80-static-v1" || planningNonzero(view[496:512]) {
@@ -113,7 +113,7 @@ func (c *changeRelay) review(ctx context.Context, a *changeAttempt, id []byte) (
 	}
 	var parts [4][]byte
 	rest := view[512:]
-	for i, maxBytes := range []int{256 << 10, 256 << 10, 64 << 10, 2 << 20} {
+	for i, maxBytes := range []int{256 << 10, 256 << 10, 64 << 10, 64 << 10} {
 		n := int(binary.BigEndian.Uint32(view[480+4*i:]))
 		if n < 1 || n > maxBytes || n > len(rest) {
 			return empty, ErrPlanning
@@ -135,12 +135,12 @@ func (c *changeRelay) review(ctx context.Context, a *changeAttempt, id []byte) (
 	if r.Endpoint == "" || endpoint(next) != r.Endpoint {
 		return empty, errConflict
 	}
-	before, e := compiled(old, parts[2], view[120:152])
+	before, e := compiled(old, parts[3], view[120:152])
 	if e != nil {
 		return empty, ErrPlanning
 	}
 	after, e := compiled(next, parts[2], view[184:216])
-	if e != nil || !bytes.Equal(after.Canonical(), parts[3]) {
+	if e != nil {
 		return empty, ErrPlanning
 	}
 	digest := sha256.Sum256(after.PF())
@@ -152,7 +152,7 @@ func (c *changeRelay) review(ctx context.Context, a *changeAttempt, id []byte) (
 		return empty, ErrPlanning
 	}
 	r.Diff = string(changes.Export())
-	r.Exposure = string(parts[3])
+	r.Exposure = string(after.Canonical())
 	r.Native = pfDiff(before.PF(), after.PF())
 	r.State = "review"
 	if len(r.Diff)+len(r.Exposure)+len(r.Native) > 512<<10 {

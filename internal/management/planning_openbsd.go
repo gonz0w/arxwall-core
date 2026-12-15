@@ -340,7 +340,11 @@ func (p *Planner) exchange(ctx context.Context, request []byte, limit int) (doc 
 	if r.uncertain {
 		return doc, ErrPlanning
 	}
-	ctx, cancel := context.WithTimeout(ctx, 4*time.Second)
+	timeout := 4 * time.Second
+	if request[8] == 12 {
+		timeout = 12 * time.Second
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	before, e := inspectGuardian(r.gid)
 	if e != nil {
@@ -416,7 +420,7 @@ func guardianExchange(u *net.UnixConn, req []byte, limit int) ([]byte, error) {
 			return nil, ErrPlanning
 		}
 		at += n
-		if errors.Is(e, io.EOF) && (at == limit || req[8] == 8 && at >= 512) {
+		if errors.Is(e, io.EOF) && (at == limit || req[8] == 12 && at >= 512) {
 			return raw[:at], nil
 		}
 		if e != nil || n == 0 {

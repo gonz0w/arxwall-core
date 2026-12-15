@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/gonz0w/arxwall-console/internal/backend"
 )
@@ -81,6 +82,11 @@ func (h *handler) change(w http.ResponseWriter, r *http.Request, s session) {
 			deny(w, 400)
 			return
 		}
+	}
+	controller := http.NewResponseController(w)
+	if err := controller.SetWriteDeadline(time.Now().Add(24 * time.Second)); err != nil && !errors.Is(err, http.ErrNotSupported) {
+		deny(w, 503)
+		return
 	}
 	result, e := h.changes.Change(r.Context(), q)
 	page := &changePage{Result: result}

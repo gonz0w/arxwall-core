@@ -92,7 +92,13 @@ func (h *handler) serveChange(w http.ResponseWriter, r *http.Request) {
 		bad()
 		return
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
+	// The source view can take several bounded, independently checked reads.
+	controller := http.NewResponseController(w)
+	if err := controller.SetWriteDeadline(time.Now().Add(20 * time.Second)); err != nil && !errors.Is(err, http.ErrNotSupported) {
+		deny(w, 503, "change_unknown", "Review unavailable.")
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 18*time.Second)
 	defer cancel()
 	doc, e := c.run(ctx, q)
 	switch e {
