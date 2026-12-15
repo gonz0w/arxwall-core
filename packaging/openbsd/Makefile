@@ -58,6 +58,8 @@ source-package commissioned-package:
 	install -m 0444 '${PROFILE}/recovery.rc' '${STAGE}/usr/local/share/arxwall/recovery.rc'
 	@for pin in ARX_RUNTIME_KEY ARX_RUNTIME_CERT; do install -m 0444 "${PROFILE}/$$pin.sha256" "${STAGE}/usr/local/share/arxwall/$$pin.sha256" || exit 1; done
 	install -m 0444 commissioned-setup.sh '${STAGE}/usr/local/share/arxwall/commission-setup.sh'
+	/bin/ksh -n arxwall_planning.rc
+	install -m 0444 arxwall_planning.rc '${STAGE}/usr/local/share/arxwall/arxwall_planning.rc'
 	/bin/ksh -n provision-planning.sh
 	install -m 0444 provision-planning.sh '${STAGE}/usr/local/share/arxwall/provision-planning.sh'
 	cat PLIST PLIST.commissioned > '${PLIST_FILE}'

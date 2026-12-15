@@ -55,6 +55,36 @@ prevent swapping the two files. Both verifiers are held for the process
 lifetime. A separate explicit operator step provisions credentials once.
 There is no automatic reload or rotation.
 
+## Supervision and offline rotation
+
+The commissioned [service template](../../packaging/openbsd/arxwall_planning.rc)
+is inert until explicitly installed and enabled. The supervisor runs a
+single fixed worker under the existing service identity, with no shell,
+caller-selected executable, arguments or listener. It reaps each worker
+before replacement, limits consecutive short runs to four and propagates
+stop. A private pipe makes loss of the supervisor observable by the worker.
+No monitor can acknowledge a policy change, alter PF or feed the watchdog.
+
+Foreground and supervised starts take a nonblocking exclusive
+[lock](https://man.openbsd.org/flock.2) on the protected principal file.
+The worker inherits the same open description. Each start checks the
+locked inode against the named file after checking for a rotation barrier.
+The supervisor keeps its descriptor during backoff. This coordinates
+the packaged commands on this revision. Stop earlier binaries and
+independent integrations separately before upgrading.
+
+The root-only [rotation procedure](../../packaging/openbsd/README.md#rotate-local-credentials)
+exclusively creates `.rotation` before probing the lock. The probe uses
+base Perl's flock operation. New starts refuse the barrier. The rotator
+checks both tokens against their verifiers, preserves the principal and
+generates a distinct pair under a private staging directory. OpenBSD
+[inherits the parent group](https://man.openbsd.org/mkdir.2), so the
+staging directory belongs to wheel. Replacement closes group access to
+the profile until both clients and both verifiers have been replaced.
+Failure after staging leaves admission blocked. Publication is a series
+of renames behind an access gate. This does not establish power-loss
+atomicity, secure erasure or a recovery procedure for live deployments.
+
 ## Backend exchange
 
 Send `GET /api/v1/policy-authority` on the existing loopback server with one
@@ -124,6 +154,7 @@ The separate [installed read check](../research/M2/installed-planning-read-openb
 matched the selected manifest through the real guardian and loopback HTTP
 server on a disposable commissioned guest. The [packaged check](../research/M2/packaged-planning-openbsd80-2026-12-13.md)
 exercises local credential provisioning and foreground restart with the
-installed executable. Automatic startup, credential distribution and
-rotation, sustained pressure and stale-plan refusal through the authenticated
-workflow remain open.
+installed executable. The [supervised service check](../research/M2/supervised-planning-openbsd80-2026-12-14.md)
+covers worker loss, offline rotation and automatic startup after recovery.
+External client distribution, sustained pressure and stale-plan refusal
+through the authenticated workflow remain open.

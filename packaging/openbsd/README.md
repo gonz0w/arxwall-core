@@ -67,8 +67,8 @@ module/tool inputs and native/base statically linked notices require their own
 exact build/distribution review before release.
 It contains no `/etc/arxwall` state, verifier, policy, journal, site-specific
 network material or historical evidence. Package removal therefore owns no
-persistent policy/log directory. There is no rc.d or late PF/sysctl startup hook:
-actual early-boot/recovery-first ordering belongs to Arxwall's qualified product
+persistent policy/log directory. Package installation adds no active rc.d
+service or late PF/sysctl startup hook. Recovery-first ordering belongs to Arxwall's qualified product
 configuration using the external installer's generic operations and cannot be
 substituted by a package post-install script.
 
@@ -289,7 +289,8 @@ arguments, environment variables or startup output.
 
 Do not copy these tokens into shell arguments, shared directories or
 browser sessions. The server uses only the verifiers. Distribution to
-other clients and in-place rotation remain outside this candidate.
+other clients remains outside this candidate. Rotate both credentials
+with the reader stopped as described below.
 
 From the local root console, launch the unprivileged foreground process.
 
@@ -310,6 +311,63 @@ state locally. Do not loosen permissions or automatically replace existing
 credentials. Restore the disposable guest from its known baseline if
 provisioning was interrupted. This mode installs no service and makes no
 changes to the recovery-first boot sequence.
+
+## Supervise the planning reader
+
+This is an opt-in service for the isolated commissioned appliance. Provision
+the client pair first and stop any foreground reader. From the local root
+console, install the template only if the destination is unused. Keep the
+recovery console open.
+
+```sh
+test ! -e /etc/rc.d/arxwall_planning && test ! -L /etc/rc.d/arxwall_planning &&
+    install -o root -g wheel -m 0555 /usr/local/share/arxwall/arxwall_planning.rc /etc/rc.d/arxwall_planning &&
+    rcctl enable arxwall_planning && rcctl start arxwall_planning
+rcctl check arxwall_planning
+```
+
+The service uses OpenBSD [rc.subr](https://man.openbsd.org/rc.subr.8).
+It starts after the early guardian has released boot. The supervisor and
+worker both run as `_arxcore`. Only the worker serves requests. It rechecks
+the profile and live authority on every start. The service check reports
+the supervisor process. Require an authenticated policy read to establish
+API readiness. A running supervisor alone may be waiting to retry.
+
+If the worker exits, the supervisor makes up to three replacement attempts
+after one, two and four seconds. A run lasting at least one minute resets
+the count. On exhaustion inspect the guardian, account, profile and
+listener locally before a manual start. Do not repeatedly start a failing
+service. Supervisor death stops the worker. There is no automatic restart
+of the supervisor itself before the next enabled boot.
+
+To return to manual use, run `rcctl stop arxwall_planning` and
+`rcctl disable arxwall_planning`. The operator owns the installed rc.d
+copy. Compare it with the packaged template after an upgrade and retire
+the copy before removing the package. Credentials are retained.
+
+## Rotate local credentials
+
+Stop the supervised service or foreground reader first. Make sure no older
+reader from a previous package is running. From the local root console,
+run the following for the supervised service.
+
+```sh
+rcctl stop arxwall_planning &&
+    /bin/ksh /usr/local/share/arxwall/provision-planning.sh --rotate
+```
+
+Proceed only after the script reports success. Both local token files now
+contain new bearer values. The principal is unchanged. Have local clients
+reopen their token files securely. Start with `rcctl start arxwall_planning`
+and check both authenticated reads. A foreground user can run the same
+rotation command between foreground sessions. No token is passed as a
+command argument. There is no HTTP rotation or automatic reload.
+
+A live reader, unsafe input or incomplete rotation blocks replacement.
+If `/etc/arxwall/core/.rotation` remains or the directory is private,
+leave it intact. Keep the reader stopped and inspect locally. Restore the
+disposable appliance from a known baseline and provision fresh credentials
+before use. Never reactivate a potentially compromised old pair.
 
 ## Per-install commissioning candidate for the isolated 8.0 amd64 profile
 

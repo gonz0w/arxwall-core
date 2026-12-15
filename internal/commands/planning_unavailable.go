@@ -9,7 +9,7 @@ import (
 	"io"
 )
 
-func servePlanning(_ context.Context, _ io.Writer, diagnostic io.Writer) int {
+func servePlanning(_ context.Context, _ string, _ io.Writer, diagnostic io.Writer) int {
 	fmt.Fprintln(diagnostic, "planning startup requires the commissioned OpenBSD package")
 	return 2
 }

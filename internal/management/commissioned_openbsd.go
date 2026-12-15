@@ -5,6 +5,8 @@ package management
 
 import (
 	"context"
+	"os"
+	"syscall"
 
 	"github.com/gonz0w/arxwall-core/internal/observation"
 )
@@ -28,4 +30,38 @@ func ListenCommissioned(ctx context.Context, cache *observation.Cache) (*Server,
 		return nil, "", ErrPlanning
 	}
 	return listenAdmitted("127.0.0.1:8181", cache, inputs.observation, planner)
+}
+
+// LockPlanningStartup serializes foreground startup, supervisor restarts
+// and offline rotation. A supervised worker inherits the same open file
+// description. Check the named inode after locking, even for inherited FDs.
+func LockPlanningStartup(inherited *os.File) (*os.File, error) {
+	reader, err := newAuthorityReader()
+	if err != nil || !planningAncestors() {
+		return nil, ErrPlanning
+	}
+	dir, err := os.Lstat(planningDirectory)
+	if err != nil || !planningMetadata(dir, reader.gid, true) {
+		return nil, ErrPlanning
+	}
+	const path = planningDirectory + "/" + planningFile
+	f := inherited
+	if f == nil {
+		f, err = os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+		if err != nil {
+			return nil, ErrPlanning
+		}
+	}
+	held, err := f.Stat()
+	if err == nil && planningMetadata(held, reader.gid, false) && syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) == nil {
+		// The root rotator creates its barrier before probing this lock.
+		// After a swap an old file descriptor must never admit a new read.
+		_, barrier := os.Lstat(planningDirectory + "/.rotation")
+		named, e := os.Lstat(path)
+		if os.IsNotExist(barrier) && e == nil && samePlanningSnapshot(held, named) {
+			return f, nil
+		}
+	}
+	f.Close()
+	return nil, ErrPlanning
 }

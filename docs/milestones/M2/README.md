@@ -13,7 +13,10 @@ the starting revision for review. The [installed guardian check](../../research/
 matched that revision on an isolated appliance. The commissioned package
 adds [explicit provisioning and foreground startup](../../../packaging/openbsd/README.md#provision-the-planning-reader).
 See the [installed package results](../../research/M2/packaged-planning-openbsd80-2026-12-13.md).
-Plan submission and the Console workflow remain open.
+The [service and rotation check](../../research/M2/supervised-planning-openbsd80-2026-12-14.md)
+covers opt-in recovery-first startup, worker replacement and both
+credentials across a cold boot. Plan submission and the Console workflow
+remain open.
 
 The maintainer adopted the [appliance watchdog/recovery-first boot direction](../../adr/0029-guardian-watchdog-boot.md)
 for source implementation on 2026-10-22. This explicitly changes the 120 seconds

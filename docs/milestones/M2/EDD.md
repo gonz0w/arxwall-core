@@ -17,6 +17,14 @@ verifiers locally. Client bearers stay in a separate root-only directory.
 The foreground server runs as `_arxcore` and owns neither installation nor
 credential creation. It does not participate in boot or watchdog decisions.
 
+An explicitly enabled [planning service](../../../packaging/openbsd/README.md#supervise-the-planning-reader)
+may start after guardian recovery. It owns one unprivileged worker and a
+bounded restart budget. The worker must repeat admission on restart.
+The local operator rotates both credentials with the reader stopped.
+The principal remains stable. Existing readers block rotation, and an
+incomplete publication blocks new readers. Neither operation may affect
+the selected policy or the watchdog.
+
 A review must retain the exact epoch, decimal sequence and confirmed
 revision. On drift
 the caller must obtain a new review before submitting the proposed change.

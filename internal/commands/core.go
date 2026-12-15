@@ -19,8 +19,11 @@ import (
 
 // Core installs no service and makes no implicit credential or directory.
 func Core(ctx context.Context, args []string, out, diagnostic io.Writer) int {
-	if len(args) == 1 && args[0] == "serve-planning" {
-		return servePlanning(ctx, out, diagnostic)
+	if len(args) == 1 {
+		switch args[0] {
+		case "serve-planning", "supervise-planning", "planning-worker":
+			return servePlanning(ctx, args[0], out, diagnostic)
+		}
 	}
 	if len(args) == 0 || (args[0] != "init" && args[0] != "serve") {
 		fmt.Fprintln(diagnostic, "usage: arxwall-core init --state-dir ABS | serve --development --state-dir ABS --listen IP:port")

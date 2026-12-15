@@ -8,7 +8,11 @@ umask 077
 ulimit -c 0
 PATH=/bin:/sbin:/usr/bin:/usr/sbin
 export PATH
-[ "$#" -eq 1 ] && [ "$1" = --isolated-guest ] || exit 2
+[ "$#" -eq 1 ] || exit 2
+case "$1" in
+    --isolated-guest|--isolated-service|--isolated-reboot) mode=$1 ;;
+    *) exit 2 ;;
+esac
 [ "$(uname -srm)" = 'OpenBSD 8.0 amd64' ] && [ "$(id -u)" = 0 ] || exit 1
 core=/usr/local/sbin/arxwall-core
 profile=/etc/arxwall/core
@@ -30,7 +34,7 @@ finish() {
         wait "$pid" || :
     fi
     echo "STAGE_$stage"
-    rm -f expected actual reply ready err
+    rm -f expected actual reply ready err old-management.token old-planning.token before after
     cd /
     rmdir "$work"
 }
@@ -53,7 +57,7 @@ request() {
         printf 'GET /api/v1/%s HTTP/1.1\r\nHost: 127.0.0.1:8181\r\nConnection: close\r\n' "$1"
         if [ "$2" != none ]; then
             printf 'Authorization: Bearer '
-            tr -d '\n' <"$clients/$2.token"
+            tr -d '\n' <"${4:-$clients}/$2.token"
             printf '\r\n'
         fi
         printf '\r\n'
@@ -61,6 +65,152 @@ request() {
     grep -q "^HTTP/1[.]1 $3 " reply
     grep -qi '^Cache-Control: no-store$' reply
 }
+check_http() {
+    stage=MISSING_AUTH
+    request policy-authority none 401
+    stage=WRONG_OBSERVER
+    request policy-authority management 403
+    stage=WRONG_PLANNER
+    request status planning 401
+    stage=STATUS
+    request status management 200
+    stage=AUTHORITY
+    request policy-authority planning 200
+    stage=MATCH
+    tail -1 reply >actual
+    cmp -s expected actual
+    echo INSTALLED_HTTP_MATCHED
+}
+
+service=arxwall_planning
+provision=/usr/local/share/arxwall/provision-planning.sh
+script=/etc/rc.d/$service
+template=/usr/local/share/arxwall/arxwall_planning.rc
+role() { /usr/sbin/chroot -u _arxcore -g _arxcore / "$@"; }
+supervisor() { pgrep -u _arxcore -xf "$core supervise-planning"; }
+worker() { pgrep -u _arxcore -xf "$core planning-worker"; }
+ready() {
+    for _ in $(jot 90); do
+        if worker >/dev/null && nc -z -w 1 127.0.0.1 8181 >/dev/null 2>&1; then
+            rcctl check "$service"
+            parent=$(supervisor)
+            child=$(worker)
+            case "$parent$child" in *[!0-9]*|'') exit 1 ;; esac
+            test "$(ps -o ppid= -p "$child" | tr -d ' ')" = "$parent"
+            echo SUPERVISED_WORKER_READY
+            return
+        fi
+        sleep 0.5
+    done
+    if supervisor >/dev/null; then echo NO_READY_WORKER; else echo NO_SUPERVISOR; fi
+    exit 1
+}
+stopped() {
+    if worker >/dev/null || supervisor >/dev/null; then exit 1; fi
+    cold
+    echo CLEAN_SHUTDOWN
+}
+unchanged() {
+    sha256 "$p" "$profile/observation.sha256" "$clients"/*.token >after
+    cmp -s before after
+}
+if [ "$mode" = --isolated-reboot ]; then
+    stage=BOOT
+    cmp -s "$template" "$script"
+    # Do not start it here. Only the boot sequence may start the service.
+    ready
+    check_http
+    stage=SUPERVISOR_LOSS
+    kill -KILL "$parent"
+    for _ in $(jot 40); do
+        if ! worker >/dev/null; then break; fi
+        sleep 0.5
+    done
+    stopped
+    echo WORKER_EXITED_ON_PARENT_LOSS
+    stage=RESTART
+    rcctl start "$service"
+    ready
+    check_http
+    stage=DISABLE
+    rcctl stop "$service"
+    stopped
+    rcctl disable "$service"
+    stage=COMPLETE
+    exit 0
+fi
+if [ "$mode" = --isolated-service ]; then
+    stage=INSTALL
+    [ ! -e "$script" ] && [ ! -L "$script" ] || exit 1
+    test "$(stat -f '%HT:%u:%g:%Lp:%l' "$template")" = 'Regular File:0:0:444:1'
+    stopped
+    install -o root -g wheel -m 0555 "$template" "$script"
+    rcctl enable "$service"
+    stage=START
+    rcctl start "$service"
+    ready
+    check_http
+    stage=LIVE_ROTATION
+    if role "$core" serve-planning </dev/null >/dev/null 2>&1; then exit 1; fi
+    sha256 "$p" "$profile/observation.sha256" "$clients"/*.token >before
+    if /bin/ksh "$provision" --rotate >/dev/null 2>&1; then exit 1; fi
+    test ! -e "$profile/.rotation"
+    unchanged
+    echo LIVE_ROTATION_REFUSED
+    stage=WORKER_LOSS
+    previous=$child
+    owner=$parent
+    kill -KILL "$previous"
+    ready
+    test "$parent" = "$owner"
+    test "$child" != "$previous"
+    echo WORKER_REPLACED
+    check_http
+    stage=STOP
+    rcctl stop "$service"
+    stopped
+    stage=REFUSALS
+    if role /bin/ksh "$provision" --rotate >/dev/null 2>&1; then exit 1; fi
+    if /bin/ksh "$provision" --rotate extra >/dev/null 2>&1; then exit 1; fi
+    mkdir -m 0700 "$profile/.rotation"
+    if role "$core" serve-planning </dev/null >/dev/null 2>&1; then exit 1; fi
+    if /bin/ksh "$provision" --rotate >/dev/null 2>&1; then exit 1; fi
+    rmdir "$profile/.rotation"
+    chmod 0400 "$clients/planning.token"
+    if /bin/ksh "$provision" --rotate >/dev/null 2>&1; then exit 1; fi
+    chmod 0600 "$clients/planning.token"
+    # Two well-formed tokens with the wrong bindings must also fail.
+    cp "$clients/planning.token" old-planning.token
+    cat "$clients/management.token" >"$clients/planning.token"
+    if /bin/ksh "$provision" --rotate >/dev/null 2>&1; then exit 1; fi
+    cat old-planning.token >"$clients/planning.token"
+    unchanged
+    echo UNSAFE_ROTATION_REFUSED
+    stage=ROTATE
+    for file in management planning; do cp "$clients/$file.token" "old-$file.token"; done
+    /bin/ksh "$provision" --rotate
+    test ! -e "$profile/.rotation"
+    test "$principal" = "$(cut -d '"' -f 6 "$p")"
+    for file in management planning; do
+        test "$(stat -f '%HT:%u:%g:%Lp:%l:%z' "$clients/$file.token")" = 'Regular File:0:0:600:1:44'
+        if cmp -s "$clients/$file.token" "old-$file.token"; then exit 1; fi
+    done
+    echo ROTATION_PRESERVED_PRINCIPAL
+    stage=ROTATED_START
+    rcctl start "$service"
+    ready
+    stage=REVOKED
+    request status old-management 401 .
+    request policy-authority old-planning 401 .
+    echo OLD_BEARERS_REFUSED
+    check_http
+    stage=FINAL_STOP
+    rcctl stop "$service"
+    stopped
+    stage=COMPLETE
+    exit 0
+fi
+
 for n in 1 2; do
     echo "Read cycle $n"
     stage=PORT
@@ -85,20 +235,7 @@ for n in 1 2; do
     stage=IDENTITY
     test "$(ps -o user= -p "$pid" | tr -d ' ')" = _arxcore
     echo UNPRIVILEGED_LISTENER
-    stage=MISSING_AUTH
-    request policy-authority none 401
-    stage=WRONG_OBSERVER
-    request policy-authority management 403
-    stage=WRONG_PLANNER
-    request status planning 401
-    stage=STATUS
-    request status management 200
-    stage=AUTHORITY
-    request policy-authority planning 200
-    stage=MATCH
-    tail -1 reply >actual
-    cmp -s expected actual
-    echo INSTALLED_HTTP_MATCHED
+    check_http
     stage=STOP
     kill -TERM "$pid"
     code=0
