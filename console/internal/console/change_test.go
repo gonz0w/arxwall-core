@@ -63,12 +63,13 @@ func TestFirewallChangeForms(t *testing.T) {
 	if get() != 200 {
 		t.Fatal("current")
 	}
-	post := func(v url.Values, want int, needle string) {
+	post := func(v url.Values, want int, needle string) string {
 		t.Helper()
 		w := serve(h, request(h, "POST", path, v.Encode(), cookie))
 		if w.Code != want || !strings.Contains(w.Body.String(), needle) || strings.Contains(w.Body.String(), "<script>") || strings.Contains(w.Body.String(), `name="secret"`) {
 			t.Fatal("page", w.Code, want, needle)
 		}
+		return w.Body.String()
 	}
 	v := url.Values{"csrf": {formToken}, "action": {"plan"}, "epoch": {"first"}, "sequence": {"1"}, "confirmed": {"original"}, "policy": {"{}"}}
 	post(v, 200, "Preparing your review")
@@ -92,7 +93,10 @@ func TestFirewallChangeForms(t *testing.T) {
 	if serve(h, r).Code != http.StatusForbidden || calls != 3 {
 		t.Fatal("invalid action reached relay")
 	}
-	post(v, 200, "https://192.0.2.1/confirm")
+	handoff := post(v, 200, "https://192.0.2.1/confirm")
+	if !strings.Contains(handoff, "30 seconds") || !strings.Contains(handoff, "120 seconds") {
+		t.Fatal("handoff must distinguish challenge lifetime from rollback deadline")
+	}
 	if calls != 4 {
 		t.Fatal("unexpected calls")
 	}

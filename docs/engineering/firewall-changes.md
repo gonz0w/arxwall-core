@@ -78,9 +78,11 @@ does not authorize this session. Keep the browser and OS user isolated.
    Enter the enrolled administrator secret only at the LAN verifier.
    Its short-lived challenge can expire while reading. Acknowledge the
    disconnect there and authorize the exact apply.
-4. Reconnect on the LAN. Use **Confirm this candidate** on a fresh TLS
-   connection. Compare the revision again and explicitly authenticate within
-   120 seconds of activation. For automatic rollback, withhold confirmation.
+4. Reconnect immediately on the LAN. Use **Confirm this candidate** on a fresh
+   TLS connection. Compare the revision again and explicitly authenticate.
+   Each LAN challenge lasts at most 30 seconds from issue. This includes time
+   before the browser connects. The independent rollback deadline is 120 seconds
+   after activation. For automatic rollback, withhold confirmation.
    Browser closure and refresh never stop or extend the timer.
 5. Choose **Check change status** in the original session after settlement.
    Expect **Policy confirmed** or **Previous policy restored**. Either

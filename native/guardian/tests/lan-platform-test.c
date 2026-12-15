@@ -17,9 +17,10 @@
 #define CHECK(x) do { if(!(x)) { fprintf(stderr,"LAN fixture line%d mode%s\n",__LINE__,f.mode);exit(1); } } while(0)
 static struct {
  const char *mode;unsigned calls,original,at,ends,sockets,binds,listens,accepts,forks,closes,signals,waits,dups,drop,unveils,execed,exited;
- int duplicated[7],stage,after_closefrom,controlfd,tcpfd;struct passwd pw;struct group gr;char *members[1];jmp_buf jump;
+ int duplicated[7],stage,file_limit,after_closefrom,controlfd,tcpfd;struct passwd pw;struct group gr;char *members[1];jmp_buf jump;
 } f;
 static int is(const char *s) { return !strcmp(f.mode,s); }
+static int first_stage(void) { return is("child-busy") ? 28 : 8; }
 static void call(void) { CHECK(++f.calls<2000); }
 static void profile(struct arx_guardian_lan_profile *p)
 {
@@ -119,8 +120,8 @@ static void metadata(const char *path,struct stat *s){memset(s,0,sizeof(*s));s->
  if(!strcmp(path,"/dev/null")){s->st_mode=S_IFCHR|0666;s->st_rdev=42;}
 }
 int arxl_lstat(const char *p,struct stat *s){call();metadata(p,s);return 0;}
-int arxl_fstat(int fd,struct stat *s){call();CHECK(fd==5||fd==6||fd==7);metadata(fd==5?"confirmation.crt":fd==6?"confirmation.key":"/dev/null",s);return 0;}
-int arxl_open(const char *p,int flags,...){call();if(!strcmp(p,"/dev/null")){CHECK(flags==(O_RDWR|O_NOFOLLOW|O_CLOEXEC));return 7;}CHECK(flags==(O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_NONBLOCK));
+int arxl_fstat(int fd,struct stat *s){call();CHECK(fd==5||fd==6||fd==first_stage()-1);metadata(fd==5?"confirmation.crt":fd==6?"confirmation.key":"/dev/null",s);return 0;}
+int arxl_open(const char *p,int flags,...){call();if(!strcmp(p,"/dev/null")){CHECK(flags==(O_RDWR|O_NOFOLLOW|O_CLOEXEC));return first_stage()-1;}CHECK(flags==(O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_NONBLOCK));
  if(!strcmp(p,"/etc/arxwall/confirmation/confirmation.crt"))return 5;
  CHECK(!strcmp(p,"/etc/arxwall/confirmation/confirmation.key"));return 6;}
 int arxl_close(int fd){call();CHECK(fd>=0);f.closes++;return is("close-error")?-1:0;}
@@ -131,13 +132,23 @@ struct group *arxl_getgrgid(gid_t g){call();CHECK(g==5004);return &f.gr;}
 int arxl_sigaction(int n,const struct sigaction *a,struct sigaction *o){call();CHECK(n==SIGCHLD||n==SIGTERM||n==SIGINT||n==SIGPIPE);if(o){memset(o,0,sizeof(*o));o->sa_handler=SIG_DFL;}else CHECK(a&&a->sa_handler==SIG_DFL);return 0;}
 pid_t arxl_fork(void){call();f.forks++;return !strncmp(f.mode,"child",5)?0:is("birth-error")?-1:7009;}
 int arxl_fcntl(int fd,int op,...){call();if(op==F_GETFL)return (fd==5||fd==6)?O_RDONLY:O_RDWR|O_NONBLOCK;if(op==F_GETFD)return is("child-cloexec")?FD_CLOEXEC:0;
- CHECK(op==F_DUPFD_CLOEXEC);va_list a;va_start(a,op);int n=va_arg(a,int);va_end(a);CHECK(n==7&&fd>=3&&fd<=7);return ++f.stage;}
-int arxl_dup2(int source,int target){call();CHECK(source>=8&&source<=12&&target>=0&&target<=6&&!f.duplicated[target]);f.duplicated[target]=source;f.dups++;return is("child-dup")?-1:target;}
-int arxl_closefrom(int n){call();CHECK(n==7&&f.dups==7&&f.duplicated[3]==8&&f.duplicated[4]==9&&f.duplicated[5]==10&&f.duplicated[6]==11&&f.duplicated[0]==12&&f.duplicated[1]==12&&f.duplicated[2]==12);f.after_closefrom=1;return is("child-closefrom")?-1:0;}
+ CHECK(op==F_DUPFD_CLOEXEC);va_list a;va_start(a,op);int n=va_arg(a,int);va_end(a);CHECK(n==7&&fd>=3&&(fd<=6||fd==first_stage()-1));
+ if(f.file_limit && f.stage+1>=f.file_limit){errno=EMFILE;return -1;}
+ return ++f.stage;}
+int arxl_dup2(int source,int target){call();CHECK(source>=first_stage()&&source<=first_stage()+4&&target>=0&&target<=6&&!f.duplicated[target]);f.duplicated[target]=source;f.dups++;return is("child-dup")?-1:target;}
+int arxl_closefrom(int n){call();CHECK(n==7&&f.dups==7);
+ for(int i=0;i<7;i++)CHECK(f.duplicated[i]==first_stage()+(i<3?4:i-3));
+ f.after_closefrom=1;return is("child-closefrom")?-1:0;}
 int arxl_chdir(const char *p){call();CHECK(!strcmp(p,"/var/empty"));return 0;}mode_t arxl_umask(mode_t m){call();CHECK(m==077);return 0;}
-int arxl_setrlimit(int n,const struct rlimit *r){call();rlim_t wanted=n==RLIMIT_CPU?5:n==RLIMIT_DATA?512U*1024U*1024U:n==RLIMIT_NOFILE?32:n==RLIMIT_NPROC?16:0;CHECK(r->rlim_cur==wanted&&r->rlim_max==wanted);return 0;}
+int arxl_setrlimit(int n,const struct rlimit *r){call();rlim_t wanted=n==RLIMIT_CPU?5:n==RLIMIT_DATA?512U*1024U*1024U:n==RLIMIT_NOFILE?32:n==RLIMIT_NPROC?16:0;CHECK(r->rlim_cur==wanted&&r->rlim_max==wanted);
+ if(n==RLIMIT_NOFILE){
+  CHECK(!f.file_limit&&!f.drop);
+  if(is("child-limit"))return -1;
+  f.file_limit=(int)wanted;
+ }
+ return 0;}
 int arxl_sigemptyset(sigset_t *p){call();memset(p,0,sizeof(*p));return 0;}int arxl_sigprocmask(int n,const sigset_t *p,sigset_t *o){call();CHECK(n==SIG_SETMASK&&p&&!o);return 0;}
-int arxl_setgroups(int n,const gid_t *g){call();CHECK(f.after_closefrom&&!f.drop&&!n&&!g);f.drop=1;return 0;}
+int arxl_setgroups(int n,const gid_t *g){call();CHECK(f.after_closefrom&&f.file_limit==32&&!f.drop&&!n&&!g);f.drop=1;return 0;}
 int arxl_setresgid(gid_t r,gid_t e,gid_t s){call();CHECK(f.drop==1&&r==5004&&e==r&&s==r);f.drop=2;return 0;}
 int arxl_setresuid(uid_t r,uid_t e,uid_t s){call();CHECK(f.drop==2&&r==5003&&e==r&&s==r);f.drop=3;return is("child-drop")?-1:0;}
 int arxl_getgroups(int n,gid_t *g){call();CHECK(f.drop==3&&!n&&!g);return 0;}
@@ -155,7 +166,7 @@ int arxl_kill(pid_t p,int n){call();CHECK(p==7009&&(n==SIGTERM||n==SIGKILL));f.s
 int arxl_clock_gettime(clockid_t id,struct timespec *n){call();CHECK(id==CLOCK_MONOTONIC);n->tv_sec=12;n->tv_nsec=345;return 0;}
 int main(int argc,char **argv)
 {
- CHECK(argc==2);f.mode=argv[1];f.stage=7;f.controlfd=is("child-alias")?4:3;f.tcpfd=is("child-alias")?3:4;f.pw.pw_name="_arxverify";f.pw.pw_uid=5003;f.pw.pw_gid=5004;f.pw.pw_dir="/var/empty";f.pw.pw_shell="/sbin/nologin";f.gr.gr_name="_arxverify";f.gr.gr_gid=5004;f.gr.gr_mem=f.members;
+ CHECK(argc==2);f.mode=argv[1];f.stage=first_stage()-1;f.controlfd=is("child-alias")?4:3;f.tcpfd=is("child-alias")?3:4;f.pw.pw_name="_arxverify";f.pw.pw_uid=5003;f.pw.pw_gid=5004;f.pw.pw_dir="/var/empty";f.pw.pw_shell="/sbin/nologin";f.gr.gr_name="_arxverify";f.gr.gr_gid=5004;f.gr.gr_mem=f.members;
  struct arx_guardian_lan_profile p;profile(&p);int result,out=-1;
  if(!strncmp(f.mode,"guard-",6)) {
   int status=91;uint64_t now=92;CHECK(arx_guardian_lan_wait(7009,&status)==-1&&status==91&&!f.waits);
@@ -188,7 +199,7 @@ int main(int argc,char **argv)
   CHECK(!f.closes&& (is("credentials-good")?result==0:result==-1));
  } else if(!strncmp(f.mode,"birth",5)||!strncmp(f.mode,"child",5)) {
   if(!setjmp(f.jump)) { result=(int)arx_guardian_lan_birth(f.controlfd,f.tcpfd,5,6);CHECK(!strncmp(f.mode,"birth",5));CHECK(is("birth-good")?result==7009:result==-1); }
-  if(!strncmp(f.mode,"child",5)){CHECK(f.exited);CHECK((is("child-good")||is("child-alias"))?f.execed:!f.execed);}
+  if(!strncmp(f.mode,"child",5)){CHECK(f.exited);CHECK((is("child-good")||is("child-alias")||is("child-busy"))?f.execed:!f.execed);}
   CHECK(f.forks==1);
  } else if(!strncmp(f.mode,"wait",4)){int s=99;result=arx_guardian_lan_wait(7009,&s);
   int unknown=is("wait-unknown")||is("wait-echild")||is("wait-eintr")||is("wait-wrong")||is("wait-stop")||is("wait-trap");

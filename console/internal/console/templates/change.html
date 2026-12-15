@@ -51,10 +51,11 @@
 <section class="section">
 <h2>Authorize on the LAN</h2>
 <p class="notice">Opening review does not prove activation. Keep this tab open. Verify the certificate and compare the plan and candidate below before entering the administrator secret.</p>
+<p>Each LAN challenge lasts at most 30 seconds from issue. Open each link promptly. If a challenge expires, check the change status before taking further action.</p>
 <ol>
 <li><a href="{{.Change.Apply}}" target="_blank" rel="noopener noreferrer">Review and authorize apply</a> in a new tab. Read the authenticated summary. Applying disconnects every session.</li>
-<li>Reconnect from the LAN after activation. <a href="{{.Change.Confirm}}" target="_blank" rel="noopener noreferrer">Confirm this candidate</a> in a new tab using fresh authentication within 120 seconds of activation.</li>
-<li><strong>To roll back, leave the candidate unconfirmed.</strong> The guardian restores the previous policy at the deadline. Closing this page does not stop recovery.</li>
+<li>Reconnect from the LAN after activation. <a href="{{.Change.Confirm}}" target="_blank" rel="noopener noreferrer">Confirm this candidate</a> in a new tab and authenticate again immediately.</li>
+<li><strong>To roll back, leave the candidate unconfirmed.</strong> The guardian restores the previous policy 120 seconds after activation. Closing this page does not stop recovery.</li>
 </ol>
 <p>Status may be unavailable while the guardian owns the change. Check the outcome after confirmation or timeout.</p>
 </section>
@@ -74,7 +75,7 @@
 {{end}}
 {{if same $r.State "review"}}
 <section class="section"><h2>Apply and recovery</h2>
-<p>This plan expires after five minutes. Approval on the independent LAN verifier starts the change. The guardian restores the previous policy unless you confirm within 120 seconds of activation.</p>
+<p>This plan expires after five minutes. Have your LAN connection and administrator secret ready before continuing. Each LAN challenge lasts at most 30 seconds. If you leave the candidate unconfirmed, the guardian restores the previous policy 120 seconds after activation.</p>
 <form action="/access/changes" method="post">
 {{template "change-authority" .}}
 <input type="hidden" name="plan" value="{{$r.Plan}}">
