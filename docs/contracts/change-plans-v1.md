@@ -2,7 +2,9 @@
 
 Status: **Proposed public planning and change operations.** The separate
 [confirmed policy read](planning-authority-v1.md) has opt-in backend source.
-Executable startup does not expose it.
+The commissioned build exposes the read by explicit selection. The
+[Console change relay](firewall-console-v1.md) connects a separately authorized
+subset to the existing LAN verifier.
 Date: 2026-10-16. Tracks Core #44. Related [policy v1](policy-v1.md),
 [M2 EDD](../milestones/M2/EDD.md), [recovery ADR](../adr/0026-policy-recovery-transaction.md).
 M1 credentials/endpoints/capabilities are not promoted by this proposal.

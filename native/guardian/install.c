@@ -1212,6 +1212,14 @@ int arx_guardian_install_attempt_state(struct arx_guardian_install_owner *o,cons
    (!o->prepared||o->prepared->plan!=p)&&!arx_guardian_preapply_plan_retired(p)&&
    !arx_guardian_run_plan_borrow_retired(p))state=3;
   if(arx_guardian_install_service_current(o)){memset(id,0,32);return -1;}
+  /* Only the actual last released activation on this owner can report a
+   * result. A sequence jump or matching revision alone proves no outcome. */
+  const struct arx_guardian_activation *a=o->completed;
+  if(state==4&&p->phase==PLAN_SPENT&&p->grant_consumed&&a&&a->phase==ACT_CLOSED&&
+     a->prepared&&a->prepared->plan==p&&a->watchdog&&a->watchdog->phase==ARX_GUARDIAN_RELEASED&&
+     a->settled==o->selected_map&&(a->settled==&a->candidate||a->settled==&a->previous)){
+   state=a->settled==&a->candidate?5:6;memcpy(id,p->binding.plan_id,32);
+  }
   *phase=state;return 0;
  }
  return arx_guardian_install_service_current(o)?-1:1;

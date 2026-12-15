@@ -11,6 +11,9 @@ Test Design documents. From this directory, read the
 The [migration guide](../docs/engineering/repository-consolidation.md) explains
 all-component checks, retained histories and separate native qualification.
 
+The separate [firewall operator workflow](../docs/engineering/firewall-changes.md)
+adds **Access → Firewall changes**. The default Console stays read-only.
+
 In **Networks → Gateway setup**, [prepare a local gateway draft](../docs/engineering/gateway-setup.md)
 and export it for the CLI. This page requires the matching Core review endpoint.
 It changes no live settings.

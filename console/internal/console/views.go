@@ -32,6 +32,8 @@ type navItem struct {
 	Active      bool
 }
 type viewData struct {
+	Operator                                                       bool
+	Change                                                         *changePage
 	Gateway                                                        *gatewayPage
 	TrafficPreview                                                 bool
 	Title, Path, Description, CSRF, Error, ErrorCode, Notice, Next string
@@ -162,7 +164,7 @@ func navigation(selected string) []navItem {
 	switch selected {
 	case "/networks/routes", "/networks/setup":
 		selected = "/networks"
-	case "/access/rules":
+	case "/access/rules", "/access/changes":
 		selected = "/access"
 	case "/system/services", "/system/checks":
 		selected = "/system"

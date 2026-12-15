@@ -67,12 +67,18 @@ func servePlanning(ctx context.Context, mode string, out, diagnostic io.Writer) 
 		fmt.Fprintln(diagnostic, "observation startup failed")
 		return 1
 	}
-	server, addr, err := management.ListenCommissioned(ctx, cache)
+	listen := management.ListenCommissioned
+	label := "Planning API listening on "
+	if mode == "serve-changes" {
+		listen = management.ListenChanges
+		label = "Firewall review API listening on "
+	}
+	server, addr, err := listen(ctx, cache)
 	if err != nil {
 		fmt.Fprintln(diagnostic, err)
 		return 1
 	}
-	if err := runForeground(ctx, cache, server, out, "Planning API listening on "+addr); err != nil && !errors.Is(err, context.Canceled) {
+	if err := runForeground(ctx, cache, server, out, label+addr); err != nil && !errors.Is(err, context.Canceled) {
 		fmt.Fprintln(diagnostic, err)
 		return 1
 	}

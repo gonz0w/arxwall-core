@@ -26,6 +26,7 @@ var ErrQuery = errors.New("invalid observation selection")
 type Client struct {
 	http                       *http.Client
 	endpoint, authority, token string
+	changeToken, verifier      string
 }
 
 func (Client) String() string   { return "backend.Client{credential:redacted}" }

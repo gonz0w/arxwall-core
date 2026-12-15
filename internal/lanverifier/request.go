@@ -59,7 +59,7 @@ func writeResponse(w io.Writer, code int, body string) error {
 	if len(body) > 4096 {
 		return ErrUnavailable
 	}
-	text := fmt.Sprintf("HTTP/1.1 %d %s\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: %d\r\nConnection: close\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'\r\n\r\n%s", code, http.StatusText(code), len(body), body)
+	text := fmt.Sprintf("HTTP/1.1 %d %s\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: %d\r\nConnection: close\r\nCache-Control: no-store\r\nReferrer-Policy: same-origin\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'\r\n\r\n%s", code, http.StatusText(code), len(body), body)
 	n, e := io.WriteString(w, text)
 	if e != nil || n != len(text) {
 		return ErrUnavailable

@@ -65,10 +65,11 @@ func planningAncestors() bool {
 type planningInputs struct {
 	profile     planningProfile
 	observation Credential
+	change      Credential
 }
 
 // Read both verifier files under one checked directory before binding.
-func readPlanningInputs(gid uint32, packaged bool) (inputs planningInputs, failure error) {
+func readPlanningInputs(gid uint32, packaged, changes bool) (inputs planningInputs, failure error) {
 	if !planningAncestors() {
 		return planningInputs{}, ErrPlanning
 	}
@@ -106,6 +107,17 @@ func readPlanningInputs(gid uint32, packaged bool) (inputs planningInputs, failu
 		defer clear(obs)
 		inputs.observation, err = parseObservationVerifier(obs)
 		if err != nil || !inputs.profile.distinctFrom(inputs.observation) {
+			return planningInputs{}, ErrPlanning
+		}
+	}
+	if changes {
+		data, err := readPlanningFile(r, "changes.sha256", gid)
+		if err != nil {
+			return planningInputs{}, ErrPlanning
+		}
+		defer clear(data)
+		inputs.change, err = parseObservationVerifier(data)
+		if err != nil || !packaged || !inputs.profile.distinctFrom(inputs.change) || inputs.change == inputs.observation {
 			return planningInputs{}, ErrPlanning
 		}
 	}
@@ -258,7 +270,7 @@ func LoadPlanner() (*Planner, error) {
 	if err != nil {
 		return nil, ErrPlanning
 	}
-	inputs, err := readPlanningInputs(reader.gid, false)
+	inputs, err := readPlanningInputs(reader.gid, false, false)
 	if err != nil {
 		return nil, ErrPlanning
 	}
@@ -308,7 +320,15 @@ func NewPlanningServer(listener net.Listener, cache *observation.Cache, credenti
 	return s, nil
 }
 
-func (p *Planner) readAuthority(ctx context.Context) (doc planningDocument, err error) {
+func (p *Planner) readAuthority(ctx context.Context) (planningDocument, error) {
+	req := authorityRequest()
+	raw, e := p.exchange(ctx, req[:], 256)
+	if e != nil {
+		return planningDocument{}, e
+	}
+	return authorityDocument(p.profile.principal, raw)
+}
+func (p *Planner) exchange(ctx context.Context, request []byte, limit int) (doc []byte, err error) {
 	if ctx == nil || ctx.Err() != nil || !p.current() {
 		return doc, ErrPlanning
 	}
@@ -338,7 +358,7 @@ func (p *Planner) readAuthority(ctx context.Context) (doc planningDocument, err 
 			r.uncertain = true
 		}
 		if closeErr != nil || ctx.Err() != nil {
-			doc, err = planningDocument{}, ErrPlanning
+			doc, err = nil, ErrPlanning
 		}
 	}()
 	u, ok := conn.(*net.UnixConn)
@@ -353,7 +373,7 @@ func (p *Planner) readAuthority(ctx context.Context) (doc planningDocument, err 
 	if check != nil || !os.SameFile(before, after) || !guardianPeer(u) {
 		return doc, ErrPlanning
 	}
-	raw, e := authorityExchange(u)
+	raw, e := guardianExchange(u, request, limit)
 	if e != nil {
 		return doc, ErrPlanning
 	}
@@ -361,7 +381,7 @@ func (p *Planner) readAuthority(ctx context.Context) (doc planningDocument, err 
 	if check != nil || !os.SameFile(before, last) || !p.current() {
 		return doc, ErrPlanning
 	}
-	return authorityDocument(p.profile.principal, raw)
+	return raw, nil
 }
 
 func guardianPeer(u *net.UnixConn) bool {
@@ -382,10 +402,13 @@ func closeOnCancel(ctx context.Context, conn net.Conn) func() error {
 // truncated replies. Require the exact frame and EOF.
 func authorityExchange(u *net.UnixConn) ([]byte, error) {
 	req := authorityRequest()
-	if n, e := u.Write(req[:]); e != nil || n != len(req) || u.CloseWrite() != nil {
+	return guardianExchange(u, req[:], 256)
+}
+func guardianExchange(u *net.UnixConn, req []byte, limit int) ([]byte, error) {
+	if n, e := u.Write(req); e != nil || n != len(req) || u.CloseWrite() != nil {
 		return nil, ErrPlanning
 	}
-	var raw [257]byte
+	raw := make([]byte, limit+1)
 	oob := make([]byte, syscall.CmsgLen(0))
 	for at := 0; ; {
 		n, control, flags, _, e := u.ReadMsgUnix(raw[at:], oob)
@@ -393,7 +416,7 @@ func authorityExchange(u *net.UnixConn) ([]byte, error) {
 			return nil, ErrPlanning
 		}
 		at += n
-		if errors.Is(e, io.EOF) && at == 256 {
+		if errors.Is(e, io.EOF) && (at == limit || req[8] == 8 && at >= 512) {
 			return raw[:at], nil
 		}
 		if e != nil || n == 0 {

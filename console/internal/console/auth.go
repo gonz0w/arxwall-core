@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/gonz0w/arxwall-console/internal/backend"
 	"github.com/gonz0w/arxwall-console/internal/privatefile"
 )
 
@@ -35,8 +36,21 @@ type auth struct {
 	updated  time.Time
 }
 
-func newAuth(directory string) (*auth, error) {
-	token, err := privatefile.Load(directory, "console.token")
+func newAuth(directory string, client *backend.Client) (*auth, error) {
+	name := "console.token"
+	if client != nil && client.ChangesEnabled() {
+		name = "operator.token"
+	}
+	token, err := privatefile.Load(directory, name)
+	if name == "operator.token" {
+		if !client.SeparateLogin(token) {
+			return nil, privatefile.ErrPrivate
+		}
+		prior, e := privatefile.Load(directory, "console.token")
+		if e != nil || prior == token {
+			return nil, privatefile.ErrPrivate
+		}
+	}
 	if err != nil {
 		return nil, err
 	}

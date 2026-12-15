@@ -242,6 +242,11 @@ static void complete(struct arx_guardian_install_owner *o,unsigned keychar,int r
  CHECK(!arx_guardian_activation_release(a)&&!arx_guardian_install_current(o)&&o->plan==NULL);
  struct arx_guardian_v2_selection selected;CHECK(!arx_guardian_v2_selected(o->v2,&selected)&&
   selected.kind=='T'&&selected.sequence==binding.sequence+2);
+ struct arx_guardian_authority expected;unsigned phase;unsigned char id[32],key[64];
+ memset(key,(int)keychar,sizeof(key));memcpy(expected.epoch,binding.epoch,32);
+ expected.sequence=binding.sequence;memcpy(expected.revision,binding.confirmed_revision,32);
+ CHECK(!arx_guardian_install_attempt_state(o,key,&expected,&phase,id)&&
+  phase==(recovered_result?6U:5U)&&!memcmp(id,binding.plan_id,32));
 }
 int main(int argc,char **argv)
 {

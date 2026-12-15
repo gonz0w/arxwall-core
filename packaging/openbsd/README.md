@@ -312,6 +312,10 @@ credentials. Restore the disposable guest from its known baseline if
 provisioning was interrupted. This mode installs no service and makes no
 changes to the recovery-first boot sequence.
 
+For the separate opt-in foreground change relay, follow
+[Firewall changes](../../docs/engineering/firewall-changes.md). Keep the
+supervised planning reader stopped for that exercise.
+
 ## Supervise the planning reader
 
 This is an opt-in service for the isolated commissioned appliance. Provision
