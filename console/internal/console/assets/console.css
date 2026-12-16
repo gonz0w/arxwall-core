@@ -628,3 +628,24 @@ a.secondary:hover { background:var(--hover) }
 .gateway {overflow-wrap:anywhere}
 .draft-actions {display:flex;gap:1.3rem;flex-wrap:wrap;align-items:center}
 .gateway [id] {scroll-margin-top:1.2rem}
+.change textarea,.change pre {
+  box-sizing:border-box;
+  display:block;
+  width:100%;
+  background:var(--bg);
+  color:var(--ink);
+  padding:1rem;
+  font: .94rem/1.5 ui-monospace,monospace;
+  border:1px solid var(--control-rule);
+  border-radius:4px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere
+}
+.change pre {max-height:24rem;overflow:auto}
+.change summary,.change dt {font-weight:650}
+.change summary {cursor:pointer}
+.change details,.change li,.change .ack {display:block;margin:1rem 0}
+.change li {display:list-item}
+.change .ack input {width:auto}
+.change dd {margin:0 0 .7rem;overflow-wrap:anywhere}
+.change code {white-space:normal;overflow-wrap:anywhere}

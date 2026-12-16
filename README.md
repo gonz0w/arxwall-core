@@ -16,6 +16,10 @@ public release. Current phase: M1 native observation and read-boundary developme
 Selected native security primitives have component evidence; complete firewall
 product qualification remains open.
 
+On an isolated commissioned appliance, use [Access → Firewall changes](docs/engineering/firewall-changes.md)
+to review the actual policy and hand authorization to the LAN verifier.
+Both change credentials and the foreground relay are opt-in.
+
 [Prepare a gateway draft](docs/engineering/gateway-setup.md) in
 **Networks → Gateway setup** or with `arxwallctl gateway`. Check subnets,
 DHCP pools, DNS and time endpoints, translation and zone access without

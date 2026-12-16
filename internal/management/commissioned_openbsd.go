@@ -14,6 +14,14 @@ import (
 // ListenCommissioned is the fixed foreground entry for a commissioned appliance.
 // A live authenticated read must succeed before advertising either API.
 func ListenCommissioned(ctx context.Context, cache *observation.Cache) (*Server, string, error) {
+	return listenCommissioned(ctx, cache, false)
+}
+
+// ListenChanges explicitly enables the separate guardian review credential.
+func ListenChanges(ctx context.Context, cache *observation.Cache) (*Server, string, error) {
+	return listenCommissioned(ctx, cache, true)
+}
+func listenCommissioned(ctx context.Context, cache *observation.Cache, changes bool) (*Server, string, error) {
 	if ctx == nil || ctx.Err() != nil || cache == nil {
 		return nil, "", ErrPlanning
 	}
@@ -21,7 +29,7 @@ func ListenCommissioned(ctx context.Context, cache *observation.Cache) (*Server,
 	if err != nil {
 		return nil, "", ErrPlanning
 	}
-	inputs, err := readPlanningInputs(reader.gid, true)
+	inputs, err := readPlanningInputs(reader.gid, true, changes)
 	if err != nil {
 		return nil, "", ErrPlanning
 	}
@@ -29,7 +37,11 @@ func ListenCommissioned(ctx context.Context, cache *observation.Cache) (*Server,
 	if _, err := planner.readAuthority(ctx); err != nil || ctx.Err() != nil {
 		return nil, "", ErrPlanning
 	}
-	return listenAdmitted("127.0.0.1:8181", cache, inputs.observation, planner)
+	s, addr, e := listenAdmitted("127.0.0.1:8181", cache, inputs.observation, planner)
+	if changes && e == nil {
+		s.http.Handler.(*handler).changes = &changeRelay{credential: inputs.change, principal: inputs.profile.principal, exchange: planner.exchange}
+	}
+	return s, addr, e
 }
 
 // LockPlanningStartup serializes foreground startup, supervisor restarts

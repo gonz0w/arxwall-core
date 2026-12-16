@@ -1,0 +1,65 @@
+# Firewall change relay v1
+
+[Core #47](https://github.com/gonz0w/arxwall-core/issues/47) and
+[Console #140](https://github.com/gonz0w/arxwall-core/issues/140) implement a
+narrow handoff to the [existing guardian](../milestones/M2/guardian-activation-dispatch-source.md).
+This is a subset of the [M2 design](../milestones/M2/EDD.md) for CHANGE-01.
+The broader [job API](change-plans-v1.md) remains proposed.
+
+## Contract
+
+Only the explicitly selected commissioned foreground worker admits the
+separate review bearer. Keep the planning reader and observation scopes
+unchanged. Use the existing literal loopback listener and browser refusal
+rules. POST canonical Go JSON to `/api/v1/firewall-change` with the normal
+backend request marker and explicit length. Supply version 1, operation,
+session (a one-way binding to a signed-in Console session), epoch, sequence,
+confirmed_revision, plan, candidate_revision, policy and disconnect in order.
+Use empty strings and false for unused fields. Reject duplicate, missing,
+noncanonical or unexpected fields. Only plan accepts policy v1 JSON text.
+Limit requests to 1 MiB and policy to 256 KiB. Responses remain bounded
+to 2 MiB. Never send an administrator secret or native input.
+
+| Operation | Preconditions and outcome |
+| --- | --- |
+| current | Read the actual confirmed tuple. Start with a supplied policy draft. |
+| plan | Compare that exact tuple, reject unchanged intent, submit one observed plan under a new private key. |
+| check | Consult the retained attempt for this session. Return compiling, review, handoff, confirmed, restored or unavailable. |
+| open | Require the original tuple, reviewed plan and candidate, and disconnect acknowledgement. Check again before opening an independent LAN review exactly once. |
+
+A single in-memory owner serializes submissions. Loss of that owner loses
+the tracking context. Never repeat an uncertain open or infer success from
+a timeout. The verifier authenticates the actual operator independently on
+the confirmed management address and again on a fresh connection after
+activation. Keep the address fixed for this flow. Withholding confirmation
+lets the guardian recover at its original 120-second deadline. Console
+cannot extend it, provide a receipt or force a competing rollback.
+
+## Review and acceptance
+
+Bind the plan view to the actual guardian key, submitted canonical candidate,
+confirmed revision, sequence and epoch. Verify the compiler output, explain
+management changes, show exposure and the native difference. Require the
+old compiled bundle to match before using it as a comparison.
+
+The private V2 source read (operation 12, ARXGV02) uses the same 512-byte
+header as operation 8 and the exact retained plan ID. Its four lengths
+identify confirmed policy, candidate policy, candidate facts and confirmed
+facts. Preserve operation 8 for existing readers. Recompile both sources
+separately. Check both complete framed bundle hashes and candidate PF hash
+before disclosing any diff. A missing section or stale binding refuses the
+whole response. The new read has one nonrenewable ten-second transfer
+window for guarded material reads. The request budgets are 12 seconds for
+the source socket and 18 seconds for Core. Console gives this request
+22 seconds. Ordinary reads, plan expiry, verifier challenges and the
+120-second recovery timer keep their existing limits.
+
+Only a known released activation for this exact attempt can report confirmed or restored.
+Unknown results require reconciliation with the recovery console.
+
+Test C-DRIFT and C-AUTHORITY with wrong roles, malformed frames, changed
+generations, wrong session, repeated actions, disconnect refusal and lost
+replies. Exercise keyboard and no-script paths and verify the HTTPS forms
+preserve same-origin POSTs. Independent installed acceptance under #45 and
+#46 still requires real PF, fresh LAN authentication, a withheld confirmation
+and a verified recovery across restart.

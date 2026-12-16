@@ -1212,6 +1212,14 @@ int arx_guardian_install_attempt_state(struct arx_guardian_install_owner *o,cons
    (!o->prepared||o->prepared->plan!=p)&&!arx_guardian_preapply_plan_retired(p)&&
    !arx_guardian_run_plan_borrow_retired(p))state=3;
   if(arx_guardian_install_service_current(o)){memset(id,0,32);return -1;}
+  /* Only the actual last released activation on this owner can report a
+   * result. A sequence jump or matching revision alone proves no outcome. */
+  const struct arx_guardian_activation *a=o->completed;
+  if(state==4&&p->phase==PLAN_SPENT&&p->grant_consumed&&a&&a->phase==ACT_CLOSED&&
+     a->prepared&&a->prepared->plan==p&&a->watchdog&&a->watchdog->phase==ARX_GUARDIAN_RELEASED&&
+     a->settled==o->selected_map&&(a->settled==&a->candidate||a->settled==&a->previous)){
+   state=a->settled==&a->candidate?5:6;memcpy(id,p->binding.plan_id,32);
+  }
   *phase=state;return 0;
  }
  return arx_guardian_install_service_current(o)?-1:1;
@@ -1440,12 +1448,23 @@ static int plan_view_parts(const struct arx_guardian_apply_plan *view,struct arx
   !review||review>2U*1024U*1024U||!pf||pf>1024U*1024U||total>ARX_GUARDIAN_PLAN_VIEW_MAX||
   arx_guardian_apply_plan_current(p)||arx_guardian_v2_material_current(map->material)||
   current_map(p->owner)!=map||!map->count||map->count>4096)return -1;
+ out->confirmed_facts=length(header+12);
+ if(!out->confirmed_facts||out->confirmed_facts>64U*1024U||24U+before+out->confirmed_facts>bytes)return -1;
  out->binding=p->binding;out->ticket=map->ticket;out->count=map->count;
  out->lengths[0]=before;out->lengths[1]=policy;out->lengths[2]=facts;out->lengths[3]=review;
  if(material)*material=map->material;if(frame)*frame=b;return 0;
 }
 int arx_guardian_apply_plan_view(const struct arx_guardian_apply_plan *p,struct arx_guardian_plan_view *out)
 {return plan_view_parts(p,out,NULL,NULL);}
+int arx_guardian_apply_plan_facts_read(const struct arx_guardian_apply_plan *p,size_t at,unsigned char *out,size_t n)
+{
+ struct arx_guardian_plan_view v;const struct arx_guardian_v2_material *m;
+ if(out&&n<=4096)memset(out,0,n);
+ if(!out||!n||n>4096||plan_view_parts(p,&v,&m,NULL)||at>v.confirmed_facts||n>v.confirmed_facts-at)return -1;
+ if(arx_guardian_v2_material_read(m,out,n,24+v.lengths[0]+at)!=(ssize_t)n||
+    arx_guardian_apply_plan_current(p)||arx_guardian_v2_material_current(m)){memset(out,0,n);return -1;}
+ return (int)n;
+}
 int arx_guardian_apply_plan_view_read(const struct arx_guardian_apply_plan *p,unsigned part,size_t at,unsigned char *out,size_t n)
 {
  struct arx_guardian_plan_view v;const struct arx_guardian_v2_material *m;const unsigned char *b;

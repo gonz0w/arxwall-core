@@ -48,7 +48,9 @@ func root(directory string) (*os.Root, error) {
 	}
 	return r, nil
 }
-func allowed(name string) bool { return name == "console.token" || name == "management.token" }
+func allowed(name string) bool {
+	return name == "console.token" || name == "management.token" || name == "changes.token" || name == "operator.token"
+}
 func Load(directory, name string) (string, error) {
 	if !allowed(name) {
 		return "", ErrPrivate
@@ -83,7 +85,9 @@ func Load(directory, name string) (string, error) {
 }
 
 // Create only creates separate browser authority, never Core authority.
-func Create(directory string) error {
+func Create(directory string) error         { return create(directory, "console.token") }
+func CreateOperator(directory string) error { return create(directory, "operator.token") }
+func create(directory, name string) error {
 	r, err := root(directory)
 	if err != nil {
 		return err
@@ -93,14 +97,14 @@ func Create(directory string) error {
 	if err != nil {
 		return err
 	}
-	f, err := r.OpenFile("console.token", os.O_WRONLY|os.O_CREATE|os.O_EXCL|syscall.O_NOFOLLOW, 0o600)
+	f, err := r.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL|syscall.O_NOFOLLOW, 0o600)
 	if err != nil {
 		return ErrPrivate
 	}
 	ok := false
 	defer func() {
 		if !ok {
-			r.Remove("console.token")
+			r.Remove(name)
 		}
 	}()
 	if f.Chmod(0o600) != nil {

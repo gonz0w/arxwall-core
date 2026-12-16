@@ -242,6 +242,11 @@ static void complete(struct arx_guardian_install_owner *o,unsigned keychar,int r
  CHECK(!arx_guardian_activation_release(a)&&!arx_guardian_install_current(o)&&o->plan==NULL);
  struct arx_guardian_v2_selection selected;CHECK(!arx_guardian_v2_selected(o->v2,&selected)&&
   selected.kind=='T'&&selected.sequence==binding.sequence+2);
+ struct arx_guardian_authority expected;unsigned phase;unsigned char id[32],key[64];
+ memset(key,(int)keychar,sizeof(key));memcpy(expected.epoch,binding.epoch,32);
+ expected.sequence=binding.sequence;memcpy(expected.revision,binding.confirmed_revision,32);
+ CHECK(!arx_guardian_install_attempt_state(o,key,&expected,&phase,id)&&
+  phase==(recovered_result?6U:5U)&&!memcmp(id,binding.plan_id,32));
 }
 int main(int argc,char **argv)
 {
@@ -326,6 +331,10 @@ int main(int argc,char **argv)
     CHECK(arx_guardian_apply_plan_view_read(p,part,at,chunk,n)==(int)n&&!memcmp(chunk,source+at,n));at+=n;}
   }
   CHECK(arx_guardian_apply_plan_view_read(p,4,0,chunk,1)==-1);
+  CHECK(view.confirmed_facts==u32(before->bytes+12));
+  CHECK(arx_guardian_apply_plan_facts_read(p,0,chunk,view.confirmed_facts)==(int)view.confirmed_facts&&
+   !memcmp(chunk,before->bytes+24+view.lengths[0],view.confirmed_facts));
+  CHECK(arx_guardian_apply_plan_facts_read(p,view.confirmed_facts,chunk,1)==-1);
   now+=UINT64_C(300000000000);CHECK(arx_guardian_apply_plan_view(p,&view)==-1);
   CHECK(!arx_guardian_install_plan_stop(&o,p)&&arx_guardian_install_plan_retire(p)==1);
  }

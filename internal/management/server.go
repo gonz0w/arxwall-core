@@ -151,6 +151,7 @@ func (b *bucket) allow(now time.Time) bool {
 }
 
 type handler struct {
+	changes    *changeRelay
 	planner    *Planner // nil unless explicitly composed by NewPlanningServer
 	authority  string
 	credential Credential
@@ -203,6 +204,10 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			deny(w, 403, "browser_request_refused", "Use an authenticated backend client.")
 			return
 		}
+	}
+	if h.changes != nil && r.URL.Path == "/api/v1/firewall-change" {
+		h.serveChange(w, r)
+		return
 	}
 	if h.planner != nil && r.URL.Path == planningAuthorityPath {
 		h.serveAuthority(w, r)

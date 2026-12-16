@@ -111,7 +111,7 @@ static int header_valid(struct arx_guardian_run *r)
  const unsigned char *b=r->buffer;uint32_t n=length32(b+16);
  int v=version(r);
  if(!v||nonzero(b+9,7)||nonzero(b+20,4))return -1;
- if((v==1&&b[8]==2)||(v==2&&(b[8]==3||b[8]==5||b[8]==6||b[8]==8)))return n||nonzero(b+24,64)?-1:0;
+ if((v==1&&b[8]==2)||(v==2&&(b[8]==3||b[8]==5||b[8]==6||b[8]==8||b[8]==12)))return n||nonzero(b+24,64)?-1:0;
  if(v==2&&b[8]==9)return n||key_valid(b+24)?-1:0;
  if(v==2&&(b[8]==10||b[8]==11))return n!=32||key_valid(b+24)?-1:0;
  if(v==2&&b[8]==7)return !n||n>256U*1024U||key_valid(b+24)?-1:0;
@@ -121,14 +121,14 @@ static int header2_valid(const struct arx_guardian_run *r)
 {
  const unsigned char *b=r->buffer;
  if(b[8]==3)return nonzero(b+88,72)?-1:0;
- if(b[8]==5||b[8]==6||b[8]==8)return !nonzero(b+88,32)||nonzero(b+120,40)?-1:0;
+ if(b[8]==5||b[8]==6||b[8]==8||b[8]==12)return !nonzero(b+88,32)||nonzero(b+120,40)?-1:0;
  return !nonzero(b+88,32)||!nonzero(b+128,32)?-1:0;
 }
 static int dispatch(struct arx_guardian_run *r)
 {
  int v=version(r);size_t header=v==2?HEADER2:HEADER;
  const unsigned char *b=r->buffer,*request=b+header,*key=b+24;size_t n=length32(b+16);unsigned char digest[32];
- if((v==1&&b[8]==2)||(v==2&&(b[8]==3||b[8]==5||b[8]==6||b[8]==8||b[8]==9||b[8]==10)))return 0;
+ if((v==1&&b[8]==2)||(v==2&&(b[8]==3||b[8]==5||b[8]==6||b[8]==8||b[8]==9||b[8]==10||b[8]==12)))return 0;
  if(v==2&&b[8]==11){
   struct arx_guardian_preapply_binding binding;
   if(r->state!=READY||!r->observed_plan||!r->plan||r->artifact_plan||
@@ -190,8 +190,11 @@ static int begin_response(struct arx_guardian_run *r)
  uint64_t now;
  /* Internal dispatch can take longer than the socket write allowance. Start
   * the response window once its bytes and original ownership are ready. */
- if(clock_now(r,&now)||now>UINT64_MAX-2*SECOND)return -1;
- r->deadline=now+2*SECOND;r->sent=0;r->connection=SENDING;return 0;
+ /* Only the new authenticated source transfer needs repeated selected
+  * material reads. This fixed window never renews and is pre-activation. */
+ uint64_t window=!memcmp(r->response,"ARXGV02\n",8)?10*SECOND:2*SECOND;
+ if(clock_now(r,&now)||now>UINT64_MAX-window)return -1;
+ r->deadline=now+window;r->sent=0;r->connection=SENDING;return 0;
 }
 static int artifact_response(struct arx_guardian_run *r)
 {
@@ -234,11 +237,12 @@ static int time_response(struct arx_guardian_run *r)
 }
 /* Encode only freshly corroborated DATA. Caller owns the same plan borrow
  * until known peer closure; the frozen header also survives scratch reuse. */
-static int view_header(const struct arx_guardian_apply_plan *p,const unsigned char id[32],unsigned char out[VIEW_HEADER],size_t *size)
+static int view_header(int sources,const struct arx_guardian_apply_plan *p,const unsigned char id[32],unsigned char out[VIEW_HEADER],size_t *size)
 {
  struct arx_guardian_plan_view v;*size=0;
  if(arx_guardian_apply_plan_view(p,&v)||memcmp(v.binding.plan_id,id,32))return -1;
- memset(out,0,VIEW_HEADER);memcpy(out,"ARXGV01\n",8);
+ memset(out,0,VIEW_HEADER);memcpy(out,sources?"ARXGV02\n":"ARXGV01\n",8);
+ if(sources)v.lengths[3]=v.confirmed_facts;
  memcpy(out+16,v.binding.plan_id,32);memcpy(out+48,v.binding.epoch,32);put64(out+80,v.binding.sequence);
  memcpy(out+88,v.binding.confirmed_revision,32);memcpy(out+120,v.binding.confirmed_bundle,32);
  memcpy(out+152,v.binding.candidate_revision,32);memcpy(out+184,v.binding.candidate_bundle,32);
@@ -253,12 +257,12 @@ static int view_header(const struct arx_guardian_apply_plan *p,const unsigned ch
 static int view_response(struct arx_guardian_run *r)
 {
  unsigned char header[VIEW_HEADER];size_t size;
- memset(r->response,0,VIEW_HEADER);memcpy(r->response,"ARXGV01\n",8);r->response[8]=1;
+ memset(r->response,0,VIEW_HEADER);memcpy(r->response,r->buffer[8]==12?"ARXGV02\n":"ARXGV01\n",8);r->response[8]=1;
  if(r->state==READY&&r->plan){
   struct arx_guardian_preapply_binding b;
   if(arx_guardian_apply_plan_binding(r->plan,&b)){r->response[8]=3;r->state=FAILED;}
   else if(!memcmp(b.plan_id,r->buffer+88,32)){
-   if(view_header(r->plan,r->buffer+88,header,&size)){r->response[8]=3;r->state=FAILED;}
+   if(view_header(r->buffer[8]==12,r->plan,r->buffer+88,header,&size)){r->response[8]=3;r->state=FAILED;}
    else{memcpy(r->response,header,VIEW_HEADER);r->artifact_plan=r->plan;r->artifact_size=size;}
   }
  }
@@ -294,7 +298,7 @@ static int response(struct arx_guardian_run *r,unsigned result)
  int v=version(r);
  if(v==2&&r->buffer[8]==5)return artifact_response(r);
  if(v==2&&r->buffer[8]==6)return time_response(r);
- if(v==2&&r->buffer[8]==8)return view_response(r);
+ if(v==2&&(r->buffer[8]==8||r->buffer[8]==12))return view_response(r);
  if(v==2&&r->buffer[8]==9)return attempt_response(r);
  if(v==2&&r->buffer[8]==10)return expiry_response(r);
  memset(r->response,0,RESPONSE2);memcpy(r->response,v==2?"ARXGS02\n":"ARXGS01\n",8);
@@ -368,7 +372,8 @@ int arx_guardian_run_step(struct arx_guardian_run *r)
  for(unsigned burst=0;burst<4;burst++){
  if(clock_now(r,&now))return fail(r);
  if(now>=r->deadline){if(close_peer(r))return fail(r);r->connection=0;return 0;}
- int artifact=!memcmp(r->response,"ARXGA01\n",8),view=!memcmp(r->response,"ARXGV01\n",8);
+ int sources=!memcmp(r->response,"ARXGV02\n",8);
+ int artifact=!memcmp(r->response,"ARXGA01\n",8),view=sources||!memcmp(r->response,"ARXGV01\n",8);
  size_t header_size=view?VIEW_HEADER:(!memcmp(r->response,"ARXGK01\n",8)||!memcmp(r->response,"ARXGE01\n",8))?ATTEMPT_HEADER:
   (artifact||!memcmp(r->response,"ARXGT01\n",8))?ARTIFACT_HEADER:!memcmp(r->response,"ARXGS02\n",8)?RESPONSE2:RESPONSE;
  size_t response_size=header_size+r->artifact_size,amount=response_size-r->sent;
@@ -378,7 +383,7 @@ int arx_guardian_run_step(struct arx_guardian_run *r)
  if(r->artifact_plan){
   if(view){
    unsigned char checked[VIEW_HEADER];size_t size;
-   if(view_header(r->artifact_plan,r->response+16,checked,&size)||size!=r->artifact_size||memcmp(checked,r->response,VIEW_HEADER)){
+   if(view_header(sources,r->artifact_plan,r->response+16,checked,&size)||size!=r->artifact_size||memcmp(checked,r->response,VIEW_HEADER)){
     if(close_peer(r))return fail(r);r->state=FAILED;return 0;
    }
    if(r->sent<header_size)amount=header_size-r->sent;
@@ -390,7 +395,9 @@ int arx_guardian_run_step(struct arx_guardian_run *r)
     if(amount>ARX_GUARDIAN_INTENT_IO_MAX)amount=ARX_GUARDIAN_INTENT_IO_MAX;
     /* The received ID is no longer consulted. Reuse only the old request
      * payload scratch, not a second complete selected/compiler frame. */
-    if(arx_guardian_apply_plan_view_read(r->artifact_plan,part,offset,r->buffer+HEADER2,amount)!=(int)amount){
+    int got=sources&&part==3?arx_guardian_apply_plan_facts_read(r->artifact_plan,offset,r->buffer+HEADER2,amount):
+     arx_guardian_apply_plan_view_read(r->artifact_plan,part,offset,r->buffer+HEADER2,amount);
+    if(got!=(int)amount){
      if(close_peer(r))return fail(r);r->state=FAILED;return 0;
     }
     data=r->buffer+HEADER2;
