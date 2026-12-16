@@ -6,6 +6,62 @@ Keep a recovery console open. Use only the commissioned OpenBSD 8.0 amd64
 lab profile with working watchdog, enrolled administrator and an independent
 LAN client that trusts this appliance's verifier certificate.
 
+## Stage a fresh LAN identity
+
+Use a disposable clone of a commissioned test appliance with a recovery
+console and a clean, stopped backup. No activation may be pending. Keep
+the operator disconnected and the relay stopped and disabled. The pair is
+sealed into a per-target package. Replacing either file alone can prevent
+the next boot. This is an offline lab upgrade with a cold restart.
+
+1. Check the gateway and peer clocks against current UTC. From the root
+   console, use the reviewed [staging script](../../packaging/openbsd/stage-verifier.sh)
+   on trusted media or the installed copy. Replace the sample IP with the
+   existing literal LAN management address.
+
+   ```sh
+   /bin/ksh /usr/local/share/arxwall/stage-verifier.sh prepare 192.0.2.1
+   ```
+
+   The script creates a new root-only `/etc/arxwall/confirmation.next`.
+   It issues one 30-day server certificate and removes the dedicated
+   issuer private key. A pre-existing staging directory blocks preparation.
+   Check the displayed validity dates. After any failure, discard the
+   test clone, including any incomplete keys.
+2. Transfer only the two printed hashes to the offline builder over a
+   trusted path. Write each hex digest plus a newline to the matching
+   `ARX_RUNTIME_CERT.sha256` or `ARX_RUNTIME_KEY.sha256` in a copy of the
+   original [commissioning profile](../../packaging/openbsd/README.md#per-install-commissioning-candidate-for-the-isolated-80-amd64-profile).
+   Preserve the other pins. Rebuild, sign and verify the commissioned
+   package. Check its signer and digest before installing on the clone.
+3. After installing the matching package and before rebooting, validate
+   the staged pair against the signed pins and expected IP. Check that
+   no service or other operator is changing this clone.
+
+   ```sh
+   (
+       set -eu
+       cd /etc/arxwall
+       test "$(sysctl -n kern.watchdog.period)" = 0
+       test ! -e confirmation.previous && test ! -L confirmation.previous || exit 1
+       /bin/ksh /usr/local/share/arxwall/stage-verifier.sh check 192.0.2.1
+       mv confirmation confirmation.previous
+       mv confirmation.next confirmation
+       sync
+   )
+   ```
+
+   These renames are separate operations. On interruption or mismatch,
+   discard the clone and return to the intact baseline. Do not boot a
+   partially upgraded disk. Keep the old key confined to this disposable
+   clone and destroy it with the clone.
+4. Power down and start a new VM process from the upgraded disk. Verify
+   recovery and the guardian before use. Transfer only the public
+   `confirmation/issuer.crt` to the dedicated LAN client's test trust
+   store using an authenticated route. Check the certificate pin and IP.
+   Never install the test issuer as a system-wide trust anchor. Replace
+   the identity before expiry and remove the old trust entry.
+
 ## Start the operator session
 
 The [normal reader](../../packaging/openbsd/README.md#provision-the-planning-reader)
@@ -33,11 +89,46 @@ planning and opening an independent review. It cannot supply an apply grant.
 )
 ```
 
-After successful setup, start the foreground process in its own terminal.
+After successful setup, select exactly one startup mode. For a persistent
+test appliance use [supervision](#supervise-the-change-relay). For a
+foreground session run the following command in its own terminal.
 
 ```sh
 /usr/sbin/chroot -u _arxcore -g _arxcore / /usr/local/sbin/arxwall-core serve-changes
 ```
+
+## Supervise the change relay
+
+Use the staged identity above, the existing protected planning profile
+and the separate change credential. Stop and disable `arxwall_planning`
+if installed. Stop any foreground relay. Install the inert template only
+on an isolated test appliance from its local root console.
+
+```sh
+(
+    set -eu
+    target=/etc/rc.d/arxwall_changes
+    test ! -e "$target" && test ! -L "$target" || exit 1
+    install -o root -g wheel -m 0555 /usr/local/share/arxwall/arxwall_changes.rc "$target"
+    rcctl enable arxwall_changes
+    rcctl start arxwall_changes
+    rcctl check arxwall_changes
+)
+```
+
+The service checks the installed certificate pin and verifies the local
+chain on startup. The LAN client must still validate the certificate,
+time and address on each connection. The guardian starts first. The
+supervisor checks the shared startup lease and allows up to three worker
+restarts with one, two and four seconds of backoff. Each worker reads the
+current authority before listening. A supervisor process alone does not
+prove readiness. Sign in and verify the current policy in Console.
+
+After an upgrade compare the installed rc.d copy with the package template.
+A stopped supervisor requires operator intervention or another enabled
+boot. Never submit a replacement request to recover lost tracking state.
+
+## Connect the operator
 
 Use a private operator workstation on the test LAN with the matching Console.
 Use a trusted loopback tunnel to Core if running off the appliance. Preserve
@@ -104,8 +195,10 @@ infer rollback from elapsed time. The guardian owns recovery independently.
 
 ## End the session
 
-Sign out and stop the foreground Console and Core processes. Revoke the
+Sign out and stop the operator Console. Stop the foreground Core process
+or run `rcctl stop arxwall_changes` and `rcctl disable arxwall_changes`.
+Check that the worker and loopback listener have exited. Revoke the
 separate change verifier and destroy its client copies and operator login
 before returning to ordinary operation. Rotation of the two reader credentials
-does not rotate the change bearer. No service starts automatically.
+does not rotate the change bearer. Only explicitly enabled services start at boot.
 See the [relay contract](../contracts/firewall-console-v1.md) for limits.

@@ -11,7 +11,7 @@ import (
 )
 
 func TestPlanningUnavailableWithoutCommissionedBuild(t *testing.T) {
-	for _, mode := range []string{"serve-planning", "serve-changes", "supervise-planning", "planning-worker"} {
+	for _, mode := range []string{"serve-planning", "serve-changes", "supervise-planning", "planning-worker", "supervise-changes", "changes-worker"} {
 		var out, diag bytes.Buffer
 		if code := Core(context.Background(), []string{mode}, &out, &diag); code != 2 || out.Len() != 0 || !strings.Contains(diag.String(), "commissioned OpenBSD package") {
 			t.Fatalf("ordinary startup exposed %s", mode)
