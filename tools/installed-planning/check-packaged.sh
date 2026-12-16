@@ -10,7 +10,7 @@ PATH=/bin:/sbin:/usr/bin:/usr/sbin
 export PATH
 [ "$#" -eq 1 ] || exit 2
 case "$1" in
-    --isolated-guest|--isolated-service|--isolated-reboot) mode=$1 ;;
+    --isolated-guest|--isolated-service|--isolated-reboot|--isolated-changes|--isolated-changes-reboot) mode=$1 ;;
     *) exit 2 ;;
 esac
 [ "$(uname -srm)" = 'OpenBSD 8.0 amd64' ] && [ "$(id -u)" = 0 ] || exit 1
@@ -82,13 +82,17 @@ check_http() {
     echo INSTALLED_HTTP_MATCHED
 }
 
-service=arxwall_planning
+role_name=planning
+case "$mode" in
+    --isolated-changes|--isolated-changes-reboot) role_name=changes ;;
+esac
+service=arxwall_$role_name
 provision=/usr/local/share/arxwall/provision-planning.sh
 script=/etc/rc.d/$service
-template=/usr/local/share/arxwall/arxwall_planning.rc
+template=/usr/local/share/arxwall/$service.rc
 role() { /usr/sbin/chroot -u _arxcore -g _arxcore / "$@"; }
-supervisor() { pgrep -u _arxcore -xf "$core supervise-planning"; }
-worker() { pgrep -u _arxcore -xf "$core planning-worker"; }
+supervisor() { pgrep -u _arxcore -xf "$core supervise-$role_name"; }
+worker() { pgrep -u _arxcore -xf "$core $role_name-worker"; }
 ready() {
     for _ in $(jot 90); do
         if worker >/dev/null && nc -z -w 1 127.0.0.1 8181 >/dev/null 2>&1; then
@@ -114,6 +118,51 @@ unchanged() {
     sha256 "$p" "$profile/observation.sha256" "$clients"/*.token >after
     cmp -s before after
 }
+change_read() {
+    binding=$(openssl rand 32 | hexdump -ve '1/1 "%02x"')
+    body='{"version":1,"operation":"current","session":"'"$binding"'","epoch":"","sequence":"","confirmed_revision":"","plan":"","candidate_revision":"","policy":"","disconnect":false}'
+    {
+        printf 'POST /api/v1/firewall-change HTTP/1.1\r\nHost: 127.0.0.1:8181\r\nConnection: close\r\n'
+        printf 'Content-Type: application/json\r\nX-Arxwall-Request: 1\r\nContent-Length: %s\r\n' "${#body}"
+        printf 'Authorization: Bearer '
+        tr -d '\n' <"$clients/$1.token"
+        printf '\r\n\r\n%s' "$body"
+    } | nc -w 8 127.0.0.1 8181 | tr -d '\r' >reply
+    grep -q "^HTTP/1[.]1 $2 " reply
+    if [ "$2" = 200 ]; then
+        grep -Fq "\"state\":\"current\",\"epoch\":\"$epoch\",\"sequence\":\"$seq\",\"confirmed_revision\":\"sha256:$revision\"" reply
+    fi
+}
+if [ "$role_name" = changes ]; then
+    # Use only on an idle, disposable guest. Never retry an apply here.
+    stage=CHANGES_BOOT
+    cmp -s "$template" "$script"
+    test "$(sysctl -n kern.watchdog.period)" = 0
+    test "$(stat -f '%HT:%u:%g:%Lp:%l:%z' "$clients/changes.token")" = 'Regular File:0:0:600:1:44'
+    ready
+    stage=CHANGES_AUTHORITY
+    change_read management 403
+    change_read planning 403
+    change_read changes 200
+    if [ "$mode" = --isolated-changes ]; then
+        stage=CHANGES_REPLACEMENT
+        previous=$child
+        owner=$parent
+        test "$(worker)" = "$previous"
+        kill -TERM "$previous"
+        for _ in $(jot 40); do
+            if [ "$(worker || :)" != "$previous" ]; then break; fi
+            sleep 0.5
+        done
+        ready
+        test "$parent" = "$owner" && test "$child" != "$previous" || exit 1
+        change_read changes 200
+        echo CHANGE_WORKER_REPLACED
+    fi
+    echo SUPERVISED_CHANGE_AUTHORITY_MATCHED
+    stage=COMPLETE
+    exit 0
+fi
 if [ "$mode" = --isolated-reboot ]; then
     stage=BOOT
     cmp -s "$template" "$script"

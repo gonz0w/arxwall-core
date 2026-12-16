@@ -8,8 +8,9 @@ The broader [job API](change-plans-v1.md) remains proposed.
 
 ## Contract
 
-Only the explicitly selected commissioned foreground worker admits the
-separate review bearer. Keep the planning reader and observation scopes
+Only the explicitly selected commissioned change relay admits the
+separate review bearer. The foreground entry and the supervised worker use
+the same listener admission. The planning reader and observation scopes stay
 unchanged. Use the existing literal loopback listener and browser refusal
 rules. POST canonical Go JSON to `/api/v1/firewall-change` with the normal
 backend request marker and explicit length. Supply version 1, operation,
@@ -34,6 +35,21 @@ the confirmed management address and again on a fresh connection after
 activation. Keep the address fixed for this flow. Withholding confirmation
 lets the guardian recover at its original 120-second deadline. Console
 cannot extend it, provide a receipt or force a competing rollback.
+
+## Process ownership
+
+The opt-in OpenBSD service runs `supervise-changes` under `_arxcore` after
+guardian readiness. It starts only `changes-worker` and holds the same
+exclusive profile lease as `supervise-planning`. Both workers inherit a
+locked descriptor and an EOF stop signal. Each replacement repeats input
+and guardian admission. The existing bounded restart budget applies.
+Provisioning the change credential never upgrades a planning worker.
+
+The operator Console remains a separate unprivileged client. A replacement
+worker cannot replay a plan or reconstruct an earlier in-memory receipt.
+After a cold boot, verify the retained commit and current revision using a
+fresh authenticated read. The guardian owns the deadline and persistent
+selection independently of either client.
 
 ## Review and acceptance
 

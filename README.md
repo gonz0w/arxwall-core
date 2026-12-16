@@ -18,7 +18,9 @@ product qualification remains open.
 
 On an isolated commissioned appliance, use [Access → Firewall changes](docs/engineering/firewall-changes.md)
 to review the actual policy and hand authorization to the LAN verifier.
-Both change credentials and the foreground relay are opt-in.
+Both change credentials and the relay are opt-in. Run the relay in the
+foreground or [under supervision](docs/engineering/firewall-changes.md#supervise-the-change-relay)
+after recovery-first boot.
 
 [Prepare a gateway draft](docs/engineering/gateway-setup.md) in
 **Networks → Gateway setup** or with `arxwallctl gateway`. Check subnets,

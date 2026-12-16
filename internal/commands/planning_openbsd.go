@@ -23,7 +23,7 @@ func servePlanning(ctx context.Context, mode string, out, diagnostic io.Writer) 
 		return 1
 	}
 	var inherited *os.File
-	if mode == "planning-worker" {
+	if mode == "planning-worker" || mode == "changes-worker" {
 		// The supervisor passes the locked profile as descriptor 3 and owns
 		// the only writer to the child's stdin. EOF revokes the worker.
 		info, err := os.Stdin.Stat()
@@ -45,10 +45,10 @@ func servePlanning(ctx context.Context, mode string, out, diagnostic io.Writer) 
 		return 1
 	}
 	defer lease.Close()
-	if mode == "supervise-planning" {
+	if worker := supervisedWorker(mode); worker != "" {
 		err := runPlanningSupervisor(ctx, func() time.Duration {
 			start := time.Now()
-			runPlanningChild(ctx, lease, out, diagnostic)
+			runPlanningChild(ctx, lease, worker, out, diagnostic)
 			return time.Since(start)
 		}, func(d time.Duration) {
 			select {
@@ -69,7 +69,7 @@ func servePlanning(ctx context.Context, mode string, out, diagnostic io.Writer) 
 	}
 	listen := management.ListenCommissioned
 	label := "Planning API listening on "
-	if mode == "serve-changes" {
+	if mode == "serve-changes" || mode == "changes-worker" {
 		listen = management.ListenChanges
 		label = "Firewall review API listening on "
 	}
@@ -87,13 +87,13 @@ func servePlanning(ctx context.Context, mode string, out, diagnostic io.Writer) 
 
 // One child at a time, under the original unprivileged identity. Wait
 // reaps it before the restart budget can permit another attempt.
-func runPlanningChild(ctx context.Context, lease *os.File, out, diagnostic io.Writer) {
+func runPlanningChild(ctx context.Context, lease *os.File, worker string, out, diagnostic io.Writer) {
 	reader, writer, err := os.Pipe()
 	if err != nil {
 		return
 	}
 	defer writer.Close()
-	child := exec.CommandContext(ctx, "/usr/local/sbin/arxwall-core", "planning-worker")
+	child := exec.CommandContext(ctx, "/usr/local/sbin/arxwall-core", worker)
 	child.Env = []string{"PATH=/bin:/usr/bin", "HOME=/var/empty"}
 	child.Dir = "/"
 	child.Stdin = reader

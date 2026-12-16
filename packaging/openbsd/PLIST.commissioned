@@ -3,5 +3,7 @@ share/arxwall/recovery.rc
 share/arxwall/commission-setup.sh
 share/arxwall/provision-planning.sh
 share/arxwall/arxwall_planning.rc
+share/arxwall/arxwall_changes.rc
+share/arxwall/stage-verifier.sh
 share/arxwall/ARX_RUNTIME_KEY.sha256
 share/arxwall/ARX_RUNTIME_CERT.sha256

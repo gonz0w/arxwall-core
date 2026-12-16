@@ -1,0 +1,45 @@
+#!/bin/ksh
+# SPDX-License-Identifier: BSD-3-Clause
+# Install explicitly as /etc/rc.d/arxwall_changes on commissioned hosts.
+daemon=/usr/local/sbin/arxwall-core
+daemon_flags=supervise-changes
+daemon_user=_arxcore
+
+# shellcheck disable=SC1091
+. /etc/rc.d/rc.subr
+
+# shellcheck disable=SC2034
+rc_bg=YES
+# shellcheck disable=SC2034
+rc_reload=NO
+pexp="$daemon supervise-changes"
+
+rc_pre() {
+    ulimit -c 0 || return 1
+    cert=/etc/arxwall/confirmation/confirmation.crt
+    issuer=/etc/arxwall/confirmation/issuer.crt
+    pin=/usr/local/share/arxwall/ARX_RUNTIME_CERT.sha256
+    [ "$daemon_user" = _arxcore ] && [ "$daemon_flags" = supervise-changes ] &&
+        [ -S /var/run/arxwall-guardian/intent.sock ] &&
+        [ -f /etc/arxwall/core/planning-principal.json ] &&
+        [ -f /etc/arxwall/core/observation.sha256 ] &&
+        [ -f /etc/arxwall/core/changes.sha256 ] &&
+        [ ! -e /etc/arxwall/core/.rotation ] &&
+        [ ! -L /etc/arxwall/core/.rotation ] &&
+        [ "$(stat -f '%HT:%u:%g:%Lp:%l' "$cert")" = 'Regular File:0:0:444:1' ] &&
+        [ "$(stat -f '%HT:%u:%g:%Lp:%l' "$issuer")" = 'Regular File:0:0:444:1' ] &&
+        sha256 -q "$cert" | cmp -s - "$pin" &&
+        openssl verify -purpose sslserver -CAfile "$issuer" "$cert" >/dev/null
+}
+
+# Match only the supervisor under its dedicated account. The supervisor
+# owns child termination and waits for the child to release the listener.
+rc_check() {
+    pgrep -q -u _arxcore -xf "$pexp"
+}
+
+rc_stop() {
+    pkill -TERM -u _arxcore -xf "$pexp"
+}
+
+rc_cmd "$1"
