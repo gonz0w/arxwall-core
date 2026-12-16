@@ -106,46 +106,16 @@ func (h *handler) change(w http.ResponseWriter, r *http.Request, s session) {
 		}
 	} else if result.State == "review" {
 		page.Summary = summaryOf(result)
-		page.Result.Diff = prettyChange(result.Diff)
-		page.Result.Exposure = prettyChange(result.Exposure)
+		if page.Summary == nil {
+			status = http.StatusServiceUnavailable
+			page = &changePage{Failure: "Review unavailable. The policy comparison or exposure report is incomplete or inconsistent. Check change status again before proceeding.", Retry: true}
+		} else {
+			page.Result.Diff = prettyChange(result.Diff)
+			page.Result.Exposure = prettyChange(result.Exposure)
+		}
 	} else if result.State == "handoff" {
 		page.Apply = "https://" + result.Endpoint + "/apply"
 		page.Confirm = "https://" + result.Endpoint + "/confirm"
 	}
 	h.render(w, status, "page", viewData{Title: "Firewall changes", Path: r.URL.Path, Nav: navigation(r.URL.Path), CSRF: s.csrf, Change: page})
-}
-
-// Counts describe changed policy objects. Exposure rows describe the whole
-// candidate so a service-only change cannot hide an unchanged publication.
-type reviewSummary struct {
-	Rules, Services, Zones, Translations []json.RawMessage
-	Management                           *struct {
-		Before, After struct {
-			Sources []string `json:"source_cidrs"`
-		}
-	} `json:"management_path"`
-	Exposure struct {
-		Management struct {
-			Sources []string `json:"source_cidrs"`
-		}
-		Translations []struct {
-			Disposition string
-			Intent      struct {
-				Kind, Protocol string
-				Address        string `json:"external_address"`
-				Port           int    `json:"external_port"`
-				Target         string `json:"target_address"`
-				TargetPort     int    `json:"target_port"`
-			}
-		}
-	}
-}
-
-func summaryOf(r backend.ChangeResult) *reviewSummary {
-	var s reviewSummary
-	if json.Unmarshal([]byte(r.Diff), &s) != nil || json.Unmarshal([]byte(r.Exposure), &s.Exposure) != nil ||
-		len(s.Exposure.Management.Sources) == 0 || s.Rules == nil || s.Services == nil || s.Zones == nil || s.Translations == nil {
-		return nil
-	}
-	return &s
 }

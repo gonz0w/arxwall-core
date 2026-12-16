@@ -69,8 +69,13 @@ does not authorize this session. Keep the browser and OS user isolated.
 1. Open **Access → Firewall changes**. Compare the confirmed revision with
    your starting point. Paste the complete [firewall draft](firewall-drafts.md)
    and choose **Prepare review**. Choose **Show review** once compilation
-   finishes. Check changed objects, LAN access, public translations,
-   coverage gaps and the PF diff. Stop if the LAN client would lose access.
+   finishes. Check LAN access and translations. Read **Proposed rule order**
+   from top to bottom. It includes unchanged rules, so you can see which
+   earlier rules might take precedence. Disabled rules and rules with no
+   matching addresses do not grant access. Check the compiled PF digest,
+   compiler coverage limits and **PF changes in rule order**. Stop if the
+   LAN client would lose access. If **Review unavailable** appears, choose
+   **Check change status** to read the same attempt again. Do not resubmit.
 2. Acknowledge the loss of all existing connections. Choose **Continue to
    LAN authorization** once. Keep this tab open. The plan lasts five minutes.
 3. Open **Review and authorize apply** on the pinned HTTPS address. Read
@@ -81,8 +86,10 @@ does not authorize this session. Keep the browser and OS user isolated.
 4. Reconnect immediately on the LAN. Use **Confirm this candidate** on a fresh
    TLS connection. Compare the revision again and explicitly authenticate.
    Each LAN challenge lasts at most 30 seconds from issue. This includes time
-   before the browser connects. The independent rollback deadline is 120 seconds
-   after activation. For automatic rollback, withhold confirmation.
+   before the browser connects. The 120-second confirmation window starts
+   when the guardian arms recovery, before PF changes. Activation and
+   reconnecting consume part of that window. For automatic rollback,
+   withhold confirmation and verify the outcome after the deadline.
    Browser closure and refresh never stop or extend the timer.
 5. Choose **Check change status** in the original session after settlement.
    Expect **Policy confirmed** or **Previous policy restored**. Either

@@ -5,6 +5,7 @@
 <input type="hidden" name="sequence" value="{{.Change.Result.Sequence}}">
 <input type="hidden" name="confirmed" value="{{.Change.Result.ConfirmedRevision}}">
 {{end}}
+{{define "change-clock"}}You have at most 120 seconds to confirm. The clock starts when the guardian arms recovery, before PF changes. Activation and reconnecting use part of that time.{{end}}
 {{define "change"}}
 <main id="workspace" class="gateway change" tabindex="-1">
 <p class="eyebrow">ACCESS / POLICY</p>
@@ -36,12 +37,31 @@
 <p>Rules <strong>{{len .Rules}}</strong> · Services <strong>{{len .Services}}</strong> · Zones <strong>{{len .Zones}}</strong> · Translations <strong>{{len .Translations}}</strong></p>
 <div class="zone-grid">
 <section class="zone"><h3>LAN management</h3>
-{{with .Management}}<p><strong>Management path changes</strong></p><p>Previous sources {{range .Before.Sources}}<code>{{.}}</code> {{end}}</p>{{else}}<p>Management path unchanged</p>{{end}}
+{{with .Previous}}<p><strong>Management path changes</strong></p><p>Previous sources {{range .}}<code>{{.}}</code> {{end}}</p>{{else}}<p>Management path unchanged</p>{{end}}
 <p>Proposed sources {{range .Exposure.Management.Sources}}<code>{{.}}</code> {{end}}</p></section>
 <section class="zone"><h3>Proposed translations</h3>
-{{range .Exposure.Translations}}<p>{{if same .Intent.Kind "publish-ipv4"}}<strong>{{.Intent.Protocol}}</strong> <code>{{.Intent.Address}}:{{.Intent.Port}}</code> → <code>{{.Intent.Target}}:{{.Intent.TargetPort}}</code>{{else}}{{.Intent.Kind}}{{end}} · {{.Disposition}}</p>{{else}}<p>None</p>{{end}}</section>
+{{range .Exposure.Translations}}<p>{{if same .Intent.Kind "publish-ipv4"}}<strong>{{.Intent.Protocol}}</strong> <code>{{.Intent.Address}}:{{.Intent.Port}}</code> → <code>{{.Intent.Target}}:{{.Intent.TargetPort}}</code>{{else}}Source NAT from <code>{{.Intent.Source}}</code> via <code>{{.Intent.Egress}}</code> as <code>{{.Intent.Translated}}</code>{{end}} · {{if same .Disposition "no_authorized_allow"}}No matching allow rule{{else}}Included in PF{{end}}</p>{{else}}<p>None</p>{{end}}</section>
 </div>
 </div>
+<h3>Proposed rule order</h3>
+<p class="muted">These are the proposed access rules in order. An earlier rule can take precedence. Check the PF changes below for the compiled result.</p>
+{{if .Exposure.Rules}}
+<ol class="review-rules">
+{{range .Exposure.Rules}}
+<li>
+<strong>{{if same .Disposition "disabled"}}Disabled · {{else if same .Disposition "empty"}}No matching addresses · {{end}}{{.Intent.Action}}</strong>
+<code>{{.Intent.ID}}</code> · {{.Intent.Family}} · {{.Service.ID}}
+<code>{{.Service.Protocol}}{{range $i, $p := .Service.Ports}}{{if $i}},{{end}} {{$p.First}}{{if ne $p.Last $p.First}}–{{$p.Last}}{{end}}{{end}}{{range .Service.Types}} type {{.}}{{end}}</code>
+<div class="rule-path"><span>From <strong>{{.Intent.Source.Zone}}</strong>{{range .Sources}} <code>{{.}}</code>{{end}}</span>
+<span>To <strong>{{.Intent.Destination.Zone}}</strong>{{range .Destinations}} <code>{{.}}</code>{{end}}</span></div>
+</li>
+{{end}}
+</ol>
+{{else}}<p>No access rules in this proposal.</p>{{end}}
+<p>Compiled PF digest <code>{{.Exposure.Digest}}</code></p>
+{{with .Exposure.Gaps}}<details><summary>Compiler coverage limits ({{len .}})</summary>
+<p>These limits describe the compiler preview. The guardian handles authorization and recovery separately.</p>
+<ul>{{range .}}<li>{{.}}</li>{{end}}</ul></details>{{end}}
 {{end}}
 <details><summary>Policy and management changes</summary><pre>{{$r.Diff}}</pre></details>
 <details><summary>Exposure, translations and coverage gaps</summary><pre>{{$r.Exposure}}</pre></details>
@@ -55,7 +75,7 @@
 <ol>
 <li><a href="{{.Change.Apply}}" target="_blank" rel="noopener noreferrer">Review and authorize apply</a> in a new tab. Read the authenticated summary. Applying disconnects every session.</li>
 <li>Reconnect from the LAN after activation. <a href="{{.Change.Confirm}}" target="_blank" rel="noopener noreferrer">Confirm this candidate</a> in a new tab and authenticate again immediately.</li>
-<li><strong>To roll back, leave the candidate unconfirmed.</strong> The guardian restores the previous policy 120 seconds after activation. Closing this page does not stop recovery.</li>
+<li><strong>To roll back, leave the candidate unconfirmed.</strong> {{template "change-clock"}} Closing this page does not stop recovery. Check the result after the deadline.</li>
 </ol>
 <p>Status may be unavailable while the guardian owns the change. Check the outcome after confirmation or timeout.</p>
 </section>
@@ -75,7 +95,7 @@
 {{end}}
 {{if same $r.State "review"}}
 <section class="section"><h2>Apply and recovery</h2>
-<p>This plan expires after five minutes. Have your LAN connection and administrator secret ready before continuing. Each LAN challenge lasts at most 30 seconds. If you leave the candidate unconfirmed, the guardian restores the previous policy 120 seconds after activation.</p>
+<p>This plan expires after five minutes. Have your LAN connection and administrator secret ready before continuing. Each LAN challenge lasts at most 30 seconds. {{template "change-clock"}} If confirmation times out, the guardian starts rollback. Recovery also disconnects active sessions.</p>
 <form action="/access/changes" method="post">
 {{template "change-authority" .}}
 <input type="hidden" name="plan" value="{{$r.Plan}}">
