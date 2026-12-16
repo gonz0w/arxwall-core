@@ -67,8 +67,11 @@ before disclosing any diff. A missing section or stale binding refuses the
 whole response. The new read has one nonrenewable ten-second transfer
 window for guarded material reads. The request budgets are 12 seconds for
 the source socket and 18 seconds for Core. Console gives this request
-22 seconds. Ordinary reads, plan expiry, verifier challenges and the
-120-second recovery timer keep their existing limits.
+22 seconds. Opening the LAN review uses two ordinary four-second read
+budgets and up to eight seconds for the single operation 11 acknowledgement,
+within the same 18-second Core deadline. Never replay an uncertain open.
+Plan expiry, verifier challenges and the 120-second recovery timer keep
+their existing limits.
 
 Only a known released activation for this exact attempt can report confirmed or restored.
 Unknown results require reconciliation with the recovery console.

@@ -59,10 +59,10 @@ keyUsage = critical,digitalSignature
 extendedKeyUsage = serverAuth
 authorityKeyIdentifier = keyid
 EOF
-    openssl req -new -x509 -days 31 -key issuer.key -out issuer.crt \
+    openssl req -new -sha256 -x509 -days 31 -key issuer.key -out issuer.crt \
         -config extensions.cnf -extensions issuer
-    openssl req -new -key confirmation.key -subj "/CN=$address" -out leaf.csr
-    openssl x509 -req -days 30 -in leaf.csr -CA issuer.crt -CAkey issuer.key \
+    openssl req -new -sha256 -key confirmation.key -subj "/CN=$address" -out leaf.csr
+    openssl x509 -req -sha256 -days 30 -in leaf.csr -CA issuer.crt -CAkey issuer.key \
         -set_serial 1 -extfile extensions.cnf -extensions leaf -out confirmation.crt
     rm issuer.key
     trap - EXIT
@@ -72,6 +72,12 @@ fi
 [ "$(stat -f '%HT:%u:%g:%Lp:%l' confirmation.key)" = 'Regular File:0:0:400:1' ] || refuse
 [ "$(stat -f '%HT:%u:%g:%Lp:%l' confirmation.crt)" = 'Regular File:0:0:444:1' ] || refuse
 [ "$(stat -f '%HT:%u:%g:%Lp:%l' issuer.crt)" = 'Regular File:0:0:444:1' ] || refuse
+# Check the emitted signatures as well as the requested digest. Some
+# implementations accept legacy defaults that the actual TLS client refuses.
+for cert in issuer.crt confirmation.crt; do
+    openssl x509 -in "$cert" -noout -text |
+        grep -Ei 'Signature Algorithm: ecdsa-with-SHA256[[:space:]]*$' >/dev/null || refuse
+done
 openssl verify -purpose sslserver -CAfile issuer.crt confirmation.crt
 openssl x509 -in confirmation.crt -noout -checkend 86400 || refuse
 openssl x509 -in confirmation.crt -noout -text |

@@ -341,7 +341,13 @@ func (p *Planner) exchange(ctx context.Context, request []byte, limit int) (doc 
 		return doc, ErrPlanning
 	}
 	timeout := 4 * time.Second
-	if request[8] == 12 {
+	switch request[8] {
+	case 11:
+		// Opening the LAN review also checks the installed map and creates
+		// its listener. Allow time for the one acknowledgement under boot
+		// load. The outer call still bounds both reads and this exchange.
+		timeout = 8 * time.Second
+	case 12:
 		timeout = 12 * time.Second
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
