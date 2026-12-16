@@ -35,8 +35,12 @@ boot selector, recovery script and durable history. The LAN client verifies
 the intended address, current validity and dedicated issuer independently.
 
 A review must retain the exact epoch, decimal sequence and confirmed
-revision. On drift
-the caller must obtain a new review before submitting the proposed change.
+revision. On drift the caller must obtain a new review before submitting
+the proposed change. The [change relay](../../contracts/firewall-console-v1.md#withdraw-before-handoff)
+allows either withdrawal or LAN handoff of a ready plan. The operator
+cannot recall a grant or interrupt recovery. Closing a review consumes
+the plan key, releases its resources and preserves the confirmed policy.
+A status request for a decision binds the original context and plan ID.
 
 [Offline rule drafts](../../engineering/firewall-drafts.md) use bounded
 standard input before any service or credential lookup. Each edit selects

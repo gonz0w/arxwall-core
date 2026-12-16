@@ -25,8 +25,41 @@ to 2 MiB. Never send an administrator secret or native input.
 | --- | --- |
 | current | Read the actual confirmed tuple. Start with a supplied policy draft. |
 | plan | Compare that exact tuple, reject unchanged intent, submit one observed plan under a new private key. |
-| check | Consult the retained attempt for this session. Return compiling, review, handoff, confirmed, restored or unavailable. |
+| check | Consult the retained attempt for this session. Return compiling, review, closed, confirmed, restored or unavailable. |
 | open | Require the original tuple, reviewed plan and candidate, and disconnect acknowledgement. Check again before opening an independent LAN review exactly once. |
+| withdraw | Require the same identity as open, with disconnect false. Close a ready review before handoff. Return closed only on verified retirement. |
+| status | Read the outcome of open or withdraw with the same original tuple, plan and candidate, and disconnect false. Return closed, confirmed, restored or unavailable. |
+
+The Console uses `check` to find the retained attempt for the signed-in
+session before a plan ID is available. After a decision it uses `status`
+so an old tab cannot report another plan's outcome. The original tuple
+on the request stays fixed even when a confirmed or restored result
+advances the sequence by two. Restoration must select the original
+revision. Closure must retain the original sequence and revision.
+
+## Withdraw before handoff
+
+The relay serializes withdrawal with opening LAN review. Each requires
+the matching session, current authority and exact ready attempt. The
+first decision consumes the relay's ability to issue either operation.
+A lost reply permits status reads only. A stopped relay loses the binding.
+
+Private V2 operation 13 uses operation 11's framing with the original key,
+authority and 32-byte plan ID. Only the original observed plan with an
+idle dispatcher and no outstanding artifact stream qualifies. On withdrawal
+the guardian stops and retires the plan through its original owner. The
+owner retains the spent key. A partial drain cannot acknowledge success.
+No grant, PF operation or recovery action is requested.
+
+The relay requires an IDLE reply with the unchanged tuple and operation
+9 phase 3 for that exact, retired, unconsumed attempt. A later status
+read requires both facts again. The closed state describes the observed
+result without attributing a cause. A missing or inconsistent result
+stays unverified. Deploy matching Console, Core and guardian versions
+together. Older peers can refuse the new operations. Never fall back to
+opening a plan or repeating a decision.
+
+## LAN handoff
 
 A single in-memory owner serializes submissions. Loss of that owner loses
 the tracking context. Never repeat an uncertain open or infer success from

@@ -20,6 +20,7 @@ type changeClient interface {
 }
 type changePage struct {
 	Summary                         *reviewSummary
+	Follow                          *backend.ChangeRequest
 	Result                          backend.ChangeResult
 	Policy, Failure, Apply, Confirm string
 	Retry                           bool
@@ -59,8 +60,11 @@ func (h *handler) change(w http.ResponseWriter, r *http.Request, s session) {
 		switch q.Operation {
 		case "plan":
 			fields = append(fields, "epoch", "sequence", "confirmed", "policy")
-		case "open":
-			fields = append(fields, "epoch", "sequence", "confirmed", "plan", "candidate", "disconnect")
+		case "open", "withdraw", "status":
+			fields = append(fields, "epoch", "sequence", "confirmed", "plan", "candidate")
+			if q.Operation == "open" {
+				fields = append(fields, "disconnect")
+			}
 		case "check":
 		default:
 			deny(w, 400)
@@ -95,6 +99,12 @@ func (h *handler) change(w http.ResponseWriter, r *http.Request, s session) {
 		status = 503
 		page.Failure = "Outcome unknown. The guardian pauses status reads during LAN review and activation. Keep the original deadline. Check again after settlement or use the recovery console. Do not resubmit."
 		page.Retry = true
+		if q.Operation == "withdraw" || q.Operation == "status" || q.Operation == "open" {
+			page.Follow = &q
+			if q.Operation == "withdraw" {
+				page.Failure = "Withdrawal unverified. Check this review’s status or use the recovery console. Do not repeat either action."
+			}
+		}
 		if errors.Is(e, backend.ErrStale) {
 			status = 409
 			page.Failure = "No matching current review. Check the installed policy before starting again."
@@ -114,6 +124,7 @@ func (h *handler) change(w http.ResponseWriter, r *http.Request, s session) {
 			page.Result.Exposure = prettyChange(result.Exposure)
 		}
 	} else if result.State == "handoff" {
+		page.Follow = &q
 		page.Apply = "https://" + result.Endpoint + "/apply"
 		page.Confirm = "https://" + result.Endpoint + "/confirm"
 	}
