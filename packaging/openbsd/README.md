@@ -312,9 +312,16 @@ credentials. Restore the disposable guest from its known baseline if
 provisioning was interrupted. This mode installs no service and makes no
 changes to the recovery-first boot sequence.
 
-For the separate opt-in foreground change relay, follow
-[Firewall changes](../../docs/engineering/firewall-changes.md). Keep the
-supervised planning reader stopped for that exercise.
+For the separate opt-in foreground or supervised change relay, follow
+[Firewall changes](../../docs/engineering/firewall-changes.md). Stop and
+disable the planning reader first. Both roles take the same exclusive lease.
+
+The commissioned package includes inert templates for `arxwall_changes` and
+`stage-verifier.sh`. The supervised change service requires the signed
+per-target pins, a current verifier certificate and its dedicated issuer
+under `/etc/arxwall/confirmation`. Staging never activates a new pair.
+Follow the [isolated renewal procedure](../../docs/engineering/firewall-changes.md#stage-a-fresh-lan-identity)
+on a disposable clone. The operator still connects separately.
 
 ## Supervise the planning reader
 

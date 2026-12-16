@@ -25,6 +25,15 @@ The principal remains stable. Existing readers block rotation, and an
 incomplete publication blocks new readers. Neither operation may affect
 the selected policy or the watchdog.
 
+The opt-in [change service](../../engineering/firewall-changes.md#supervise-the-change-relay)
+uses the same lease and worker lifecycle. Its dedicated command selects
+a separate credential and never grants apply or confirmation. On the
+isolated upgrade path the target stages a fresh verifier key locally and
+passes only public digests to the offline builder. The signed per-install
+package still binds the verifier pair. Renewal preserves the enrollment,
+boot selector, recovery script and durable history. The LAN client verifies
+the intended address, current validity and dedicated issuer independently.
+
 A review must retain the exact epoch, decimal sequence and confirmed
 revision. On drift
 the caller must obtain a new review before submitting the proposed change.

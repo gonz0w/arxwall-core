@@ -60,6 +60,10 @@ source-package commissioned-package:
 	install -m 0444 commissioned-setup.sh '${STAGE}/usr/local/share/arxwall/commission-setup.sh'
 	/bin/ksh -n arxwall_planning.rc
 	install -m 0444 arxwall_planning.rc '${STAGE}/usr/local/share/arxwall/arxwall_planning.rc'
+	/bin/ksh -n arxwall_changes.rc
+	install -m 0444 arxwall_changes.rc '${STAGE}/usr/local/share/arxwall/arxwall_changes.rc'
+	/bin/ksh -n stage-verifier.sh
+	install -m 0444 stage-verifier.sh '${STAGE}/usr/local/share/arxwall/stage-verifier.sh'
 	/bin/ksh -n provision-planning.sh
 	install -m 0444 provision-planning.sh '${STAGE}/usr/local/share/arxwall/provision-planning.sh'
 	cat PLIST PLIST.commissioned > '${PLIST_FILE}'

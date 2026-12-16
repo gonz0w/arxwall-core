@@ -21,7 +21,7 @@ import (
 func Core(ctx context.Context, args []string, out, diagnostic io.Writer) int {
 	if len(args) == 1 {
 		switch args[0] {
-		case "serve-planning", "serve-changes", "supervise-planning", "planning-worker":
+		case "serve-planning", "serve-changes", "supervise-planning", "planning-worker", "supervise-changes", "changes-worker":
 			return servePlanning(ctx, args[0], out, diagnostic)
 		}
 	}

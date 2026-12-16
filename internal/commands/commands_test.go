@@ -14,7 +14,7 @@ import (
 )
 
 func TestPlanningRefusesStartupOverrides(t *testing.T) {
-	for _, mode := range []string{"serve-planning", "supervise-planning", "planning-worker"} {
+	for _, mode := range []string{"serve-planning", "supervise-planning", "planning-worker", "supervise-changes", "changes-worker"} {
 		for _, arg := range []string{"--listen", "--state-dir", "--development", "--pf-helper-socket"} {
 			var out, diag bytes.Buffer
 			code := Core(context.Background(), []string{mode, arg, "private-fixture"}, &out, &diag)

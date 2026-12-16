@@ -7,6 +7,21 @@ import (
 	"time"
 )
 
+func TestCommissionedWorkerModes(t *testing.T) {
+	for mode, want := range map[string]string{
+		"supervise-planning": "planning-worker",
+		"supervise-changes":  "changes-worker",
+		"serve-changes":      "",
+		"changes-worker":     "",
+		"planning-worker":    "",
+		"supervise":          "",
+	} {
+		if got := supervisedWorker(mode); got != want {
+			t.Fatalf("%s started %q, want %q", mode, got, want)
+		}
+	}
+}
+
 func TestPlanningRestartBudget(t *testing.T) {
 	var attempts int
 	var delays []time.Duration

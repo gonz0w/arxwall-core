@@ -20,6 +20,25 @@ Check the selector, live PF rules and watchdog before and after. Require
 listener release and a successful read after pressure. Test stale submission
 separately when the authenticated planning operation is available.
 
+For #47 and #140, on an isolated commissioned clone, stage a fresh LAN
+certificate. Reject a malformed address, duplicate stage, wrong IP and
+mismatched package pins. Verify the signed package, separate issuer and
+current clocks. Start only the change service at boot. Run
+`/bin/ksh tools/installed-planning/check-packaged.sh --isolated-changes`
+from the test checkout on an idle guest. Require a match to the selected
+epoch, sequence and revision before and after worker replacement under
+the same supervisor. Refuse both read credentials at the change endpoint.
+
+Use Console to review a real candidate. Authenticate from an independent
+TLS peer with the expected address, issuer and leaf. Confirm on a new
+connection, save the committed identity and PF digest, then power the VM
+off. Boot the retained disk in a fresh VM process. Before manual service
+starts, require the confirmed terminal, commit, sequence and rules,
+a released watchdog and a fresh authority match via
+`--isolated-changes-reboot`. Use a new Console login. Withhold confirmation
+for a second change and check the retained rules again after recovery.
+Neither a timer nor a browser status substitutes for the disk and PF checks.
+
 For packaged startup on a disposable commissioned guest, verify the
 signature and installed package, then check that installation alone creates
 no profile or listener. Refuse startup before provisioning, wrong roles,

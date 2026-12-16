@@ -8,8 +8,9 @@ The broader [job API](change-plans-v1.md) remains proposed.
 
 ## Contract
 
-Only the explicitly selected commissioned foreground worker admits the
-separate review bearer. Keep the planning reader and observation scopes
+Only the explicitly selected commissioned change relay admits the
+separate review bearer. The foreground entry and the supervised worker use
+the same listener admission. The planning reader and observation scopes stay
 unchanged. Use the existing literal loopback listener and browser refusal
 rules. POST canonical Go JSON to `/api/v1/firewall-change` with the normal
 backend request marker and explicit length. Supply version 1, operation,
@@ -35,6 +36,21 @@ activation. Keep the address fixed for this flow. Withholding confirmation
 lets the guardian recover at its original 120-second deadline. Console
 cannot extend it, provide a receipt or force a competing rollback.
 
+## Process ownership
+
+The opt-in OpenBSD service runs `supervise-changes` under `_arxcore` after
+guardian readiness. It starts only `changes-worker` and holds the same
+exclusive profile lease as `supervise-planning`. Both workers inherit a
+locked descriptor and an EOF stop signal. Each replacement repeats input
+and guardian admission. The existing bounded restart budget applies.
+Provisioning the change credential never upgrades a planning worker.
+
+The operator Console remains a separate unprivileged client. A replacement
+worker cannot replay a plan or reconstruct an earlier in-memory receipt.
+After a cold boot, verify the retained commit and current revision using a
+fresh authenticated read. The guardian owns the deadline and persistent
+selection independently of either client.
+
 ## Review and acceptance
 
 Bind the plan view to the actual guardian key, submitted canonical candidate,
@@ -51,8 +67,11 @@ before disclosing any diff. A missing section or stale binding refuses the
 whole response. The new read has one nonrenewable ten-second transfer
 window for guarded material reads. The request budgets are 12 seconds for
 the source socket and 18 seconds for Core. Console gives this request
-22 seconds. Ordinary reads, plan expiry, verifier challenges and the
-120-second recovery timer keep their existing limits.
+22 seconds. Opening the LAN review uses two ordinary four-second read
+budgets and up to eight seconds for the single operation 11 acknowledgement,
+within the same 18-second Core deadline. Never replay an uncertain open.
+Plan expiry, verifier challenges and the 120-second recovery timer keep
+their existing limits.
 
 Only a known released activation for this exact attempt can report confirmed or restored.
 Unknown results require reconciliation with the recovery console.

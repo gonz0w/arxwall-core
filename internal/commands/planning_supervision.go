@@ -7,6 +7,19 @@ import (
 	"time"
 )
 
+// A supervisor always restarts the same fixed role. The presence of another
+// credential on disk never changes the planning reader's authority.
+func supervisedWorker(mode string) string {
+	switch mode {
+	case "supervise-planning":
+		return "planning-worker"
+	case "supervise-changes":
+		return "changes-worker"
+	default:
+		return ""
+	}
+}
+
 // Unexpected exits consume the budget even when the child exited with
 // status zero. Only an operator stop or a stable run resets the sequence.
 func runPlanningSupervisor(ctx context.Context, run func() time.Duration, pause func(time.Duration)) error {
