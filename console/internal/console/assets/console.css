@@ -646,6 +646,15 @@ a.secondary:hover { background:var(--hover) }
 .change summary {cursor:pointer}
 .change details,.change li,.change .ack {display:block;margin:1rem 0}
 .change li {display:list-item}
+.review-rules {padding-inline-start:2rem}
+.review-rules li {padding:.75rem;background:var(--bg)}
+.review-rules li::marker {font-weight:650;font-variant-numeric:tabular-nums}
+.rule-path {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  gap:.5rem;
+  margin-top:.35rem
+}
 .change .ack input {width:auto}
 .change dd {margin:0 0 .7rem;overflow-wrap:anywhere}
 .change code {white-space:normal;overflow-wrap:anywhere}
