@@ -5,6 +5,10 @@
 <input type="hidden" name="sequence" value="{{.Change.Result.Sequence}}">
 <input type="hidden" name="confirmed" value="{{.Change.Result.ConfirmedRevision}}">
 {{end}}
+{{define "change-plan"}}
+<input type="hidden" name="plan" value="{{.Plan}}">
+<input type="hidden" name="candidate" value="{{.CandidateRevision}}">
+{{end}}
 {{define "change-clock"}}You have at most 120 seconds to confirm. The clock starts when the guardian arms recovery, before PF changes. Activation and reconnecting use part of that time.{{end}}
 {{define "change"}}
 <main id="workspace" class="gateway change" tabindex="-1">
@@ -79,6 +83,9 @@
 </ol>
 <p>Status may be unavailable while the guardian owns the change. Check the outcome after confirmation or timeout.</p>
 </section>
+{{else if same $r.State "closed"}}
+<section class="section"><h2 role="status">Review closed</h2>
+<p>The guardian retired this plan before authorization. The confirmed policy is unchanged. You can prepare another review.</p></section>
 {{else if same $r.State "confirmed"}}
 <section class="section"><h2 role="status">Policy confirmed</h2><p>The guardian verified durable confirmation of this candidate. The recovery timer is disarmed.</p></section>
 {{else if same $r.State "restored"}}
@@ -98,16 +105,27 @@
 <p>This plan expires after five minutes. Have your LAN connection and administrator secret ready before continuing. Each LAN challenge lasts at most 30 seconds. {{template "change-clock"}} If confirmation times out, the guardian starts rollback. Recovery also disconnects active sessions.</p>
 <form action="/access/changes" method="post">
 {{template "change-authority" .}}
-<input type="hidden" name="plan" value="{{$r.Plan}}">
-<input type="hidden" name="candidate" value="{{$r.CandidateRevision}}">
+{{template "change-plan" $r}}
 <label class="ack"><input type="checkbox" name="disconnect" value="all-states" required> I understand that applying disconnects all active connections, including management.</label>
 <button name="action" value="open">Continue to LAN authorization</button>
+</form>
+<form action="/access/changes" method="post">
+{{template "change-authority" .}}
+{{template "change-plan" $r}}
+<p id="withdraw-help">Withdraw this plan before LAN authorization to leave the firewall unchanged. Once authorization opens, you can no longer withdraw it.</p>
+<button class="secondary" name="action" value="withdraw" aria-describedby="withdraw-help">Withdraw review</button>
 </form></section>
 {{end}}
 {{if or .Change.Retry (same $r.State "current") (same $r.State "compiling") (same $r.State "handoff")}}
 <form action="/access/changes" method="post" class="section" {{if same $r.State "handoff"}}target="_blank" rel="noopener"{{end}}>
 <input type="hidden" name="csrf" value="{{.CSRF}}">
-<button class="secondary" name="action" value="check">{{if same $r.State "compiling"}}Show review{{else}}Check change status{{if same $r.State "handoff"}} in new tab{{end}}{{end}}</button>
+{{with .Change.Follow}}
+<input type="hidden" name="epoch" value="{{.Epoch}}">
+<input type="hidden" name="sequence" value="{{.Sequence}}">
+<input type="hidden" name="confirmed" value="{{.ConfirmedRevision}}">
+{{template "change-plan" .}}
+{{end}}
+<button class="secondary" name="action" value="{{if .Change.Follow}}status{{else}}check{{end}}">{{if same $r.State "compiling"}}Show review{{else}}Check change status{{if same $r.State "handoff"}} in new tab{{end}}{{end}}</button>
 </form>
 {{end}}
 <a href="/access/changes">Read current policy identity</a>

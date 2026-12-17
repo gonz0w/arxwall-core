@@ -29,6 +29,18 @@ from the test checkout on an idle guest. Require a match to the selected
 epoch, sequence and revision before and after worker replacement under
 the same supervisor. Refuse both read credentials at the change endpoint.
 
+For C-REPLAY and C-CONSUMER, exercise the [guardian intent test](../../../native/guardian/tests/review-withdraw-test.c)
+on an isolated OpenBSD 8.0 amd64 guest. Compile with
+`cc -std=c11 -O2 -Wall -Wextra -Werror -ffunction-sections -fdata-sections -Wl,--gc-sections native/guardian/tests/review-withdraw-test.c -o review-test`
+in a disposable checkout. Run `./review-test`. The test intercepts the
+install and dispatcher boundaries. Exercise the separate
+[install/store fixture](../../../native/guardian/tests/install-v2-test.c)
+in `attempt-state` mode for key reuse and new plan admission. Test
+lost replies, substitute IDs and handoff races through Core and Console.
+On an installed candidate withdraw a ready plan before LAN handoff.
+Verify unchanged persistent selection, PF and watchdog, no LAN review
+and refusal from an older tab. Require a fresh plan to be accepted.
+
 Use Console to review a real candidate. Authenticate from an independent
 TLS peer with the expected address, issuer and leaf. Confirm on a new
 connection, save the committed identity and PF digest, then power the VM

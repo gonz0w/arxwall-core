@@ -313,6 +313,17 @@ int main(int argc,char **argv)
   CHECK(arx_guardian_install_plan_retire(p)==1&&o.plan==NULL);
   stream_borrow=1;CHECK(!arx_guardian_install_attempt_state(&o,key,&expected,&phase,id)&&phase==4);
   stream_borrow=0;CHECK(!arx_guardian_install_attempt_state(&o,key,&expected,&phase,id)&&phase==3);
+  /* Withdrawal releases the slot, never the original key or a grant. */
+  CHECK(arx_guardian_install_plan_key_seen(&o,key)==1&&!plan_begin(&o,'1')&&!o.plan&&!compiler_active);
+  const struct arx_guardian_apply_plan *first=p;
+  p=plan_begin(&o,'2');CHECK(p&&p!=first&&arx_guardian_install_plan_step(p)==1);
+  /* The intercepted retirement query must refer to the first plan even
+   * while the second plan occupies the live slot. */
+  accepted_plan=first;
+  CHECK(!arx_guardian_install_attempt_state(&o,key,&expected,&phase,id)&&phase==3);
+  accepted_plan=p;
+  CHECK(!arx_guardian_install_plan_stop(&o,p)&&arx_guardian_install_plan_retire(p)==1&&!o.plan);
+  CHECK(!grant_spent&&writes==boot_writes&&flushes==1&&pids==1&&!period);
   struct arx_guardian_install_owner copy=o;
   CHECK(arx_guardian_install_attempt_state(&copy,key,&expected,&phase,id)==-1&&!phase);
  }

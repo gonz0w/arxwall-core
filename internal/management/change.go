@@ -58,7 +58,6 @@ type changeAttempt struct {
 	session, key string
 	base         [72]byte
 	result       changeResult
-	opened       bool
 }
 
 var errConflict = errors.New("firewall review no longer current")
@@ -121,14 +120,14 @@ func (q changeRequest) valid() bool {
 	switch q.Operation {
 	case "current", "check":
 		return q == initial
-	case "plan", "open":
+	case "plan", "open", "withdraw", "status":
 		if len(q.Epoch) != 64 || len(q.Sequence) > 20 || len(q.ConfirmedRevision) != 71 {
 			return false
 		}
 		if q.Operation == "plan" {
 			return len(q.Policy) > 0 && len(q.Policy) <= 256<<10 && !q.Disconnect && q.Plan == "" && q.CandidateRevision == ""
 		}
-		return q.Policy == "" && q.Disconnect && len(q.Plan) == 64 && len(q.CandidateRevision) == 71
+		return q.Policy == "" && q.Disconnect == (q.Operation == "open") && len(q.Plan) == 64 && len(q.CandidateRevision) == 71
 	}
 	return false
 }
@@ -194,8 +193,17 @@ func (c *changeRelay) run(ctx context.Context, q changeRequest) (changeResult, e
 	switch q.Operation {
 	case "check":
 		return c.check(ctx, a)
-	case "open":
-		if a.opened || a.result.State != "review" || !q.matches(a.result) || q.Plan != a.result.Plan || q.CandidateRevision != a.result.CandidateRevision || !q.Disconnect {
+	case "status", "open", "withdraw":
+		if !q.matches(a.result) || q.Plan == "" || q.Plan != a.result.Plan || q.CandidateRevision != a.result.CandidateRevision {
+			return empty, errConflict
+		}
+		if q.Operation == "status" {
+			if a.result.State != "handoff" && a.result.State != "withdrawing" {
+				return empty, errConflict
+			}
+			return c.check(ctx, a)
+		}
+		if a.result.State != "review" || q.Disconnect != (q.Operation == "open") {
 			return empty, errConflict
 		}
 		// Check the exact current attempt again. The guardian independently
@@ -208,11 +216,25 @@ func (c *changeRelay) run(ctx context.Context, q changeRequest) (changeResult, e
 		if e != nil || !q.matches(cur) || !readyMatches(raw, a) {
 			return empty, errConflict
 		}
-		a.opened = true
-		a.result.State = "handoff"
 		a.result.Diff = ""
 		a.result.Exposure = ""
 		a.result.Native = ""
+		if q.Operation == "withdraw" {
+			// Consume this decision before sending. A missing acknowledgement
+			// allows read-only reconciliation, never a handoff or retransmit.
+			a.result.State = "withdrawing"
+			a.result.Endpoint = ""
+			ack, err := c.exchange(ctx, a.intent(13, id), 256)
+			if err != nil || !idleAt(ack, a) {
+				return empty, ErrPlanning
+			}
+			phase, _, e := c.attempt(ctx, a)
+			if e != nil || phase != 3 {
+				return empty, ErrPlanning
+			}
+			return a.closed(), nil
+		}
+		a.result.State = "handoff"
 		ack, e := c.exchange(ctx, a.intent(11, id), 256)
 		if e != nil || !bytes.Equal(ack, raw) {
 			return empty, ErrPlanning
@@ -247,11 +269,34 @@ func (c *changeRelay) attempt(ctx context.Context, a *changeAttempt) (byte, []by
 func readyMatches(raw []byte, a *changeAttempt) bool {
 	return raw[9] == 2 && hex.EncodeToString(raw[16:48]) == a.result.Plan && "sha256:"+hex.EncodeToString(raw[88:120]) == a.result.CandidateRevision && bytes.Equal(raw[176:248], a.base[:])
 }
+func (a *changeAttempt) closed() changeResult {
+	r := a.result
+	r.State = "closed"
+	return r
+}
+
+func idleAt(raw []byte, a *changeAttempt) bool {
+	return len(raw) == 256 && string(raw[:8]) == "ARXGS02\n" && !planningNonzero(raw[8:176]) &&
+		bytes.Equal(raw[176:248], a.base[:]) && !planningNonzero(raw[248:])
+}
+
 func (c *changeRelay) check(ctx context.Context, a *changeAttempt) (changeResult, error) {
 	var empty changeResult
 	phase, id, e := c.attempt(ctx, a)
 	if e != nil {
 		return empty, ErrPlanning
+	}
+	if a.result.State == "withdrawing" {
+		// Phase 3 is the original retired, unconsumed attempt. It says
+		// nothing about why it closed. Also require unchanged idle authority.
+		if phase != 3 {
+			return empty, ErrPlanning
+		}
+		_, raw, err := c.current(ctx)
+		if err != nil || !idleAt(raw, a) {
+			return empty, ErrPlanning
+		}
+		return a.closed(), nil
 	}
 	if phase == 1 && a.result.State == "compiling" {
 		return a.result, nil
@@ -259,7 +304,7 @@ func (c *changeRelay) check(ctx context.Context, a *changeAttempt) (changeResult
 	if phase == 3 {
 		return empty, errConflict
 	}
-	if phase == 2 && !a.opened {
+	if phase == 2 && (a.result.State == "compiling" || a.result.State == "review") {
 		r, e := c.review(ctx, a, id)
 		if e != nil {
 			return empty, e
@@ -267,7 +312,7 @@ func (c *changeRelay) check(ctx context.Context, a *changeAttempt) (changeResult
 		a.result = r
 		return r, nil
 	}
-	if !a.opened || phase < 5 || hex.EncodeToString(id) != a.result.Plan {
+	if a.result.State != "handoff" || phase < 5 || hex.EncodeToString(id) != a.result.Plan {
 		return empty, ErrPlanning
 	}
 	cur, _, e := c.current(ctx)

@@ -122,6 +122,25 @@ func (r ChangeResult) valid(q ChangeRequest, verifier string) bool {
 	if e != nil || strconv.FormatUint(n, 10) != r.Sequence || !changeID(r.Epoch) || !revision(r.ConfirmedRevision) || r.Version != 1 {
 		return false
 	}
+	if q.Operation == "withdraw" || q.Operation == "status" {
+		if q.Disconnect || q.Policy != "" || r.Plan != q.Plan || r.CandidateRevision != q.CandidateRevision || r.Epoch != q.Epoch || r.Endpoint != "" || !revision(q.ConfirmedRevision) || q.ConfirmedRevision == q.CandidateRevision {
+			return false
+		}
+		switch r.State {
+		case "closed":
+			if r.Sequence != q.Sequence || r.ConfirmedRevision != q.ConfirmedRevision {
+				return false
+			}
+		case "confirmed", "restored":
+			previous, err := strconv.ParseUint(q.Sequence, 10, 64)
+			if q.Operation != "status" || err != nil || strconv.FormatUint(previous, 10) != q.Sequence || n < 2 || n-2 != previous ||
+				r.State == "restored" && r.ConfirmedRevision != q.ConfirmedRevision {
+				return false
+			}
+		default:
+			return false
+		}
+	}
 	if q.Operation == "open" || q.Operation == "plan" {
 		if r.Epoch != q.Epoch || r.Sequence != q.Sequence || r.ConfirmedRevision != q.ConfirmedRevision {
 			return false
@@ -147,8 +166,10 @@ func (r ChangeResult) valid(q ChangeRequest, verifier string) bool {
 		return q.Operation == "check" && r.Endpoint == verifier && r.Native != "" && json.Valid([]byte(r.Diff)) && json.Valid([]byte(r.Exposure))
 	case "handoff":
 		return q.Operation == "open" && r.Endpoint == verifier && q.Plan == r.Plan && q.CandidateRevision == r.CandidateRevision && q.Disconnect
+	case "closed":
+		return (q.Operation == "check" || q.Operation == "withdraw" || q.Operation == "status") && r.Endpoint == "" && r.ConfirmedRevision != r.CandidateRevision
 	case "confirmed", "restored":
-		return q.Operation == "check" && r.Endpoint == "" && (r.State == "confirmed") == (r.CandidateRevision == r.ConfirmedRevision)
+		return (q.Operation == "check" || q.Operation == "status") && r.Endpoint == "" && (r.State == "confirmed") == (r.CandidateRevision == r.ConfirmedRevision)
 	}
 	return false
 }

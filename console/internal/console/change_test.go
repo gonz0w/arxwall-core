@@ -175,6 +175,65 @@ func TestFirewallChangeForms(t *testing.T) {
 	}
 }
 
+func TestWithdrawReviewForms(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	const path = "/access/changes"
+	calls := 0
+	h.changes = changeFunc(func(_ context.Context, q backend.ChangeRequest) (backend.ChangeResult, error) {
+		calls++
+		r := reviewResult()
+		if q.Operation == "check" {
+			return r, nil
+		}
+		if q.Disconnect || q.Policy != "" || q.Plan != r.Plan || q.CandidateRevision != r.CandidateRevision || q.Epoch != r.Epoch || q.Sequence != r.Sequence || q.ConfirmedRevision != r.ConfirmedRevision {
+			t.Fatal("review identity lost")
+		}
+		if q.Operation == "withdraw" && calls == 2 {
+			return backend.ChangeResult{}, backend.ErrConnection
+		}
+		if q.Operation != "status" {
+			t.Fatal("replayed decision")
+		}
+		r.State = "closed"
+		r.Endpoint = ""
+		r.Native = ""
+		r.Diff = ""
+		r.Exposure = ""
+		return r, nil
+	})
+	v := url.Values{"csrf": {csrf}, "action": {"check"}}
+	post := func(code int) string {
+		t.Helper()
+		w := serve(h, request(h, "POST", path, v.Encode(), cookie))
+		if w.Code != code {
+			t.Fatalf("HTTP %d, want %d", w.Code, code)
+		}
+		return w.Body.String()
+	}
+	if !strings.Contains(post(200), `value="withdraw"`) {
+		t.Fatal("missing withdrawal form")
+	}
+	v = url.Values{"action": {"withdraw"}, "epoch": {"first"}, "sequence": {"1"}, "confirmed": {"original"}, "plan": {"plan1"}, "candidate": {"next"}, "csrf": {"invalid"}}
+	post(403)
+	v.Set("csrf", csrf)
+	v.Set("disconnect", "all-states")
+	post(403)
+	v.Del("disconnect")
+	v.Add("plan", "plan2")
+	post(403)
+	v.Set("plan", "plan1")
+	body := post(503)
+	if !strings.Contains(body, `value="status"`) || !strings.Contains(body, `value="plan1"`) || strings.Contains(body, `value="withdraw"`) || strings.Contains(body, `value="open"`) {
+		t.Fatal("uncertain response exposed another decision")
+	}
+	v.Set("action", "status")
+	body = post(200)
+	if !strings.Contains(body, "Review closed") || strings.Contains(body, "Policy confirmed") || strings.Contains(body, "Previous policy restored") || strings.Contains(body, `value="open"`) || calls != 3 {
+		t.Fatal("ambiguous closure")
+	}
+}
+
 func TestFirewallChangeLogin(t *testing.T) {
 	root := t.TempDir()
 	if os.Chmod(root, 0700) != nil || privatefile.Create(root) != nil || privatefile.CreateOperator(root) != nil {

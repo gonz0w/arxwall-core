@@ -113,7 +113,7 @@ static int header_valid(struct arx_guardian_run *r)
  if(!v||nonzero(b+9,7)||nonzero(b+20,4))return -1;
  if((v==1&&b[8]==2)||(v==2&&(b[8]==3||b[8]==5||b[8]==6||b[8]==8||b[8]==12)))return n||nonzero(b+24,64)?-1:0;
  if(v==2&&b[8]==9)return n||key_valid(b+24)?-1:0;
- if(v==2&&(b[8]==10||b[8]==11))return n!=32||key_valid(b+24)?-1:0;
+ if(v==2&&(b[8]==10||b[8]==11||b[8]==13))return n!=32||key_valid(b+24)?-1:0;
  if(v==2&&b[8]==7)return !n||n>256U*1024U||key_valid(b+24)?-1:0;
  return b[8]!=(v==1?1:4)||n<18||n>ARX_GUARDIAN_COMPILER_DECLARED_REQUEST_MAX||key_valid(b+24)?-1:0;
 }
@@ -124,19 +124,37 @@ static int header2_valid(const struct arx_guardian_run *r)
  if(b[8]==5||b[8]==6||b[8]==8||b[8]==12)return !nonzero(b+88,32)||nonzero(b+120,40)?-1:0;
  return !nonzero(b+88,32)||!nonzero(b+128,32)?-1:0;
 }
+/* The same ready observed plan can either enter LAN review once or be
+ * withdrawn. Neither action is available after dispatch takes ownership. */
+static int review_intent(struct arx_guardian_run *r)
+{
+ const unsigned char *b=r->buffer;
+ struct arx_guardian_preapply_binding binding;
+ if(r->state!=READY||!r->observed_plan||!r->plan||r->owner->plan!=r->plan||
+    r->artifact_plan||r->activation.phase!=ARX_DISPATCH_IDLE||
+    memcmp(b+24,r->key,64)||arx_guardian_apply_plan_binding(r->plan,&binding)||
+    memcmp(b+HEADER2,binding.plan_id,32)||memcmp(b+88,binding.epoch,32)||
+    length64(b+120)!=binding.sequence||memcmp(b+128,binding.confirmed_revision,32))return 1;
+ if(b[8]==11){
+  if(arx_guardian_dispatch_review(&r->activation,r->owner))return 1;
+  r->observed_plan=0;
+  return 0;
+ }
+ if(b[8]!=13)return 1;
+ /* Preserve the install owner's spent key. Never announce IDLE on a
+  * partial drain or if the original owner still holds the plan. */
+ r->state=FAILED;
+ if(plan_drain(r)!=1||r->owner->plan)return 3;
+ r->observed_plan=0;
+ r->state=IDLE;
+ return 0;
+}
 static int dispatch(struct arx_guardian_run *r)
 {
  int v=version(r);size_t header=v==2?HEADER2:HEADER;
  const unsigned char *b=r->buffer,*request=b+header,*key=b+24;size_t n=length32(b+16);unsigned char digest[32];
  if((v==1&&b[8]==2)||(v==2&&(b[8]==3||b[8]==5||b[8]==6||b[8]==8||b[8]==9||b[8]==10||b[8]==12)))return 0;
- if(v==2&&b[8]==11){
-  struct arx_guardian_preapply_binding binding;
-  if(r->state!=READY||!r->observed_plan||!r->plan||r->artifact_plan||
-     memcmp(key,r->key,64)||arx_guardian_apply_plan_binding(r->plan,&binding)||
-     memcmp(request,binding.plan_id,32)||memcmp(b+88,binding.epoch,32)||
-     length64(b+120)!=binding.sequence||memcmp(b+128,binding.confirmed_revision,32))return 1;
-  return arx_guardian_dispatch_review(&r->activation,r->owner)?1:0;
- }
+ if(v==2&&(b[8]==11||b[8]==13))return review_intent(r);
  int observed=v==2&&b[8]==7;
  if(!observed&&(memcmp(request,"ARXCQ01\n",8)||!length32(request+8)||length32(request+8)>256U*1024U||
   !length32(request+12)||length32(request+12)>64U*1024U||n!=16U+(size_t)length32(request+8)+length32(request+12)))return 1;

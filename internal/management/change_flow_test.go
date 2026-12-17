@@ -22,7 +22,7 @@ type changeFixture struct {
 	base, ready, view, request []byte
 	policy                     string
 	phase                      byte
-	opens                      int
+	opens, withdrawals         int
 	lost                       bool
 }
 
@@ -132,6 +132,16 @@ func (f *changeFixture) exchange(_ context.Context, req []byte, _ int) ([]byte, 
 			copy(r[152:], f.ready[16:48])
 		}
 		return r, nil
+	case 13:
+		f.withdrawals++
+		if f.phase != 2 || !bytes.Equal(req[24:160], f.request[24:160]) || !bytes.Equal(req[160:], f.ready[16:48]) || binary.BigEndian.Uint32(req[16:20]) != 32 {
+			return nil, ErrPlanning
+		}
+		f.phase = 3
+		if f.lost {
+			return nil, ErrPlanning
+		}
+		return bytes.Clone(f.base), nil
 	case 11:
 		f.opens++
 		if f.lost || !bytes.Equal(req[24:160], f.request[24:160]) || !bytes.Equal(req[160:], f.ready[16:48]) {
@@ -204,8 +214,14 @@ func TestFirewallChangeFlow(t *testing.T) {
 		if _, e = c.run(ctx, q); e == nil || f.opens != 1 {
 			t.Fatal("replay")
 		}
+		bound := q
+		bound.Operation = "status"
+		bound.Disconnect = false
+		if !bound.valid() {
+			t.Fatal("bound read invalid")
+		}
 		f.phase = 4
-		if _, e = c.run(ctx, check); e == nil {
+		if _, e = c.run(ctx, bound); e == nil {
 			t.Fatal("uncertain job reported terminal")
 		}
 		f.phase = phase
@@ -213,6 +229,168 @@ func TestFirewallChangeFlow(t *testing.T) {
 		if e != nil || done.Sequence != "2" || done.State != map[byte]string{5: "confirmed", 6: "restored"}[phase] {
 			t.Fatal("settlement", e)
 		}
+		if status, err := c.run(ctx, bound); err != nil || status != done {
+			t.Fatal("bound status disagrees", err)
+		}
+		bound.Plan = strings.Repeat("e", 64)
+		if _, err := c.run(ctx, bound); err == nil {
+			t.Fatal("status from replaced tab")
+		}
+	}
+}
+
+func TestWithdrawFirewallReview(t *testing.T) {
+	for _, mode := range []string{"normal", "lost", "malformed", "pending", "opened", "uncertain", "drift"} {
+		t.Run(mode, func(t *testing.T) {
+			f := newChangeFixture(t)
+			c := &changeRelay{principal: [32]byte{1}, exchange: f.exchange}
+			ctx := context.Background()
+			check := changeRequest{Version: 1, Operation: "check", Session: strings.Repeat("1", 64)}
+			cur, _, err := c.current(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			q := check
+			q.Operation, q.Epoch, q.Sequence, q.ConfirmedRevision, q.Policy = "plan", cur.Epoch, cur.Sequence, cur.ConfirmedRevision, f.policy
+			if _, err := c.run(ctx, q); err != nil {
+				t.Fatal(err)
+			}
+			r, err := c.run(ctx, check)
+			if err != nil || r.State != "review" {
+				t.Fatal("review", err)
+			}
+			q.Operation, q.Plan, q.CandidateRevision, q.Policy = "withdraw", r.Plan, r.CandidateRevision, ""
+			if !q.valid() {
+				t.Fatal("valid withdrawal refused")
+			}
+			for _, mutate := range []func(*changeRequest){
+				func(b *changeRequest) { b.Session = strings.Repeat("d", 64) }, func(b *changeRequest) { b.Epoch = strings.Repeat("e", 64) },
+				func(b *changeRequest) { b.ConfirmedRevision = b.CandidateRevision }, func(b *changeRequest) { b.Sequence = "7" },
+				func(b *changeRequest) { b.Plan = strings.Repeat("4", 64) }, func(b *changeRequest) { b.CandidateRevision = b.ConfirmedRevision },
+			} {
+				b := q
+				mutate(&b)
+				if _, e := c.run(ctx, b); e == nil {
+					t.Fatal("different review withdrawn")
+				}
+				b.Operation = "status"
+				if _, e := c.run(ctx, b); e == nil {
+					t.Fatal("unrelated status")
+				}
+			}
+			for _, mutate := range []func(*changeRequest){func(b *changeRequest) { b.Disconnect = true }, func(b *changeRequest) { b.Policy = "{}" }, func(b *changeRequest) { b.Plan = "" }} {
+				b := q
+				mutate(&b)
+				if b.valid() {
+					t.Fatal("invalid withdrawal admitted")
+				}
+			}
+			open := q
+			open.Operation = "open"
+			open.Disconnect = true
+			if mode == "opened" || mode == "uncertain" || mode == "drift" {
+				if mode == "drift" {
+					f.ready[215]++
+				} else {
+					f.lost = mode == "uncertain"
+					if _, err := c.run(ctx, open); (err != nil) != f.lost {
+						t.Fatal("open", err)
+					}
+				}
+				if _, err := c.run(ctx, q); err == nil || f.withdrawals != 0 {
+					t.Fatal("withdrew after drift or dispatch")
+				}
+				return
+			}
+			f.lost = mode == "lost"
+			if mode == "malformed" || mode == "pending" {
+				c.exchange = func(ctx context.Context, req []byte, limit int) ([]byte, error) {
+					answer, err := f.exchange(ctx, req, limit)
+					if req[8] == 13 && err == nil {
+						if mode == "malformed" {
+							answer[10] = 1
+						} else {
+							f.phase = 4
+						}
+					}
+					return answer, err
+				}
+			}
+			result, err := c.run(ctx, q)
+			if (mode != "normal") != (err != nil) || mode == "normal" && result.State != "closed" {
+				t.Fatal("withdraw", err)
+			}
+			if _, err := c.run(ctx, q); err == nil || f.withdrawals != 1 {
+				t.Fatal("withdraw replayed")
+			}
+			if _, err := c.run(ctx, open); err == nil || f.opens != 0 {
+				t.Fatal("opened after withdrawal")
+			}
+			q.Operation = "status"
+			f.phase = 2
+			if _, err := c.run(ctx, q); err == nil {
+				t.Fatal("uncertain attempt returned to review")
+			}
+			f.phase = 3
+			result, err = c.run(ctx, q)
+			if err != nil || result.State != "closed" || result.Endpoint != "" || result.Native != "" || result.Exposure != "" || result.Diff != "" || result.Plan != r.Plan || result.CandidateRevision != r.CandidateRevision || !q.matches(result) {
+				t.Fatal("closed identity", err)
+			}
+			f.base[215]++
+			if _, err := c.run(ctx, q); err == nil {
+				t.Fatal("closure across drift")
+			}
+		})
+	}
+}
+
+func TestFirewallDecisionRace(t *testing.T) {
+	for _, first := range []string{"open", "withdraw"} {
+		t.Run(first, func(t *testing.T) {
+			f := newChangeFixture(t)
+			entered, release := make(chan struct{}), make(chan struct{})
+			c := &changeRelay{principal: [32]byte{1}, exchange: func(ctx context.Context, b []byte, limit int) ([]byte, error) {
+				if b[8] == 11 || b[8] == 13 {
+					close(entered)
+					<-release
+				}
+				return f.exchange(ctx, b, limit)
+			}}
+			ctx := context.Background()
+			cur, _, err := c.current(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			q := changeRequest{Version: 1, Session: strings.Repeat("1", 64), Operation: "plan", Policy: f.policy, Epoch: cur.Epoch, Sequence: cur.Sequence, ConfirmedRevision: cur.ConfirmedRevision}
+			if _, err := c.run(ctx, q); err != nil {
+				t.Fatal(err)
+			}
+			r, err := c.run(ctx, changeRequest{Version: 1, Session: q.Session, Operation: "check"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			q.Policy, q.Operation, q.Plan, q.CandidateRevision, q.Disconnect = "", first, r.Plan, r.CandidateRevision, first == "open"
+			other := q
+			other.Operation, other.Disconnect = "open", true
+			if first == "open" {
+				other.Operation, other.Disconnect = "withdraw", false
+			}
+			done := make(chan error, 1)
+			go func() { _, e := c.run(ctx, q); done <- e }()
+			select {
+			case <-entered:
+			case err := <-done:
+				t.Fatalf("decision never reached guardian: %v", err)
+			case <-time.After(3 * time.Second):
+				close(release)
+				t.Fatal("decision blocked")
+			}
+			_, refusal := c.run(ctx, other)
+			close(release)
+			if err := <-done; err != nil || refusal != ErrPlanning || f.opens+f.withdrawals != 1 {
+				t.Fatal("competing decisions", err, refusal)
+			}
+		})
 	}
 }
 
