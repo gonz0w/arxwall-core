@@ -8,11 +8,42 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE, CONSOLE = ROOT.parent, ROOT.parent / 'console'
 REPORT, FAILURE = ROOT / '.tools/native-named-checks-report.json', ROOT / '.tools/native-named-checks-failure.json'
 VM = None
+BOOT_DEADLINE = None
+# OpenBSD 7.9 src.tar.gz fb305c553059b48e8ee64539f392b783cb38a67865823f6f6a94f3b220a1268b.
+# etc/rc starts this script after sshd; its success footer follows all three
+# synchronous make operations and sync. A prior-boot log alone is not readiness.
+BOOT_SOURCE_HASHES = ('4871b0c37f34ecf7611c591547a39cae1e82ca021591d405601aabb9b84a0b03',
+                      '06f8e6fdcabe9a2a967d783862e43595f76bb28c1cbc2df15376c395a84ab751')
+CENSUS_PRIVATE = tuple(ROOT / '.tools' / ('native-named-checks-services-' + phase + '-private.json')
+                       for phase in ('before', 'after'))
+BOOT_SIGNAL = r'''set -eu
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+boot=$(sysctl -n kern.boottime)
+version=$(sysctl -n kern.osversion)
+case "$version" in GENERIC.MP\#*) revision=${version#GENERIC.MP\#} ;; *) exit 2 ;; esac
+case "$revision" in ''|*[!0-9]*) exit 2 ;; esac
+case "$boot" in ''|*[!0-9]*) exit 2 ;; esac
+log=/usr/share/relink/kernel/GENERIC.MP/relink.log
+test -f "$log" || exit 3
+test ! -L "$log" || exit 2
+modified=$(stat -f %m "$log")
+test "$modified" -gt "$boot" || exit 3
+test "$(stat -f %z "$log")" -le 65536 || exit 2
+test -f /var/db/kernel.SHA256 && test ! -L /var/db/kernel.SHA256 || exit 2
+test -f /bsd && test ! -L /bsd || exit 2
+identity=$(stat -f %d:%i:%m:%z "$log")
+checksum=$(cat /var/db/kernel.SHA256)
+footer=$(tail -n 4 "$log")
+kernel=$(sha256 -q /bsd)
+test "$identity" = "$(stat -f %d:%i:%m:%z "$log")" || exit 3
+printf '%s\n' "$boot" "$modified" "$(date +%s)" "$kernel" "$checksum" "$footer"
+'''
 KIND = 'independent-named-service-check-consumers-not-daemon-composition-or-m1'
 CHECKS = [
     'named-unconfigured-core-api-cli-console-and-unknown-service-health',
@@ -85,7 +116,7 @@ def qualified(report):
     try:
         p = report['probes']
         return (all(report.get(k) is True for k in ('independent_components_passed', 'source_inputs_unchanged',
-                    'bootstrap_key_rejected', 'observation_snapshot_unchanged', 'vm_teardown', 'baseline_unchanged')) and
+                    'bootstrap_key_rejected', 'boot_relink_ready', 'observation_snapshot_unchanged', 'vm_teardown', 'baseline_unchanged')) and
                 report.get('service_snapshot_kind') == 'passive-accounting-name-set' and
                 set(p) == set(PROBES) and p['independent-component-tests']['passed'] is True and
                 type(p['independent-component-tests']['exit']) is int and p['independent-component-tests']['exit'] == 0 and
@@ -107,12 +138,77 @@ def process_names(data):
     return ('\n'.join(sorted(set(rows))) + '\n').encode()
 
 
+def configure_boot_deadline():
+    original = VM.wait_for_boot
+    def wait(process, config, budget=900):
+        global BOOT_DEADLINE
+        if BOOT_DEADLINE is None:
+            BOOT_DEADLINE = time.monotonic() + budget
+        return original(process, config, budget=budget)
+    VM.wait_for_boot = wait
+
+
+def boot_witness(data):
+    if not data or len(data) > 4096 or not data.endswith(b'\n'):
+        raise ValueError('invalid boot completion observation')
+    rows = data.decode('ascii').splitlines()
+    if len(rows) < 4 or any(not re.fullmatch('[0-9]+', value) for value in rows[:3]) or not re.fullmatch('[0-9a-f]{64}', rows[3]):
+        raise ValueError('invalid boot completion metadata')
+    boot, modified, observed = map(int, rows[:3])
+    if not 0 < boot < modified <= observed:
+        raise ValueError('boot completion not correlated with this boot')
+    footer = rows[5:]
+    if len(rows) < 5 or footer[:3] != ['', 'Kernel has been relinked and is active on next reboot.', '']:
+        return None
+    expected = 'SHA256 (/bsd) = ' + rows[3]
+    if len(footer) != 4 or rows[4] != expected or footer[3] != expected:
+        raise ValueError('boot completion kernel checksum disagreement')
+    return dict(boot_time_s=boot, relink_mtime_s=modified, observed_time_s=observed, installed_kernel_sha256=rows[3])
+
+
+def wait_boot_ready(config, deadline):
+    if deadline is None or time.monotonic() >= deadline:
+        raise ValueError('original boot deadline unavailable or expired')
+    def remaining():
+        value = deadline - time.monotonic()
+        if value <= 0:
+            raise ValueError('original boot deadline expired before relink completion')
+        return min(60, value)
+    rc, out, err = VM.remote(config, 'sha256 -q /etc/rc /usr/libexec/reorder_kernel', timeout=remaining())
+    if rc or err or out.decode().splitlines() != list(BOOT_SOURCE_HASHES):
+        raise ValueError('unreviewed boot completion source')
+    while time.monotonic() < deadline:
+        rc, out, err = VM.remote(config, BOOT_SIGNAL, timeout=remaining())
+        if err or rc not in (0, 3):
+            raise ValueError('boot completion observation unavailable')
+        if rc == 0:
+            witness = boot_witness(out)
+            if witness is not None:
+                return witness | {'source_sha256': dict(zip(('/etc/rc', '/usr/libexec/reorder_kernel'), BOOT_SOURCE_HASHES, strict=True))}
+        time.sleep(min(1, max(0, deadline - time.monotonic())))
+    raise ValueError('original boot deadline expired before relink completion')
+
+
 def configure_snapshots():
     VM.SNAPSHOTS = dict(VM.SNAPSHOTS, services='/bin/ps -A -o ucomm=')
     original = VM.snapshot
+    index = 0
     def snapshot(config):
+        nonlocal index
         values = original(config)
-        return values | {'services': process_names(values['services'])}
+        names = process_names(values['services'])
+        if index >= len(CENSUS_PRIVATE):
+            raise ValueError('unexpected additional preservation snapshot')
+        # Keep only this already-read census, not configuration or credentials.
+        # Exclusive creation refuses a substituted file/symlink; no guest read
+        # or normalization is added, and the original equality gate is unchanged.
+        fd = os.open(CENSUS_PRIVATE[index], os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, 'w', encoding='ascii') as stream:
+            json.dump(dict(raw=values['services'].decode('ascii'), canonical=names.decode('ascii'),
+                           canonical_sha256=hashlib.sha256(names).hexdigest()), stream)
+            stream.write('\n')
+        index += 1
+        return values | {'services': names}
     VM.snapshot = snapshot
 
 
@@ -134,6 +230,8 @@ class ConsumerExperiment:
             self._prepare(config, report)
         finally:
             VM.remote = original
+        report['boot_relink_witness'] = wait_boot_ready(config, BOOT_DEADLINE)
+        report['boot_relink_ready'] = True
 
     def _prepare(self, config, report):
         report.update(kind=KIND, candidate_inputs=self.selected, candidate_revisions=self.revisions,
@@ -185,9 +283,12 @@ if __name__ == '__main__':
     try:
         REPORT.unlink(missing_ok=True)
         FAILURE.unlink(missing_ok=True)
+        for path in CENSUS_PRIVATE:
+            path.unlink(missing_ok=True)
         spec = importlib.util.spec_from_file_location('native_vm', CORE / 'tools/native-spike.py')
         VM = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(VM)
+        configure_boot_deadline()
         configure_snapshots()
         revisions = {}
         for name, root in (('core', CORE), ('console', CONSOLE), ('conformance', ROOT)):

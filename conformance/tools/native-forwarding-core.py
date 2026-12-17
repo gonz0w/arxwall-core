@@ -91,7 +91,7 @@ def common_preservation_qualified(report):
                         field != 'routes' and row['before_sha256'] != row['after_sha256']):
                     return False
         build = report['core_native_build']
-        if (build['native_go_version'] != 'go version go1.27.1 openbsd/amd64' or
+        if (build['native_go_version'] != 'go version go1.27.2 openbsd/amd64' or
                 not any('CGO_ENABLED=1' in line for line in build['core_build_info'])):
             return False
         return True

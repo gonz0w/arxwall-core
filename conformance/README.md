@@ -46,7 +46,7 @@ make tools go-toolchain
 make check lint test secrets go-check
 ```
 
-Use Python 3.14.7 and pinned Go 1.27.1. The foundation smoke program checks build
+Use Python 3.14.7 and pinned Go 1.27.2. The foundation smoke program checks build
 wiring only. Local pinned tooling uses `.tools/`; no system service is installed.
 See [development](docs/engineering/development.md), [architecture](docs/architecture.md)
 and [test strategy](docs/testing/strategy.md). All changes use signed/DCO PRs;

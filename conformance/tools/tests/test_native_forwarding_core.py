@@ -24,7 +24,7 @@ class CoreForwardingTests(unittest.TestCase):
                      core_control=[receipt(stage) for stage in NATIVE.CHECKS],
                      core_event_order=['ready', 'streams-ready', 'baseline', 'killed', 'outage-burst4',
                                        'outage-burst6', 'recovered', 'recovery-bursts', 'streams-complete', 'stopped'],
-                     core_native_build={'native_go_version': 'go version go1.27.1 openbsd/amd64',
+                     core_native_build={'native_go_version': 'go version go1.27.2 openbsd/amd64',
                                         'core_build_info': ['build CGO_ENABLED=1']})
         for family in (4, 6):
             value['traffic'][f'core-outage-burst{family}'] = FIXTURE.result(f'burst{family}', 32, 32)
@@ -45,6 +45,11 @@ class CoreForwardingTests(unittest.TestCase):
                             ('core_controller_stopped', 1), ('product_failure_scope', ['console']),
                             ('core_control', [receipt('ready')]*4), ('core_event_order', [])]:
             self.assertFalse(NATIVE.qualified(self.report() | {key: change}))
+        for version in ('go version go1.27.1 openbsd/amd64', '',
+                        'go version go1.27.2 darwin/arm64'):
+            value = self.report()
+            value['core_native_build']['native_go_version'] = version
+            self.assertFalse(NATIVE.qualified(value))
         value = self.report(); value['core_native_build']['core_build_info'] = ['build CGO_ENABLED=0']
         self.assertFalse(NATIVE.qualified(value))
         for field in self.report()['snapshots']['gateway']:
