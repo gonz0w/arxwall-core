@@ -49,3 +49,28 @@ Exit 0 means the supplied values passed the draft checks. Exit 1 means
 field conflicts or an I/O failure. Exit 2 means invalid syntax or arguments.
 Fix the reported fields and rerun review. No Core credentials are needed
 for offline use. There is no apply command for this format.
+
+## Inspect the OpenBSD configuration
+
+Use the same reviewed JSON with the CLI to inspect exactly which configuration
+a gateway transaction would use. The output includes local addresses, resolver
+choices and hardware addresses. Store it in the private directory above.
+
+```sh
+"$work/arxwallctl" gateway compile < "$work/draft.json" > "$work/bundle.json"
+```
+
+Check the WAN assignment, next hop and internal interface list. For a tagged DMZ
+verify the parent and the generated VLAN name. The DHCP file contains separate
+ranges around exclusions and reservations. Only the internal interfaces belong
+on the DHCP daemon's argument list. Unbound listens on the gateway addresses.
+Forwarding uses the selected upstreams with recursion fallback disabled.
+With a delegation, each internal zone gets a /64, its first host as gateway
+and DNS address, and an explicit router advertisement. With no delegation
+the advertisement file is empty and the daemon must remain stopped.
+
+The bundle is an inspection artifact. Its ID changes with the input and
+generated configuration. Keep the original draft for edits. Do not copy
+individual files into a running gateway. The [recovery component](../milestones/M3/EDD.md)
+still needs an installed owner that coordinates PF, WAN, clients and services.
+The CLI and Console have no privileged gateway operation.
