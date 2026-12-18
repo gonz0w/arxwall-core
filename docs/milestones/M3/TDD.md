@@ -20,3 +20,38 @@ errata, NICs, topology and packet observations from independent clients.
 
 Only the draft tests belong to this increment. Record installed evidence
 separately before closing the [gateway gate](https://github.com/gonz0w/arxwall-core/issues/26).
+
+## Transaction and service checks
+
+Test canonical CLI output, DHCP exclusions and reservations, IPv6 prefix
+allocation, scoped listeners and forwarding without fallback. Change one
+observed fact after review and verify refusal before mutation. Exercise
+superseded, expired and concurrent attempts, partial startup, blocked storage,
+lost confirmation, failed restoration and restart with a pending journal.
+A blocked staging path tests a write failure. Actual disk exhaustion remains
+a separate native case.
+
+Build the guest-only test binary from the repository root with the pinned Go
+toolchain. The build tag excludes all privileged adapter code from normal
+builds and CI runs.
+
+```sh
+GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh test -c \
+  -tags gatewayfixture -trimpath -o "$work/gateway.test" ./internal/gatewaytxn
+```
+
+Use a disposable OpenBSD 8.0 amd64 overlay with serial recovery, no host
+network and no existing dhcpd, unbound or rad. Verify the binary against its
+source build. Supply two newly created Ethernet pairs, 48 to 49 and 50 to 51.
+The peer ends belong in separate routing domains 49 and 51. Use the base
+Unbound anchor in the guest. Require native parser success and verify live
+interface addresses and local DNS answers. Run TestIsolatedGateway with
+ARX_GATEWAY_FIXTURE set to disconnected-pairs. With ARX_GATEWAY_CLIENTS set
+to yes, supply dhcpleased and slaacd for the peer ends. Verify the exact PF
+rules remain unchanged. Shut down the VM and verify the parent disk digest.
+
+The test verifier echoes the fresh challenge. The test shortens the second
+window to 14 seconds. It exercises component rollback and service replacement.
+The installed LAN verifier, DNSSEC chain, external forwarding under failure,
+native lease renewal, PF coordination, delegation changes and reboot still
+need independent evidence on an integrated candidate.

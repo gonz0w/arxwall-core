@@ -126,6 +126,10 @@ func entries(s string) []string {
 }
 
 func Review(data []byte) (Result, error) {
+	return review(data, nil)
+}
+
+func review(data []byte, scopes *[]scope) (Result, error) {
 	d, err := decode(data)
 	if err != nil {
 		return Result{}, err
@@ -159,6 +163,8 @@ func Review(data []byte) (Result, error) {
 	case "tagged":
 		if !number(d["tag"], 1, 4094) {
 			bad["tag"] = "Enter the LAN switch VLAN tag from 1 to 4094."
+		} else if name := "vlan" + d["tag"]; name == d["wan"] || name == d["lan"] {
+			bad["tag"] = "The generated VLAN interface conflicts with WAN or LAN."
 		}
 		r.Notes = append(r.Notes, "Verify the tagged LAN switch port and VLAN connectivity before relying on DMZ isolation.")
 	case "off":
@@ -195,7 +201,11 @@ func Review(data []byte) (Result, error) {
 		if name == "wan" {
 			continue
 		}
-		r.Zones = append(r.Zones, zone(d, name, p, macs, bad))
+		var pool scope
+		r.Zones = append(r.Zones, zone(d, name, p, macs, bad, &pool))
+		if scopes != nil {
+			*scopes = append(*scopes, pool)
+		}
 	}
 	wan := networks["wan"]
 	r.Uplink = d["wan"] + " · DHCP"
@@ -250,7 +260,7 @@ func Review(data []byte) (Result, error) {
 	return r, nil
 }
 
-func zone(d Draft, name string, p netip.Prefix, macs map[string]bool, bad map[string]string) Zone {
+func zone(d Draft, name string, p netip.Prefix, macs map[string]bool, bad map[string]string, pool *scope) Zone {
 	addr := p.Addr()
 	z := Zone{Name: strings.ToUpper(name), Interface: d[name], Network: p.Masked().String(), Gateway: addr.String(), DNS: addr.String(), NTP: addr.String(), IPv6: "Off", Fixed: d[name+"_fixed"]}
 	if name == "dmz" && d["dmz_mode"] == "tagged" {
@@ -290,6 +300,7 @@ func zone(d Draft, name string, p netip.Prefix, macs map[string]bool, bad map[st
 				return z
 			}
 			macs[hw.String()] = true
+			pool.fixed = append(pool.fixed, reservation{a, hw.String()})
 		}
 		skip = append(skip, a)
 		used[a] = true
@@ -307,6 +318,7 @@ func zone(d Draft, name string, p netip.Prefix, macs map[string]bool, bad map[st
 	sort.Slice(skip, func(i, j int) bool { return skip[i].Less(skip[j]) })
 	var spans []string
 	add := func(a, b netip.Addr) {
+		pool.ranges = append(pool.ranges, span{a, b})
 		if a == b {
 			spans = append(spans, a.String())
 		} else {
@@ -386,9 +398,7 @@ func delegated(d Draft, r *Result) {
 		}
 	}
 	for i := range r.Zones {
-		b := p.Addr().As16()
-		b[7] |= byte(i)
-		r.Zones[i].IPv6 = netip.PrefixFrom(netip.AddrFrom16(b), 64).String()
+		r.Zones[i].IPv6 = internalPrefix(p, i).String()
 	}
 	r.Notes = append(r.Notes, "Verify ISP delegation, router advertisements and IPv6 control traffic before enabling transit.")
 }

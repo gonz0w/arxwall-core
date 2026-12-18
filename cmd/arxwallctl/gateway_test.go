@@ -23,3 +23,15 @@ func TestGatewayCLI(t *testing.T) {
 		t.Fatal("unexpected apply command")
 	}
 }
+
+func TestGatewayCompile(t *testing.T) {
+	var input, out, diag bytes.Buffer
+	gatewayCommand([]string{"defaults"}, nil, &input, &diag)
+	if gatewayCommand([]string{"compile"}, &input, &out, &diag) != 0 || !strings.Contains(out.String(), "dhcpd_conf") {
+		t.Fatal(out.String(), diag.String())
+	}
+	out.Reset()
+	if gatewayCommand([]string{"compile"}, strings.NewReader("{}"), &out, &diag) != 2 || out.Len() != 0 {
+		t.Fatal("partial output")
+	}
+}
