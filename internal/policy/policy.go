@@ -43,12 +43,17 @@ func ParseCandidate(in []byte) (*Candidate, error) {
 	if e != nil {
 		return nil, e
 	}
-	m, ok := object(v, "version", "profile", "zones", "services", "rules", "translations", "management_path")
+	m, ok := policyObject(v)
 	if !ok {
 		return nil, ErrInput
 	}
-	if _, ok = integer(m["version"], 1, 1); !ok || text(m["profile"]) != "openbsd-7.9-routed-static-v1" {
+	if _, ok = integer(m["version"], 1, 1); !ok {
 		return nil, ErrInput
+	}
+	if text(m["profile"]) == serviceProfile {
+		if _, e := serviceBundle(m); e != nil {
+			return nil, e
+		}
 	}
 	translations, ok := array(m["translations"], 0, 128)
 	if !ok {

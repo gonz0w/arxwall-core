@@ -64,6 +64,9 @@ func PreviewPolicyChange(base, candidate *Candidate) (*PolicyChangeReview, error
 	for _, key := range []string{"zones", "services", "rules", "translations"} {
 		review[key] = changedObjects(old[key].([]any), next[key].([]any), key == "rules")
 	}
+	if !reflect.DeepEqual(old["gateway_services"], next["gateway_services"]) {
+		review["gateway_services"] = map[string]any{"before": old["gateway_services"], "after": next["gateway_services"]}
+	}
 	if !reflect.DeepEqual(old["management_path"], next["management_path"]) {
 		review["management_path"] = map[string]any{"before": old["management_path"], "after": next["management_path"]}
 	}
@@ -84,7 +87,7 @@ func changeDocument(c *Candidate) (map[string]any, int, error) {
 	if err != nil {
 		return nil, 0, err
 	}
-	m, ok := object(v, "version", "profile", "zones", "services", "rules", "translations", "management_path")
+	m, ok := policyObject(v)
 	if !ok {
 		return nil, 0, ErrInput
 	}

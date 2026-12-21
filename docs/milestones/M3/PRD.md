@@ -30,3 +30,13 @@ attempt-specific confirmation after activation and restore the last confirmed
 generation on failure or expiry. Exercise this on disconnected virtual ports.
 The installed gateway still requires the full BASE-12 path including PF,
 WAN, lease continuity, independent authentication and recovery-first boot.
+
+## Installed policy selection
+
+For #48–#51, an operator with preassigned service links can review the
+exact service exceptions alongside the rest of the firewall policy. Keep
+management separate. Require an independent LAN confirmation before an
+installed reader can identify the matching service configuration. Verify
+that clients on each isolated link obtain their own IPv4 lease and IPv6
+prefix and can use their own gateway for DNS. Retain the deployment gates
+above even when this check succeeds.

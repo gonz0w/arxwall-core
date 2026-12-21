@@ -6,6 +6,7 @@ package management
 import (
 	"context"
 	"errors"
+	"github.com/gonz0w/arxwall-core/internal/gateway"
 	"io"
 	"net"
 	"os"
@@ -433,4 +434,19 @@ func guardianExchange(u *net.UnixConn, req []byte, limit int) ([]byte, error) {
 			return nil, ErrPlanning
 		}
 	}
+}
+
+// SelectedGateway returns service inputs only for an idle installed guardian
+// whose current confirmed policy exactly matches the supplied candidate.
+func SelectedGateway(ctx context.Context, raw []byte) (gateway.Bundle, error) {
+	reader, e := newAuthorityReader()
+	if e != nil {
+		return gateway.Bundle{}, ErrPlanning
+	}
+	inputs, e := readPlanningInputs(reader.gid, true, false)
+	if e != nil {
+		return gateway.Bundle{}, ErrPlanning
+	}
+	p := Planner{profile: inputs.profile, reader: reader}
+	return selectedGateway(ctx, raw, p.profile.principal, p.exchange)
 }
