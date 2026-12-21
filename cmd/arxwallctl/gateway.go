@@ -10,8 +10,8 @@ import (
 )
 
 func gatewayCommand(args []string, in io.Reader, out, diag io.Writer) int {
-	if len(args) != 1 || args[0] != "defaults" && args[0] != "review" {
-		fmt.Fprintln(diag, "usage: arxwallctl gateway defaults | arxwallctl gateway review")
+	if len(args) != 1 || args[0] != "defaults" && args[0] != "review" && args[0] != "compile" {
+		fmt.Fprintln(diag, "usage: arxwallctl gateway defaults|review|compile")
 		return 2
 	}
 	enc := json.NewEncoder(out)
@@ -26,6 +26,20 @@ func gatewayCommand(args []string, in io.Reader, out, diag io.Writer) int {
 	if e != nil {
 		fmt.Fprintln(diag, "cannot read gateway draft")
 		return 1
+	}
+	if args[0] == "compile" {
+		b, err := gateway.Compile(data)
+		if err != nil {
+			fmt.Fprintln(diag, err)
+			if err == gateway.ErrDraft {
+				return 2
+			}
+			return 1
+		}
+		if enc.Encode(b) != nil {
+			return 1
+		}
+		return 0
 	}
 	r, e := gateway.Review(data)
 	if e != nil {

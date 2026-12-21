@@ -19,3 +19,14 @@ The [design](EDD.md) and [test plan](TDD.md) separate profile review from
 installed service behavior. The latter requires the confirmed generation,
 fresh path, whole-network rollback and explicit confirmation in BASE-12.
 No authority, deadline, live interface discovery or activation is implied by review.
+
+## Recoverable configuration component
+
+For #48–#51, an operator can compile a Console download into inspectable
+interface assignments, DHCP scopes, Unbound policy, NTP listeners and IPv6
+advertisements. Reject a stale topology or unavailable lease before mutation.
+Preserve the prior service generation through interruption. Require a fresh,
+attempt-specific confirmation after activation and restore the last confirmed
+generation on failure or expiry. Exercise this on disconnected virtual ports.
+The installed gateway still requires the full BASE-12 path including PF,
+WAN, lease continuity, independent authentication and recovery-first boot.
