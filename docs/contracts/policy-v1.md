@@ -131,3 +131,27 @@ hash equality does not prove the authority sequence, current native state or saf
 [Synthetic proposal examples](examples/policy-v1-proposed.json) illustrate the
 shape. They are not valid activation grants, running interface assignments,
 compiled/native vectors or evidence that the verifier/compiler exists.
+
+## Gateway service profile
+
+The explicit experimental profile `openbsd-8.0-gateway-services-v1` requires
+one additional member, `gateway_services`, containing the full
+[gateway draft](gateway-review-v1.md). The original profile continues to
+reject that member. The policy revision covers the entire draft. The
+change review includes its before and after values on change. The compiler
+review includes the selected draft. See the
+[disconnected example](../../tools/installed-gateway/policy.json).
+
+Require the WAN interface in the transit zone. Use local zone IDs
+`gateway-lan` and, when present, `gateway-dmz`. Require matching physical
+interfaces, networks, attached routes and observed gateway addresses, with
+one link-local address for each configured IPv6 link. The management zone
+must be separate. Reject tagged DMZs, draft routes, VPNs and draft access
+grants. The enclosing policy controls transit and publication. An uplink
+setting in this profile never changes addresses or routes.
+
+The generated PF exceptions cover DHCPv4 requests, replies and address
+probes, local TCP and UDP DNS and, on delegated links, IPv6 solicitations
+and advertisements. Neighbor discovery remains separately scoped. The
+reader checks the supplied policy against the confirmed revision. Output
+from this reader is informational and cannot authorize a service change.

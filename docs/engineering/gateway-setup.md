@@ -74,3 +74,27 @@ generated configuration. Keep the original draft for edits. Do not copy
 individual files into a running gateway. The [recovery component](../milestones/M3/EDD.md)
 still needs an installed owner that coordinates PF, WAN, clients and services.
 The CLI and Console have no privileged gateway operation.
+
+## Inspect the confirmed selection in a disconnected lab
+
+The [installed service profile](../contracts/policy-v1.md#gateway-service-profile)
+adds explicit service exceptions to an ordinary guardian review. This requires a
+complete policy with preassigned interfaces. A Console draft alone cannot be
+submitted. Check both the service data and PF output before authorizing a
+test. See the [test procedure](../milestones/M3/TDD.md#installed-service-check).
+
+On a commissioned OpenBSD 8.0 amd64 test guest, the existing Core identity can
+compare a proposed policy file against the installed guardian. For example,
+from the guest's root recovery console, with verified test media mounted
+read-only at `/mnt`, run
+
+```sh
+chroot -u _arxcore -g _arxcore / /usr/local/bin/arxwallctl gateway selected bundle </mnt/policy.json
+```
+
+Use `dhcpd`, `unbound` or `rad` in place of `bundle` for one generated file.
+A pending change, unavailable identity, different policy or disabled service
+must yield no configuration. Treat any failed command as an unavailable
+selection. Successful output describes the confirmed policy at the instant
+of the check. It cannot establish daemon health. Do not pipe it into a
+privileged process or install the test fixtures as startup scripts.

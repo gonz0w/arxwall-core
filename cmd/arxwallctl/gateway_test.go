@@ -35,3 +35,22 @@ func TestGatewayCompile(t *testing.T) {
 		t.Fatal("partial output")
 	}
 }
+
+func TestSelectedGatewayRefusesUnverifiedOutput(t *testing.T) {
+	for _, tc := range []struct {
+		name, input string
+		status      int
+	}{
+		{"../rad", "{}", 2},
+		{"apply", "{}", 2},
+		{"bundle", strings.Repeat(" ", 256*1024+1), 1},
+		{"dhcpd", "{}", 1},
+		{"unbound", "{}", 1},
+		{"rad", "{}", 1},
+	} {
+		var out, diag bytes.Buffer
+		if got := gatewayCommand([]string{"selected", tc.name}, strings.NewReader(tc.input), &out, &diag); got != tc.status || out.Len() != 0 {
+			t.Fatalf("%q returned %d with %d output bytes", tc.name, got, out.Len())
+		}
+	}
+}

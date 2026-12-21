@@ -63,3 +63,25 @@ Replacing the controller, policy admission, generation migration, dynamic
 lease retention and integrated WAN/PF recovery require separate qualification
 before deployment. Neither the HTTP server nor the CLI imports the transaction
 owner. A bare bundle or nonce grants no operating-system authority.
+
+## Binding service inputs to the installed guardian
+
+A separate [policy profile](../../contracts/policy-v1.md#gateway-service-profile)
+takes a complete policy and checks its internal assignments against observed
+addresses and routes. Reuse the existing compiler, review, live PF readback,
+deadline and confirmed record. One label per direction and match avoids PF
+expansion during readback. Permit initial DHCP and router solicitation before
+the general source check. Limit these exceptions to the selected links.
+Keep the gateway source guard first. Only the router sends advertisements.
+No rule grants transit as a side effect of enabling a service.
+
+The OpenBSD reader checks the existing planning identity, kernel peer
+identity, exact authority frame, idle phase and confirmed policy digest.
+Recompile from the same candidate. This is a point-in-time read. It grants
+no lease on the selection. A root test fixture uses only independently
+verified read-only inputs, with no concurrent writers, and compares the
+selection before and after starting services. It neither loads PF nor takes
+configuration from a pipe into a privileged daemon. The installed guardian
+still owns only PF recovery. A production service supervisor must serialize
+all changes, track generation identity and reconcile services on rollback
+and reboot before enabling general deployment.
