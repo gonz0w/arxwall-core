@@ -40,3 +40,13 @@ installed reader can identify the matching service configuration. Verify
 that clients on each isolated link obtain their own IPv4 lease and IPv6
 prefix and can use their own gateway for DNS. Retain the deployment gates
 above even when this check succeeds.
+
+## Repeat changes and recovery on the installed test appliance
+
+For #48, keep an operator able to review a second change after normal
+client traffic. A rejected review must release its slot without authorizing
+the next request. Withhold confirmation of a change removing service access.
+Require the previous PF rules and matching services to return automatically.
+Test this separately from cold boot, with the same authenticated LAN verifier,
+hardware watchdog settings and deadline as a normal change. Keep the
+production gate closed until the complete network transaction is qualified.

@@ -98,6 +98,16 @@ int main(void)
     assert(!review_intent(r) && !opens && stops == 1);
     assert(!r->plan && !owner.plan && r->state == IDLE && !r->observed_plan);
     assert(review_intent(r) && stops == 1);
+    /* A retired LAN review with no grant cannot occupy the slot forever.
+     * Do not return to idle if the original owner still has a plan. */
+    r = ready(); r->observed_plan = 0;
+    assert(!finish_dispatch(r) && !r->plan && !owner.plan && stops == 1 && r->state == IDLE);
+    r = ready(); r->observed_plan = 0; retained = 1;
+    assert(finish_dispatch(r) && r->state != IDLE);
+    r = ready(); r->observed_plan = 0; retired = 0;
+    assert(finish_dispatch(r) && r->plan == PLAN && r->state != IDLE);
+    r = ready(); r->observed_plan = 0; owner.plan = NULL;
+    assert(!finish_dispatch(r) && !r->plan && !stops && r->state == IDLE);
     puts("REVIEW_WITHDRAW_PASS");
     return 0;
 }

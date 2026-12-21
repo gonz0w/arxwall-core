@@ -16,3 +16,9 @@ rdomain
 family
 nonroot
 entropy
+neighbor-expiry
+neighbor-expiry-class
+static-expiry
+cloned-expiry
+cloned-static
+cloned-moved

@@ -30,6 +30,7 @@
 #define RTF_HOST 0x4
 #define RTF_LLINFO 0x400
 #define RTF_STATIC 0x800
+#define RTF_CLONED 0x10000
 #define RTF_CACHED 0x20000
 #define RTAX_DST 0
 #define RTAX_GATEWAY 1

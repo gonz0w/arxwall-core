@@ -85,3 +85,39 @@ configuration from a pipe into a privileged daemon. The installed guardian
 still owns only PF recovery. A production service supervisor must serialize
 all changes, track generation identity and reconcile services on rollback
 and reboot before enabling general deployment.
+
+## Repeat admission and service recovery
+
+OpenBSD neighbor discovery produces cloned as well as cached host entries.
+In both capture paths, retain the expiring versus permanent distinction for
+non-static link-layer neighbor hosts. Ignore the projected positive expiry
+timestamp only. Keep the destination, interface, flags, priority and native
+link-layer data in the context. A route change or movement between links
+must still invalidate the review.
+
+The guardian accepts only one handoff for a plan. When the LAN dispatcher
+returns to idle without consuming a grant, retire the abandoned plan through
+the original owner. Require proven child retirement and an empty slot
+before returning idle. A completed activation already released its plan.
+Preserve spent keys and refuse uncertain release.
+
+The disposable fixture has one independently trusted service profile.
+A separate OpenBSD process holds a single-writer lock and runs three
+foreground daemons. A missing or changed selector invalidates the running
+group. The pending record is written before the last listener check.
+For the immediate next pending sequence in the same boot only, keep the
+existing listeners until the watchdog arms, the record changes or ten
+seconds elapse, whichever comes first. A failed read stops the group.
+This hold never permits startup. The process signals and waits only for
+children it started.
+A settled record alone never authorizes startup. The existing Core identity
+must verify the exact configuration against the idle installed guardian
+before and after startup. Retry failed startup with backoff. Keep the
+lease database outside the process lifetime. Do not feed the watchdog or
+write PF, policy state, interface addresses or routes from this process.
+
+This is eventual reconciliation on a disconnected guest. There is a polling
+interval between PF transition and daemon shutdown. Only one service bundle
+is provisioned. A different confirmed profile leaves the fixture stopped.
+This does not provide an atomic production switch, process supervision
+of the owner itself or general migration between service configurations.
