@@ -155,3 +155,36 @@ probes, local TCP and UDP DNS and, on delegated links, IPv6 solicitations
 and advertisements. Neighbor discovery remains separately scoped. The
 reader checks the supplied policy against the confirmed revision. Output
 from this reader is informational and cannot authorize a service change.
+
+## Managed static gateway
+
+The opt-in `openbsd-8.0-managed-static-v1` profile retains the service
+policy format and adds ownership of a static IPv4 address on each of three
+preassigned interfaces and the existing IPv4 default route. Require
+separate management, a physical DMZ and fixed delegated IPv6 prefixes. The
+observed compiler checks the live preimage before projecting a single host
+number within each existing connected prefix. No additional alias, change
+of prefix or change of interface is implied. The protected observation,
+policy revision, reviewed outputs and original activation grant remain
+bound by the guardian.
+
+The commissioned guardian admits this profile only with the root registry
+described in [package setup](../../packaging/openbsd/README.md#static-network-supervisor).
+While enabled it refuses other profiles. The guardian publishes a volatile
+192-byte request in its private network runtime directory. Bytes 0–159
+are the exact V2 selector. Bytes 160–191 hold the raw policy revision from
+the armed candidate for P or the installed revision for B and T. The
+supervisor must match the selector on disk and derive the same revision
+from its registered policy. Only an immediate pending successor may
+preserve the prior service group across final preparation before the PF
+switch. Publication of P alone cannot start the candidate.
+
+A matching acknowledgement requires a live exclusive supervisor lock,
+fresh root-only record and the exact request. It gates fresh LAN
+confirmation and final verification. It carries no authority to confirm,
+extend the deadline, modify PF or write durable selections. On timeout,
+the guardian reloads the previous PF bundle and publishes the recovered
+terminal. It then requires network restoration before watchdog release.
+A missing terminal acknowledgement leaves recovery to the armed watchdog.
+The client lease database survives both selections. Already issued leases
+and advertisements cannot be recalled by the firewall.

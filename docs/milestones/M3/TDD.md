@@ -138,3 +138,39 @@ disposable guest's rc.local start the owner after guardian boot admission.
    Verify the boot record, PF digest, service files and client behavior
    without an operator starting services. Retain any admission or recovery
    failures separately. Verify parent digests after shutdown.
+
+## Commissioned static network recovery
+
+Use the [supervisor provisioning steps](../../../packaging/openbsd/README.md#static-network-supervisor)
+on a disposable four-port guest with a sealed WAN, IPMI watchdog,
+independent console and connected management, LAN and DMZ peers. Use a
+signed commissioned package and retain the original disks offline. Keep
+both forwarding sysctls off. Do not run the earlier fixture owner.
+
+1. Start from the [service example](../../../tools/installed-gateway/policy.json).
+   Use profile `openbsd-8.0-managed-static-v1`, static WAN
+   `198.51.100.1/24`, next hop `198.51.100.2` and the example LAN and DMZ.
+   Stage this as both the initial assignments and registered candidate A.
+   Also register B with host number 3 on each IPv4 link, next hop
+   `198.51.100.4` and a six-hour lease. Keep management, the delegation
+   and allocation ranges unchanged.
+2. Verify recovery-first boot, a settled baseline acknowledgement, no
+   service children and no independent service owner. Review and apply A
+   through the installed guardian. Check the matching pending selection
+   and service listeners before confirming from a new authenticated LAN
+   connection. Require a confirmation terminal, idle watchdog and client
+   checks on both links. Save the PF digest, addresses, route, generated
+   configuration digests and lease evidence.
+3. Terminate a single owned foreground daemon on the disposable guest.
+   Require automatic reaping and replacement without PF mutation, manual
+   service restart or new authorization. Recheck clients.
+4. Review and activate B. Require distinct loaded PF rules, all three
+   replacement addresses, the new next hop and DHCP duration, working DNS
+   at both new gateway addresses, matching pending readiness and an armed
+   watchdog. Leave the change unconfirmed. Require a recovery terminal in
+   the same boot, the complete A readback, matching acknowledgement, idle
+   watchdog and successful peer checks. No second restore command is allowed.
+5. Stop both guests. Boot a child of the recovered disk with a fresh
+   client. Check the boot selection, addresses, route, service files, PF
+   digest and both client links again. Compare parent disk digests after
+   shutdown. A reboot alone cannot satisfy the live timeout case.

@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: BSD-3-Clause */
 #include "install.h"
+#ifdef ARX_RUNTIME_SEALED
+#include "network.h"
+#endif
 #include "initial.h"
 #include "admission.h"
 #include "records-private.h"
@@ -912,6 +915,9 @@ static int terminal(struct arx_guardian_activation *a,int recovered,const unsign
       arx_guardian_v2_terminal_verify(a->v2_terminal)||arx_guardian_v2_selected(o->v2,&selected))goto bad;
   o->v2_selection=l->v2_selection=selected;
   memcpy(o->authority_bytes,selected.manifest+544,368);memcpy(l->authority_bytes,o->authority_bytes,368);
+#ifdef ARX_RUNTIME_SEALED
+  if(o->network_enabled && arx_network_settle(o))goto bad;
+#endif
   if(load_current(a,l)||arx_guardian_watchdog_progress(a->watchdog,ARX_GUARDIAN_INSTALLATION_VERIFIED)||
       arx_guardian_watchdog_release(a->watchdog))goto bad;
   a->settled=l;a->phase=ACT_TERMINAL;o->phase=ARX_GUARDIAN_INSTALL_TERMINAL;return 0;
@@ -949,6 +955,9 @@ static int terminal(struct arx_guardian_activation *a,int recovered,const unsign
 int arx_guardian_activation_confirm(struct arx_guardian_activation *a,struct arx_guardian_lan_owner *lan)
 {
  if(arx_guardian_activation_current(a) || lan==NULL || arx_guardian_lan_confirm_consume(lan,a)) return -1;
+#ifdef ARX_RUNTIME_SEALED
+ if(!arx_network_ready(a->prepared->owner)) return -1;
+#endif
  if(arx_guardian_watchdog_admit(a->watchdog)) return -1;
  return terminal(a,0,NULL,lan);
 }
@@ -1097,6 +1106,9 @@ int arx_guardian_install_boot_v2(struct arx_guardian_install_owner *o)
   arx_guardian_v2_boot_begin(o->v2,o,&o->v2_boot)||
   (o->material=arx_guardian_v2_boot_material(o->v2_boot))==NULL||boot_snapshot(o)||
   material_frame(o->material,&frame,&n))goto fail;
+#ifdef ARX_RUNTIME_SEALED
+ o->network_required=arx_network_managed(frame+24,length(frame+8));
+#endif
  pending=o->v2_selection.kind=='P';o->boot_entropy_limit=pending?2:1;
  memcpy(o->administrator,enrollment+408,104);
  at=24+(size_t)length(frame+8)+length(frame+12);pf=length(frame+16);
@@ -1405,6 +1417,9 @@ int arx_guardian_install_plan_step(const struct arx_guardian_apply_plan *view)
   plan_hashes(p,frame,n)||plan_context(p)||arx_guardian_compiler_attempt_current(p->compiler))goto fail;
  if(!memcmp(p->binding.candidate_revision,p->binding.confirmed_revision,32)&&
   !memcmp(p->binding.candidate_bundle,p->binding.confirmed_bundle,32))goto fail;
+#ifdef ARX_RUNTIME_SEALED
+ if(arx_network_plan(p->owner,frame+24,length(frame+8),p->binding.candidate_revision))goto fail;
+#endif
  p->phase=PLAN_READY;return 1;
 fail:p->phase=PLAN_FAILED;return -1;
 }

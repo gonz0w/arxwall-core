@@ -8,6 +8,9 @@
 #include "runtime-seal.h"
 #endif
 #include "install.h"
+#ifdef ARX_RUNTIME_SEALED
+#include "network.h"
+#endif
 #include "run.h"
 #include <poll.h>
 #include <signal.h>
@@ -60,7 +63,7 @@ int main(int argc, char **argv)
 	if (stopping) goto stop;
 #else
 #ifdef ARX_RUNTIME_SEALED
-	if (arx_guardian_runtime_seal_acquire()) {
+	if (arx_guardian_runtime_seal_acquire() || arx_network_boot(&owner)) {
 		fputs("Arxwall sealed runtime prerequisites refused.\n", stderr);
 		goto stop;
 	}

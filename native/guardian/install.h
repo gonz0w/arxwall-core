@@ -58,7 +58,7 @@ struct arx_guardian_install_owner {
 	 * these fields nor a selected manifest can register a replacement root. */
 	struct arx_guardian_v2_boot *v2_boot;
 	unsigned boot_entropy_calls, boot_entropy_limit;
-	int boot_map_ready, boot_complete;
+	int boot_map_ready, boot_complete, network_enabled, network_required;
 	const struct arx_guardian_v2_material *material;
 	int material_borrow_retired;
 	struct arx_guardian_v2_selection v2_selection;
