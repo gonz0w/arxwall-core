@@ -94,3 +94,47 @@ a base trust anchor and no existing DHCP server, Unbound or rad.
    Compare the restored PF digest and selected configuration with the first
    confirmed revision. Record any admission failure separately from timeout.
    PF recovery alone cannot establish daemon or lease recovery.
+
+## Repeated change and automatic recovery exercise
+
+Use the same disconnected topology as the installed service check. Use a
+fresh child image. Never install these tools on a live gateway. Build the
+standalone test owner alongside the signed commissioned package.
+
+```sh
+sh tools/go.sh test -tags gatewayfixture ./tools/installed-gateway
+GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath \
+  -tags gatewayfixture -o "$work/gateway-owner" ./tools/installed-gateway
+```
+
+Verify all inputs independently from read-only media before boot. In the
+test child only, stage the binary (0500), check-services.sh, policy.json
+and the three matching .conf files (0400) in a fresh root-owned 0700
+`/etc/arxwall/gateway-lab`. Supply a root-only empty lease file at
+`/var/db/arxwall-gateway-lab/leases` in a fresh 0700 directory. In the
+disposable guest's rc.local start the owner after guardian boot admission.
+
+```sh
+/etc/arxwall/gateway-lab/gateway-owner --isolated-em2-em3 \
+  </dev/null >/var/log/gateway-lab.log 2>&1 &
+```
+
+1. Require no daemon before selection. Confirm the service profile through
+   the authenticated verifier. Observe automatic startup. Use a separate
+   client in each routing domain to check real DHCP, SLAAC and local DNS.
+2. Without flushing routes or restarting the appliance, request a fresh
+   observed plan. Remove `gateway_services` and restore the original
+   `openbsd-7.9-routed-static-v1` profile, preserving management. Check that
+   review contains no service exceptions. Exercise withdrawal separately.
+3. Apply without confirming. Require a distinct PF digest, a pending
+   record, an armed watchdog and no test services. Do not change the
+   deadline, issue a second apply or poll the intent listener during
+   settlement. Require an in-process recovery terminal, idle watchdog,
+   identical previous PF digest, fresh automatic startup and working
+   clients. Run check-peer.sh with `--recheck-em1-em2` to keep the active
+   addresses and repeat all DNS queries. A boot record alone cannot pass
+   this case. Existing addresses alone cannot prove a fresh lease.
+4. Stop both guests. Boot a child of the settled disk with a new client.
+   Verify the boot record, PF digest, service files and client behavior
+   without an operator starting services. Retain any admission or recovery
+   failures separately. Verify parent digests after shutdown.

@@ -336,6 +336,21 @@ static int response(struct arx_guardian_run *r,unsigned result)
  r->response[9]=(unsigned char)r->state;/* byte10 stays0: PLAN/STATUS is DATA, never an activation receipt. */
  return begin_response(r);
 }
+/* Called only after the dispatcher has retired its original children.
+ * Settlement already released the plan. A refused LAN handoff consumed
+ * the right to open review but left the ready plan with the install owner.
+ * Revoke and retire it before acknowledging another request. */
+static int finish_dispatch(struct arx_guardian_run *r)
+{
+ if(r->activation.phase!=ARX_DISPATCH_IDLE||r->observed_plan||!r->plan)return -1;
+ if(r->owner->plan){
+  if(r->owner->plan!=r->plan)return -1;
+  r->state=FAILED;
+  if(plan_drain(r)!=1||r->owner->plan)return -1;
+ }
+ r->plan=NULL;r->state=IDLE;
+ return 0;
+}
 int arx_guardian_run_step(struct arx_guardian_run *r)
 {
  uint64_t now;ssize_t n;
@@ -347,9 +362,7 @@ int arx_guardian_run_step(struct arx_guardian_run *r)
   int progressed=arx_guardian_dispatch_step(&r->activation);
   if(progressed<0)return fail(r);
   if(progressed)return 0;
-  /* Settlement releases the original plan internally. A refused or expired
-   * preapply leaves the actual plan for the existing drain path. */
-  if(r->owner->plan!=r->plan){r->plan=NULL;r->state=IDLE;r->observed_plan=0;}
+  if(finish_dispatch(r))return fail(r);
  }
 
  if(arx_guardian_install_service_current(r->owner)||clock_now(r,&now))return fail(r);
