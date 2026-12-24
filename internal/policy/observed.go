@@ -296,6 +296,15 @@ func FactsFromObserved(c *Candidate, protected, snapshot []byte) ([]byte, error)
 	if !ok {
 		return nil, ErrInput
 	}
+	if text(model["profile"]) == managedProfile {
+		b, err := serviceBundle(model)
+		if err != nil {
+			return nil, err
+		}
+		if err := projectStatic(b, interfaces, assigned); err != nil {
+			return nil, err
+		}
+	}
 	// The existing strict parser validates/canonicalizes every tuple and conflict.
 	facts := map[string]any{"version": filterNumber(1), "profile": "declared-static-publication-v1", "routing_domain": filterNumber(0), "management_zone_id": model["management_path"].(map[string]any)["zone_id"], "interfaces": interfaces, "routes": outRoutes, "protected_prefixes": base["protected_prefixes"], "additional_gateway_addresses": extra, "listeners": listeners}
 	preview, _, e := parsePublicationFacts(model, canonical(facts), w)

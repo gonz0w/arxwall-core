@@ -13,6 +13,13 @@ import (
 // ordinary policy) never enables DHCP, DNS or router advertisements.
 const serviceProfile = "openbsd-8.0-gateway-services-v1"
 
+const managedProfile = "openbsd-8.0-managed-static-v1"
+
+func servicePolicy(model map[string]any) bool {
+	profile := text(model["profile"])
+	return profile == serviceProfile || profile == managedProfile
+}
+
 func policyObject(v any) (map[string]any, bool) {
 	fields := []string{"version", "profile", "zones", "services", "rules", "translations", "management_path"}
 	m, ok := v.(map[string]any)
@@ -20,7 +27,7 @@ func policyObject(v any) (map[string]any, bool) {
 		return nil, false
 	}
 	switch text(m["profile"]) {
-	case serviceProfile:
+	case serviceProfile, managedProfile:
 		fields = append(fields, "gateway_services")
 	case "openbsd-7.9-routed-static-v1":
 	default:
@@ -30,7 +37,7 @@ func policyObject(v any) (map[string]any, bool) {
 }
 
 func serviceBundle(model map[string]any) (gateway.Bundle, error) {
-	if text(model["profile"]) != serviceProfile {
+	if !servicePolicy(model) {
 		return gateway.Bundle{}, ErrUnsupported
 	}
 	data := canonical(model["gateway_services"])
@@ -43,6 +50,9 @@ func serviceBundle(model map[string]any) (gateway.Bundle, error) {
 	d := model["gateway_services"].(map[string]any)
 	if text(d["dmz_mode"]) == "tagged" || text(d["lan_dmz"]) != "deny" || text(d["dmz_web"]) != "deny" ||
 		text(d["routes"]) != "" || text(d["vpn"]) != "" {
+		return gateway.Bundle{}, ErrUnsupported
+	}
+	if text(model["profile"]) == managedProfile && (b.NextHop == "" || len(b.Internal) != 2 || b.RAD == "") {
 		return gateway.Bundle{}, ErrUnsupported
 	}
 	return b, nil
@@ -67,7 +77,7 @@ type gatewayBinding struct {
 }
 
 func bindGateway(model map[string]any, f *filterFacts, w *prefixWork) ([]gatewayBinding, error) {
-	if text(model["profile"]) != serviceProfile {
+	if !servicePolicy(model) {
 		return nil, nil
 	}
 	b, e := serviceBundle(model)
@@ -151,4 +161,53 @@ func (p *filterProgram) gatewayPass(g gatewayBinding) {
 	emit("in", "inet6 proto icmp6 from ::/128 to ff02::2 icmp6-type 133 code 0 no state", "rs_dad")
 	emit("out", "inet6 proto icmp6 from fe80::/10 to ff02::1 icmp6-type 134 code 0 no state", "ra")
 	emit("out", "inet6 proto icmp6 from fe80::/10 to fe80::/10 icmp6-type 134 code 0 no state", "ra_unicast")
+}
+
+// ManagedGateway restricts the installed owner to explicit static assignments.
+func (c *Candidate) ManagedGateway() (gateway.Bundle, error) {
+	if c == nil {
+		return gateway.Bundle{}, ErrInput
+	}
+	v, e := decode(c.data, 256*1024)
+	if e != nil {
+		return gateway.Bundle{}, e
+	}
+	m := v.(map[string]any)
+	if text(m["profile"]) != managedProfile {
+		return gateway.Bundle{}, ErrUnsupported
+	}
+	return serviceBundle(m)
+}
+
+// Project only after validating the complete preimage. A host number can
+// change within its existing connected route. Never project a link, subnet,
+// alias, listener, management address or extra kernel route into existence.
+func projectStatic(b gateway.Bundle, interfaces []any, assigned map[netip.Addr]bool) error {
+	for _, link := range append([]gateway.Link{b.WAN}, b.Internal...) {
+		target := netip.MustParsePrefix(link.IPv4)
+		count := 0
+		for _, raw := range interfaces {
+			row := raw.(map[string]any)
+			if text(row["name"]) != link.Name {
+				continue
+			}
+			ips := slices.Clone(row["addresses"].([]any))
+			for i, a := range ips {
+				p := netip.MustParsePrefix(text(a))
+				if !p.Addr().Is4() {
+					continue
+				}
+				if p.Masked() != target.Masked() || (p != target && assigned[target.Addr()]) {
+					return ErrRoute
+				}
+				count++
+				ips[i] = link.IPv4
+			}
+			row["addresses"] = ips
+		}
+		if count != 1 {
+			return ErrRoute
+		}
+	}
+	return nil
 }

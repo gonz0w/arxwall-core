@@ -26,7 +26,7 @@ COMPILER_FLAGS= -ldflags='-linkmode external -extldflags "-static"'
 CORE_FLAGS= -tags arxwall_commissioned
 VERIFIER_FLAGS= -tags arxwall_runtime_sealed
 GUARDIAN_FLAGS= -include '${WORK}/profile.h' -DARX_RECOVERY_SEALED -DARX_RUNTIME_SEALED -DARX_COMMISSIONED_BOOT
-GUARDIAN_EXTRA= ${ROOT}/native/guardian/boot-seal.c ${ROOT}/native/guardian/runtime-seal.c
+GUARDIAN_EXTRA= ${ROOT}/native/guardian/network.c ${ROOT}/native/guardian/boot-seal.c ${ROOT}/native/guardian/runtime-seal.c
 COMMISSION_FLAGS= -include '${WORK}/profile.h' -DARX_COMMISSION_SEALED -DARX_COMMISSIONED_BOOT
 COMMISSION_EXTRA= ${COMPILER} ${ROOT}/native/guardian/commission-owned.c
 .else
@@ -54,6 +54,10 @@ source-package commissioned-package:
 	cd '${ROOT}' && env ${ARXWALL_GO_ENV} ${COMPILER_GO} "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false ${COMPILER_FLAGS} -o '${STAGE}/usr/local/libexec/arxwall-policy-compiler' ./cmd/arxwall-policy-compiler
 	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=0 "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false ${VERIFIER_FLAGS} -o '${STAGE}/usr/local/libexec/arxwall-lan-verifier' ./cmd/arxwall-lan-verifier
 .if make(commissioned-package)
+	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=0 "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false -o '${STAGE}/usr/local/libexec/arxwall-network' ./cmd/arxwall-network
+	chmod 0500 '${STAGE}/usr/local/libexec/arxwall-network'
+	/bin/ksh -n arxwall_network.rc
+	install -m 0444 arxwall_network.rc '${STAGE}/usr/local/share/arxwall/arxwall_network.rc'
 	sh commissioned-profile.sh '${PROFILE}' '${STAGE}/usr/local/libexec' > '${WORK}/profile.h'
 	install -m 0444 '${PROFILE}/recovery.rc' '${STAGE}/usr/local/share/arxwall/recovery.rc'
 	@for pin in ARX_RUNTIME_KEY ARX_RUNTIME_CERT; do install -m 0444 "${PROFILE}/$$pin.sha256" "${STAGE}/usr/local/share/arxwall/$$pin.sha256" || exit 1; done
