@@ -125,7 +125,8 @@ class CoreProfile:
         for root, name, files in (
                 (CORE, 'core', [CORE / 'tools/go-artifacts.json']),
                 (ROOT, 'conformance', [ROOT / 'tools/native-forwarding-core.py',
-                 ROOT / 'tools/tests/test_native_forwarding_core.py', ROOT / 'go.mod', ROOT / '.go-version',
+                 ROOT / 'tools/tests/test_native_forwarding_core.py',
+                 ROOT / 'tools/tests/test_forwarding_baseline.py', ROOT / 'go.mod', ROOT / '.go-version',
                  ROOT / 'tools/go.sh', ROOT / 'tools/go-artifacts.json',
                  *sorted((ROOT / 'cmd/arxwall-forwarding-core-check').glob('*.go')),
                  *sorted((ROOT / 'internal/readcheck').rglob('*.go')),

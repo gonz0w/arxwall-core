@@ -32,6 +32,12 @@ credentials and observations stay private. No extra readiness SSH polling occurs
 | Recovery traffic | Another 32 fresh connections per family overlap both continuing streams; each original connection completes all 600 exact exchanges |
 | Cleanup/preservation | Graceful Core exit, released listener, private state removal, controller exit without extra output; all 21 independent snapshots and PF main-ruleset version unchanged; peer server/VMs/listeners disposed and immutable image/source inputs unchanged |
 
+After both first echoes, the controller reads the gateway baseline while the
+two free pool workers read the source and destination baselines. It joins all
+started reads before handling failure or measuring the PF generation. This keeps
+three independent guest reads inside the original 600-exchange window. Each guest
+still uses one bounded snapshot command. Traffic launches remain serialized.
+
 Every stage is mandatory. Receipt schema 3 names only
 `core-sigkill-explicit-restart`; it cannot stand in for Console/helper failures or
 full M1 acceptance. The original schema-2 fixture stays available unchanged in
