@@ -95,8 +95,9 @@ and returns at zero under a new index. Only the idle interval has a delta. Both
 directions must show zero there. The reset, missing sample and new baseline have
 no rate. Selecting an interval must preserve the window generation.
 
-Accept a reset only for a decrease in at least one unsigned total across
-comparable readings. Check both identities, both successful source statuses,
+Verify a reset only when at least one unsigned total decreases across
+comparable, adjacent generations. If clipping hides the predecessor, preserve
+the reset label with a null delta. It cannot independently prove a decrease. Check both identities, both successful source statuses,
 nonoverlapping intervals and a positive completion gap of at most 30 seconds.
 The timing, changed identity, counter failure and partial identity fixtures
 exercise separate gaps. A synthetic decrease cannot establish a kernel reset.

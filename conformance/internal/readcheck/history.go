@@ -190,7 +190,6 @@ func history(v object, name, selected string) ([]object, error) {
 		if !validGeneration(id) || strings.Split(id, ".")[0] != strings.Split(generation(v), ".")[0] || n <= last || n > sequence(generation(v)) {
 			return nil, errContract
 		}
-		last = n
 		for _, k := range []string{"counter_status", "interface_status", "continuity"} {
 			if !boundedText(p[k]) {
 				return nil, errContract
@@ -216,16 +215,19 @@ func history(v object, name, selected string) ([]object, error) {
 		if p["identity"] != nil && !identity(p["identity"]) {
 			return nil, errContract
 		}
-		if p["delta"] != nil && (!bytesPair(p["delta"]) || !decimal(obj(p["delta"])["elapsed_ns"]) || len(result) == 0 || knownContinuity(text(p["continuity"])) && p["continuity"] != "continuous") {
+		if p["delta"] != nil && (!bytesPair(p["delta"]) || !decimal(obj(p["delta"])["elapsed_ns"]) || knownContinuity(text(p["continuity"])) && p["continuity"] != "continuous") {
 			return nil, errContract
 		}
-		if len(result) == 0 {
-			if knownHistoryPoint(p) && (p["continuity"] == "continuous" || p["continuity"] == "counter-reset") {
+		// Clipping preserves reset labels but can hide their predecessors.
+		// Do not compare nonadjacent totals or allow a slope across the hole.
+		if len(result) == 0 || n-last != 1 {
+			if p["delta"] != nil || knownHistoryPoint(p) && p["continuity"] == "continuous" {
 				return nil, errContract
 			}
 		} else if !validHistoryTransition(result[len(result)-1], p) {
 			return nil, errContract
 		}
+		last = n
 		result = append(result, p)
 	}
 	return result, nil

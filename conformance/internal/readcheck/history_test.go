@@ -278,7 +278,24 @@ func TestHistoryResetRecoveryWindow(t *testing.T) {
 		t.Fatal("lost reset, idle or recreation evidence")
 	}
 	obj(v["history"])["samples"] = obj(v["history"])["samples"].([]any)[1:]
+	if _, err = history(v, "em0", generation(v)); err != nil {
+		t.Fatal("clipped reset rejected")
+	}
+	// Filtering can also leave a hole inside a window. The visible points
+	// on either side are not a pair, even when their counters happen to fall.
+	samples := obj(v["history"])["samples"].([]any)
+	obj(v["history"])["samples"] = append([]any{points[0]}, samples[1:]...)
+	idle := points[2]
 	if _, err = history(v, "em0", generation(v)); err == nil {
-		t.Fatal("reset without a predecessor accepted")
+		t.Fatal("slope across excluded predecessor accepted")
+	}
+	idle["continuity"], idle["delta"] = "baseline", nil
+	if _, err = history(v, "em0", generation(v)); err != nil {
+		t.Fatal("baseline after excluded predecessor rejected")
+	}
+	idle["continuity"] = "counter-reset"
+	obj(idle["totals"])["received_bytes"] = "110"
+	if _, err = history(v, "em0", generation(v)); err != nil {
+		t.Fatal("reset compared to nonadjacent sample")
 	}
 }

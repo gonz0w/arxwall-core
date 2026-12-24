@@ -33,6 +33,7 @@ CLI_CHECKS = {
 }
 DIRECTORIES = ('cmd/arxwall-core', 'cmd/arxwallctl', 'internal/commands',
                'internal/management', 'internal/observation', 'internal/inventory', 'internal/policy',
+               'internal/gateway', 'internal/policycompiler', 'internal/adminverifier',
                'internal/pfhelper', 'internal/pfruleworker', 'internal/ntpdstatus', 'internal/platform/openbsd',
                'tools/native-startup')
 
@@ -45,7 +46,8 @@ def source_files():
             raise ValueError('symlinked startup source directory')
     for directory in DIRECTORIES:
         files += [p for p in sorted((ROOT / directory).glob('*.go'))
-                  if directory not in ('internal/policy', 'cmd/arxwallctl') or not p.name.endswith('_test.go')]
+                  if directory not in ('internal/policy', 'cmd/arxwallctl', 'internal/gateway',
+                                    'internal/policycompiler', 'internal/adminverifier') or not p.name.endswith('_test.go')]
     if any(path.is_symlink() or not path.is_file() for path in files):
         raise ValueError('invalid startup source input')
     return files
