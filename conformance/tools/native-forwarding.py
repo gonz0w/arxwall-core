@@ -324,6 +324,19 @@ def snapshot(vm, config):
     return values
 
 
+def core_baseline(vm, configs, pool):
+    # Two workers own the streams. Use the other two for independent peers
+    # while the controller reads the gateway. Join even on partial submission.
+    pending = {}
+    try:
+        for role in ('source', 'destination'):
+            pending[role] = pool.submit(snapshot, vm, configs[role])
+        gateway = snapshot(vm, configs['gateway'])
+    finally:
+        concurrent.futures.wait(pending.values())
+    return {'gateway': gateway, **{role: job.result() for role, job in pending.items()}}
+
+
 def compare_snapshots(vm, before, after):
     if set(before) != set(after):
         raise ValueError('incomplete preservation snapshots')
@@ -608,7 +621,10 @@ def run(profile=None):
             streams = start_streams(vm, configs['source'], pool, prefix)
             report['stream_readiness_passed'] = True
             print('Both established stream first-echo acknowledgements confirmed.', flush=True)
-            before = {role: snapshot(vm, config) for role, config in configs.items()}
+            if profile is not None and prefix == 'stream':
+                before = core_baseline(vm, configs, pool)
+            else:
+                before = {role: snapshot(vm, config) for role, config in configs.items()}
             report['pf_version_window'] = {'before': pf_version(vm, gateway)}
             print('All baseline snapshots acquired.', flush=True)
             if any(f.done() for f in streams.values()):

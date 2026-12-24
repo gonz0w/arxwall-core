@@ -4,6 +4,7 @@ package readcheck
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"os/exec"
 	"reflect"
 	"strconv"
@@ -67,28 +68,58 @@ func TestRulePeerReservedIDsAndDescriptorPropertiesRemainPrivateAndExact(t *test
 	}
 }
 func TestRulePeerPreparedCohortBarrierAndOwnedFailureCleanup(t *testing.T) {
-	for _, scenario := range []string{"pass", "bad-ready", "bad-result", "withheld-ready"} {
-		t.Run(scenario, func(t *testing.T) {
+	for _, tc := range []struct {
+		scenario string
+		failure  string
+	}{
+		{"pass", ""},
+		{"setup-stdout", "setup/stdout"},
+		{"setup-start", "setup/start"},
+		{"bad-ready", "readiness"},
+		{"bad-result", "invalid-receipt"},
+		{"withheld-ready", "deadline"},
+		{"closed-release", "release/write"},
+		{"failed-wait", "wait"},
+		{"withheld-result", "deadline"},
+	} {
+		t.Run(tc.scenario, func(t *testing.T) {
 			dir := t.TempDir()
 			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 			defer cancel()
+			var commands []*exec.Cmd
 			create := func(ctx context.Context, mode int) *exec.Cmd {
 				data, _ := json.Marshal(peerProbeVector(mode))
 				script := `printf ready > "$1/ready-$2"
-if [ "$2" = 2 ] && [ "$4" = bad-ready ]; then printf 'BAD\n'; exit 1; fi
+if [ "$2" = 2 ] && [ "$4" = bad-ready ]; then printf 'PRIVATE-CHILD-OUTPUT\n'; exit 1; fi
 if [ "$2" = 2 ] && [ "$4" = withheld-ready ]; then IFS= read -r release <&3; exit 1; fi
+if [ "$2" = 1 ] && [ "$4" = closed-release ]; then exec 3<&-; printf 'READY\n'; exec sleep 10; fi
 printf 'READY\n'
 IFS= read -r release <&3 || :
 test "$release" = g || exit 1
 for mode in 1 2 3; do test -f "$1/ready-$mode" || exit 1; done
-if [ "$2" = 2 ] && [ "$4" = bad-result ]; then printf '{}\n'; exit 0; fi
-printf '%s\n' "$3"`
-				return exec.CommandContext(ctx, "/bin/sh", "-c", script, "owned-peer-test", dir, strconv.Itoa(mode), string(data), scenario)
+if [ "$2" = 2 ] && [ "$4" = bad-result ]; then printf 'PRIVATE-CHILD-OUTPUT\n'; exit 0; fi
+if [ "$2" = 2 ] && [ "$4" = withheld-result ]; then exec sleep 10; fi
+printf '%s\n' "$3"
+if [ "$2" = 2 ] && [ "$4" = failed-wait ]; then exit 1; fi`
+				c := exec.CommandContext(ctx, "/bin/sh", "-c", script, "owned-peer-test", dir, strconv.Itoa(mode), string(data), tc.scenario)
+				if mode == 2 && tc.scenario == "setup-stdout" {
+					c.Stdout = io.Discard
+				}
+				if mode == 2 && tc.scenario == "setup-start" {
+					c.Path = dir + "/missing-owned-fixture"
+				}
+				commands = append(commands, c)
+				return c
 			}
 			start := time.Now()
-			ok := rulePeerMixedWith(ctx, create)
-			if ok != (scenario == "pass") || time.Since(start) > 4*time.Second {
-				t.Fatal("barrier/failure cleanup did not satisfy owned bounded result")
+			failure := rulePeerMixedWith(ctx, create)
+			if failure != tc.failure || time.Since(start) > 4*time.Second {
+				t.Fatalf("barrier/failure cleanup: got %q, want %q", failure, tc.failure)
+			}
+			for _, c := range commands {
+				if c.Process != nil && c.ProcessState == nil {
+					t.Fatal("owned started child was not reaped on return")
+				}
 			}
 		})
 	}

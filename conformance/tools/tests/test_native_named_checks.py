@@ -18,7 +18,7 @@ def public_receipt():
 
 def receipt():
     v = dict.fromkeys(('independent_components_passed', 'source_inputs_unchanged', 'bootstrap_key_rejected',
-                       'observation_snapshot_unchanged', 'vm_teardown', 'baseline_unchanged'), True)
+                       'boot_relink_ready', 'observation_snapshot_unchanged', 'vm_teardown', 'baseline_unchanged'), True)
     v['service_snapshot_kind'] = 'passive-accounting-name-set'
     v['probes'] = {'independent-component-tests': {'exit': 0, 'passed': True},
                    'named-controller-root-refusal': {'exit': 1, 'refused': True},
@@ -76,18 +76,110 @@ class NamedConsumerTests(unittest.TestCase):
         with patch.object(M, 'VM') as vm:
             original = vm.remote
             def prepared(config, report): vm.remote(config, 'true')
-            with patch.object(experiment, '_prepare', side_effect=prepared) as run:
-                experiment.prepare(Path('/unused'), {})
+            def ready(config, deadline):
+                self.assertIs(vm.remote, original)
+                return {'fixture': 'ready'}
+            with patch.object(experiment, '_prepare', side_effect=prepared) as run, patch.object(M, 'wait_boot_ready', side_effect=ready):
+                report = {}
+                experiment.prepare(Path('/unused'), report)
                 self.assertEqual(run.call_count, 1)
                 self.assertEqual(vm.command.call_count, 1)
                 self.assertIn('-oConnectTimeout=15', vm.command.call_args.args[0])
                 self.assertIs(vm.remote, original)
+                self.assertIs(report['boot_relink_ready'], True)
             vm.command.reset_mock()
             with patch.object(experiment, '_prepare', side_effect=ValueError('preparation failure')) as run:
                 with self.assertRaises(ValueError): experiment.prepare(Path('/unused'), {})
                 self.assertEqual(run.call_count, 1)
                 vm.command.assert_not_called()
                 self.assertIs(vm.remote, original)
+
+    def test_relink_witness_requires_this_boot_complete_footer_and_current_kernel(self):
+        kernel = 'a' * 64
+        prefix = f'100\n101\n102\n{kernel}\nSHA256 (/bsd) = {kernel}\n'
+        footer = f'\nKernel has been relinked and is active on next reboot.\n\nSHA256 (/bsd) = {kernel}\n'
+        complete = (prefix + footer).encode()
+        self.assertEqual(M.boot_witness(complete)['installed_kernel_sha256'], kernel)
+        self.assertIsNone(M.boot_witness((prefix + 'make newbsd\n').encode()))
+        for invalid in (complete.replace(b'101\n', b'99\n', 1),
+                        complete.replace(b'101\n', b'100\n', 1),
+                        complete.replace(b'101\n', b'103\n', 1),
+                        complete.replace(('SHA256 (/bsd) = ' + kernel).encode(), ('SHA256 (/bsd) = ' + 'b'*64).encode(), 1),
+                        complete[:-1], b'\xff\n'):
+            with self.assertRaises(ValueError): M.boot_witness(invalid)
+
+    def test_readiness_uses_remaining_original_boot_budget_and_no_fallback(self):
+        source = ('\n'.join(M.BOOT_SOURCE_HASHES) + '\n').encode()
+        complete = ('100\n101\n102\n' + 'a'*64 + '\nSHA256 (/bsd) = ' + 'a'*64 +
+                    '\n\nKernel has been relinked and is active on next reboot.\n\nSHA256 (/bsd) = ' + 'a'*64 + '\n').encode()
+        now = [0.0]
+        def sleep(seconds): now[0] += seconds
+        with patch.object(M, 'VM') as vm, patch.object(M.time, 'monotonic', side_effect=lambda: now[0]), patch.object(M.time, 'sleep', side_effect=sleep):
+            vm.remote.side_effect = [(0, source, b''), (3, b'', b''), (0, complete, b'')]
+            self.assertEqual(M.wait_boot_ready(Path('/fixture'), 3)['boot_time_s'], 100)
+            self.assertEqual(vm.remote.call_count, 3)
+            self.assertTrue(all(0 < call.kwargs['timeout'] <= 3 for call in vm.remote.call_args_list))
+        for result in ((1, b'', b''), (0, source, b'unavailable')):
+            with patch.object(M, 'VM') as vm:
+                vm.remote.return_value = result
+                with self.assertRaises(ValueError): M.wait_boot_ready(Path('/fixture'), M.time.monotonic()+3)
+                self.assertEqual(vm.remote.call_count, 1)
+        with patch.object(M, 'VM') as vm:
+            vm.remote.side_effect = M.subprocess.TimeoutExpired('ssh', 3)
+            with self.assertRaises(M.subprocess.TimeoutExpired): M.wait_boot_ready(Path('/fixture'), M.time.monotonic()+3)
+        with patch.object(M, 'VM') as vm:
+            vm.remote.side_effect = [(0, source, b''), (2, b'', b'')]
+            with self.assertRaisesRegex(ValueError, 'observation unavailable'):
+                M.wait_boot_ready(Path('/fixture'), M.time.monotonic()+3)
+            self.assertEqual(vm.remote.call_count, 2)
+        with patch.object(M, 'VM') as vm, patch.object(M.time, 'monotonic', side_effect=[0, 3]):
+            with self.assertRaises(ValueError): M.wait_boot_ready(Path('/fixture'), 3)
+            vm.remote.assert_not_called()
+
+    def test_missing_completion_signal_times_out_without_qualifying_or_extending_budget(self):
+        now = [0.0]
+        def sleep(seconds): now[0] += seconds
+        source = ('\n'.join(M.BOOT_SOURCE_HASHES) + '\n').encode()
+        with patch.object(M, 'VM') as vm, patch.object(M.time, 'monotonic', side_effect=lambda: now[0]), patch.object(M.time, 'sleep', side_effect=sleep):
+            vm.remote.side_effect = lambda *args, **kwargs: (0, source, b'') if vm.remote.call_count == 1 else (3, b'', b'')
+            with self.assertRaisesRegex(ValueError, 'original boot deadline expired'):
+                M.wait_boot_ready(Path('/fixture'), 3)
+            self.assertEqual(now[0], 3)
+            self.assertEqual(vm.remote.call_count, 4)
+            value = receipt(); value['boot_relink_ready'] = False
+            self.assertFalse(M.qualified(value))
+            vm.remote.reset_mock()
+            with self.assertRaises(ValueError): M.wait_boot_ready(Path('/fixture'), None)
+            vm.remote.assert_not_called()
+
+    def test_key_rotation_wait_does_not_reset_original_boot_deadline(self):
+        with patch.object(M, 'VM') as vm, patch.object(M, 'BOOT_DEADLINE', None), patch.object(M.time, 'monotonic', return_value=100):
+            original = vm.wait_for_boot
+            M.configure_boot_deadline()
+            vm.wait_for_boot('process', 'first')
+            vm.wait_for_boot('process', 'rotated', budget=30)
+            self.assertEqual(M.BOOT_DEADLINE, 1000)
+            self.assertEqual([call.kwargs['budget'] for call in original.call_args_list], [900, 30])
+
+    def test_private_census_retains_exact_drift_and_never_filters_boot_names(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(M, 'VM') as vm:
+            paths = tuple(Path(directory)/name for name in ('before.json', 'after.json'))
+            original = vm.snapshot
+            original.side_effect = [{'services': b'ps\nctfconv\nmake\nsh\n', 'other': b'not part of this diagnostic'},
+                                    {'services': b'ps\n', 'other': b'not part of this diagnostic'}]
+            with patch.object(M, 'CENSUS_PRIVATE', paths):
+                M.configure_snapshots()
+                before, after = vm.snapshot('fixture'), vm.snapshot('fixture')
+                self.assertNotEqual(before['services'], after['services'])
+                self.assertEqual(original.call_count, 2)
+                self.assertEqual(before['services'], b'ctfconv\nmake\nps\nsh\n')
+                for path in paths:
+                    value = json.loads(path.read_text())
+                    self.assertEqual(set(value), {'raw', 'canonical', 'canonical_sha256'})
+                    self.assertNotIn('not part of this diagnostic', path.read_text())
+                    self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+                value = receipt(); value['observation_snapshot_unchanged'] = before == after
+                self.assertFalse(M.qualified(value))
 
     def test_native_checklist_matches_independent_executable(self):
         source = (ROOT / 'internal/readcheck/named_checks.go').read_text()

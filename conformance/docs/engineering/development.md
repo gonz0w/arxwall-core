@@ -10,7 +10,7 @@ make tools go-toolchain
 make check lint test secrets go-check
 ```
 
-The initial foundation pins Python 3.14.7 and Go 1.27.1, with checksum-locked dev
+The initial foundation pins Python 3.14.7 and Go 1.27.2, with checksum-locked dev
 tools and no external Go runtime dependency. Install Git hooks once at the product
 root. Only root GitHub configuration is active; its owner-authored candidate guard
 runs before checkout. The existing Core runner requires scoped execution admission. No public contributor code may execute on the maintainer account;

@@ -20,6 +20,10 @@ class NativeStartupTests(unittest.TestCase):
             for path in (*STARTUP.DIRECTORIES, 'docs/contracts', '.tools'):
                 (root / path).mkdir(parents=True)
             (root / 'go.mod').write_text('module fixture\n')
+            for name in STARTUP.MANAGEMENT_VECTORS:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_bytes(b'fixture')
+            (root / 'internal/policycompiler/testdata/extra.bin').write_bytes(b'excluded')
             (root / STARTUP.EXAMPLES).write_text('{}\n')
             (root / STARTUP.HISTORY_EXAMPLES).write_text('{}\n')
             (root / STARTUP.RULE_EXAMPLES).write_text('{}\n')
@@ -31,11 +35,19 @@ class NativeStartupTests(unittest.TestCase):
             (root / '.tools/management.token').write_text('private-fixture-value')
             with patch.object(STARTUP, 'ROOT', root):
                 data = STARTUP.source_archive()
+                vectors = root / 'internal/policycompiler/testdata'
+                vectors.rename(root / 'vectors')
+                vectors.symlink_to(root / 'vectors')
+                with self.assertRaises(ValueError):
+                    STARTUP.source_archive()
+                vectors.unlink()
+                (root / 'vectors').rename(vectors)
                 (root / 'internal/management/escape.go').symlink_to(root / '.tools/management.token')
                 with self.assertRaises(ValueError):
                     STARTUP.source_archive()
             with tarfile.open(fileobj=io.BytesIO(data)) as archive:
-                self.assertEqual(len(archive.getnames()), 8)
+                self.assertEqual(len(archive.getnames()), 11)
+                self.assertNotIn('internal/policycompiler/testdata/extra.bin', archive.getnames())
                 self.assertIn('internal/policy/draft.go', archive.getnames())
                 self.assertNotIn('internal/policy/draft_test.go', archive.getnames())
             self.assertNotIn(b'private-fixture-value', data)
@@ -47,7 +59,15 @@ class NativeStartupTests(unittest.TestCase):
             sources = {str(path.relative_to(STARTUP.ROOT)) for path in
                        (STARTUP.ROOT / package).glob('*.go') if not path.name.endswith('_test.go')}
             self.assertTrue(sources)
-            self.assertEqual(sources, {name for name in names if name.startswith(package + '/')})
+            expected = sources | {str(p) for p in STARTUP.MANAGEMENT_VECTORS if str(p).startswith(package + '/')}
+            self.assertEqual(expected, {name for name in names if name.startswith(package + '/')})
+
+    def test_management_runtime_vectors_match_committed_inputs(self):
+        with tarfile.open(fileobj=io.BytesIO(STARTUP.source_archive())) as archive:
+            for name in ('internal/policycompiler/testdata/initial-baseline.bin',
+                         'native/guardian/tests/testdata/pending-candidate.bin',
+                         'tools/installed-gateway/policy.json'):
+                self.assertEqual(archive.extractfile(name).read(), (STARTUP.ROOT / name).read_bytes())
 
     def test_each_required_probe_failure_prevents_success(self):
         for failed in range(4):

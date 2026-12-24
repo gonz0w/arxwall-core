@@ -68,7 +68,7 @@ make monorepo-source
 make monorepo-full
 ```
 
-Python 3.14.7 and Go 1.27.1 are the initial pinned development baseline, matching
+Python 3.14.7 and Go 1.27.2 are the initial pinned development baseline, matching
 FWS. Development tools install in ignored `.tools/`; host packages and OpenBSD
 services are unchanged. macOS ARM64 and Linux AMD64 support the complete pinned bootstrap.
 Other development hosts need reviewed matching artifact pins. Native OpenBSD AMD64 is the first product qualification target.

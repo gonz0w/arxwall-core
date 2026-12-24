@@ -51,6 +51,9 @@ class NativeRuleObservationsTests(unittest.TestCase):
             root = Path(directory)
             for name in (*OBS.STARTUP.DIRECTORIES, 'docs/contracts', 'tools/native-rule-observations', '.tools'):
                 (root / name).mkdir(parents=True)
+            for name in OBS.STARTUP.MANAGEMENT_VECTORS:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_bytes(b'fixture')
             for name in ('go.mod', str(OBS.STARTUP.EXAMPLES), str(OBS.STARTUP.HISTORY_EXAMPLES),
                          str(OBS.STARTUP.RULE_EXAMPLES), str(OBS.STARTUP.SERVICE_EXAMPLES), str(OBS.STARTUP.CHECK_EXAMPLES), 'tools/native-rule-observations/probe.go'):
                 (root / name).write_text('public fixture')
