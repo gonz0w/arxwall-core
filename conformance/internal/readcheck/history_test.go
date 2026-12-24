@@ -215,3 +215,70 @@ func TestExpiredTrafficCannotRetainEvidence(t *testing.T) {
 		}
 	}
 }
+
+func TestHistoryCounterResetEvidence(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		change func(object, object)
+		valid  bool
+	}{
+		{"nonzero receive drop", func(a, b object) {}, true},
+		{"send drop above float precision", func(a, b object) {
+			obj(a["totals"])["sent_bytes"] = "9007199254740993"
+			obj(b["totals"])["sent_bytes"] = "9007199254740992"
+			obj(b["totals"])["received_bytes"] = "11"
+		}, true},
+		{"equal totals", func(a, b object) { b["totals"] = a["totals"] }, false},
+		{"increase", func(a, b object) { obj(b["totals"])["received_bytes"] = "11" }, false},
+		{"changed interface", func(a, b object) { obj(b["identity"])["index"] = json.Number("2") }, false},
+		{"missing identity", func(a, b object) { b["identity"] = nil; b["interface_status"] = "timeout" }, false},
+		{"missing totals", func(a, b object) { a["totals"] = nil; a["counter_status"] = "native-error" }, false},
+		{"overlap", func(a, b object) { b["counter_started"] = "2026-10-07T23:59:59Z" }, false},
+		{"thirty seconds", func(a, b object) {
+			a["counter_started"] = "2026-10-07T23:59:40Z"
+			a["counter_completed"] = a["counter_started"]
+		}, true},
+		{"late sample", func(a, b object) {
+			a["counter_started"] = "2026-10-07T23:59:39Z"
+			a["counter_completed"] = a["counter_started"]
+		}, false},
+		{"drop hidden as baseline", func(a, b object) { b["continuity"] = "baseline" }, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			v := historyExample(t, "counter-reset")
+			points := obj(v["history"])["samples"].([]any)
+			tc.change(obj(points[0]), obj(points[1]))
+			if _, err := history(v, "em0", generation(v)); (err == nil) != tc.valid {
+				t.Fatalf("accepted = %v, want %v", err == nil, tc.valid)
+			}
+		})
+	}
+}
+
+func TestHistoryResetRecoveryWindow(t *testing.T) {
+	fixtures, err := fixtureDocuments("history-v1-examples.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, err := decode(ordinaryWindowFixtures(fixtures)["ordinary-window-reset-recovery"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	points, err := history(v, "em0", generation(v))
+	if err != nil || len(points) != 5 || points[4]["generation"] != generation(v) {
+		t.Fatal("incomplete reset window")
+	}
+	for i, want := range []string{"baseline", "counter-reset", "continuous", "interface-missing", "baseline"} {
+		if points[i]["continuity"] != want || (points[i]["delta"] != nil) != (i == 2) {
+			t.Fatalf("wrong transition at sample %d", i)
+		}
+	}
+	if obj(points[1]["totals"])["received_bytes"] != "7" || obj(points[2]["delta"])["received_bytes"] != "0" || obj(points[2]["delta"])["sent_bytes"] != "0" ||
+		!missingNativeHistoryPoint(points[3]) || !zeroNativeHistoryPoint(points[4]) || sameClues(points[2]["identity"], points[4]["identity"]) {
+		t.Fatal("lost reset, idle or recreation evidence")
+	}
+	obj(v["history"])["samples"] = obj(v["history"])["samples"].([]any)[1:]
+	if _, err = history(v, "em0", generation(v)); err == nil {
+		t.Fatal("reset without a predecessor accepted")
+	}
+}

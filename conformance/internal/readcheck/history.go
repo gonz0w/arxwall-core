@@ -108,6 +108,9 @@ func knownStatus(s string) bool {
 	}
 	return false
 }
+func knownHistoryPoint(p object) bool {
+	return knownContinuity(text(p["continuity"])) && knownStatus(text(p["counter_status"])) && knownStatus(text(p["interface_status"]))
+}
 func exactDifference(a, b, d any) bool {
 	if !decimal(a) || !decimal(b) || !decimal(d) {
 		return false
@@ -116,18 +119,52 @@ func exactDifference(a, b, d any) bool {
 	y, _ := new(big.Int).SetString(text(b), 10)
 	return y.Cmp(x) >= 0 && new(big.Int).Sub(y, x).String() == text(d)
 }
-func continuousPair(a, b object) bool {
-	if text(b["continuity"]) != "continuous" || !knownContinuity(text(a["continuity"])) || a["counter_status"] != "ready" || b["counter_status"] != "ready" || a["interface_status"] != "ready" || b["interface_status"] != "ready" || !sameClues(a["identity"], b["identity"]) || !bytesPair(a["totals"]) || !bytesPair(b["totals"]) {
+func comparableCounters(a, b object) bool {
+	if !knownContinuity(text(a["continuity"])) || a["counter_status"] != "ready" || b["counter_status"] != "ready" || a["interface_status"] != "ready" || b["interface_status"] != "ready" || !sameClues(a["identity"], b["identity"]) || !bytesPair(a["totals"]) || !bytesPair(b["totals"]) {
 		return false
 	}
 	previous, current := timeValue(a["counter_completed"]), timeValue(b["counter_completed"])
 	elapsed := current.Sub(previous)
-	if elapsed <= 0 || elapsed > 30*time.Second || timeValue(b["counter_started"]).Before(previous) || timeValue(a["counter_started"]).After(previous) || timeValue(b["counter_started"]).After(current) {
+	return elapsed > 0 && elapsed <= 30*time.Second &&
+		!timeValue(b["counter_started"]).Before(previous) &&
+		!timeValue(a["counter_started"]).After(previous) &&
+		!timeValue(b["counter_started"]).After(current)
+}
+
+// Compare canonical unsigned decimal strings without subtracting across a reset.
+func counterDrop(a, b object) bool {
+	if !comparableCounters(a, b) {
 		return false
 	}
+	for _, key := range []string{"received_bytes", "sent_bytes"} {
+		before, after := text(obj(a["totals"])[key]), text(obj(b["totals"])[key])
+		if len(after) < len(before) || len(after) == len(before) && after < before {
+			return true
+		}
+	}
+	return false
+}
+
+func continuousPair(a, b object) bool {
+	if b["continuity"] != "continuous" || !comparableCounters(a, b) {
+		return false
+	}
+	elapsed := timeValue(b["counter_completed"]).Sub(timeValue(a["counter_completed"]))
 	d, x, y := obj(b["delta"]), obj(a["totals"]), obj(b["totals"])
 	return d != nil && decimal(d["elapsed_ns"]) && text(d["elapsed_ns"]) == strconv.FormatInt(int64(elapsed), 10) && exactDifference(x["received_bytes"], y["received_bytes"], d["received_bytes"]) && exactDifference(x["sent_bytes"], y["sent_bytes"], d["sent_bytes"])
 }
+
+func validHistoryTransition(previous, current object) bool {
+	// Additive values remain visible but cannot support an inferred rate.
+	if !knownHistoryPoint(previous) || !knownHistoryPoint(current) {
+		return true
+	}
+	if current["continuity"] == "continuous" {
+		return continuousPair(previous, current)
+	}
+	return (current["continuity"] == "counter-reset") == counterDrop(previous, current)
+}
+
 func history(v object, name, selected string) ([]object, error) {
 	if !observation(v, selected) || !section(v["interfaces"]) || !section(v["counters"]) {
 		return nil, errContract
@@ -182,14 +219,12 @@ func history(v object, name, selected string) ([]object, error) {
 		if p["delta"] != nil && (!bytesPair(p["delta"]) || !decimal(obj(p["delta"])["elapsed_ns"]) || len(result) == 0 || knownContinuity(text(p["continuity"])) && p["continuity"] != "continuous") {
 			return nil, errContract
 		}
-		if p["continuity"] == "continuous" && p["counter_status"] == "ready" && p["interface_status"] == "ready" {
-			if len(result) == 0 {
+		if len(result) == 0 {
+			if knownHistoryPoint(p) && (p["continuity"] == "continuous" || p["continuity"] == "counter-reset") {
 				return nil, errContract
 			}
-			previous := result[len(result)-1]
-			if knownContinuity(text(previous["continuity"])) && knownStatus(text(previous["counter_status"])) && knownStatus(text(previous["interface_status"])) && !continuousPair(previous, p) {
-				return nil, errContract
-			}
+		} else if !validHistoryTransition(result[len(result)-1], p) {
+			return nil, errContract
 		}
 		result = append(result, p)
 	}
