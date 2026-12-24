@@ -225,7 +225,7 @@ func (s *suite) faultPressure(a, b *client, dir string, core *service, before ob
 	}
 	defer resume()
 	count, ok := nativeCounterAttempts()
-	if !ok || count >= 4096 || !historyFaultMode("timeout") || !resume() {
+	if !ok || count >= 4096 || !historyFaultMode("timeout-tree") || !resume() {
 		return nil, errContract
 	}
 	s.stage = stage + "/trigger-admission"
@@ -254,6 +254,13 @@ func (s *suite) faultPressure(a, b *client, dir string, core *service, before ob
 	if !observed {
 		return nil, errContract
 	}
+	s.stage = stage + "/witness-counter-tree"
+	data, ok := s.counterProcesses()
+	tree, found := counterTree(data, core.cmd.Process.Pid)
+	if !ok || !found {
+		return nil, errContract
+	}
+	witnessed := time.Now()
 	s.stage = stage + "/barrier-burst"
 	if !pinnedPressureBurst(s.ctx, a, before, raw) {
 		return nil, errContract
@@ -320,6 +327,11 @@ func (s *suite) faultPressure(a, b *client, dir string, core *service, before ob
 	}
 	s.stage = stage + "/owned-child-cleanup"
 	if !s.faultChildCleanup(a, core, generation(failed)) {
+		return nil, errContract
+	}
+	s.stage = stage + "/counter-tree-cleanup"
+	data, ok = s.counterProcesses()
+	if !ok || !counterTreeGone(data, core.cmd.Process.Pid, tree) || time.Since(witnessed) > 15*time.Second {
 		return nil, errContract
 	}
 	s.stage = stage + "/native-recovery"

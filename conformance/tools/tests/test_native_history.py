@@ -36,8 +36,11 @@ class NativeHistoryTests(unittest.TestCase):
         self.assertFalse(NATIVE.valid_probe(0, b' ' * 8193))
 
     def test_historical_receipts_cannot_qualify_native_pressure_scope(self):
-        old_checks = [x for x in NATIVE.CHECKS if 'concurrent' not in x and 'clock' not in x]
-        self.assertEqual(len(NATIVE.CHECKS), 34)
+        previous = [x for x in NATIVE.CHECKS if 'sustained' not in x]
+        self.assertEqual(len(previous), 34)
+        self.assertFalse(NATIVE.valid_probe(0, json.dumps(self.receipt() | {'passed': previous}).encode()))
+        old_checks = [x for x in previous if 'concurrent' not in x and 'clock' not in x]
+        self.assertEqual(len(NATIVE.CHECKS), 35)
         self.assertEqual(len(old_checks), 28)
         for kind in ('independent-history-failure-timing-identity-recreation-flags-and-command-failures-composition-not-full-m1-acceptance', self.receipt()['kind']):
             self.assertFalse(NATIVE.valid_probe(0, json.dumps(self.receipt() | {'kind': kind, 'passed': old_checks}).encode()))
@@ -56,7 +59,7 @@ class NativeHistoryTests(unittest.TestCase):
             self.assertFalse(NATIVE.valid_probe(0, json.dumps(old | {'kind': self.receipt()['kind']}).encode()))
 
     def test_previous_thirty_check_receipt_cannot_be_retagged_as_clock_coverage(self):
-        prior = [name for name in NATIVE.CHECKS if 'clock' not in name]
+        prior = [name for name in NATIVE.CHECKS if 'clock' not in name and 'sustained' not in name]
         self.assertEqual(len(prior), 30)
         previous_kind = 'independent-history-failure-timing-identity-recreation-flags-command-failures-and-pressure-composition-not-full-m1-acceptance'
         for kind in (previous_kind, self.receipt()['kind']):

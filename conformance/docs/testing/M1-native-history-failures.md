@@ -62,3 +62,30 @@ throughput, browser-engine/accessibility, sustained resources, service/rule and
 forwarding-fault requalification and full M1 acceptance remain separate. The
 kernel bracket is independent of netstat, not an external wire meter or atomic
 snapshot. Synthetic reset/zero/high-volume vectors retain their existing scope.
+
+## Command interruption and sustained reads
+
+[Core #43](https://github.com/gonz0w/arxwall-core/issues/43) extends FAIL-01
+and LIMIT-01 in the existing disposable history run. The original timeout
+case stays in place. During the concurrent timeout case the jail command
+forks one child. Both wait in the owned command group. A private process
+census must show the Core → netstat → netstat chain under the unprivileged
+account before the burst. The controller never signals a PID from this census.
+After the production deadline, require the exact timeout gap, retained facts,
+a childless Core and absence of both witnessed processes and their children
+within 15 seconds of observation. A 30-second fixture alarm bounds a broken
+run. Recovery still requires a new baseline and a continuous native interval.
+
+After clock restoration, allow ten seconds for refresh tokens to refill.
+Run 30 consecutive two-second rounds against the real counter command.
+Each pins one page and admits a refresh while two readers each check the
+same selection four times at half-second intervals. Drain both readers
+on every path. Require progress after each round and match cumulative
+generation advances to the jail command ledger at every idle boundary.
+Count periodic collections too. Require the same instance, ready counters,
+60–90 seconds of work and a final childless Core. The suite deadline remains
+nine minutes. Reject earlier receipts without the sustained group.
+
+This tests a command deadline and a bounded minute of authenticated traffic.
+It leaves interruption within a kernel PF ioctl, continuous wrong-peer load,
+arbitrary descendants and hardware soak outside the claim.

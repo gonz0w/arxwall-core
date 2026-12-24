@@ -21,7 +21,7 @@ type HistoryFaultConfig struct {
 }
 
 func historyFaultMode(mode string) bool {
-	if mode != "native" && mode != "timeout" && mode != "partial" && mode != "stdout-limit" && mode != "stderr-limit" && mode != "nonzero" {
+	if mode != "native" && mode != "timeout" && mode != "timeout-tree" && mode != "partial" && mode != "stdout-limit" && mode != "stderr-limit" && mode != "nonzero" {
 		return false
 	}
 	return os.WriteFile(historyJail+"/fixture-mode", []byte(mode+"\n"), 0644) == nil
@@ -537,7 +537,7 @@ func RunHistoryFaults(ctx context.Context, c HistoryFaultConfig) (report Report,
 	if !s.faultFlags(a, b, dir, core) {
 		return report, s.fail()
 	}
-	if !s.faultClock(a, b, dir, core) {
+	if !s.faultClock(a, b, dir, core) || !s.sustainedCounters(a, core) {
 		return report, s.fail()
 	}
 	s.stage = "history-owned-product-and-listener-shutdown"

@@ -289,3 +289,37 @@ func TestPressureSetupWaitsForOnePassivePublication(t *testing.T) {
 		})
 	}
 }
+
+func TestSustainedRoundDrainsReadersAndRefusesChangedPin(t *testing.T) {
+	for _, change := range []bool{false, true} {
+		_, raw := sourcePair(t)
+		body, _ := json.Marshal(raw)
+		var reads, posts atomic.Int32
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "no-store")
+			w.Header().Set("Content-Type", "application/json")
+			if r.Method == "POST" {
+				posts.Add(1)
+				w.WriteHeader(202)
+				w.Write([]byte(`{"version":1,"result":"scheduled"}`))
+				return
+			}
+			if r.URL.Query().Get("generation") != generation(raw) {
+				t.Error("wrong pin")
+			}
+			if reads.Add(1) == 8 && change {
+				w.Write([]byte("{}"))
+				return
+			}
+			w.Write(body)
+		}))
+		a := newClient(strings.TrimPrefix(server.URL, "http://"), "fixture-token", false)
+		ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+		ok := sustainedRound(ctx, a, raw)
+		cancel()
+		server.Close()
+		if ok == change || reads.Load() != 8 || posts.Load() != 1 {
+			t.Fatal("incomplete or false round", ok, reads.Load(), posts.Load())
+		}
+	}
+}
