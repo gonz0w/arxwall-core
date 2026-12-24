@@ -20,7 +20,7 @@ struct arx_guardian_dispatch {
     const struct arx_guardian_prepared_job *prepared;
     struct arx_guardian_lan_owner *lan;
     struct arx_guardian_watchdog *watchdog;
-    int period, maximum, stopping, lan_closed;
+    int period, maximum, stopping, lan_closed, network_waiting;
     uint64_t last_feed;
     unsigned char recovery_id[32];
 };

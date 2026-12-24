@@ -106,3 +106,40 @@ func TestGatewayProfileOptIn(t *testing.T) {
 		})
 	}
 }
+
+func TestManagedStaticProjection(t *testing.T) {
+	raw, protected, snapshot := serviceCandidate(t)
+	next := strings.NewReplacer(serviceProfile, managedProfile,
+		"\"wan_mode\": \"dhcp\"", "\"wan_mode\": \"static\"",
+		"\"wan_addr\": \"\"", "\"wan_addr\": \"198.51.100.3/24\"",
+		"\"next_hop\": \"\"", "\"next_hop\": \"198.51.100.4\"",
+		"192.168.51.1/24", "192.168.51.3/24", "192.168.60.1/24", "192.168.60.3/24").Replace(string(raw))
+	c, err := ParseCandidate([]byte(next))
+	if err != nil {
+		t.Fatal(err)
+	}
+	facts, err := FactsFromObserved(c, protected, snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := CompilePublications(c, facts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, addr := range []string{"192.168.51.3", "192.168.60.3"} {
+		if !bytes.Contains(out.PF(), []byte("to "+addr+" port 53")) {
+			t.Fatal("missing target listener", addr)
+		}
+	}
+	if !bytes.Contains(facts, []byte("198.51.100.3/24")) {
+		t.Fatal("WAN not projected")
+	}
+	for _, bad := range []string{strings.Replace(string(snapshot), "192.168.51.1/24", "192.168.52.1/24", 1), strings.Replace(string(snapshot), "192.168.60.1/24", "192.168.60.1/24\",\"192.168.60.2/24", 1)} {
+		if _, err := FactsFromObserved(c, protected, []byte(bad)); err == nil {
+			t.Fatal("admitted drift")
+		}
+	}
+	if _, err := ParseCandidate(bytes.Replace(raw, []byte(serviceProfile), []byte(managedProfile), 1)); err == nil {
+		t.Fatal("admitted dynamic WAN")
+	}
+}

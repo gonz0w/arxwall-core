@@ -419,3 +419,48 @@ profile. Test installation and subsequent boots before using any appliance.
 For a repeat build on the same isolated builder, `ARXWALL_GO_CACHE` may name
 the build account’s own existing Go cache. The package staging tree must be
 fresh for each build. The default cache stays inside that staging workspace.
+
+## Static network supervisor
+
+This commissioned-package option is disabled by default. Qualify on an
+isolated, console-accessible appliance with forwarding disabled. The
+[managed static profile](../../docs/contracts/policy-v1.md#managed-static-gateway)
+covers three preassigned interfaces, a separate management port, an
+existing IPv4 default route, DHCPv4, local DNS and IPv6 RA. Keep the
+original hostname files and default gateway as the boot preimage. Leave
+the independent dhcpd, unbound and rad rc services disabled. A valid
+Unbound trust anchor must already be provisioned.
+
+Provision offline under root ownership, group wheel and umask 077.
+
+1. Create `/etc/arxwall/network` and `/var/db/arxwall-network` with
+   mode 0700. Supply a regular private `leases` file in the latter.
+   Create it empty only on a fresh appliance. Preserve it across upgrades.
+2. The registry contains only single-link regular files with mode 0600.
+   `baseline` holds the lowercase 64-hex policy revision of the original
+   confirmed service-free installation. `initial.json` is a managed
+   policy describing those exact initial addresses and route. Only this
+   pinned baseline may use the initial assignments without services.
+3. Register each approved managed policy, including the current and
+   recovery policies, under its canonical policy revision followed by
+   `.json` (omit the `sha256:` prefix). Use the [policy digest
+   rules](../../docs/contracts/policy-v1.md), never a hash of pretty JSON.
+   Up to 64 profiles may share a registry. Preserve all three roles,
+   connected prefixes, IPv6 assignments, allocation ranges and reservations.
+   Keep the registry immutable during operation. Review each policy and
+   the management route before provisioning.
+4. Install the shipped `share/arxwall/arxwall_network.rc` as
+   `/etc/rc.d/arxwall_network` with mode 0555 and enable it in the
+   appliance boot configuration. Boot through the sealed recovery entry.
+   Never create the runtime directory by hand. The guardian creates it,
+   publishes the verified boot selection and retains sole PF ownership.
+5. Check the rc service and compare `request` and `ready` in
+   `/var/run/arxwall-network`. Check peer traffic independently. On
+   disagreement preserve console access and inspect the selected revision,
+   registry, addresses, route and service logs. Do not edit readiness
+   files or start a second daemon group. Loss of the supervisor itself
+   requires recovery-first boot if original child ownership is uncertain.
+
+No WAN DHCP client, VLAN creation, arbitrary static routes, prefix
+renumbering, upstream availability or forwarding cutover is qualified by
+this profile. See the [isolated procedure](../../docs/milestones/M3/TDD.md#commissioned-static-network-recovery).

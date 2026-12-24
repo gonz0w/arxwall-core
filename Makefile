@@ -43,6 +43,7 @@ go-check:
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwallctl-openbsd-amd64 ./cmd/arxwallctl
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwall-policy-compiler-openbsd-amd64 ./cmd/arxwall-policy-compiler
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwall-lan-verifier-openbsd-amd64 ./cmd/arxwall-lan-verifier
+	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwall-network-openbsd-amd64 ./cmd/arxwall-network
 
 build:
 	@mkdir -p .tools/build

@@ -50,7 +50,7 @@ func ParseCandidate(in []byte) (*Candidate, error) {
 	if _, ok = integer(m["version"], 1, 1); !ok {
 		return nil, ErrInput
 	}
-	if text(m["profile"]) == serviceProfile {
+	if servicePolicy(m) {
 		if _, e := serviceBundle(m); e != nil {
 			return nil, e
 		}
