@@ -264,6 +264,7 @@ func (s *suite) syntheticHistory() (err error) {
 	}
 	var mu sync.RWMutex
 	payload := []byte(nil)
+	var pinned string
 	calls := 0
 	fixture := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -279,7 +280,12 @@ func (s *suite) syntheticHistory() (err error) {
 			mu.Lock()
 			defer mu.Unlock()
 			calls++
-			for key := range r.URL.Query() {
+			q := r.URL.Query()
+			if pinned != "" && (len(q["generation"]) != 1 || q.Get("generation") != pinned || len(q["interface"]) != 1 || q.Get("interface") != "em0") {
+				w.WriteHeader(400)
+				return
+			}
+			for key := range q {
 				if key != "interface" && key != "generation" {
 					w.WriteHeader(400)
 					return
@@ -325,8 +331,18 @@ func (s *suite) syntheticHistory() (err error) {
 		}
 		mu.Lock()
 		payload = examples[name]
+		pinned = generation(v)
 		before := calls
 		mu.Unlock()
+		s.stage = stage + "/" + name + "/history-cli"
+		cli, err := s.cli(backendDir, endpoint, true, "--interface", "em0", "--generation", generation(v), "history")
+		mu.RLock()
+		readOnce := calls == before+1
+		mu.RUnlock()
+		if err != nil || !readOnce || !reflect.DeepEqual(cli, v) {
+			return errContract
+		}
+		before++
 		r, e := b.get(s.ctx, historyBrowserPath("em0", generation(v)))
 		mu.RLock()
 		once := calls == before+1
@@ -347,6 +363,7 @@ func (s *suite) syntheticHistory() (err error) {
 		if !trafficLinksHTML(r.body, v, nil) {
 			return errContract
 		}
+		s.stage = stage + "/" + name + "/fragment"
 		if strings.Contains(string(r.body), localEnhancement) {
 			part, err := b.fragment(s.ctx, historyBrowserPath("em0", generation(v)))
 			mu.RLock()
@@ -415,6 +432,10 @@ func (s *suite) syntheticHistory() (err error) {
 					}
 				}
 			}
+			// These invalid selections intentionally request the current generation.
+			mu.Lock()
+			pinned = ""
+			mu.Unlock()
 			for _, bad := range []struct {
 				query  string
 				status int
@@ -450,6 +471,7 @@ func (s *suite) syntheticHistory() (err error) {
 	data, _ := json.Marshal(v)
 	mu.Lock()
 	payload = data
+	pinned = ""
 	mu.Unlock()
 	r, e := b.get(s.ctx, historyBrowserPath(text(h["interface"]), generation(v)))
 	if e != nil || r.status != 200 || !historyHTML(r.body, v) || strings.Contains(string(r.body), "<script>") {

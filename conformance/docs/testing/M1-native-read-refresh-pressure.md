@@ -41,7 +41,11 @@ this phase. The pressure burst and its later pinned-view comparisons therefore
 cannot advance the earlier series' ready source anchor. Receipt order reflects
 this composition; each phase retains its own exact source/gap/recovery guards.
 Allow a fixed ten-second setup refill for the public six-token, 0.6-token/second
-refresh allowance, then capture a fresh independently bracketed native source.
+refresh allowance. A fixed delay alone can leave a scheduled tick due during
+the timeout. Read the current generation, then use only GETs for up to 15 seconds
+to observe its immediate successor idle in the same context. Reject a skipped
+generation or a stopped owner. Only then capture the fresh independently
+bracketed native source. This setup precedes the ledger count and mode change.
 This is a controlled functional burst, not sustained limiter-exhaustion stress.
 No source or active interval is substituted once the burst starts. Fixed failure
 stages distinguish refill/source/idle/transition/admission/start/burst/final count.

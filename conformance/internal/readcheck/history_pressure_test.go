@@ -238,3 +238,54 @@ func TestRefreshRespectsBoundedThrottleWithoutMaskingRefusals(t *testing.T) {
 		})
 	}
 }
+
+func TestPressureSetupWaitsForOnePassivePublication(t *testing.T) {
+	fixtures, err := fixtureDocuments("management-v1-examples.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, mode := range []string{"idle", "skipped", "active", "stopped", "restarted"} {
+		t.Run(mode, func(t *testing.T) {
+			v, err := decode(fixtures["summary"])
+			if err != nil || !summary(v) {
+				t.Fatal("summary fixture")
+			}
+			anchor := generation(v)
+			next := nextHistoryGeneration(anchor)
+			o := obj(v["observation"])
+			o["collecting"] = true
+			first, _ := json.Marshal(v)
+			o["generation"], o["collecting"] = next, false
+			switch mode {
+			case "skipped":
+				o["generation"] = nextHistoryGeneration(next)
+			case "active":
+				o["collecting"] = true
+			case "stopped":
+				o["stopped"] = true
+			case "restarted":
+				o["generation"] = strings.Repeat("e", 32) + ".1"
+			}
+			second, _ := json.Marshal(v)
+			var calls atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != "GET" || r.URL.RequestURI() != "/api/v1/observations/current" {
+					t.Error("unexpected setup request")
+				}
+				w.Header().Set("Cache-Control", "no-store")
+				w.Header().Set("Content-Type", "application/json")
+				if calls.Add(1) == 1 {
+					w.Write(first)
+				} else {
+					w.Write(second)
+				}
+			}))
+			defer server.Close()
+			client := newClient(strings.TrimPrefix(server.URL, "http://"), "fixture-token", false)
+			got, err := pressureTick(context.Background(), client, anchor)
+			if calls.Load() != 2 || (err == nil) != (mode == "idle") || err == nil && got != next {
+				t.Fatal("wrong passive publication decision", mode, calls.Load(), err)
+			}
+		})
+	}
+}

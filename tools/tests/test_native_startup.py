@@ -40,6 +40,15 @@ class NativeStartupTests(unittest.TestCase):
                 self.assertNotIn('internal/policy/draft_test.go', archive.getnames())
             self.assertNotIn(b'private-fixture-value', data)
 
+    def test_native_build_dependencies_are_staged_without_unrelated_tests(self):
+        with tarfile.open(fileobj=io.BytesIO(STARTUP.source_archive())) as archive:
+            names = set(archive.getnames())
+        for package in ('internal/gateway', 'internal/policycompiler', 'internal/adminverifier'):
+            sources = {str(path.relative_to(STARTUP.ROOT)) for path in
+                       (STARTUP.ROOT / package).glob('*.go') if not path.name.endswith('_test.go')}
+            self.assertTrue(sources)
+            self.assertEqual(sources, {name for name in names if name.startswith(package + '/')})
+
     def test_each_required_probe_failure_prevents_success(self):
         for failed in range(4):
             report = {'probes': {}}

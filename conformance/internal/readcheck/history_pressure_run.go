@@ -155,6 +155,37 @@ func exactCounterFailureGap(before, after object, status string) bool {
 func pressureActive(v object, id string, beforeCount, currentCount int) bool {
 	return summary(v) && generation(v) == id && obj(v["observation"])["collecting"] == true && obj(v["observation"])["stopped"] == false && beforeCount >= 0 && currentCount == beforeCount+1 && currentCount <= 4096
 }
+
+// A refill lasts one collection period but does not synchronize with its
+// phase. Observe one passive publication before scheduling the fresh bracket,
+// so a tick is not already due when the timeout attempt publishes.
+func pressureTick(ctx context.Context, a *client, prior string) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	var anchor string
+	for {
+		v, err := api(a, ctx, "/api/v1/observations/current", 200)
+		if err != nil || !summary(v) || obj(v["observation"])["stopped"] != false {
+			return "", errContract
+		}
+		id := generation(v)
+		if anchor == "" {
+			if !validGeneration(prior) || strings.Split(id, ".")[0] != strings.Split(prior, ".")[0] || sequence(id) < sequence(prior) {
+				return "", errContract
+			}
+			anchor = id
+		} else if id != anchor {
+			if id != nextHistoryGeneration(anchor) || obj(v["observation"])["collecting"] != false {
+				return "", errContract
+			}
+			return id, nil
+		}
+		if waitHistoryPause(ctx, 100*time.Millisecond) != nil {
+			return "", errContract
+		}
+	}
+}
+
 func (s *suite) faultPressure(a, b *client, dir string, core *service, before object) (object, error) {
 	stage := "history-concurrent-pinned-reads-refresh-single-active-native-collection"
 	// Earlier fault cases consume the public six-token, 0.6-token/second
@@ -165,9 +196,13 @@ func (s *suite) faultPressure(a, b *client, dir string, core *service, before ob
 	if waitHistoryPause(s.ctx, 10*time.Second) != nil {
 		return nil, errContract
 	}
+	s.stage = stage + "/passive-publication"
+	tick, e := pressureTick(s.ctx, a, generation(before))
+	if e != nil {
+		return nil, e
+	}
 	s.stage = stage + "/fresh-native-source"
-	var e error
-	before, e = s.faultNative(a, generation(before))
+	before, e = s.faultNative(a, tick)
 	if e != nil {
 		return nil, e
 	}
@@ -241,8 +276,12 @@ func (s *suite) faultPressure(a, b *client, dir string, core *service, before ob
 			return nil, errContract
 		}
 		if generation(current) != generation(before) {
-			s.stage = stage + "/first-failure-generation-and-idle"
-			if generation(current) != nextHistoryGeneration(generation(before)) || obj(current["observation"])["collecting"] != false {
+			s.stage = stage + "/first-failure-generation"
+			if generation(current) != nextHistoryGeneration(generation(before)) {
+				return nil, errContract
+			}
+			s.stage = stage + "/first-failure-idle"
+			if obj(current["observation"])["collecting"] != false {
 				return nil, errContract
 			}
 			selected = current

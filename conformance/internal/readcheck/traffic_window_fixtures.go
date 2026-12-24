@@ -11,7 +11,7 @@ import (
 
 func ordinaryWindowFixtures(examples map[string][]byte) map[string][]byte {
 	out := map[string][]byte{}
-	for _, kind := range []string{"weighted", "identity-overlap"} {
+	for _, kind := range []string{"weighted", "identity-overlap", "reset-recovery"} {
 		v, _ := decode(examples["zero-delta"])
 		h := obj(v["history"])
 		original := h["samples"].([]any)
@@ -34,7 +34,24 @@ func ordinaryWindowFixtures(examples map[string][]byte) map[string][]byte {
 				p[k] = origin.Add(offset).Format(time.RFC3339Nano)
 			}
 		}
-		if kind == "weighted" {
+		switch kind {
+		case "reset-recovery":
+			// Keep the same interface through the drop and idle interval. Only
+			// the explicitly missing generation separates the new lifetime.
+			obj(baseline["totals"])["received_bytes"] = "100"
+			obj(first["totals"])["received_bytes"] = "7"
+			first["continuity"], first["delta"] = "counter-reset", nil
+			idle := clone(original[1])
+			stamp(idle, 20*time.Second)
+			obj(idle["totals"])["received_bytes"] = "7"
+			missing := clone(baseline)
+			stamp(missing, 30*time.Second)
+			missing["continuity"], missing["totals"], missing["identity"] = "interface-missing", nil, nil
+			recreated := clone(original[0])
+			stamp(recreated, 40*time.Second)
+			obj(recreated["identity"])["index"] = json.Number("9")
+			points = append(points, idle, missing, recreated)
+		case "weighted":
 			first["totals"] = object{"received_bytes": "10", "sent_bytes": "20"}
 			first["delta"] = object{"received_bytes": "10", "sent_bytes": "20", "elapsed_ns": "10000000000"}
 			next := clone(first)
@@ -42,7 +59,7 @@ func ordinaryWindowFixtures(examples map[string][]byte) map[string][]byte {
 			next["totals"] = object{"received_bytes": "70", "sent_bytes": "80"}
 			next["delta"] = object{"received_bytes": "60", "sent_bytes": "60", "elapsed_ns": "20000000000"}
 			points = append(points, next)
-		} else {
+		case "identity-overlap":
 			first["totals"] = object{"received_bytes": "18446744073709551615", "sent_bytes": "18446744073709551615"}
 			first["delta"] = object{"received_bytes": "18446744073709551615", "sent_bytes": "18446744073709551615", "elapsed_ns": "10000000000"}
 			changed := clone(baseline)
