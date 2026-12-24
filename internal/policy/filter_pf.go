@@ -68,6 +68,9 @@ func (p *filterProgram) fixed(f *filterFacts, mz *filterZone, management map[str
 	for _, v6 := range []bool{false, true} {
 		p.line("block in quick "+family(v6)+` from <arx_gateway> to any label "arx_gateway_source`+familyDigit(v6)+`"`, true)
 	}
+	for _, g := range p.gatewayLinks {
+		p.gatewayPass(g)
+	}
 	for _, z := range f.zones {
 		if !hasFamily(z.addresses, true) {
 			continue

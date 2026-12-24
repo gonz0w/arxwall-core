@@ -26,6 +26,8 @@ func Run(ctx context.Context, args []string, out, diagnostic io.Writer) int {
 	endpoint := flags.String("core-endpoint", "127.0.0.1:8181", "Core loopback IP:port")
 	authority := flags.String("core-authority", "", "Core Host for SSH tunnels")
 	address := flags.String("listen", "127.0.0.1:8191", "Console loopback IP:port")
+	changes := flags.Bool("firewall-changes", false, "use separate operator and change credentials")
+	verifier := flags.String("lan-verifier", "", "expected direct LAN HTTPS authority")
 	development := flags.Bool("development", false, "explicit loopback development HTTP")
 	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 || *directory == "" || args[0] == "serve" && (!*development || *coreDirectory == "") {
 		fmt.Fprintln(diagnostic, "invalid startup arguments; serve requires --development, --state-dir and --core-state-dir")
@@ -38,7 +40,7 @@ func Run(ctx context.Context, args []string, out, diagnostic io.Writer) int {
 	if args[0] == "init" {
 		invalid := false
 		flags.Visit(func(f *flag.Flag) {
-			if f.Name != "state-dir" {
+			if f.Name != "state-dir" && f.Name != "firewall-changes" {
 				invalid = true
 			}
 		})
@@ -46,17 +48,27 @@ func Run(ctx context.Context, args []string, out, diagnostic io.Writer) int {
 			fmt.Fprintln(diagnostic, "init accepts only --state-dir")
 			return 2
 		}
-		if err := privatefile.Create(*directory); err != nil {
+		create := privatefile.Create
+		name := "console.token"
+		if *changes {
+			create = privatefile.CreateOperator
+			name = "operator.token"
+		}
+		if err := create(*directory); err != nil {
 			fmt.Fprintln(diagnostic, err)
 			return 1
 		}
-		fmt.Fprintln(out, "Private Console credential created; read console.token locally to sign in.")
+		fmt.Fprintln(out, "Private Console credential created; read "+name+" locally to sign in.")
 		return 0
 	}
 	client, err := backend.New(*coreDirectory, *endpoint, *authority)
 	if err != nil {
 		fmt.Fprintln(diagnostic, err)
 		return 1
+	}
+	if *changes != (*verifier != "") || *changes && client.EnableChanges(*coreDirectory, *verifier) != nil {
+		fmt.Fprintln(diagnostic, "Firewall changes require an independent changes.token and --lan-verifier IP or IP:port")
+		return 2
 	}
 	listener, err := console.Listen(*address)
 	if err != nil {

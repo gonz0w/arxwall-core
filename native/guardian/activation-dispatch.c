@@ -3,6 +3,9 @@
 
 #include "admission.h"
 #include "install.h"
+#ifdef ARX_RUNTIME_SEALED
+#include "network.h"
+#endif
 #include "install-platform.h"
 #include "lan.h"
 #include "preapply.h"
@@ -61,6 +64,13 @@ static int advance_review(struct arx_guardian_dispatch *d)
     struct arx_guardian_activation *activation = arx_guardian_activation_begin(prearm);
     if (!activation && !d->owner->activation) return unsafe(d);
     d->last_feed = d->watchdog->last_clock;
+#ifdef ARX_RUNTIME_SEALED
+    if (activation && d->owner->network_enabled) {
+        /* Only an activated ruleset may trigger an address/service change. */
+        d->network_waiting = !arx_network_publish(d->owner);
+        return 1;
+    }
+#endif
     if (activation) d->lan = arx_guardian_lan_open(activation);
     return 1;
 }
@@ -71,7 +81,7 @@ static int advance_active(struct arx_guardian_dispatch *d)
         arx_guardian_watchdog_expire(d->watchdog) < 0)
         return unsafe(d);
     if (d->watchdog->phase == ARX_GUARDIAN_ARMED &&
-        (d->stopping || !d->lan)) {
+        (d->stopping || (!d->lan && !d->network_waiting))) {
         if (arx_guardian_watchdog_recover(d->watchdog)) return unsafe(d);
     }
     if (d->watchdog->phase == ARX_GUARDIAN_ARMED) {
@@ -83,7 +93,14 @@ static int advance_active(struct arx_guardian_dispatch *d)
                 return unsafe(d);
             d->last_feed = d->watchdog->last_clock;
         }
-        if (d->watchdog->phase == ARX_GUARDIAN_ARMED && !d->lan_closed) {
+#ifdef ARX_RUNTIME_SEALED
+        if (d->watchdog->phase == ARX_GUARDIAN_ARMED && d->network_waiting &&
+            arx_network_ready(d->owner)) {
+            d->network_waiting = 0;
+            d->lan = arx_guardian_lan_open(d->owner->activation);
+        }
+#endif
+        if (d->watchdog->phase == ARX_GUARDIAN_ARMED && d->lan && !d->lan_closed) {
             if (arx_guardian_lan_step(d->lan) < 0) {
                 (void)arx_guardian_lan_stop(d->lan);
                 d->lan_closed = !arx_guardian_lan_retired(d->lan);

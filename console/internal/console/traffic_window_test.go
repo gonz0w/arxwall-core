@@ -192,6 +192,15 @@ func TestTrafficBaselineZeroAndMaximumWindow(t *testing.T) {
 	if len(c.Rows) != 360 || len(c.Intervals) != 359 || c.Summary.Count != 359 || c.Covered != "3590000000000" || c.Summary.ReceivedRate != "0.00" {
 		t.Fatal("maximum bounded summary")
 	}
+	var plot plotData
+	raw := c.plotJSON(d.History.Samples[359].Generation)
+	if len(raw) > 256<<10 || json.Unmarshal([]byte(raw), &plot) != nil || len(plot.Intervals) != 359 {
+		t.Fatal("maximum bounded plot lost a valid interval")
+	}
+	c.Intervals[0].Plot.X2 = c.Intervals[0].Plot.X1
+	if c.plotJSON(d.History.Samples[359].Generation) != "" {
+		t.Fatal("plotted collapsed coordinates")
+	}
 }
 func FuzzTrafficWindowSelectors(f *testing.F) {
 	for _, q := range []string{"interface=em0", "interface=em0&start=2026-10-08T00:00:00Z&end=2026-10-08T00:00:10Z", "interface=%FF", "interface=em0&interval=bad"} {

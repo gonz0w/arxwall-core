@@ -1,0 +1,92 @@
+{
+  "gateway_services": {
+    "delegation": "2001:db8:48::/60",
+    "dmz": "em3",
+    "dmz_addr": "192.168.60.1/24",
+    "dmz_fixed": "",
+    "dmz_mode": "physical",
+    "dmz_pool": "",
+    "dmz_web": "deny",
+    "dns": "local",
+    "forwarders": "",
+    "lan": "em2",
+    "lan_addr": "192.168.51.1/24",
+    "lan_dmz": "deny",
+    "lan_fixed": "",
+    "lan_pool": "",
+    "lease": "12",
+    "next_hop": "",
+    "routes": "",
+    "tag": "",
+    "version": "1",
+    "vpn": "",
+    "wan": "em0",
+    "wan_addr": "",
+    "wan_mode": "dhcp"
+  },
+  "management_path": {
+    "destination_address": "192.0.2.1",
+    "destination_port": 443,
+    "family": "ipv4",
+    "source_cidrs": [
+      "192.0.2.10/32"
+    ],
+    "transport_profile": "fresh-authenticated-path-v1",
+    "zone_id": "lan"
+  },
+  "profile": "openbsd-8.0-gateway-services-v1",
+  "rules": [],
+  "services": [],
+  "translations": [],
+  "version": 1,
+  "zones": [
+    {
+      "id": "lan",
+      "interfaces": [
+        "em1"
+      ],
+      "name": "Trusted LAN",
+      "networks": [
+        "192.0.2.0/24",
+        "2001:db8:1::/64"
+      ],
+      "scope": "local"
+    },
+    {
+      "id": "wan",
+      "interfaces": [
+        "em0"
+      ],
+      "name": "Transit",
+      "networks": [
+        "198.51.100.0/24",
+        "2001:db8:2::/64"
+      ],
+      "scope": "transit"
+    },
+    {
+      "id": "gateway-lan",
+      "interfaces": [
+        "em2"
+      ],
+      "name": "Service LAN",
+      "networks": [
+        "192.168.51.0/24",
+        "2001:db8:48::/64"
+      ],
+      "scope": "local"
+    },
+    {
+      "id": "gateway-dmz",
+      "interfaces": [
+        "em3"
+      ],
+      "name": "Service DMZ",
+      "networks": [
+        "192.168.60.0/24",
+        "2001:db8:48:1::/64"
+      ],
+      "scope": "local"
+    }
+  ]
+}

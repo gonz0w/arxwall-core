@@ -32,9 +32,11 @@ int arx_guardian_apply_plan_time(const struct arx_guardian_apply_plan *,struct a
 #define ARX_GUARDIAN_PLAN_VIEW_MAX (2U*1024U*1024U)
 struct arx_guardian_plan_view {
  struct arx_guardian_preapply_binding binding;
- uint32_t ticket,count,lengths[4];
+ uint32_t ticket,count,lengths[4],confirmed_facts;
 };
 int arx_guardian_apply_plan_view(const struct arx_guardian_apply_plan *,struct arx_guardian_plan_view *);
+/* Source view part3 reads the selected material's own facts in place of review. */
+int arx_guardian_apply_plan_facts_read(const struct arx_guardian_apply_plan *,size_t,unsigned char *,size_t);
 int arx_guardian_apply_plan_view_read(const struct arx_guardian_apply_plan *,unsigned,size_t,unsigned char *,size_t);
 const unsigned char *arx_guardian_apply_plan_compiler(const struct arx_guardian_apply_plan *,size_t *);
 const struct arx_guardian_compiler_attempt *arx_guardian_apply_plan_compiler_attempt(const struct arx_guardian_apply_plan *);

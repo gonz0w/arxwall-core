@@ -151,40 +151,57 @@ func TestTrafficSelectionRefusalsAndEscaping(t *testing.T) {
 	}
 }
 
-// Explicit opt-in browser preview: synthetic values, no native reads or persistent service.
-func TestTrafficBrowserPreview(t *testing.T) {
-	if os.Getenv("ARXWALL_TRAFFIC_PREVIEW") != "1" {
-		t.Skip("manual isolated preview")
-	}
-	h, _, _ := fixture(t)
+// The first interval is a genuine zero. The walkthrough includes a gap,
+// while the resource checks need all 359 intervals to be drawable.
+func syntheticTraffic(t *testing.T, frames int, gaps bool) backend.Document {
+	t.Helper()
 	var d backend.Document
-	json.Unmarshal(trafficVectors(t)["zero-delta"], &d)
+	if err := json.Unmarshal(trafficVectors(t)["zero-delta"], &d); err != nil {
+		t.Fatal(err)
+	}
 	samples := []backend.Sample{d.History.Samples[0]}
-	for i := 1; i <= 24; i++ {
+	rx, tx := 0, 0
+	for i := 1; i < frames; i++ {
 		s := d.History.Samples[1]
 		s.Generation = strings.Split(samples[0].Generation, ".")[0] + "." + strconv.Itoa(i+1)
 		s.CounterCompleted = samples[0].CounterCompleted.Add(time.Duration(i) * 10 * time.Second)
 		s.CounterStarted = s.CounterCompleted
 		s.InterfaceCompleted = s.CounterCompleted
 		s.InterfaceStarted = s.CounterCompleted
-		s.Totals = &backend.Totals{Received: strconv.Itoa(i * 1000000), Sent: strconv.Itoa(i * 350000)}
-		s.Delta = &backend.Delta{Totals: backend.Totals{Received: "1000000", Sent: "350000"}, Elapsed: "10000000000"}
-		if i == 10 || i == 11 {
+		received, sent := 1000000+(i%7)*200000, 350000+(i%4)*80000
+		if i == 1 {
+			received, sent = 0, 0
+		}
+		rx, tx = rx+received, tx+sent
+		s.Totals = &backend.Totals{Received: strconv.Itoa(rx), Sent: strconv.Itoa(tx)}
+		s.Delta = &backend.Delta{Totals: backend.Totals{Received: strconv.Itoa(received), Sent: strconv.Itoa(sent)}, Elapsed: "10000000000"}
+		if gaps && (i == 10 || i == 11) {
 			s.Continuity = "counter-unavailable"
 			s.CounterStatus = "timeout"
 			s.Totals = nil
 			s.Delta = nil
 		}
-		if i == 12 {
+		if gaps && i == 12 {
 			s.Continuity = "baseline"
 			s.Delta = nil
 		}
 		samples = append(samples, s)
 	}
 	d.History.Samples = samples
-	d.Observation.Generation = samples[24].Generation
-	d.Observation.Completed = samples[24].CounterCompleted
+	d.Observation.Generation = samples[frames-1].Generation
+	d.Observation.Completed = samples[frames-1].CounterCompleted
 	d.Observation.AsOf = d.Observation.Completed
+	return d
+}
+
+// Explicit opt-in browser preview: synthetic values, no native reads or persistent service.
+func TestTrafficBrowserPreview(t *testing.T) {
+	if os.Getenv("ARXWALL_TRAFFIC_PREVIEW") != "1" {
+		t.Skip("manual isolated preview")
+	}
+	h, _, _ := fixture(t)
+	h.trafficPreview = &plotAssets
+	d := syntheticTraffic(t, 25, true)
 	h.backend = readerFunc(func(_ context.Context, _ string, _ url.Values) (backend.Document, error) { return d, nil })
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		headers(w)

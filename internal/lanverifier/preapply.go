@@ -200,7 +200,7 @@ func writePreapplyResponse(w io.Writer, code int, contentType string, body []byt
 	if len(body) > 2*1024*1024 || (contentType != "text/plain; charset=utf-8" && contentType != "text/html; charset=utf-8") || (contentType == "text/html; charset=utf-8" && len(body) > 8192) {
 		return ErrUnavailable
 	}
-	header := fmt.Sprintf("HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: close\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'\r\n\r\n", code, http.StatusText(code), contentType, len(body))
+	header := fmt.Sprintf("HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: close\r\nCache-Control: no-store\r\nReferrer-Policy: same-origin\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'\r\n\r\n", code, http.StatusText(code), contentType, len(body))
 	if n, e := io.WriteString(w, header); e != nil || n != len(header) {
 		return ErrUnavailable
 	}

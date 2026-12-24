@@ -7,6 +7,17 @@ Date: 2026-10-16. Tracks [Core #44](https://github.com/gonz0w/arxwall-core/issue
 under [M2 #25](https://github.com/gonz0w/arxwall-core/issues/25).
 M1 remains read-only and its outstanding acceptance is unchanged.
 
+For [Core #47](https://github.com/gonz0w/arxwall-core/issues/47), the
+[confirmed policy read](../../contracts/planning-authority-v1.md) supplies
+the starting revision for review. The [installed guardian check](../../research/M2/installed-planning-read-openbsd80-2026-12-13.md)
+matched that revision on an isolated appliance. The commissioned package
+adds [explicit provisioning and foreground startup](../../../packaging/openbsd/README.md#provision-the-planning-reader).
+See the [installed package results](../../research/M2/packaged-planning-openbsd80-2026-12-13.md).
+The [service and rotation check](../../research/M2/supervised-planning-openbsd80-2026-12-14.md)
+covers opt-in recovery-first startup, worker replacement and both
+credentials across a cold boot. Plan submission and the Console workflow
+remain open.
+
 The maintainer adopted the [appliance watchdog/recovery-first boot direction](../../adr/0029-guardian-watchdog-boot.md)
 for source implementation on 2026-10-22. This explicitly changes the 120 seconds
 to confirmation admission; durable settlement may finish afterward without

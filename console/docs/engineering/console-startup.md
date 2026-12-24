@@ -88,6 +88,12 @@ restart. Core credential replacement also requires restarting backend clients.
 `console/`, at one clean signed candidate. Consolidation changes source paths,
 not native qualification; fresh native admission and evidence are required. It reuses Core's pinned isolated VM and runs cross-built
 Console/private-file/backend/command and Core management tests on OpenBSD 7.9
-AMD64, with public synthetic vectors and separate root probes. This does not
-install a service or qualify live gateway use. Complete service startup hygiene,
-pledge/unveil, native inventory/browser composition and Conformance remain open.
+AMD64, with public synthetic vectors and separate root probes. The guest must
+produce two matching process-name sets after the boot build finishes, within
+24 samples. The measured snapshots still compare every name. Manual browser
+servers require a separate driver. Automated chart selection, session and
+asset assertions remain mandatory.
+
+The [OpenBSD traffic results](../../../conformance/docs/research/M1/traffic-openbsd-2026-12-13.md)
+include the independent foreground Core, CLI and Console composition.
+Service installation, appliance use and live gateway qualification remain open.

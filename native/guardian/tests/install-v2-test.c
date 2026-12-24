@@ -242,6 +242,11 @@ static void complete(struct arx_guardian_install_owner *o,unsigned keychar,int r
  CHECK(!arx_guardian_activation_release(a)&&!arx_guardian_install_current(o)&&o->plan==NULL);
  struct arx_guardian_v2_selection selected;CHECK(!arx_guardian_v2_selected(o->v2,&selected)&&
   selected.kind=='T'&&selected.sequence==binding.sequence+2);
+ struct arx_guardian_authority expected;unsigned phase;unsigned char id[32],key[64];
+ memset(key,(int)keychar,sizeof(key));memcpy(expected.epoch,binding.epoch,32);
+ expected.sequence=binding.sequence;memcpy(expected.revision,binding.confirmed_revision,32);
+ CHECK(!arx_guardian_install_attempt_state(o,key,&expected,&phase,id)&&
+  phase==(recovered_result?6U:5U)&&!memcmp(id,binding.plan_id,32));
 }
 int main(int argc,char **argv)
 {
@@ -308,6 +313,17 @@ int main(int argc,char **argv)
   CHECK(arx_guardian_install_plan_retire(p)==1&&o.plan==NULL);
   stream_borrow=1;CHECK(!arx_guardian_install_attempt_state(&o,key,&expected,&phase,id)&&phase==4);
   stream_borrow=0;CHECK(!arx_guardian_install_attempt_state(&o,key,&expected,&phase,id)&&phase==3);
+  /* Withdrawal releases the slot, never the original key or a grant. */
+  CHECK(arx_guardian_install_plan_key_seen(&o,key)==1&&!plan_begin(&o,'1')&&!o.plan&&!compiler_active);
+  const struct arx_guardian_apply_plan *first=p;
+  p=plan_begin(&o,'2');CHECK(p&&p!=first&&arx_guardian_install_plan_step(p)==1);
+  /* The intercepted retirement query must refer to the first plan even
+   * while the second plan occupies the live slot. */
+  accepted_plan=first;
+  CHECK(!arx_guardian_install_attempt_state(&o,key,&expected,&phase,id)&&phase==3);
+  accepted_plan=p;
+  CHECK(!arx_guardian_install_plan_stop(&o,p)&&arx_guardian_install_plan_retire(p)==1&&!o.plan);
+  CHECK(!grant_spent&&writes==boot_writes&&flushes==1&&pids==1&&!period);
   struct arx_guardian_install_owner copy=o;
   CHECK(arx_guardian_install_attempt_state(&copy,key,&expected,&phase,id)==-1&&!phase);
  }
@@ -326,6 +342,10 @@ int main(int argc,char **argv)
     CHECK(arx_guardian_apply_plan_view_read(p,part,at,chunk,n)==(int)n&&!memcmp(chunk,source+at,n));at+=n;}
   }
   CHECK(arx_guardian_apply_plan_view_read(p,4,0,chunk,1)==-1);
+  CHECK(view.confirmed_facts==u32(before->bytes+12));
+  CHECK(arx_guardian_apply_plan_facts_read(p,0,chunk,view.confirmed_facts)==(int)view.confirmed_facts&&
+   !memcmp(chunk,before->bytes+24+view.lengths[0],view.confirmed_facts));
+  CHECK(arx_guardian_apply_plan_facts_read(p,view.confirmed_facts,chunk,1)==-1);
   now+=UINT64_C(300000000000);CHECK(arx_guardian_apply_plan_view(p,&view)==-1);
   CHECK(!arx_guardian_install_plan_stop(&o,p)&&arx_guardian_install_plan_retire(p)==1);
  }

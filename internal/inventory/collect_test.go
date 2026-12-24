@@ -3,7 +3,10 @@ package inventory
 
 import (
 	"context"
+	"errors"
+	"os"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -19,8 +22,6 @@ func TestCollectionKeepsIndependentFailuresAndTimestamps(t *testing.T) {
 			t.Fatal("missing shared deadline")
 		}
 		switch op.path {
-		case "/sbin/sysctl":
-			return execution{Ready, fixture(t, "os.txt")}
 		case "/bin/ps":
 			return execution{Ready, []byte("S sshd\n")}
 		case "/sbin/ifconfig":
@@ -35,11 +36,18 @@ func TestCollectionKeepsIndependentFailuresAndTimestamps(t *testing.T) {
 			return execution{Ready, routeFixture(t, 6)}
 		}
 	}
-	s := collect(context.Background(), run, Ready)
+	var keys []string
+	s := collect(context.Background(), run, Ready, func(key string) (string, error) {
+		keys = append(keys, key)
+		return map[string]string{"kern.ostype": "OpenBSD", "kern.osrelease": "7.9", "hw.machine": "amd64"}[key], nil
+	})
+	if !reflect.DeepEqual(keys, []string{"kern.ostype", "kern.osrelease", "hw.machine"}) {
+		t.Fatal("unexpected identity queries", keys)
+	}
 	if s.OS.Status != Ready || s.Interfaces.Status != Timeout || s.Interfaces.Facts != nil || s.Counters.Status != Ready || s.IPv4Routes.Status != Malformed || s.IPv4Routes.Facts != nil || s.IPv6Routes.Status != Ready || s.Services.Status != Ready {
 		t.Fatalf("partial status/facts lost: %+v", s)
 	}
-	if len(calls) != 6 || !reflect.DeepEqual(calls, []command{osRead, interfacesRead, countersRead, ipv4Read, ipv6Read, servicesRead}) {
+	if len(calls) != 5 || !reflect.DeepEqual(calls, []command{interfacesRead, countersRead, ipv4Read, ipv6Read, servicesRead}) {
 		t.Fatal("fixed commands changed", calls)
 	}
 	if s.OS.Started.IsZero() || s.OS.Completed.Before(s.OS.Started) || s.Counters.Started.Before(s.OS.Completed) {
@@ -51,27 +59,58 @@ func TestUnsupportedAndRootProfilesNeverExecute(t *testing.T) {
 		s := collect(context.Background(), func(context.Context, command, time.Duration, int) execution {
 			t.Fatal("forbidden execution")
 			return execution{}
-		}, profile)
+		}, profile, nil)
 		if s.OS.Status != profile || s.Interfaces.Status != profile || s.Counters.Status != profile || s.IPv4Routes.Status != profile || s.IPv6Routes.Status != profile || s.Services.Status != profile || s.OS.Facts != nil {
 			t.Fatal("profile failure semantics", s)
 		}
 	}
 }
-func TestUnidentifiedReleaseStopsNetworkReads(t *testing.T) {
-	calls := 0
-	s := collect(context.Background(), func(context.Context, command, time.Duration, int) execution {
-		calls++
-		return execution{Ready, []byte("kern.ostype=OpenBSD\nkern.osrelease=7.8\nhw.machine=amd64\n")}
-	}, Ready)
-	if calls != 1 || s.OS.Status != Unsupported || s.Interfaces.Status != Unsupported || s.Services.Status != Unsupported || s.Counters.Facts != nil {
-		t.Fatal("unsupported profile guessed", s)
+func TestIdentityFailureStopsCommands(t *testing.T) {
+	for _, tc := range []struct {
+		name, value string
+		err         error
+		want        Status
+	}{
+		{"unsupported", "7.8", nil, Unsupported},
+		{"empty", "", nil, Malformed},
+		{"oversized", strings.Repeat("x", maxLine+1), nil, LimitExceeded},
+		{"denied", "7.9", os.ErrPermission, PermissionDenied},
+		{"failure", "7.9", errors.New("synthetic"), NativeError},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := collect(context.Background(), nil, Ready, func(key string) (string, error) {
+				switch key {
+				case "kern.ostype":
+					return "OpenBSD", nil
+				case "kern.osrelease":
+					return tc.value, tc.err
+				case "hw.machine":
+					return "amd64", nil
+				}
+				t.Fatal("unexpected key")
+				return "", nil
+			})
+			want := NotCollected
+			if tc.want == Unsupported {
+				want = Unsupported
+			}
+			if s.OS.Status != tc.want || s.OS.Facts != nil || s.Interfaces.Status != want || s.Counters.Status != want || s.IPv4Routes.Status != want || s.IPv6Routes.Status != want || s.Services.Status != want {
+				t.Fatal("invalid identity published facts or guessed capabilities", s)
+			}
+		})
 	}
 }
-
-func TestOSFailureDoesNotInventCapabilityAbsence(t *testing.T) {
-	calls := 0
-	s := collect(context.Background(), func(context.Context, command, time.Duration, int) execution { calls++; return execution{Timeout, nil} }, Ready)
-	if calls != 1 || s.OS.Status != Timeout || s.Interfaces.Status != NotCollected || s.Counters.Status != NotCollected || s.IPv4Routes.Status != NotCollected || s.IPv6Routes.Status != NotCollected || s.Services.Status != NotCollected {
-		t.Fatal("unobserved networking called unsupported", s)
+func TestIdentityCancellationStopsQueries(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	n := 0
+	s := collect(ctx, nil, Ready, func(key string) (string, error) { n++; cancel(); return "OpenBSD", nil })
+	if n != 1 || s.OS.Status != Canceled || s.OS.Facts != nil || s.Interfaces.Status != Canceled {
+		t.Fatal("cancellation lost", s)
+	}
+	ctx, stop := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
+	defer stop()
+	if s := collect(ctx, nil, Ready, nil); s.OS.Status != Timeout || s.OS.Facts != nil || s.Interfaces.Status != Timeout {
+		t.Fatal("late identity query", s)
 	}
 }

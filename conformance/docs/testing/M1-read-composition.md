@@ -18,7 +18,7 @@ Related: Core `docs/milestones/M1/{PRD,EDD,TDD}.md` and
 | history-native-counter-page-oracle | Native lo0 last continuous pair versus public counter/interface pages at source generations; independent exact difference/timing validation | NATIVE-01, COUNTER-01 subset |
 | independent-native-route-api-cli-console-and-pages | Stable table-zero route(8) before/after topology, both-family counts, every limit-one API/CLI and full/fragment HTML route row with immutable replay | NATIVE-01, CONTRACT-01, NOCHANGE-01 subset |
 | independent-native-counter-api-cli-console-and-pages | Independent getifaddrs kernel source/identity/MTU and timestamp brackets; every raw-counter API/CLI/full/fragment page and immutable replay | NATIVE-01, CONTRACT-01, NOCHANGE-01 subset |
-| history-synthetic-console-chart-and-table | Actual compiled Console against seven synthetic vectors; all table cells and interval coordinates, zero/gaps, escaped unknown and malformed-delta refusal | COUNTER-01, UI-01, CONTRACT-01 subset |
+| history-synthetic-console-chart-and-table | Compiled CLI and Console against seven public vectors and three generated windows, all table cells and interval coordinates, zero/gaps, escaped unknown and malformed-delta refusal | COUNTER-01, UI-01, CONTRACT-01 subset |
 | pf-synthetic-console-facts-and-freshness | Compiled Console against public synthetic PF vectors and additive/malformed responses; exact metrics/status/times and absence | CONTRACT-01, FAIL-01, UI-01 subset |
 | rules-synthetic-console-pages-and-freshness | Compiled Console against six public rule vectors; exact totals/rows/times, missing/empty/stale, escaped future states, selector denials and full/fragment parity | CONTRACT-01, FAIL-01, UI-01 subset |
 | history-restart-expiry | Old-context history refused by API/CLI/HTML with no current fallback | FAIL-01, RESTART-01 subset |
@@ -85,6 +85,25 @@ Fixture reset/identity/timing failures remain synthetic. The HTML checker examin
 all history rows but remains a scoped HTTP client; keyboard, screen-reader,
 light/dark/reduced-motion and browser engine acceptance remain independent work.
 
+## Selected counter resets and recovery
+
+For each synthetic window, require one request for the exact interface and
+generation from each client. Compare the decoded CLI response with the entire
+fixture and validate the full page and enhanced fragment against the same data.
+The reset window starts at 100 received bytes, drops to 7, holds at 7, disappears
+and returns at zero under a new index. Only the idle interval has a delta. Both
+directions must show zero there. The reset, missing sample and new baseline have
+no rate. Selecting an interval must preserve the window generation.
+
+Verify a reset only when at least one unsigned total decreases across
+comparable, adjacent generations. If clipping hides the predecessor, preserve
+the reset label with a null delta. It cannot independently prove a decrease. Check both identities, both successful source statuses,
+nonoverlapping intervals and a positive completion gap of at most 30 seconds.
+The timing, changed identity, counter failure and partial identity fixtures
+exercise separate gaps. A synthetic decrease cannot establish a kernel reset.
+Keep the [disposable recreation procedure](M1-native-history-recreation.md)
+within its existing zero-traffic limits.
+
 ## Reviewed local enhancement compatibility
 
 The independent HTML oracle permits only the exact deferred local HTMX 2.0.11
@@ -92,7 +111,7 @@ script (including published SRI) and console.js pair immediately before the head
 closing tag. Duplicate, misplaced, remote, altered-integrity, inline and mixed-case
 script markup is refused. Existing script-free pages remain compatible; unchanged
 fact/precision/freshness/chart oracles apply to enhanced pages. When that pair is
-present, selected interface/counter/route pages and all seven synthetic history
+present, selected interface/counter/route pages and all ten synthetic history
 vectors are additionally requested as authenticated workspace fragments. The
 checker requires the fixed fragment marker, no document shell/scripts, exact
 selected generation, fact/chart parity and one backend read per history request.

@@ -151,6 +151,8 @@ func (b *bucket) allow(now time.Time) bool {
 }
 
 type handler struct {
+	changes    *changeRelay
+	planner    *Planner // nil unless explicitly composed by NewPlanningServer
 	authority  string
 	credential Credential
 	source     provider
@@ -203,6 +205,14 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if h.changes != nil && r.URL.Path == "/api/v1/firewall-change" {
+		h.serveChange(w, r)
+		return
+	}
+	if h.planner != nil && r.URL.Path == planningAuthorityPath {
+		h.serveAuthority(w, r)
+		return
+	}
 	auth := r.Header.Values("Authorization")
 	if len(auth) != 1 || !strings.HasPrefix(auth[0], "Bearer ") || !h.credential.accepts(strings.TrimPrefix(auth[0], "Bearer ")) {
 		if !h.failures.allow(time.Now()) {
@@ -212,6 +222,10 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		w.Header().Set("WWW-Authenticate", "Bearer realm=\"arxwall\"")
 		deny(w, 401, "unauthorized", "Authentication required.")
+		return
+	}
+	if r.URL.Path == "/api/v1/gateway-review" {
+		serveGatewayReview(w, r)
 		return
 	}
 	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 || r.URL.EscapedPath() != r.URL.Path {

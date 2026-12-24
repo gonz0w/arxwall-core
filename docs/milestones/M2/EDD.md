@@ -7,7 +7,71 @@ Date: 2026-10-16. Related: [PRD](PRD.md), [Test Design](TDD.md),
 
 ## Roles and trust
 
-Console/CLI use the authenticated management API. Core validates bounded typed
+For CHANGE-01, the [confirmed policy read](../../contracts/planning-authority-v1.md)
+requires a dedicated backend credential and guardian operation 3.
+`ListenPlanning` finishes profile admission and checks credential separation
+before binding one loopback socket for both backend credential classes.
+In the commissioned package, `serve-planning` additionally requires a
+live guardian read before bind. The operator provisions the two distinct
+verifiers locally. Client bearers stay in a separate root-only directory.
+The foreground server runs as `_arxcore` and owns neither installation nor
+credential creation. It does not participate in boot or watchdog decisions.
+
+An explicitly enabled [planning service](../../../packaging/openbsd/README.md#supervise-the-planning-reader)
+may start after guardian recovery. It owns one unprivileged worker and a
+bounded restart budget. The worker must repeat admission on restart.
+The local operator rotates both credentials with the reader stopped.
+The principal remains stable. Existing readers block rotation, and an
+incomplete publication blocks new readers. Neither operation may affect
+the selected policy or the watchdog.
+
+The opt-in [change service](../../engineering/firewall-changes.md#supervise-the-change-relay)
+uses the same lease and worker lifecycle. Its dedicated command selects
+a separate credential and never grants apply or confirmation. On the
+isolated upgrade path the target stages a fresh verifier key locally and
+passes only public digests to the offline builder. The signed per-install
+package still binds the verifier pair. Renewal preserves the enrollment,
+boot selector, recovery script and durable history. The LAN client verifies
+the intended address, current validity and dedicated issuer independently.
+
+A review must retain the exact epoch, decimal sequence and confirmed
+revision. On drift the caller must obtain a new review before submitting
+the proposed change. The [change relay](../../contracts/firewall-console-v1.md#withdraw-before-handoff)
+allows either withdrawal or LAN handoff of a ready plan. The operator
+cannot recall a grant or interrupt recovery. Closing a review consumes
+the plan key, releases its resources and preserves the confirmed policy.
+A status request for a decision binds the original context and plan ID.
+
+[Offline rule drafts](../../engineering/firewall-drafts.md) use bounded
+standard input before any service or credential lookup. Each edit selects
+a stable ID, preserves unrelated objects and revalidates the whole policy
+before emitting canonical JSON. Review compares two supplied policies and
+grants no authority to plan, apply or confirm a change.
+
+The offline exposure command displays the [F-P01/1](publication-preview.md)
+review of one policy and its declared network facts. It uses the compiler's
+normalized surviving sources, both tuples, linked rule, revisions and coverage
+gaps. Only publication entries count as forwards. Missing facts or a refused
+compilation leave the report unavailable, with no count or partial rows.
+
+[Effective access for a fresh flow](../../engineering/firewall-drafts.md#which-rule-wins)
+uses the same complete F-P01/1 review. Supply two distinct zone IDs and
+one numeric same-family source and destination after destination translation.
+TCP and UDP specify the destination port. Echo means a code-zero request
+of type 8 or 128. The strict query is bounded to 1 KiB.
+
+Check each host route, address family and zone, including gateway, local
+and transit exclusions, even with no rules. Rebind the declared facts with
+the existing parser and a separate bounded prefix work budget. Verify both
+revisions before reading the compiler's surviving prefixes and services.
+Skip disabled and empty entries. The first matching rule decides. Other
+matches explain ordering only for that tuple. Source NAT comes exclusively
+from the winning allow's matching fragment. Only complete analysis with
+no matches returns default deny. Preserve compiler warnings and withhold
+any verdict on refusal. This supplies no live status, authority, state
+prediction, reverse permission or proof that a public mapping is reachable.
+
+For gateway operations, Console/CLI use the authenticated management API. Core validates bounded typed
 input, prepares reviewable plans and reports jobs. The compiler consumes the
 validated model and fixed profile, without network/DNS lookups. The guardian
 independently validates authorization/context, regenerates/verifies the approved

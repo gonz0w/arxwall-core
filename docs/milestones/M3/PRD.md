@@ -1,0 +1,52 @@
+# Basic gateway setup
+
+[Core #48](https://github.com/gonz0w/arxwall-core/issues/48) leads the
+[network milestone](https://github.com/gonz0w/arxwall-core/issues/26).
+The [base profile](../../product/base-profile.md) defines the required outcome.
+This first increment lets an operator prepare an editable proposal before
+assigning hardware. No imported values are trusted as observations.
+
+| Requirement | Operator outcome | Acceptance |
+| --- | --- | --- |
+| #48 | Select distinct uplink and internal roles, including a two-port choice. Identify conflicts with known routes and VPNs. | BASE-07,09 |
+| #49 | Review internal DHCP options and split pools around exclusions and reservations. | BASE-01,02,06 |
+| #50 | Keep a stable local DNS and time endpoint with an explicit resolver policy. | BASE-08,11,13 |
+| #51 | Preview distinct internal IPv6 networks only with enough delegated space. | BASE-03,07,10 |
+| #52 | Review the consequences for access, administration, publishing and source NAT. | BASE-03,04,05,11 |
+| #122 | Fix a field without losing the draft and reuse the same input in the CLI. | BASE-14 |
+
+The [design](EDD.md) and [test plan](TDD.md) separate profile review from
+installed service behavior. The latter requires the confirmed generation,
+fresh path, whole-network rollback and explicit confirmation in BASE-12.
+No authority, deadline, live interface discovery or activation is implied by review.
+
+## Recoverable configuration component
+
+For #48–#51, an operator can compile a Console download into inspectable
+interface assignments, DHCP scopes, Unbound policy, NTP listeners and IPv6
+advertisements. Reject a stale topology or unavailable lease before mutation.
+Preserve the prior service generation through interruption. Require a fresh,
+attempt-specific confirmation after activation and restore the last confirmed
+generation on failure or expiry. Exercise this on disconnected virtual ports.
+The installed gateway still requires the full BASE-12 path including PF,
+WAN, lease continuity, independent authentication and recovery-first boot.
+
+## Installed policy selection
+
+For #48–#51, an operator with preassigned service links can review the
+exact service exceptions alongside the rest of the firewall policy. Keep
+management separate. Require an independent LAN confirmation before an
+installed reader can identify the matching service configuration. Verify
+that clients on each isolated link obtain their own IPv4 lease and IPv6
+prefix and can use their own gateway for DNS. Retain the deployment gates
+above even when this check succeeds.
+
+## Repeat changes and recovery on the installed test appliance
+
+For #48, keep an operator able to review a second change after normal
+client traffic. A rejected review must release its slot without authorizing
+the next request. Withhold confirmation of a change removing service access.
+Require the previous PF rules and matching services to return automatically.
+Test this separately from cold boot, with the same authenticated LAN verifier,
+hardware watchdog settings and deadline as a normal change. Keep the
+production gate closed until the complete network transaction is qualified.

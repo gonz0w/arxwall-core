@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "profile": "openbsd-7.9-routed-static-v1",
+  "zones": [
+    {
+      "id": "lan",
+      "name": "Trusted LAN",
+      "scope": "local",
+      "interfaces": [
+        "em1"
+      ],
+      "networks": [
+        "192.0.2.0/24",
+        "2001:db8:1::/64"
+      ]
+    },
+    {
+      "id": "wan",
+      "name": "Transit",
+      "scope": "transit",
+      "interfaces": [
+        "em0"
+      ],
+      "networks": [
+        "198.51.100.0/24",
+        "2001:db8:2::/64"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "id": "web",
+      "name": "HTTPS",
+      "protocol": "tcp",
+      "ports": [
+        {
+          "first": 443,
+          "last": 443
+        }
+      ],
+      "icmp_types": []
+    }
+  ],
+  "rules": [
+    {
+      "id": "published-web",
+      "name": "Explicit backend access",
+      "enabled": true,
+      "action": "allow",
+      "family": "ipv4",
+      "source": {
+        "zone_id": "wan",
+        "cidrs": [
+          "203.0.113.128/25",
+          "203.0.113.0/25"
+        ]
+      },
+      "destination": {
+        "zone_id": "lan",
+        "cidrs": [
+          "192.0.2.20/32"
+        ]
+      },
+      "service_id": "web",
+      "log": "none"
+    }
+  ],
+  "translations": [
+    {
+      "id": "public-web",
+      "kind": "publish-ipv4",
+      "ingress_zone_id": "wan",
+      "external_address": "198.51.100.1",
+      "external_port": 8443,
+      "protocol": "tcp",
+      "target_zone_id": "lan",
+      "target_address": "192.0.2.20",
+      "target_port": 443,
+      "access_rule_id": "published-web"
+    }
+  ],
+  "management_path": {
+    "zone_id": "lan",
+    "family": "ipv4",
+    "source_cidrs": [
+      "192.0.2.10/32",
+      "192.0.2.11/32"
+    ],
+    "destination_address": "192.0.2.1",
+    "destination_port": 443,
+    "transport_profile": "fresh-authenticated-path-v1"
+  }
+}

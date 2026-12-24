@@ -5,7 +5,9 @@ set -eu
 prefix=$1
 work=$2
 cd "$(dirname "$0")"
-awk '$1 == "@bin" { print $2 }' PLIST > "$work/binaries"
+set -- PLIST
+if [ -f "$prefix/libexec/arxwall-network" ]; then set -- "$@" PLIST.commissioned; fi
+awk '$1 == "@bin" { print $2 }' "$@"  > "$work/binaries"
 while IFS= read -r binary; do
     objdump -p "$prefix/$binary"
 done < "$work/binaries" > "$work/elf-headers"

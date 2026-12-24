@@ -1,0 +1,66 @@
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+{{define "gateway"}}
+<main id="workspace" class="gateway" tabindex="-1">
+<p class="eyebrow">NETWORKS / SETUP</p>
+<h1>Gateway setup</h1>
+<p class="muted">Prepare a draft and check how clients would connect. Nothing is saved or applied to the gateway.</p>
+<nav class="subnav" aria-label="Network views"><a href="/networks">Interfaces</a><a href="/networks/routes">Routes</a><strong aria-current="page">Gateway setup</strong></nav>
+{{$csrf := .CSRF}}
+{{with .Gateway}}
+{{$review := .Review}}
+{{if .Failure}}<p class="notice" role="alert">{{.Failure}}</p>{{end}}
+{{if .Review.Errors}}
+<section class="notice" role="alert"><h2>Correct the highlighted fields</h2>
+<ul>{{range .Groups}}{{range .Fields}}{{$key := .Key}}{{$label := .Label}}{{with index $review.Errors .Key}}<li><a href="#field-{{$key}}">{{$label}}</a> · {{.}}</li>{{end}}{{end}}{{end}}</ul></section>
+{{else if .Review.Zones}}
+<section class="gateway-review" aria-labelledby="review-title">
+<p class="eyebrow">DRAFT REVIEW</p><h2 id="review-title">Proposed network settings</h2>
+<p><strong>WAN</strong> · {{.Review.Uplink}}</p>
+<div class="zone-grid">{{range .Review.Zones}}
+<section class="zone"><h3>{{.Name}} <span class="badge">{{.Interface}}</span></h3>
+<dl>
+<dt>IPv4 network</dt><dd>{{.Network}}</dd>
+<dt>Gateway, DNS and NTP</dt><dd>{{.Gateway}}</dd>
+<dt>DHCP pool · {{index $review.Draft "lease"}} h</dt><dd>{{.Pool}}</dd>
+{{if .Fixed}}<dt>Excluded and reserved</dt><dd>{{.Fixed}}</dd>{{end}}
+<dt>IPv6 network</dt><dd>{{.IPv6}}</dd>
+</dl></section>{{end}}</div>
+<p><strong>DNS</strong> · {{.Review.Resolver}}</p>
+<p><strong>Translation</strong> · {{.Review.NAT}}</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Proposed firewall access">
+<table><caption>New connections · proposed defaults</caption>
+<thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Decision</th></tr></thead>
+<tbody>{{range .Review.Access}}<tr><th scope="row">{{.From}}</th><td>{{.To}}</td><td>{{.Decision}}</td></tr>{{end}}</tbody></table></div>
+<h3>Before deployment</h3>
+<ul>{{range .Review.Notes}}<li>{{.}}</li>{{end}}</ul>
+<p class="muted">No active rule, lease or service has changed. There is no confirmation timer for a draft.</p>
+<form method="post" action="/networks/setup" class="draft-actions">
+<input type="hidden" name="csrf" value="{{$csrf}}">
+{{range $key,$value := .Review.Draft}}<input type="hidden" name="{{$key}}" value="{{$value}}">{{end}}
+<button type="submit" name="action" value="download">Download reviewed JSON</button>
+<a href="#gateway-form">Edit draft</a>
+</form></section>
+{{end}}
+{{if .Review.Draft}}
+<form id="gateway-form" method="post" action="/networks/setup" autocomplete="off">
+<input type="hidden" name="csrf" value="{{$csrf}}">
+<input type="hidden" name="version" value="1">
+{{range .Groups}}
+<fieldset><legend>{{.Title}}</legend><p class="muted">{{.Description}}</p>
+<div class="draft-fields">{{range .Fields}}
+{{$key := .Key}}{{$value := index $review.Draft .Key}}{{$issue := index $review.Errors .Key}}
+<div><label for="field-{{.Key}}">{{.Label}}</label>
+{{if .Choices}}
+<select id="field-{{.Key}}" name="{{.Key}}" aria-describedby="hint-{{.Key}}" {{if $issue}}aria-invalid="true"{{end}}>
+{{range .Choices}}<option value="{{.Key}}" {{if same $value .Key}}selected{{end}}>{{.Label}}</option>{{end}}</select>
+{{else}}
+<input id="field-{{.Key}}" name="{{.Key}}" value="{{$value}}" maxlength="512" spellcheck="false" aria-describedby="hint-{{.Key}}" {{if $issue}}aria-invalid="true"{{end}}>
+{{end}}
+<div class="field-hint" id="hint-{{$key}}">{{if $issue}}<strong>{{$issue}}</strong> {{end}}{{.Hint}}</div></div>
+{{end}}</div></fieldset>
+{{end}}
+<div class="draft-actions"><button type="submit" name="action" value="review">Review gateway draft</button><a href="/networks/setup">Reset to defaults</a></div>
+</form>
+{{else}}<a href="/networks/setup">Retry loading defaults</a>{{end}}
+{{end}}</main>
+{{end}}

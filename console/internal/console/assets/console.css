@@ -387,6 +387,7 @@ footer {
   z-index:3
 }
 .skip:focus {
+  position:fixed;
   top:10px
 }
 .login-body {
@@ -540,16 +541,27 @@ footer {
 @media(max-width:480px) { .metrics { grid-template-columns:1fr } }
 
 /* Bounded server-rendered interval chart; pattern distinguishes direction. */
+#workspace {
+  --receive:#155aab;
+  --send:#007064;
+}
+@media(prefers-color-scheme:dark) {
+  #workspace { --receive:#84bcff; --send:#55dcc7 }
+}
+#traffic-plot { max-width:1440px; overflow:hidden }
+#traffic-plot .u-over { cursor:crosshair }
+#traffic-feedback { min-height:3.1em; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.traffic-live .chart-scroll { display:none }
 .chart-scroll { overflow:auto; border:1px solid var(--rule); background:var(--surface); border-radius:3px }
 .chart-scroll:focus-visible { outline-offset:3px }
 .traffic-chart { display:block; width:100%; min-width:320px; height:auto }
 .traffic-chart text { fill:var(--ink); font:13px system-ui,sans-serif }
 .chart-axis { stroke:var(--rule); stroke-width:1 }
-.received-line { stroke:var(--accent); stroke-width:3 }
-.sent-line { stroke:var(--ink); stroke-width:2; stroke-dasharray:5 3 }
+.received-line { stroke:var(--receive); stroke-width:3 }
+.sent-line { stroke:var(--send); stroke-width:2; stroke-dasharray:5 3 }
 .chart-legend { display:flex; flex-wrap:wrap; gap:20px; font-size:.85rem }
-.receive-key { color:var(--accent) }
-.send-key { color:var(--ink) }
+.receive-key { color:var(--receive) }
+.send-key { color:var(--send) }
 .chart-window { color:var(--muted); font-size:.8rem; overflow-wrap:anywhere; margin-top:16px }
 
 .collection-detail { margin:20px 0 }
@@ -578,5 +590,71 @@ footer {
 a.secondary { display:inline-block; border:1px solid var(--control-rule); border-radius:3px; background:var(--surface); color:var(--ink); padding:8px 15px; font-weight:600; text-decoration:none }
 a.secondary:hover { background:var(--hover) }
 .reload-status { color:var(--muted); font-size:.85rem }
-.reload-status:empty { display:none }
+.reload-status:empty { margin:0 }
 #workspace[aria-busy=true] #reload-view { cursor:progress; opacity:.7 }
+
+.gateway fieldset,.gateway-review {
+  min-width:0;
+  margin:1.5rem 0;
+  padding:1.2rem;
+  border:1px solid var(--rule);
+  background:var(--surface);
+  border-radius:5px
+}
+.gateway legend {
+  padding:0 .4rem;
+  font-weight:650;
+  font-size:1.14rem
+}
+.draft-fields,.zone-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));
+  gap:1rem
+}
+.draft-fields input,.draft-fields select {width:100%}
+.draft-fields [aria-invalid=true] {border:2px solid var(--accent)}
+.field-hint {
+  margin-top:.3rem;
+  font-size:.86rem;
+  color:var(--muted);
+  overflow-wrap:anywhere
+}
+.field-hint strong {color:var(--accent)}
+.zone-grid {margin-bottom:1rem}
+.zone {background:var(--bg);padding:1rem;border-left:3px solid var(--accent)}
+.zone h3 {margin:0}
+.zone dt {color:var(--muted);font-size:.9rem}
+.zone dd {font-variant-numeric:tabular-nums;margin:0 0 .6rem}
+.gateway {overflow-wrap:anywhere}
+.draft-actions {display:flex;gap:1.3rem;flex-wrap:wrap;align-items:center}
+.gateway [id] {scroll-margin-top:1.2rem}
+.change textarea,.change pre {
+  box-sizing:border-box;
+  display:block;
+  width:100%;
+  background:var(--bg);
+  color:var(--ink);
+  padding:1rem;
+  font: .94rem/1.5 ui-monospace,monospace;
+  border:1px solid var(--control-rule);
+  border-radius:4px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere
+}
+.change pre {max-height:24rem;overflow:auto}
+.change summary,.change dt {font-weight:650}
+.change summary {cursor:pointer}
+.change details,.change li,.change .ack {display:block;margin:1rem 0}
+.change li {display:list-item}
+.review-rules {padding-inline-start:2rem}
+.review-rules li {padding:.75rem;background:var(--bg)}
+.review-rules li::marker {font-weight:650;font-variant-numeric:tabular-nums}
+.rule-path {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  gap:.5rem;
+  margin-top:.35rem
+}
+.change .ack input {width:auto}
+.change dd {margin:0 0 .7rem;overflow-wrap:anywhere}
+.change code {white-space:normal;overflow-wrap:anywhere}

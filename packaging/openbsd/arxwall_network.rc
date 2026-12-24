@@ -1,0 +1,23 @@
+#!/bin/ksh
+# SPDX-License-Identifier: BSD-3-Clause
+# Explicitly install only on a provisioned static gateway.
+daemon=/usr/local/libexec/arxwall-network
+daemon_user=root
+# shellcheck disable=SC1091
+. /etc/rc.d/rc.subr
+# shellcheck disable=SC2034
+rc_bg=YES
+# shellcheck disable=SC2034
+rc_reload=NO
+# Used by rc.subr for both check and stop.
+# shellcheck disable=SC2034
+pexp="$daemon"
+
+rc_pre() {
+    ulimit -c 0 || return 1
+    [ "$daemon_user" = root ] && [ -z "$daemon_flags" ] &&
+        [ -S /var/run/arxwall-guardian/intent.sock ] &&
+        [ -f /var/run/arxwall-network/request ]
+}
+
+rc_cmd "$1"

@@ -16,6 +16,25 @@ public release. Current phase: M1 native observation and read-boundary developme
 Selected native security primitives have component evidence; complete firewall
 product qualification remains open.
 
+On an isolated commissioned appliance, use [Access → Firewall changes](docs/engineering/firewall-changes.md)
+to review the actual policy and hand authorization to the LAN verifier.
+Both change credentials and the relay are opt-in. Run the relay in the
+foreground or [under supervision](docs/engineering/firewall-changes.md#supervise-the-change-relay)
+after recovery-first boot.
+
+[Prepare a gateway draft](docs/engineering/gateway-setup.md) in
+**Networks → Gateway setup** or with `arxwallctl gateway`. Check subnets,
+DHCP pools, DNS and time endpoints, translation and zone access without
+changing the running firewall.
+
+[Try editing firewall rules offline](docs/engineering/firewall-drafts.md)
+with `arxwallctl draft`. The walkthrough adds a LAN-to-DMZ exception, reviews
+its position and disables it without connecting to a gateway. A second
+example checks a declared IPv4 port forward and shows what happens when
+a local listener conflicts with it. Use [`draft access`](docs/engineering/firewall-drafts.md#which-rule-wins)
+to see which rule decides a fresh connection and how moving the exception
+changes the result.
+
 The [OpenBSD 8.0 package source](packaging/openbsd/README.md) includes the
 guardian and initial commissioning recipe. Installed guardian and recovery-first
 boot entries refuse writable startup until qualified. See the [M2 design and

@@ -67,8 +67,8 @@ module/tool inputs and native/base statically linked notices require their own
 exact build/distribution review before release.
 It contains no `/etc/arxwall` state, verifier, policy, journal, site-specific
 network material or historical evidence. Package removal therefore owns no
-persistent policy/log directory. There is no rc.d or late PF/sysctl startup hook:
-actual early-boot/recovery-first ordering belongs to Arxwall's qualified product
+persistent policy/log directory. Package installation adds no active rc.d
+service or late PF/sysctl startup hook. Recovery-first ordering belongs to Arxwall's qualified product
 configuration using the external installer's generic operations and cannot be
 substituted by a package post-install script.
 
@@ -257,6 +257,129 @@ commands passed; those executables were never run. These checks do not execute
 this native recipe, pkg_create, package installation or OpenBSD8.0 branches, and
 cannot qualify libc/loader closure or an installed firewall.
 
+## Provision the planning reader
+
+Only the commissioned package includes this foreground startup mode and
+the root-owned, mode 0444 provisioning script. Package installation, normal
+boot and the development server never run it. Use a disposable, already
+commissioned OpenBSD 8.0 amd64 appliance with the guardian running. Keep
+the recovery console available. Stop other users of loopback port 8181.
+
+From the local root console, run the following once with no arguments.
+
+```sh
+/bin/ksh /usr/local/share/arxwall/provision-planning.sh
+```
+
+The script checks the system, dedicated group, protected directories and
+guardian socket. It creates `/etc/arxwall/core` exclusively. Existing
+directories, links and partial installations are refused. It generates
+independent 32-byte random credentials and a random planning principal.
+The credentials remain on this appliance. No bearer appears in command
+arguments, environment variables or startup output.
+
+| Under `/etc/arxwall/core` | Ownership and mode | Purpose |
+| --- | --- | --- |
+| `.` | root:_arxcore 0750 | Group access opens only after provisioning |
+| `planning-principal.json` | root:_arxcore 0640 | Read principal and planning verifier |
+| `observation.sha256` | root:_arxcore 0640 | Separate observation verifier |
+| `clients` | root:wheel 0700 | Local operator custody |
+| `clients/management.token` | root:wheel 0600 | Observation client bearer |
+| `clients/planning.token` | root:wheel 0600 | Confirmed policy read bearer |
+
+Do not copy these tokens into shell arguments, shared directories or
+browser sessions. The server uses only the verifiers. Distribution to
+other clients remains outside this candidate. Rotate both credentials
+with the reader stopped as described below.
+
+From the local root console, launch the unprivileged foreground process.
+
+```sh
+ulimit -c 0
+/usr/sbin/chroot -u _arxcore -g _arxcore / /usr/local/sbin/arxwall-core serve-planning
+```
+
+This command uses the installed account and group. Its filesystem root
+remains `/`. It checks the live guardian before opening `127.0.0.1:8181`.
+The planning credential permits only `GET /api/v1/policy-authority`.
+The observation credential keeps its existing scope. Neither permits
+submitting a plan, authorizing changes or confirming an application.
+
+Stop with Ctrl-C or SIGTERM. Restart with the second command, preserving
+the existing credentials. If setup fails, stop and inspect the protected
+state locally. Do not loosen permissions or automatically replace existing
+credentials. Restore the disposable guest from its known baseline if
+provisioning was interrupted. This mode installs no service and makes no
+changes to the recovery-first boot sequence.
+
+For the separate opt-in foreground or supervised change relay, follow
+[Firewall changes](../../docs/engineering/firewall-changes.md). Stop and
+disable the planning reader first. Both roles take the same exclusive lease.
+
+The commissioned package includes inert templates for `arxwall_changes` and
+`stage-verifier.sh`. The supervised change service requires the signed
+per-target pins, a current verifier certificate and its dedicated issuer
+under `/etc/arxwall/confirmation`. Staging never activates a new pair.
+Follow the [isolated renewal procedure](../../docs/engineering/firewall-changes.md#stage-a-fresh-lan-identity)
+on a disposable clone. The operator still connects separately.
+
+## Supervise the planning reader
+
+This is an opt-in service for the isolated commissioned appliance. Provision
+the client pair first and stop any foreground reader. From the local root
+console, install the template only if the destination is unused. Keep the
+recovery console open.
+
+```sh
+test ! -e /etc/rc.d/arxwall_planning && test ! -L /etc/rc.d/arxwall_planning &&
+    install -o root -g wheel -m 0555 /usr/local/share/arxwall/arxwall_planning.rc /etc/rc.d/arxwall_planning &&
+    rcctl enable arxwall_planning && rcctl start arxwall_planning
+rcctl check arxwall_planning
+```
+
+The service uses OpenBSD [rc.subr](https://man.openbsd.org/rc.subr.8).
+It starts after the early guardian has released boot. The supervisor and
+worker both run as `_arxcore`. Only the worker serves requests. It rechecks
+the profile and live authority on every start. The service check reports
+the supervisor process. Require an authenticated policy read to establish
+API readiness. A running supervisor alone may be waiting to retry.
+
+If the worker exits, the supervisor makes up to three replacement attempts
+after one, two and four seconds. A run lasting at least one minute resets
+the count. On exhaustion inspect the guardian, account, profile and
+listener locally before a manual start. Do not repeatedly start a failing
+service. Supervisor death stops the worker. There is no automatic restart
+of the supervisor itself before the next enabled boot.
+
+To return to manual use, run `rcctl stop arxwall_planning` and
+`rcctl disable arxwall_planning`. The operator owns the installed rc.d
+copy. Compare it with the packaged template after an upgrade and retire
+the copy before removing the package. Credentials are retained.
+
+## Rotate local credentials
+
+Stop the supervised service or foreground reader first. Make sure no older
+reader from a previous package is running. From the local root console,
+run the following for the supervised service.
+
+```sh
+rcctl stop arxwall_planning &&
+    /bin/ksh /usr/local/share/arxwall/provision-planning.sh --rotate
+```
+
+Proceed only after the script reports success. Both local token files now
+contain new bearer values. The principal is unchanged. Have local clients
+reopen their token files securely. Start with `rcctl start arxwall_planning`
+and check both authenticated reads. A foreground user can run the same
+rotation command between foreground sessions. No token is passed as a
+command argument. There is no HTTP rotation or automatic reload.
+
+A live reader, unsafe input or incomplete rotation blocks replacement.
+If `/etc/arxwall/core/.rotation` remains or the directory is private,
+leave it intact. Keep the reader stopped and inspect locally. Restore the
+disposable appliance from a known baseline and provision fresh credentials
+before use. Never reactivate a potentially compromised old pair.
+
 ## Per-install commissioning candidate for the isolated 8.0 amd64 profile
 
 On the offline native builder, an unprivileged account runs
@@ -296,3 +419,48 @@ profile. Test installation and subsequent boots before using any appliance.
 For a repeat build on the same isolated builder, `ARXWALL_GO_CACHE` may name
 the build account’s own existing Go cache. The package staging tree must be
 fresh for each build. The default cache stays inside that staging workspace.
+
+## Static network supervisor
+
+This commissioned-package option is disabled by default. Qualify on an
+isolated, console-accessible appliance with forwarding disabled. The
+[managed static profile](../../docs/contracts/policy-v1.md#managed-static-gateway)
+covers three preassigned interfaces, a separate management port, an
+existing IPv4 default route, DHCPv4, local DNS and IPv6 RA. Keep the
+original hostname files and default gateway as the boot preimage. Leave
+the independent dhcpd, unbound and rad rc services disabled. A valid
+Unbound trust anchor must already be provisioned.
+
+Provision offline under root ownership, group wheel and umask 077.
+
+1. Create `/etc/arxwall/network` and `/var/db/arxwall-network` with
+   mode 0700. Supply a regular private `leases` file in the latter.
+   Create it empty only on a fresh appliance. Preserve it across upgrades.
+2. The registry contains only single-link regular files with mode 0600.
+   `baseline` holds the lowercase 64-hex policy revision of the original
+   confirmed service-free installation. `initial.json` is a managed
+   policy describing those exact initial addresses and route. Only this
+   pinned baseline may use the initial assignments without services.
+3. Register each approved managed policy, including the current and
+   recovery policies, under its canonical policy revision followed by
+   `.json` (omit the `sha256:` prefix). Use the [policy digest
+   rules](../../docs/contracts/policy-v1.md), never a hash of pretty JSON.
+   Up to 64 profiles may share a registry. Preserve all three roles,
+   connected prefixes, IPv6 assignments, allocation ranges and reservations.
+   Keep the registry immutable during operation. Review each policy and
+   the management route before provisioning.
+4. Install the shipped `share/arxwall/arxwall_network.rc` as
+   `/etc/rc.d/arxwall_network` with mode 0555 and enable it in the
+   appliance boot configuration. Boot through the sealed recovery entry.
+   Never create the runtime directory by hand. The guardian creates it,
+   publishes the verified boot selection and retains sole PF ownership.
+5. Check the rc service and compare `request` and `ready` in
+   `/var/run/arxwall-network`. Check peer traffic independently. On
+   disagreement preserve console access and inspect the selected revision,
+   registry, addresses, route and service logs. Do not edit readiness
+   files or start a second daemon group. Loss of the supervisor itself
+   requires recovery-first boot if original child ownership is uncertain.
+
+No WAN DHCP client, VLAN creation, arbitrary static routes, prefix
+renumbering, upstream availability or forwarding cutover is qualified by
+this profile. See the [isolated procedure](../../docs/milestones/M3/TDD.md#commissioned-static-network-recovery).

@@ -453,11 +453,12 @@ static int ctx_addresses(SHA2_CTX *h,const unsigned char *p,size_t n,unsigned bi
 }
 static uint64_t ctx_route_expiry(const struct rt_msghdr *route)
 {
-    const int cache = RTF_HOST | RTF_LLINFO | RTF_CACHED;
-    /* The kernel projects a cached neighbor's monotonic deadline into wall
+    const int neighbor = RTF_HOST | RTF_LLINFO;
+    /* The kernel projects a cached or cloned neighbor's monotonic deadline into wall
      * time. Consecutive dumps can differ by a second for the same entry.
      * Keep whether it expires and bind all other fields as before. */
-    if ((route->rtm_flags & (cache | RTF_STATIC)) == cache && route->rtm_rmx.rmx_expire > 0)
+    if ((route->rtm_flags & (neighbor | RTF_STATIC)) == neighbor &&
+        (route->rtm_flags & (RTF_CACHED | RTF_CLONED)) && route->rtm_rmx.rmx_expire > 0)
         return 1;
     return (uint64_t)route->rtm_rmx.rmx_expire;
 }

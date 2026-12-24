@@ -63,10 +63,13 @@ static size_t address(unsigned char *p)
 static size_t route(unsigned char *p)
 {
  struct rt_msghdr h;memset(&h,0,sizeof(h));h.rtm_version=RTM_VERSION;h.rtm_type=RTM_GET;h.rtm_hdrlen=sizeof(h);h.rtm_index=2;h.rtm_priority=is("route-drift")&&topology_pass==2?9:8;h.rtm_addrs=RTA_DST|RTA_GATEWAY|RTA_NETMASK;h.rtm_flags=3;h.rtm_rmx.rmx_mtu=1500;h.rtm_rmx.rmx_pksent=calls;h.rtm_rmx.rmx_refcnt=calls;
- if(is("neighbor-expiry")||is("neighbor-expiry-class")){
+ if(is("neighbor-expiry")||is("neighbor-expiry-class")||is("cloned-expiry")||is("cloned-static")||is("cloned-moved")){
   struct sockaddr_dl gateway={0};
   gateway.sdl_len=sizeof(gateway);gateway.sdl_family=AF_LINK;gateway.sdl_index=2;
   h.rtm_addrs=RTA_DST|RTA_GATEWAY;h.rtm_flags=1|RTF_HOST|RTF_LLINFO|RTF_CACHED;
+  if(!strncmp(mode,"cloned-",7))h.rtm_flags=1|RTF_HOST|RTF_LLINFO|RTF_CLONED;
+  if(is("cloned-static"))h.rtm_flags|=RTF_STATIC;
+  if(is("cloned-moved")&&topology_pass==2)h.rtm_index=3;
   h.rtm_rmx.rmx_expire=is("neighbor-expiry-class")&&topology_pass==2?0:100+topology_pass;
   size_t n=sizeof(h);n+=socket4(p+n,123,0);memcpy(p+n,&gateway,sizeof(gateway));n+=sizeof(gateway);
   h.rtm_msglen=(uint16_t)n;memcpy(p,&h,sizeof(h));return n;
@@ -91,7 +94,7 @@ int main(int argc,char **argv)
  unsigned char e[32];memset(e,1,32);CHECK(arx_guardian_install_entropy(e)==-1&&!memcmp(e,zero,32)&&calls==0);
 #else
  if(is("entropy")){unsigned char e[32];CHECK(!arx_guardian_install_entropy(e)&&e[0]==0x5c);memset(e,1,32);CHECK(arx_guardian_install_entropy(e)==-1&&!memcmp(e,zero,32));}
- else{int rc=arx_guardian_install_context_capture(44,51,4,&out);if(is("stable")||is("reorder")||is("counters")||is("neighbor-expiry"))CHECK(!rc&&memcmp(&out,zero,sizeof(out))&&eof_calls==3&&native_pass==2&&topology_pass==2);else CHECK(rc==-1&&!memcmp(&out,zero,sizeof(out)));}
+ else{int rc=arx_guardian_install_context_capture(44,51,4,&out);if(is("stable")||is("reorder")||is("counters")||is("neighbor-expiry")||is("cloned-expiry"))CHECK(!rc&&memcmp(&out,zero,sizeof(out))&&eof_calls==3&&native_pass==2&&topology_pass==2);else CHECK(rc==-1&&!memcmp(&out,zero,sizeof(out)));}
 #endif
  puts("PASS");return 0;
 }

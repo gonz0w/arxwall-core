@@ -1,5 +1,9 @@
 # Run Core and its CLI in development
 
+For [offline firewall rule editing](firewall-drafts.md), build only
+`arxwallctl` and use `draft --help`. You can skip service startup,
+state initialization and credentials for that workflow.
+
 The [paired Go 1.27.2 qualification packet](paired-go1272-qualification.md)
 separates exact-candidate portable composition/browser work from the fresh native
 execution packet. Existing native receipts do not qualify a changed compiler.

@@ -195,7 +195,31 @@ func (s *suite) historyPublic(a, b *client, coreDir string) (string, error) {
 	}
 	s.pass("history-public-api-cli-and-cache")
 	s.pass("history-native-counter-page-oracle")
+
+	// Inspect the last complete pair from the original generation after Core
+	// advances. Both representations must still agree with the cached history.
+	selection := url.Values{"interface": {name}, "generation": {id},
+		"interval": {text(points[len(points)-1]["generation"])}}
+	path := "/traffic?" + selection.Encode()
+	s.stage = "history-native-pinned-interval/full"
+	full, e := b.get(s.ctx, path)
+	if e != nil || !strings.Contains(string(full.body), localEnhancement) || !pinnedHistoryDetail(full, h, selection) {
+		return "", errContract
+	}
+	s.stage = "history-native-pinned-interval/fragment"
+	part, e := b.fragment(s.ctx, path)
+	if e != nil || !workspaceFragment(part) || !pinnedHistoryDetail(part, h, selection) {
+		return "", errContract
+	}
+	s.pass("history-native-pinned-interval-full-and-fragment")
 	return name, nil
+}
+
+func pinnedHistoryDetail(r response, v object, selection url.Values) bool {
+	return r.status == 200 && historyHTML(r.body, v) &&
+		trafficSummaryHTML(r.body, v, time.Time{}, time.Time{}) &&
+		trafficLinksHTML(r.body, v, selection) &&
+		strings.Contains(string(r.body), `Right-hand source generation <code>`+selection.Get("interval")+`</code>`)
 }
 
 // syntheticHistory starts the actual selected Console against an owned fixed
@@ -240,6 +264,7 @@ func (s *suite) syntheticHistory() (err error) {
 	}
 	var mu sync.RWMutex
 	payload := []byte(nil)
+	var pinned string
 	calls := 0
 	fixture := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -255,7 +280,12 @@ func (s *suite) syntheticHistory() (err error) {
 			mu.Lock()
 			defer mu.Unlock()
 			calls++
-			for key := range r.URL.Query() {
+			q := r.URL.Query()
+			if pinned != "" && (len(q["generation"]) != 1 || q.Get("generation") != pinned || len(q["interface"]) != 1 || q.Get("interface") != "em0") {
+				w.WriteHeader(400)
+				return
+			}
+			for key := range q {
 				if key != "interface" && key != "generation" {
 					w.WriteHeader(400)
 					return
@@ -301,8 +331,18 @@ func (s *suite) syntheticHistory() (err error) {
 		}
 		mu.Lock()
 		payload = examples[name]
+		pinned = generation(v)
 		before := calls
 		mu.Unlock()
+		s.stage = stage + "/" + name + "/history-cli"
+		cli, err := s.cli(backendDir, endpoint, true, "--interface", "em0", "--generation", generation(v), "history")
+		mu.RLock()
+		readOnce := calls == before+1
+		mu.RUnlock()
+		if err != nil || !readOnce || !reflect.DeepEqual(cli, v) {
+			return errContract
+		}
+		before++
 		r, e := b.get(s.ctx, historyBrowserPath("em0", generation(v)))
 		mu.RLock()
 		once := calls == before+1
@@ -323,6 +363,7 @@ func (s *suite) syntheticHistory() (err error) {
 		if !trafficLinksHTML(r.body, v, nil) {
 			return errContract
 		}
+		s.stage = stage + "/" + name + "/fragment"
 		if strings.Contains(string(r.body), localEnhancement) {
 			part, err := b.fragment(s.ctx, historyBrowserPath("em0", generation(v)))
 			mu.RLock()
@@ -343,7 +384,7 @@ func (s *suite) syntheticHistory() (err error) {
 			mu.RLock()
 			once := calls == before+1
 			mu.RUnlock()
-			if err != nil || selected.status != 200 || !once || !historyHTML(selected.body, v) || !trafficSummaryHTML(selected.body, v, time.Time{}, time.Time{}) || !trafficLinksHTML(selected.body, v, q) || !strings.Contains(string(selected.body), `Right-hand source generation <code>`+q.Get("interval")+`</code>`) {
+			if err != nil || !once || !pinnedHistoryDetail(selected, v, q) {
 				return errContract
 			}
 		}
@@ -391,6 +432,10 @@ func (s *suite) syntheticHistory() (err error) {
 					}
 				}
 			}
+			// These invalid selections intentionally request the current generation.
+			mu.Lock()
+			pinned = ""
+			mu.Unlock()
 			for _, bad := range []struct {
 				query  string
 				status int
@@ -426,6 +471,7 @@ func (s *suite) syntheticHistory() (err error) {
 	data, _ := json.Marshal(v)
 	mu.Lock()
 	payload = data
+	pinned = ""
 	mu.Unlock()
 	r, e := b.get(s.ctx, historyBrowserPath(text(h["interface"]), generation(v)))
 	if e != nil || r.status != 200 || !historyHTML(r.body, v) || strings.Contains(string(r.body), "<script>") {
@@ -454,6 +500,18 @@ func (s *suite) historyExpiry(a, b *client, coreDir, name, selected string) bool
 	if e != nil || !apiFailure(fromCLI, "generation_expired") {
 		return false
 	}
-	r, e := b.get(s.ctx, historyBrowserPath(name, selected))
-	return e == nil && r.status == 410 && htmlGeneration(r.body) == "" && !strings.Contains(string(r.body), "<svg") && strings.Contains(string(r.body), "generation_expired")
+	path := historyBrowserPath(name, selected)
+	full, e := b.get(s.ctx, path)
+	if e != nil || !expiredHistory(full) {
+		return false
+	}
+	part, e := b.fragment(s.ctx, path)
+	return e == nil && workspaceFragment(part) && expiredHistory(part)
+}
+
+func expiredHistory(r response) bool {
+	body := string(r.body)
+	return r.status == 410 && htmlGeneration(r.body) == "" && safeHTMLScripts(r.body) &&
+		strings.Contains(body, "generation_expired") && !strings.Contains(body, "<svg") &&
+		!strings.Contains(body, `id="traffic-sources"`) && !strings.Contains(body, `id="traffic-chart-data"`)
 }

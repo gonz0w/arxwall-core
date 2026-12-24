@@ -149,7 +149,11 @@ func compilePolicyWithWork(candidate *Candidate, declaredFactsJSON []byte, mode 
 	if withDenySamples {
 		profile, header = denySampleProfile, "# Arxwall L-P01/1 declared-static explicit-deny sample preview"
 	}
-	program := &filterProgram{denySamples: withDenySamples}
+	gatewayLinks, e := bindGateway(model, f, w)
+	if e != nil {
+		return nil, e
+	}
+	program := &filterProgram{denySamples: withDenySamples, gatewayLinks: gatewayLinks}
 	if e = program.fixed(f, mz, mgmt, ms, w, header, publications); e != nil {
 		return nil, e
 	}
@@ -299,6 +303,9 @@ func compilePolicyWithWork(candidate *Candidate, declaredFactsJSON []byte, mode 
 			"Deny log matches are sampled intent, not observed final disposition or a strict kernel-rate/resource bound.",
 			"Logging sink ownership, metadata-only collection and runtime bounded retention are unqualified and unavailable.")
 	}
+	if len(gatewayLinks) > 0 {
+		report["gateway_services"] = model["gateway_services"]
+	}
 	review := canonical(report)
 	if len(review) > maxFilterReviewBytes {
 		return nil, ErrBudget
@@ -307,6 +314,7 @@ func compilePolicyWithWork(candidate *Candidate, declaredFactsJSON []byte, mode 
 }
 
 type filterProgram struct {
+	gatewayLinks  []gatewayBinding
 	body          strings.Builder
 	rules         int
 	err           error

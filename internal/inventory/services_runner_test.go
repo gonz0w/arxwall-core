@@ -29,7 +29,7 @@ func TestServiceRunnerReapsAndClosesOwnedResources(t *testing.T) {
 		if n == 0 {
 			budget = time.Nanosecond
 		} // Expiration may precede the first polling event.
-		r, facts := executeOwned(context.Background(), command{"/bin/sh", []string{"-c", "sleep 2 & wait"}}, budget, 128, nil)
+		r, facts := executeOwned(context.Background(), command{"/bin/sh", []string{"-c", "sleep 2 & wait"}}, budget, 128, nil, nil)
 		pid = facts.pid
 		if !facts.signaled || !facts.reaped {
 			t.Fatal("cleanup did not signal and reap the owned birth binding")

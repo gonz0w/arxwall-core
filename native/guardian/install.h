@@ -58,7 +58,7 @@ struct arx_guardian_install_owner {
 	 * these fields nor a selected manifest can register a replacement root. */
 	struct arx_guardian_v2_boot *v2_boot;
 	unsigned boot_entropy_calls, boot_entropy_limit;
-	int boot_map_ready, boot_complete;
+	int boot_map_ready, boot_complete, network_enabled, network_required;
 	const struct arx_guardian_v2_material *material;
 	int material_borrow_retired;
 	struct arx_guardian_v2_selection v2_selection;
@@ -104,7 +104,8 @@ int arx_guardian_install_plan_key_seen(struct arx_guardian_install_owner *,
     const unsigned char [64]);
 /* Same issued key/expected tuple only:0 known,1 absent/refused,-1 unavailable.
  * phase1 compiling,2 current READY,3 actual terminal retirement,4 unresolved.
- * Ready alone returns the original nonzero plan ID. Absence is never retired. */
+ * Phases 5 (confirmed) and 6 (restored) identify the latest released job.
+ * Only phases 2, 5 and 6 return a plan ID. Absence is never retired. */
 int arx_guardian_install_attempt_state(struct arx_guardian_install_owner *,const unsigned char [64],
     const struct arx_guardian_authority *,unsigned *,unsigned char [32]);
 /* Exact original observed plan expiry DATA only.0 known,1 absent/refused,

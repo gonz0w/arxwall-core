@@ -12,7 +12,7 @@ check:
 	sh tools/check-repo.sh
 
 lint:
-	.tools/bin/shellcheck tools/check-repo.sh tools/go.sh .githooks/commit-msg .githooks/pre-commit packaging/openbsd/check-installed.sh packaging/openbsd/check-libraries.sh packaging/openbsd/commissioned-profile.sh packaging/openbsd/commissioned-setup.sh packaging/openbsd/check-commissioned-history.sh
+	.tools/bin/shellcheck tools/check-repo.sh tools/go.sh .githooks/commit-msg .githooks/pre-commit packaging/openbsd/check-installed.sh packaging/openbsd/check-libraries.sh packaging/openbsd/commissioned-profile.sh packaging/openbsd/commissioned-setup.sh packaging/openbsd/check-commissioned-history.sh packaging/openbsd/provision-planning.sh packaging/openbsd/arxwall_planning.rc tools/installed-planning/check-packaged.sh
 	PATH="$(CURDIR)/.tools/bin:$$PATH" .tools/bin/actionlint -config-file .github/actionlint.yaml .github/workflows/repository.yml
 
 test:
@@ -43,6 +43,7 @@ go-check:
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwallctl-openbsd-amd64 ./cmd/arxwallctl
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwall-policy-compiler-openbsd-amd64 ./cmd/arxwall-policy-compiler
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwall-lan-verifier-openbsd-amd64 ./cmd/arxwall-lan-verifier
+	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwall-network-openbsd-amd64 ./cmd/arxwall-network
 
 build:
 	@mkdir -p .tools/build

@@ -19,6 +19,12 @@ import (
 
 // Core installs no service and makes no implicit credential or directory.
 func Core(ctx context.Context, args []string, out, diagnostic io.Writer) int {
+	if len(args) == 1 {
+		switch args[0] {
+		case "serve-planning", "serve-changes", "supervise-planning", "planning-worker", "supervise-changes", "changes-worker":
+			return servePlanning(ctx, args[0], out, diagnostic)
+		}
+	}
 	if len(args) == 0 || (args[0] != "init" && args[0] != "serve") {
 		fmt.Fprintln(diagnostic, "usage: arxwall-core init --state-dir ABS | serve --development --state-dir ABS --listen IP:port")
 		return 2
@@ -133,12 +139,16 @@ func foregroundCache(ctx context.Context, directory, address string, out io.Writ
 	if err != nil {
 		return err
 	}
+	return runForeground(ctx, cache, server, out, "Development API listening on "+listener.Addr().String())
+}
+
+func runForeground(ctx context.Context, cache *observation.Cache, server *management.Server, out io.Writer, ready string) error {
 	owned, cancel := context.WithCancel(ctx)
 	defer cancel()
 	results := make(chan error, 2)
 	go func() { results <- cache.Run(owned) }()
 	go func() { results <- server.Serve(owned) }()
-	_, outputErr := fmt.Fprintln(out, "Development API listening on "+listener.Addr().String())
+	_, outputErr := fmt.Fprintln(out, ready)
 	if outputErr != nil {
 		cancel()
 	}
@@ -146,11 +156,11 @@ func foregroundCache(ctx context.Context, directory, address string, out io.Writ
 	cancel()
 	second := <-results // Both owners finish before the process exits.
 	if outputErr != nil {
-		return errors.New("development startup output failed")
+		return errors.New("startup output failed")
 	}
 	for _, err := range []error{first, second} {
 		if err != nil && !errors.Is(err, context.Canceled) {
-			return errors.New("development service stopped unexpectedly")
+			return errors.New("service stopped unexpectedly")
 		}
 	}
 	return ctx.Err()

@@ -22,7 +22,7 @@ import (
 	"github.com/gonz0w/arxwall-console/internal/backend"
 )
 
-//go:embed assets/console.css assets/console.js assets/htmx.min.js templates/console.html
+//go:embed assets/console.css assets/console.js assets/htmx.min.js templates/console.html templates/gateway.html templates/change.html
 var assets embed.FS
 var errBusy = errors.New("Console session capacity reached")
 var ErrStartup = errors.New("Console requires unprivileged loopback development startup")
@@ -31,11 +31,14 @@ type reader interface {
 	Read(context.Context, string, url.Values) (backend.Document, error)
 }
 type handler struct {
-	authority string
-	backend   reader
-	auth      *auth
-	template  *template.Template
-	slots     chan struct{}
+	changes changeClient
+	// Only isolated test previews supply the chart distribution.
+	trafficPreview *embed.FS
+	authority      string
+	backend        reader
+	auth           *auth
+	template       *template.Template
+	slots          chan struct{}
 }
 type Server struct {
 	http     *http.Server
@@ -68,7 +71,12 @@ func newHandler(listener net.Listener, b reader, directory string) (*handler, er
 	if !ok || !address.IP.IsLoopback() || address.Zone != "" {
 		return nil, ErrStartup
 	}
-	a, err := newAuth(directory)
+	client, _ := b.(*backend.Client)
+	var changes changeClient
+	if client != nil && client.ChangesEnabled() {
+		changes = client
+	}
+	a, err := newAuth(directory, client)
 	if err != nil {
 		return nil, err
 	}
@@ -109,11 +117,11 @@ func newHandler(listener net.Listener, b reader, directory string) (*handler, er
 			}
 			return *s
 		}}
-	t, err := template.New("console").Funcs(functions).ParseFS(assets, "templates/console.html")
+	t, err := template.New("console").Funcs(functions).ParseFS(assets, "templates/console.html", "templates/gateway.html", "templates/change.html")
 	if err != nil {
 		return nil, ErrStartup
 	}
-	return &handler{authority: address.String(), backend: b, auth: a, template: t, slots: make(chan struct{}, 32)}, nil
+	return &handler{changes: changes, authority: address.String(), backend: b, auth: a, template: t, slots: make(chan struct{}, 32)}, nil
 }
 func (s *Server) Serve(ctx context.Context) error {
 	if ctx.Err() != nil {
@@ -201,7 +209,14 @@ func form(w http.ResponseWriter, r *http.Request, keys ...string) (url.Values, b
 	if err != nil || media != "application/x-www-form-urlencoded" || r.URL.RawQuery != "" {
 		return nil, false
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, 4096)
+	limit := int64(4096)
+	if r.URL.Path == "/access/changes" {
+		limit = 1 << 20
+	}
+	if r.URL.Path == "/networks/setup" {
+		limit = 16384
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, limit)
 	if r.ParseForm() != nil {
 		return nil, false
 	}
@@ -246,7 +261,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// Browser resource probes (notably favicon.ico) must not redirect to login
 	// and replace the signed challenge belonging to the displayed sign-in form.
 	switch r.URL.Path {
-	case "/", "/networks", "/networks/routes", "/traffic", "/system", "/system/services", "/system/checks", "/access", "/access/rules", "/vpn", "/logout", "/refresh":
+	case "/", "/networks", "/networks/setup", "/networks/routes", "/traffic", "/system", "/system/services", "/system/checks", "/access", "/access/rules", "/access/changes", "/vpn", "/logout", "/refresh":
 	default:
 		deny(w, http.StatusNotFound)
 		return
@@ -261,6 +276,14 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		} else {
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 		}
+		return
+	}
+	if r.URL.Path == "/access/changes" {
+		h.change(w, r, s)
+		return
+	}
+	if r.URL.Path == "/networks/setup" {
+		h.gateway(w, r, s)
 		return
 	}
 	if r.Method == "POST" {
@@ -342,6 +365,7 @@ func (h *handler) login(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/", 303)
 }
 func (h *handler) render(w http.ResponseWriter, status int, name string, data viewData) {
+	data.Operator = h.changes != nil
 	var body bytes.Buffer
 	if h.template.ExecuteTemplate(&body, name, data) != nil || body.Len() > 2<<20 {
 		deny(w, 500)
@@ -358,6 +382,17 @@ func fragmentRequest(r *http.Request) bool {
 }
 func (h *handler) asset(w http.ResponseWriter, r *http.Request) bool {
 	media := map[string]string{"/assets/console.css": "text/css", "/assets/console.js": "text/javascript", "/assets/htmx.min.js": "text/javascript"}
+	files := &assets
+	if h.trafficPreview != nil {
+		switch r.URL.Path {
+		case "/assets/traffic.js", "/assets/uPlot.iife.min.js":
+			files = h.trafficPreview
+			media[r.URL.Path] = "text/javascript"
+		case "/assets/uPlot.min.css":
+			files = h.trafficPreview
+			media[r.URL.Path] = "text/css"
+		}
+	}
 	kind, ok := media[r.URL.Path]
 	if !ok {
 		return false
@@ -366,7 +401,7 @@ func (h *handler) asset(w http.ResponseWriter, r *http.Request) bool {
 		deny(w, 400)
 		return true
 	}
-	data, err := assets.ReadFile(r.URL.Path[1:])
+	data, err := files.ReadFile(r.URL.Path[1:])
 	if err != nil {
 		deny(w, 500)
 		return true

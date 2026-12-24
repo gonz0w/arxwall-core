@@ -1,0 +1,803 @@
+{
+  "date": "2026-12-13",
+  "issue": "gonz0w/arxwall-core#138",
+  "host": "Mac17,7 arm64, macOS 27.3 (26C5047e)",
+  "node": "26.8.1",
+  "fixtures": {
+    "original": {
+      "commit": "61c6905579f38c333f34d13d7aaed8250fae4cdb",
+      "sha256": {
+        "tools/chart-csp-spike/README.md": "f1682fbe810f58b2afdd80fe4796e678d31d5bde5a1526d5bc961191dbdafc47",
+        "tools/chart-csp-spike/baseline.js": "07c2fb131a4eaa4377b138f223db173ae0e29db61179a0664369d78378b82f98",
+        "tools/chart-csp-spike/capture.js": "147440edfa2a8cef5989b13dfac5454b8550e74fee3de0b6bf5938027a000166",
+        "tools/chart-csp-spike/pins.json": "889fd7cd3e47bf77dc530134a31d7d7317c3dc564efc08c481332b23ea74dbf0",
+        "tools/chart-csp-spike/probe.js": "4a9ef91bf49be42851128212e7695ff250a4682e41af01e281d8fa12e986132a",
+        "tools/chart-csp-spike/server.cjs": "8d78549244136aa4df58aad1d63df40e31ed6bc5034dd89d345b829d4ca75eb3",
+        "tools/chart-csp-spike/server.test.cjs": "8cf9388d11bc29a5e03302def5b739e0fa2b56326829fbd6cb05f31442c776db"
+      }
+    },
+    "candidate": {
+      "commit": "2ed30a5954340b4f4a729ef94ff72c06ea39bb9f",
+      "sha256": {
+        "tools/chart-csp-spike/README.md": "0e9a94b520c0a74680d7573e3855e91ef92ef507746b56d69d451c2244e40086",
+        "tools/chart-csp-spike/baseline.js": "07c2fb131a4eaa4377b138f223db173ae0e29db61179a0664369d78378b82f98",
+        "tools/chart-csp-spike/capture.js": "9f10b0c6b3cb638cc65d5c34c5b5865e96fdaead085974ea89fa2855f4c5f2a6",
+        "tools/chart-csp-spike/pins.json": "889fd7cd3e47bf77dc530134a31d7d7317c3dc564efc08c481332b23ea74dbf0",
+        "tools/chart-csp-spike/probe.js": "693b0ba0094e1849e0dc82a0dfdb7f95baa36608ac30165ac46c7889f607a4a0",
+        "tools/chart-csp-spike/server.cjs": "89b3d10e044b5adc002f3d1c7501f7a954ad72d95ac3aecbe60b78bc7f50c6f6",
+        "tools/chart-csp-spike/server.test.cjs": "8beb968296a196fc210a3c4ac956b898a4c132f099adf3041accdc70b41d5edc",
+        "console/third_party/htmx.json": "2c46741100d2d0c7583a95e51e458bff41f6d775135d289b429bb72ff0c02102",
+        "console/internal/console/assets/htmx.min.js": "d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717",
+        "console/internal/console/templates/console.html": "c971fcb8d1c96f5af03b5e9b7b4bc2d891b3634aa3fc49f7d22383c1539a4b76"
+      }
+    }
+  },
+  "browsers": {
+    "safari": {
+      "version": "27.3",
+      "headless": false,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Safari/605.1.15",
+      "full_version_list": null,
+      "device_pixel_ratio": 2,
+      "viewport": {
+        "width": 1512,
+        "height": 739
+      },
+      "original": [
+        {
+          "kind": "chart-free-baseline",
+          "style_diagnostics": {
+            "styles": [],
+            "truncated": false
+          },
+          "violations": [],
+          "capture_overflow": 0,
+          "passed": true
+        },
+        {
+          "kind": "synthetic-chart-csp",
+          "checks": {
+            "non_executable_data": true,
+            "initialization": true,
+            "canvas_painted": true,
+            "resize": true,
+            "destruction": true,
+            "repeated_root_cleanup": true,
+            "no_pre_control_csp_violation": true,
+            "eval_blocked": true,
+            "inline_script_blocked": true,
+            "style_attribute_blocked": true,
+            "negative_control_events": true,
+            "complete_capture": true,
+            "no_unexpected_csp_violation": true
+          },
+          "violations": [
+            {
+              "phase": "negative-controls",
+              "directive": "script-src",
+              "blocked": "eval",
+              "source": "loopback/probe.js",
+              "line": 37,
+              "column": 23,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "script-src-elem",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 40,
+              "column": 25,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "style-src-attr",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 43,
+              "column": 24,
+              "disposition": "enforce"
+            }
+          ],
+          "style_diagnostics": {
+            "styles": [],
+            "truncated": false
+          },
+          "capture_overflow": 0,
+          "passed": true
+        }
+      ],
+      "candidate": [
+        {
+          "kind": "chart-free-baseline",
+          "style_diagnostics": {
+            "styles": [],
+            "truncated": false
+          },
+          "violations": [],
+          "capture_overflow": 0,
+          "passed": true
+        },
+        {
+          "kind": "synthetic-chart-csp",
+          "checks": {
+            "non_executable_data": true,
+            "initialization": true,
+            "canvas_painted": true,
+            "resize": true,
+            "repeated_root_cleanup": true,
+            "replacement_resize": true,
+            "destruction": true,
+            "no_pre_control_csp_violation": true,
+            "eval_blocked": true,
+            "inline_script_blocked": true,
+            "style_attribute_blocked": true,
+            "negative_control_events": true,
+            "complete_capture": true,
+            "no_unexpected_csp_violation": true
+          },
+          "violations": [
+            {
+              "phase": "negative-controls",
+              "directive": "script-src",
+              "blocked": "eval",
+              "source": "loopback/probe.js",
+              "line": 81,
+              "column": 23,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "script-src-elem",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 84,
+              "column": 25,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "style-src-attr",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 87,
+              "column": 24,
+              "disposition": "enforce"
+            }
+          ],
+          "replacements": 100,
+          "style_diagnostics": {
+            "styles": [],
+            "truncated": false
+          },
+          "capture_overflow": 0,
+          "passed": true
+        }
+      ],
+      "candidate_shadow_control": [
+        {
+          "kind": "chart-free-baseline",
+          "style_diagnostics": {
+            "styles": [
+              {
+                "root_host": "synthetic-annotation-root",
+                "characters": 50,
+                "sha256": "284523cbd68dc4ea93adc3d6b19474fab181a83d84ca9b27f02c2648180ade44",
+                "attached_sheet": false,
+                "annotation_selectors": true
+              }
+            ],
+            "truncated": false
+          },
+          "violations": [
+            {
+              "phase": "bootstrap",
+              "directive": "style-src-elem",
+              "blocked": "inline",
+              "source": "loopback/capture.js",
+              "line": 22,
+              "column": 47,
+              "disposition": "enforce"
+            }
+          ],
+          "capture_overflow": 0,
+          "passed": false
+        },
+        {
+          "kind": "synthetic-chart-csp",
+          "checks": {
+            "non_executable_data": true,
+            "initialization": true,
+            "canvas_painted": true,
+            "resize": true,
+            "repeated_root_cleanup": true,
+            "replacement_resize": true,
+            "destruction": true,
+            "no_pre_control_csp_violation": false,
+            "eval_blocked": true,
+            "inline_script_blocked": true,
+            "style_attribute_blocked": true,
+            "negative_control_events": true,
+            "complete_capture": true,
+            "no_unexpected_csp_violation": false
+          },
+          "violations": [
+            {
+              "phase": "chart",
+              "directive": "style-src-elem",
+              "blocked": "inline",
+              "source": "loopback/capture.js",
+              "line": 22,
+              "column": 47,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "script-src",
+              "blocked": "eval",
+              "source": "loopback/probe.js",
+              "line": 81,
+              "column": 23,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "script-src-elem",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 84,
+              "column": 25,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "style-src-attr",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 87,
+              "column": 24,
+              "disposition": "enforce"
+            }
+          ],
+          "replacements": 100,
+          "style_diagnostics": {
+            "styles": [
+              {
+                "root_host": "synthetic-annotation-root",
+                "characters": 50,
+                "sha256": "284523cbd68dc4ea93adc3d6b19474fab181a83d84ca9b27f02c2648180ade44",
+                "attached_sheet": false,
+                "annotation_selectors": true
+              }
+            ],
+            "truncated": false
+          },
+          "capture_overflow": 0,
+          "passed": false
+        }
+      ]
+    },
+    "chrome": {
+      "version": "159.0.8154.59",
+      "headless": true,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "full_version_list": [
+        {
+          "brand": "Google Chrome",
+          "version": "159.0.8154.59"
+        },
+        {
+          "brand": "Not/A)Brand",
+          "version": "8.0.0.0"
+        },
+        {
+          "brand": "Chromium",
+          "version": "159.0.8154.59"
+        }
+      ],
+      "device_pixel_ratio": 1,
+      "viewport": {
+        "width": 756,
+        "height": 469
+      },
+      "original": [
+        {
+          "kind": "chart-free-baseline",
+          "style_diagnostics": {
+            "styles": [],
+            "truncated": false
+          },
+          "violations": [],
+          "capture_overflow": 0,
+          "passed": true
+        },
+        {
+          "kind": "synthetic-chart-csp",
+          "checks": {
+            "non_executable_data": true,
+            "initialization": true,
+            "canvas_painted": true,
+            "resize": true,
+            "destruction": true,
+            "repeated_root_cleanup": true,
+            "no_pre_control_csp_violation": true,
+            "eval_blocked": true,
+            "inline_script_blocked": true,
+            "style_attribute_blocked": true,
+            "negative_control_events": true,
+            "complete_capture": true,
+            "no_unexpected_csp_violation": true
+          },
+          "violations": [
+            {
+              "phase": "negative-controls",
+              "directive": "script-src",
+              "blocked": "eval",
+              "source": "loopback/probe.js",
+              "line": 37,
+              "column": 11,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "script-src-elem",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 40,
+              "column": 19,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "style-src-attr",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 43,
+              "column": 12,
+              "disposition": "enforce"
+            }
+          ],
+          "style_diagnostics": {
+            "styles": [],
+            "truncated": false
+          },
+          "capture_overflow": 0,
+          "passed": true
+        }
+      ],
+      "candidate": [
+        {
+          "kind": "chart-free-baseline",
+          "style_diagnostics": {
+            "styles": [],
+            "truncated": false
+          },
+          "violations": [],
+          "capture_overflow": 0,
+          "passed": true
+        },
+        {
+          "kind": "synthetic-chart-csp",
+          "checks": {
+            "non_executable_data": true,
+            "initialization": true,
+            "canvas_painted": true,
+            "resize": true,
+            "repeated_root_cleanup": true,
+            "replacement_resize": true,
+            "destruction": true,
+            "no_pre_control_csp_violation": true,
+            "eval_blocked": true,
+            "inline_script_blocked": true,
+            "style_attribute_blocked": true,
+            "negative_control_events": true,
+            "complete_capture": true,
+            "no_unexpected_csp_violation": true
+          },
+          "violations": [
+            {
+              "phase": "negative-controls",
+              "directive": "script-src",
+              "blocked": "eval",
+              "source": "loopback/probe.js",
+              "line": 81,
+              "column": 11,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "script-src-elem",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 84,
+              "column": 19,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "style-src-attr",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 87,
+              "column": 12,
+              "disposition": "enforce"
+            }
+          ],
+          "replacements": 100,
+          "style_diagnostics": {
+            "styles": [],
+            "truncated": false
+          },
+          "capture_overflow": 0,
+          "passed": true
+        }
+      ],
+      "candidate_shadow_control": [
+        {
+          "kind": "chart-free-baseline",
+          "style_diagnostics": {
+            "styles": [
+              {
+                "root_host": "synthetic-annotation-root",
+                "characters": 50,
+                "sha256": "284523cbd68dc4ea93adc3d6b19474fab181a83d84ca9b27f02c2648180ade44",
+                "attached_sheet": false,
+                "annotation_selectors": true
+              }
+            ],
+            "truncated": false
+          },
+          "violations": [
+            {
+              "phase": "bootstrap",
+              "directive": "style-src-elem",
+              "blocked": "inline",
+              "source": "loopback/capture.js",
+              "line": 22,
+              "column": 41,
+              "disposition": "enforce"
+            }
+          ],
+          "capture_overflow": 0,
+          "passed": false
+        },
+        {
+          "kind": "synthetic-chart-csp",
+          "checks": {
+            "non_executable_data": true,
+            "initialization": true,
+            "canvas_painted": true,
+            "resize": true,
+            "repeated_root_cleanup": true,
+            "replacement_resize": true,
+            "destruction": true,
+            "no_pre_control_csp_violation": false,
+            "eval_blocked": true,
+            "inline_script_blocked": true,
+            "style_attribute_blocked": true,
+            "negative_control_events": true,
+            "complete_capture": true,
+            "no_unexpected_csp_violation": false
+          },
+          "violations": [
+            {
+              "phase": "chart",
+              "directive": "style-src-elem",
+              "blocked": "inline",
+              "source": "loopback/capture.js",
+              "line": 22,
+              "column": 41,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "script-src",
+              "blocked": "eval",
+              "source": "loopback/probe.js",
+              "line": 81,
+              "column": 11,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "script-src-elem",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 84,
+              "column": 19,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "style-src-attr",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 87,
+              "column": 12,
+              "disposition": "enforce"
+            }
+          ],
+          "replacements": 100,
+          "style_diagnostics": {
+            "styles": [
+              {
+                "root_host": "synthetic-annotation-root",
+                "characters": 50,
+                "sha256": "284523cbd68dc4ea93adc3d6b19474fab181a83d84ca9b27f02c2648180ade44",
+                "attached_sheet": false,
+                "annotation_selectors": true
+              }
+            ],
+            "truncated": false
+          },
+          "capture_overflow": 0,
+          "passed": false
+        }
+      ]
+    },
+    "firefox": {
+      "version": "162.0",
+      "headless": true,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:162.0) Gecko/20100101 Firefox/162.0",
+      "full_version_list": null,
+      "device_pixel_ratio": 1,
+      "viewport": {
+        "width": 1366,
+        "height": 683
+      },
+      "original": [
+        {
+          "kind": "chart-free-baseline",
+          "style_diagnostics": {
+            "styles": [],
+            "truncated": false
+          },
+          "violations": [],
+          "capture_overflow": 0,
+          "passed": true
+        },
+        {
+          "kind": "synthetic-chart-csp",
+          "checks": {
+            "non_executable_data": true,
+            "initialization": true,
+            "canvas_painted": true,
+            "resize": true,
+            "destruction": true,
+            "repeated_root_cleanup": true,
+            "no_pre_control_csp_violation": true,
+            "eval_blocked": true,
+            "inline_script_blocked": true,
+            "style_attribute_blocked": true,
+            "negative_control_events": true,
+            "complete_capture": true,
+            "no_unexpected_csp_violation": true
+          },
+          "violations": [
+            {
+              "phase": "negative-controls",
+              "directive": "script-src",
+              "blocked": "eval",
+              "source": "loopback/probe.js",
+              "line": 37,
+              "column": 11,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "script-src-elem",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 40,
+              "column": 19,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "style-src-attr",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 43,
+              "column": 12,
+              "disposition": "enforce"
+            }
+          ],
+          "style_diagnostics": {
+            "styles": [],
+            "truncated": false
+          },
+          "capture_overflow": 0,
+          "passed": true
+        }
+      ],
+      "candidate": [
+        {
+          "kind": "chart-free-baseline",
+          "style_diagnostics": {
+            "styles": [],
+            "truncated": false
+          },
+          "violations": [],
+          "capture_overflow": 0,
+          "passed": true
+        },
+        {
+          "kind": "synthetic-chart-csp",
+          "checks": {
+            "non_executable_data": true,
+            "initialization": true,
+            "canvas_painted": true,
+            "resize": true,
+            "repeated_root_cleanup": true,
+            "replacement_resize": true,
+            "destruction": true,
+            "no_pre_control_csp_violation": true,
+            "eval_blocked": true,
+            "inline_script_blocked": true,
+            "style_attribute_blocked": true,
+            "negative_control_events": true,
+            "complete_capture": true,
+            "no_unexpected_csp_violation": true
+          },
+          "violations": [
+            {
+              "phase": "negative-controls",
+              "directive": "script-src",
+              "blocked": "eval",
+              "source": "loopback/probe.js",
+              "line": 81,
+              "column": 11,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "script-src-elem",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 84,
+              "column": 19,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "style-src-attr",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 87,
+              "column": 12,
+              "disposition": "enforce"
+            }
+          ],
+          "replacements": 100,
+          "style_diagnostics": {
+            "styles": [],
+            "truncated": false
+          },
+          "capture_overflow": 0,
+          "passed": true
+        }
+      ],
+      "candidate_shadow_control": [
+        {
+          "kind": "chart-free-baseline",
+          "style_diagnostics": {
+            "styles": [
+              {
+                "root_host": "synthetic-annotation-root",
+                "characters": 50,
+                "sha256": "284523cbd68dc4ea93adc3d6b19474fab181a83d84ca9b27f02c2648180ade44",
+                "attached_sheet": false,
+                "annotation_selectors": true
+              }
+            ],
+            "truncated": false
+          },
+          "violations": [
+            {
+              "phase": "bootstrap",
+              "directive": "style-src-elem",
+              "blocked": "inline",
+              "source": "loopback/capture.js",
+              "line": 22,
+              "column": 41,
+              "disposition": "enforce"
+            }
+          ],
+          "capture_overflow": 0,
+          "passed": false
+        },
+        {
+          "kind": "synthetic-chart-csp",
+          "checks": {
+            "non_executable_data": true,
+            "initialization": true,
+            "canvas_painted": true,
+            "resize": true,
+            "repeated_root_cleanup": true,
+            "replacement_resize": true,
+            "destruction": true,
+            "no_pre_control_csp_violation": false,
+            "eval_blocked": true,
+            "inline_script_blocked": true,
+            "style_attribute_blocked": true,
+            "negative_control_events": true,
+            "complete_capture": true,
+            "no_unexpected_csp_violation": false
+          },
+          "violations": [
+            {
+              "phase": "chart",
+              "directive": "style-src-elem",
+              "blocked": "inline",
+              "source": "loopback/capture.js",
+              "line": 22,
+              "column": 41,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "script-src",
+              "blocked": "eval",
+              "source": "loopback/probe.js",
+              "line": 81,
+              "column": 11,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "script-src-elem",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 84,
+              "column": 19,
+              "disposition": "enforce"
+            },
+            {
+              "phase": "negative-controls",
+              "directive": "style-src-attr",
+              "blocked": "inline",
+              "source": "loopback/probe.js",
+              "line": 87,
+              "column": 12,
+              "disposition": "enforce"
+            }
+          ],
+          "replacements": 100,
+          "style_diagnostics": {
+            "styles": [
+              {
+                "root_host": "synthetic-annotation-root",
+                "characters": 50,
+                "sha256": "284523cbd68dc4ea93adc3d6b19474fab181a83d84ca9b27f02c2648180ade44",
+                "attached_sheet": false,
+                "annotation_selectors": true
+              }
+            ],
+            "truncated": false
+          },
+          "capture_overflow": 0,
+          "passed": false
+        }
+      ]
+    }
+  },
+  "uPlot": {
+    "version": "1.6.32",
+    "revision": "e995b061e9fc5476a6d862cd2fb2ebc7452ca012",
+    "assets": {
+      "uPlot.iife.min.js": {
+        "bytes": 51081,
+        "sha256": "19c8d4c6ad88929a79f4ae49d6f7161566dfd0ba3d15cc495e974f787eb78f1f"
+      },
+      "uPlot.min.css": {
+        "bytes": 1857,
+        "sha256": "df630c6a8d6f8eeaff264b50f73ce5b114f646ffd9a0bb74f049b0a00135fa04"
+      },
+      "LICENSE": {
+        "bytes": 1078,
+        "sha256": "8f989229699b4fe2f1a0432d0e9edc338a8a911e250e2d1b01ecd770a5f5b1bd"
+      }
+    }
+  }
+}

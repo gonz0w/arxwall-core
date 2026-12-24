@@ -6,10 +6,19 @@ Related: [M1 engineering](../milestones/M1/EDD.md),
 
 Keep OS, interface/address/counter and numeric route reads outside the PF helper.
 The internal collector refuses root, unsupported hosts and unidentified native
-profiles. Initial parsing targets OpenBSD 7.9 AMD64. It executes five sequential,
-fixed base reads: `/sbin/sysctl kern.ostype kern.osrelease hw.machine`,
-`/sbin/ifconfig -Aa`, `/usr/bin/netstat -inb`, and `/usr/bin/netstat -rn -T 0 -f`
-with fixed `inet` and `inet6` arguments. No caller supplies commands, arguments,
+profiles. Initial parsing targets OpenBSD 7.9 AMD64.
+
+The 2026-12-13 revision proposed for [#146](https://github.com/gonz0w/arxwall-core/issues/146)
+reads `kern.ostype`, `kern.osrelease` and `hw.machine` through Go's OpenBSD
+`syscall.Sysctl` on every collection. This removes one utility launch per scan.
+Only these three strings are read. Check the three-second budget before each
+synchronous query and at completion. Discard late answers. A blocked kernel
+call can delay return. No worker continues in the background. The previous
+`/sbin/sysctl` invocation remains an independent check in the native test.
+
+After identification, run `/sbin/ifconfig -Aa`, `/usr/bin/netstat -inb`,
+`/usr/bin/netstat -rn -T 0 -f` separately with fixed `inet` and `inet6` arguments,
+then the [service read](0022-base-service-presence.md). No caller supplies commands, arguments,
 environment, stdin or paths. No shell, PF privilege or third-party library is used.
 
 The [ifconfig manual](https://man.openbsd.org/OpenBSD-7.9/ifconfig.8) documents
@@ -48,7 +57,9 @@ calls; this internal component does not provide the shared cache or HTTP refresh
 Use explicit pipes, a fresh process group, no inherited stdin, and a fixed clean
 environment. A small first-party CGo wrapper invokes base-libc
 [waitid](https://man.openbsd.org/OpenBSD-7.9/waitid.2) with WNOWAIT/WNOHANG to observe
-only the owned child without reaping it. Keep its PID reserved until process-group
+only the owned child without reaping it. Wait for both drains or cancellation.
+On drain completion check immediately, retrying every ten milliseconds only
+while exit is unconfirmed. Keep the PID reserved until process-group
 cleanup, then reap it. This avoids signaling a reused group ID and preserves a
 child's successful exit when it closes pipes before terminating. Apply the output
 cap to both streams, discard raw diagnostics and close/reap on cancellation.

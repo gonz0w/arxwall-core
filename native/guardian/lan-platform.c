@@ -320,7 +320,7 @@ static void child(int control,int accepted,int cert,int key,uid_t uid,gid_t gid)
     if(sigemptyset(&action.sa_mask) || sigemptyset(&mask) || sigprocmask(SIG_SETMASK,&mask,NULL) || sigaction(SIGINT,&action,NULL) ||
         sigaction(SIGTERM,&action,NULL) || sigaction(SIGCHLD,&action,NULL) || sigaction(SIGPIPE,&action,NULL) || program_same() ||
         credential_directory_current() || credential_same(cert,CERT,0444,65536) || credential_same(key,KEY,0400,16384) ||
-        setrlimit(RLIMIT_CPU,&cpu) || setrlimit(RLIMIT_DATA,&data) || setrlimit(RLIMIT_NOFILE,&files) ||
+        setrlimit(RLIMIT_CPU,&cpu) || setrlimit(RLIMIT_DATA,&data) ||
         setrlimit(RLIMIT_CORE,&core) || setrlimit(RLIMIT_FSIZE,&size) || setrlimit(RLIMIT_NPROC,&processes)) _exit(78);
     src[4]=open("/dev/null",O_RDWR|O_NOFOLLOW|O_CLOEXEC);
     if(src[4]<0 || lstat("/dev/null",&a) || fstat(src[4],&b) || !S_ISCHR(a.st_mode) || !S_ISCHR(b.st_mode) ||
@@ -334,7 +334,11 @@ static void child(int control,int accepted,int cert,int key,uid_t uid,gid_t gid)
     for(unsigned i=0;i<4;i++) if(dup2(stage[i],(int)i+3)!=(int)i+3) _exit(78);
     for(int i=0;i<3;i++) if(dup2(stage[4],i)!=i) _exit(78);
     for(int i=3;i<=6;i++) if((flags=fcntl(i,F_GETFD))<0 || (flags&FD_CLOEXEC)) _exit(78);
-    if(closefrom(7) || lstat("/var",&a) || !S_ISDIR(a.st_mode) || a.st_uid || a.st_gid || (a.st_mode&07777)!=0755 ||
+    /* The active guardian can already occupy 0..26. Staging /dev/null
+     * and five duplicates needs room through fd 32. Apply the verifier's
+     * cap after retiring inherited descriptors, before dropping privileges. */
+    if(closefrom(7) || setrlimit(RLIMIT_NOFILE,&files)) _exit(78);
+    if(lstat("/var",&a) || !S_ISDIR(a.st_mode) || a.st_uid || a.st_gid || (a.st_mode&07777)!=0755 ||
         lstat("/var/empty",&a) || !S_ISDIR(a.st_mode) || a.st_uid || a.st_gid || (a.st_mode&07777)!=0755 || chdir("/var/empty")) _exit(78);
     (void)umask(077);
     if(setgroups(0,NULL) || setresgid(gid,gid,gid) || setresuid(uid,uid,uid) || getgroups(0,NULL)!=0 ||

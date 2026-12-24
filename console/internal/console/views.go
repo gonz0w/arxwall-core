@@ -32,6 +32,10 @@ type navItem struct {
 	Active      bool
 }
 type viewData struct {
+	Operator                                                       bool
+	Change                                                         *changePage
+	Gateway                                                        *gatewayPage
+	TrafficPreview                                                 bool
 	Title, Path, Description, CSRF, Error, ErrorCode, Notice, Next string
 	Doc                                                            backend.Document
 	Nav                                                            []navItem
@@ -70,12 +74,10 @@ func (h *handler) page(w http.ResponseWriter, r *http.Request, s session, notice
 	}
 	d := viewData{Title: v.Title, Path: r.URL.Path, Description: v.Description, CSRF: s.csrf, Notice: notice, Selected: q.Get("generation") != "" || q.Get("cursor") != "", Current: r.URL.Path, Reload: r.URL.RequestURI()}
 	if v.Resource == "history" {
+		d.TrafficPreview = h.trafficPreview != nil
 		d.Current += "?" + url.Values{"interface": {q.Get("interface")}}.Encode()
 	}
-	for _, path := range []string{"/", "/networks", "/access", "/vpn", "/traffic", "/system"} {
-		item := views[path]
-		d.Nav = append(d.Nav, navItem{path, item.Title, r.URL.Path == path || path == "/networks" && r.URL.Path == "/networks/routes" || path == "/access" && r.URL.Path == "/access/rules" || path == "/system" && (r.URL.Path == "/system/services" || r.URL.Path == "/system/checks")})
-	}
+	d.Nav = navigation(r.URL.Path)
 	status := 200
 	if v.Resource != "" {
 		ctx, cancel := context.WithTimeout(r.Context(), 6*time.Second)
@@ -139,6 +141,9 @@ func (h *handler) page(w http.ResponseWriter, r *http.Request, s session, notice
 					d.Doc = backend.Document{}
 				} else {
 					d.Reload = d.Chart.Reload
+					if d.TrafficPreview {
+						d.Chart.Data = d.Chart.plotJSON(d.Doc.Observation.Generation)
+					}
 				}
 			}
 			if p := d.Doc.Page; p != nil && p.Next != nil {
@@ -153,4 +158,20 @@ func (h *handler) page(w http.ResponseWriter, r *http.Request, s session, notice
 		w.Header().Set("X-Arxwall-Fragment", "workspace")
 	}
 	h.render(w, status, name, d)
+}
+
+func navigation(selected string) []navItem {
+	switch selected {
+	case "/networks/routes", "/networks/setup":
+		selected = "/networks"
+	case "/access/rules", "/access/changes":
+		selected = "/access"
+	case "/system/services", "/system/checks":
+		selected = "/system"
+	}
+	var items []navItem
+	for _, path := range []string{"/", "/networks", "/access", "/vpn", "/traffic", "/system"} {
+		items = append(items, navItem{path, views[path].Title, path == selected})
+	}
+	return items
 }

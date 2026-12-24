@@ -1,0 +1,132 @@
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+{{define "change-authority"}}
+<input type="hidden" name="csrf" value="{{.CSRF}}">
+<input type="hidden" name="epoch" value="{{.Change.Result.Epoch}}">
+<input type="hidden" name="sequence" value="{{.Change.Result.Sequence}}">
+<input type="hidden" name="confirmed" value="{{.Change.Result.ConfirmedRevision}}">
+{{end}}
+{{define "change-plan"}}
+<input type="hidden" name="plan" value="{{.Plan}}">
+<input type="hidden" name="candidate" value="{{.CandidateRevision}}">
+{{end}}
+{{define "change-clock"}}You have at most 120 seconds to confirm. The clock starts when the guardian arms recovery, before PF changes. Activation and reconnecting use part of that time.{{end}}
+{{define "change"}}
+<main id="workspace" class="gateway change" tabindex="-1">
+<p class="eyebrow">ACCESS / POLICY</p>
+<h1>Firewall changes</h1>
+<nav class="subnav" aria-label="Access views"><a href="/access">PF status</a><a href="/access/rules">Labelled rule counters</a><strong aria-current="page">Firewall changes</strong></nav>
+{{$r := .Change.Result}}
+{{if .Change.Failure}}<p class="notice" role="alert">{{.Change.Failure}}</p>{{end}}
+{{if same $r.State "current"}}
+<section class="section">
+<h2>Review a policy</h2>
+<p>Start with a complete policy from your firewall drafts. Core checks it against the confirmed policy and observed network. Review only prepares a plan.</p>
+<form method="post" action="/access/changes">
+{{template "change-authority" .}}
+<label for="policy">Policy v1 JSON</label>
+<textarea id="policy" name="policy" rows="12" spellcheck="false" autocomplete="off" maxlength="262144" aria-describedby="policy-help" required>{{.Change.Policy}}</textarea>
+<p id="policy-help" class="muted">Up to 256 KiB. Keep the LAN management address and port unchanged. Gateway drafts use a different format.</p>
+<button name="action" value="plan">Prepare review</button>
+</form>
+</section>
+{{else if same $r.State "compiling"}}
+<section class="section"><h2>Preparing your review</h2><p role="status">The guardian is compiling the policy. Check the result before continuing. No firewall change has been authorized.</p></section>
+{{else if same $r.State "review"}}
+<section class="section">
+<h2>Review before applying</h2>
+<p>Compare the management path, published services and rule order. Verify that you can still reach <strong>{{$r.Endpoint}}</strong> from the LAN.</p>
+{{with .Change.Summary}}
+<div class="gateway-review">
+<p class="eyebrow">CHANGED OBJECTS</p>
+<p>Rules <strong>{{len .Rules}}</strong> · Services <strong>{{len .Services}}</strong> · Zones <strong>{{len .Zones}}</strong> · Translations <strong>{{len .Translations}}</strong></p>
+<div class="zone-grid">
+<section class="zone"><h3>LAN management</h3>
+{{with .Previous}}<p><strong>Management path changes</strong></p><p>Previous sources {{range .}}<code>{{.}}</code> {{end}}</p>{{else}}<p>Management path unchanged</p>{{end}}
+<p>Proposed sources {{range .Exposure.Management.Sources}}<code>{{.}}</code> {{end}}</p></section>
+<section class="zone"><h3>Proposed translations</h3>
+{{range .Exposure.Translations}}<p>{{if same .Intent.Kind "publish-ipv4"}}<strong>{{.Intent.Protocol}}</strong> <code>{{.Intent.Address}}:{{.Intent.Port}}</code> → <code>{{.Intent.Target}}:{{.Intent.TargetPort}}</code>{{else}}Source NAT from <code>{{.Intent.Source}}</code> via <code>{{.Intent.Egress}}</code> as <code>{{.Intent.Translated}}</code>{{end}} · {{if same .Disposition "no_authorized_allow"}}No matching allow rule{{else}}Included in PF{{end}}</p>{{else}}<p>None</p>{{end}}</section>
+</div>
+</div>
+<h3>Proposed rule order</h3>
+<p class="muted">These are the proposed access rules in order. An earlier rule can take precedence. Check the PF changes below for the compiled result.</p>
+{{if .Exposure.Rules}}
+<ol class="review-rules">
+{{range .Exposure.Rules}}
+<li>
+<strong>{{if same .Disposition "disabled"}}Disabled · {{else if same .Disposition "empty"}}No matching addresses · {{end}}{{.Intent.Action}}</strong>
+<code>{{.Intent.ID}}</code> · {{.Intent.Family}} · {{.Service.ID}}
+<code>{{.Service.Protocol}}{{range $i, $p := .Service.Ports}}{{if $i}},{{end}} {{$p.First}}{{if ne $p.Last $p.First}}–{{$p.Last}}{{end}}{{end}}{{range .Service.Types}} type {{.}}{{end}}</code>
+<div class="rule-path"><span>From <strong>{{.Intent.Source.Zone}}</strong>{{range .Sources}} <code>{{.}}</code>{{end}}</span>
+<span>To <strong>{{.Intent.Destination.Zone}}</strong>{{range .Destinations}} <code>{{.}}</code>{{end}}</span></div>
+</li>
+{{end}}
+</ol>
+{{else}}<p>No access rules in this proposal.</p>{{end}}
+<p>Compiled PF digest <code>{{.Exposure.Digest}}</code></p>
+{{with .Exposure.Gaps}}<details><summary>Compiler coverage limits ({{len .}})</summary>
+<p>These limits describe the compiler preview. The guardian handles authorization and recovery separately.</p>
+<ul>{{range .}}<li>{{.}}</li>{{end}}</ul></details>{{end}}
+{{end}}
+<details><summary>Policy and management changes</summary><pre>{{$r.Diff}}</pre></details>
+<details><summary>Exposure, translations and coverage gaps</summary><pre>{{$r.Exposure}}</pre></details>
+<details open><summary>PF changes in rule order</summary><p class="muted">Minus removes the old span. Plus inserts its replacement.</p><pre>{{$r.Native}}</pre></details>
+</section>
+{{else if same $r.State "handoff"}}
+<section class="section">
+<h2>Authorize on the LAN</h2>
+<p class="notice">Opening review does not prove activation. Keep this tab open. Verify the certificate and compare the plan and candidate below before entering the administrator secret.</p>
+<p>Each LAN challenge lasts at most 30 seconds from issue. Open each link promptly. If a challenge expires, check the change status before taking further action.</p>
+<ol>
+<li><a href="{{.Change.Apply}}" target="_blank" rel="noopener noreferrer">Review and authorize apply</a> in a new tab. Read the authenticated summary. Applying disconnects every session.</li>
+<li>Reconnect from the LAN after activation. <a href="{{.Change.Confirm}}" target="_blank" rel="noopener noreferrer">Confirm this candidate</a> in a new tab and authenticate again immediately.</li>
+<li><strong>To roll back, leave the candidate unconfirmed.</strong> {{template "change-clock"}} Closing this page does not stop recovery. Check the result after the deadline.</li>
+</ol>
+<p>Status may be unavailable while the guardian owns the change. Check the outcome after confirmation or timeout.</p>
+</section>
+{{else if same $r.State "closed"}}
+<section class="section"><h2 role="status">Review closed</h2>
+<p>The guardian retired this plan before authorization. The confirmed policy is unchanged. You can prepare another review.</p></section>
+{{else if same $r.State "confirmed"}}
+<section class="section"><h2 role="status">Policy confirmed</h2><p>The guardian verified durable confirmation of this candidate. The recovery timer is disarmed.</p></section>
+{{else if same $r.State "restored"}}
+<section class="section"><h2 role="status">Previous policy restored</h2><p>The guardian completed rollback. The candidate is no longer active. Check your management path before trying a different policy.</p></section>
+{{end}}
+{{if $r.Epoch}}
+<section class="section change-identity"><h2>Policy identity</h2>
+<dl><dt>Confirmed sequence</dt><dd>{{$r.Sequence}}</dd>
+<dt>Epoch</dt><dd><code>{{$r.Epoch}}</code></dd>
+<dt>Confirmed revision</dt><dd><code>{{$r.ConfirmedRevision}}</code></dd>
+{{if $r.Plan}}<dt>Plan</dt><dd><code>{{$r.Plan}}</code></dd>{{end}}
+{{if $r.CandidateRevision}}<dt>Candidate</dt><dd><code>{{$r.CandidateRevision}}</code></dd>{{end}}
+</dl></section>
+{{end}}
+{{if same $r.State "review"}}
+<section class="section"><h2>Apply and recovery</h2>
+<p>This plan expires after five minutes. Have your LAN connection and administrator secret ready before continuing. Each LAN challenge lasts at most 30 seconds. {{template "change-clock"}} If confirmation times out, the guardian starts rollback. Recovery also disconnects active sessions.</p>
+<form action="/access/changes" method="post">
+{{template "change-authority" .}}
+{{template "change-plan" $r}}
+<label class="ack"><input type="checkbox" name="disconnect" value="all-states" required> I understand that applying disconnects all active connections, including management.</label>
+<button name="action" value="open">Continue to LAN authorization</button>
+</form>
+<form action="/access/changes" method="post">
+{{template "change-authority" .}}
+{{template "change-plan" $r}}
+<p id="withdraw-help">Withdraw this plan before LAN authorization to leave the firewall unchanged. Once authorization opens, you can no longer withdraw it.</p>
+<button class="secondary" name="action" value="withdraw" aria-describedby="withdraw-help">Withdraw review</button>
+</form></section>
+{{end}}
+{{if or .Change.Retry (same $r.State "current") (same $r.State "compiling") (same $r.State "handoff")}}
+<form action="/access/changes" method="post" class="section" {{if same $r.State "handoff"}}target="_blank" rel="noopener"{{end}}>
+<input type="hidden" name="csrf" value="{{.CSRF}}">
+{{with .Change.Follow}}
+<input type="hidden" name="epoch" value="{{.Epoch}}">
+<input type="hidden" name="sequence" value="{{.Sequence}}">
+<input type="hidden" name="confirmed" value="{{.ConfirmedRevision}}">
+{{template "change-plan" .}}
+{{end}}
+<button class="secondary" name="action" value="{{if .Change.Follow}}status{{else}}check{{end}}">{{if same $r.State "compiling"}}Show review{{else}}Check change status{{if same $r.State "handoff"}} in new tab{{end}}{{end}}</button>
+</form>
+{{end}}
+<a href="/access/changes">Read current policy identity</a>
+</main>{{end}}

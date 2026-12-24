@@ -23,9 +23,10 @@ WORK= ${.CURDIR}/.commissioned-package
 PLIST_FILE= ${WORK}/PLIST
 COMPILER_GO= CGO_ENABLED=1 CC=/usr/bin/cc
 COMPILER_FLAGS= -ldflags='-linkmode external -extldflags "-static"'
+CORE_FLAGS= -tags arxwall_commissioned
 VERIFIER_FLAGS= -tags arxwall_runtime_sealed
 GUARDIAN_FLAGS= -include '${WORK}/profile.h' -DARX_RECOVERY_SEALED -DARX_RUNTIME_SEALED -DARX_COMMISSIONED_BOOT
-GUARDIAN_EXTRA= ${ROOT}/native/guardian/boot-seal.c ${ROOT}/native/guardian/runtime-seal.c
+GUARDIAN_EXTRA= ${ROOT}/native/guardian/network.c ${ROOT}/native/guardian/boot-seal.c ${ROOT}/native/guardian/runtime-seal.c
 COMMISSION_FLAGS= -include '${WORK}/profile.h' -DARX_COMMISSION_SEALED -DARX_COMMISSIONED_BOOT
 COMMISSION_EXTRA= ${COMPILER} ${ROOT}/native/guardian/commission-owned.c
 .else
@@ -47,16 +48,28 @@ source-package commissioned-package:
 	@env GOTOOLCHAIN=local GOENV=off go env GOROOT > '${WORK}/go-root'
 	@test "$$(env GOTOOLCHAIN=local GOENV=off "$$(cat '${WORK}/go-root')/bin/go" env GOVERSION)" = go1.27.3
 	install -d -m 0755 '${STAGE}/usr/local/sbin' '${STAGE}/usr/local/bin' '${STAGE}/usr/local/libexec' '${STAGE}/usr/local/share/arxwall' '${WORK}/gotmp'
-	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=1 CC=/usr/bin/cc "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false -ldflags='-linkmode external -extldflags "-static"' -o '${STAGE}/usr/local/sbin/arxwall-core' ./cmd/arxwall-core
+	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=1 CC=/usr/bin/cc "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false -ldflags='-linkmode external -extldflags "-static"' ${CORE_FLAGS} -o '${STAGE}/usr/local/sbin/arxwall-core' ./cmd/arxwall-core
 	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=1 CC=/usr/bin/cc "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false -ldflags='-linkmode external -extldflags "-static"' -o '${STAGE}/usr/local/bin/arxwallctl' ./cmd/arxwallctl
 	cd '${ROOT}/console' && env ${ARXWALL_GO_ENV} CGO_ENABLED=0 "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false -o '${STAGE}/usr/local/bin/arxwall-console' ./cmd/arxwall-console
 	cd '${ROOT}' && env ${ARXWALL_GO_ENV} ${COMPILER_GO} "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false ${COMPILER_FLAGS} -o '${STAGE}/usr/local/libexec/arxwall-policy-compiler' ./cmd/arxwall-policy-compiler
 	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=0 "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false ${VERIFIER_FLAGS} -o '${STAGE}/usr/local/libexec/arxwall-lan-verifier' ./cmd/arxwall-lan-verifier
 .if make(commissioned-package)
+	cd '${ROOT}' && env ${ARXWALL_GO_ENV} CGO_ENABLED=0 "$$(cat '${WORK}/go-root')/bin/go" build -p=2 -mod=readonly -trimpath -buildvcs=false -o '${STAGE}/usr/local/libexec/arxwall-network' ./cmd/arxwall-network
+	chmod 0500 '${STAGE}/usr/local/libexec/arxwall-network'
+	/bin/ksh -n arxwall_network.rc
+	install -m 0444 arxwall_network.rc '${STAGE}/usr/local/share/arxwall/arxwall_network.rc'
 	sh commissioned-profile.sh '${PROFILE}' '${STAGE}/usr/local/libexec' > '${WORK}/profile.h'
 	install -m 0444 '${PROFILE}/recovery.rc' '${STAGE}/usr/local/share/arxwall/recovery.rc'
 	@for pin in ARX_RUNTIME_KEY ARX_RUNTIME_CERT; do install -m 0444 "${PROFILE}/$$pin.sha256" "${STAGE}/usr/local/share/arxwall/$$pin.sha256" || exit 1; done
 	install -m 0444 commissioned-setup.sh '${STAGE}/usr/local/share/arxwall/commission-setup.sh'
+	/bin/ksh -n arxwall_planning.rc
+	install -m 0444 arxwall_planning.rc '${STAGE}/usr/local/share/arxwall/arxwall_planning.rc'
+	/bin/ksh -n arxwall_changes.rc
+	install -m 0444 arxwall_changes.rc '${STAGE}/usr/local/share/arxwall/arxwall_changes.rc'
+	/bin/ksh -n stage-verifier.sh
+	install -m 0444 stage-verifier.sh '${STAGE}/usr/local/share/arxwall/stage-verifier.sh'
+	/bin/ksh -n provision-planning.sh
+	install -m 0444 provision-planning.sh '${STAGE}/usr/local/share/arxwall/provision-planning.sh'
 	cat PLIST PLIST.commissioned > '${PLIST_FILE}'
 .endif
 	/usr/bin/cc -std=c11 -O2 -static -Wall -Wextra -Werror ${GUARDIAN_FLAGS} ${INSTALL} ${GUARDIAN_EXTRA} '${ROOT}/native/guardian/guardian-main.c' -o '${STAGE}/usr/local/libexec/arxwall-guardian'

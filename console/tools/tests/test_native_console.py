@@ -12,6 +12,19 @@ SPEC.loader.exec_module(NATIVE)
 
 
 class NativeConsoleTests(unittest.TestCase):
+    def test_boot_work_must_finish_before_two_matching_complete_censuses(self):
+        with patch.object(NATIVE, 'VM') as vm, patch.object(NATIVE.time, 'sleep') as sleep:
+            vm.required.side_effect = [b'make\n', b'make\n', b'ctfconv\n', b'ps\n', b'ps\nsshd\n', b'sshd\nps\n']
+            self.assertEqual(NATIVE.wait_for_boot_build('/config'), 6)
+            self.assertEqual(sleep.call_count, 5)
+            vm.required.side_effect = None
+            vm.required.return_value = b'make\n'
+            with self.assertRaisesRegex(ValueError, 'settle'):
+                NATIVE.wait_for_boot_build('/config')
+            vm.required.return_value = b''
+            with self.assertRaises(ValueError):
+                NATIVE.wait_for_boot_build('/config')
+
     def test_preparation_transport_is_scoped_and_never_retries(self):
         experiment = NATIVE.ConsoleExperiment()
         with patch.object(NATIVE, 'VM') as vm:
@@ -59,6 +72,8 @@ class NativeConsoleTests(unittest.TestCase):
                      'testdata/history-provenance.json', 'docs/ui/theme-provenance.json',
                      'internal/console/assets/console.css', 'internal/console/templates/console.html',
                      'internal/console/assets/console.js', 'internal/console/assets/htmx.min.js',
+                     'internal/console/assets/traffic.js', 'internal/console/assets/uPlot.iife.min.js',
+                     'internal/console/assets/uPlot.min.css', 'third_party/uplot.json', 'third_party/uplot-LICENSE.txt',
                      'third_party/htmx.json', 'third_party/htmx-LICENSE.txt')
             for name in files:
                 path = root / name
@@ -73,12 +88,21 @@ class NativeConsoleTests(unittest.TestCase):
                 self.assertIn('testdata/pf-v1-examples.json', NATIVE.source_hashes())
                 self.assertIn('testdata/pf-rules-v1-examples.json', NATIVE.source_hashes())
                 self.assertIn('testdata/pf-rules-provenance.json', NATIVE.source_hashes())
+                selected = NATIVE.source_hashes()
+                for path in files:
+                    self.assertIn(path, selected)
                 target = root / 'testdata/pf-rules-v1-examples.json'
                 target.unlink()
                 target.symlink_to(root / 'testdata/management-v1-examples.json')
                 with self.assertRaises(ValueError):
                     NATIVE.source_hashes()
 
+
+    def test_native_chart_assertions_are_required_but_interactive_servers_are_separate(self):
+        checks = NATIVE.required_checks('console-unprivileged')
+        self.assertTrue({'TestTrafficPreviewSession', 'TestTrafficPlotSelectedHistoryOnly',
+                         'TestPlotClippedSourcesAndUnavailableRates'} <= checks)
+        self.assertTrue({'TestAuthenticatedTrafficBrowser', 'TestTrafficQualification'}.isdisjoint(checks))
 
     def test_every_probe_is_required(self):
         for failed in range(8):
