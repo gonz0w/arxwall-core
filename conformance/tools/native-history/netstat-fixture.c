@@ -52,6 +52,13 @@ int main(int argc, char **argv) {
  char *const env[] = {"PATH=/bin:/usr/bin:/sbin:/usr/sbin", "LANG=C", "LC_ALL=C", NULL};
  argv[0] = "/usr/bin/netstat.real";
  if (argc == 6 || !strcmp(mode, "native\n")) { execve(argv[0], argv, env); return 75; }
+ /* Both processes remain in the command group. The alarm only bounds a
+  * broken fixture. The checker requires cleanup before that fallback. */
+ if (!strcmp(mode, "timeout-tree\n")) {
+  if (fork() < 0) return 84;
+  alarm(30);
+  for (;;) pause();
+ }
  if (!strcmp(mode, "timeout\n")) { for (;;) pause(); }
  if (strcmp(mode, "partial\n") && strcmp(mode, "stdout-limit\n") &&
      strcmp(mode, "stderr-limit\n") && strcmp(mode, "nonzero\n")) return 76;

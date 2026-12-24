@@ -215,18 +215,43 @@ func (s *suite) faultRecreation(a, b *client, dir string, core *service) (ok boo
 	}
 	s.pass(s.stage)
 	s.stage = "history-native-recreation-baseline-and-continuous-zero-without-gap-bridge"
+	stage := s.stage
+	s.stage = stage + "/missing-predecessor"
 	previous, e = s.recreationCurrent(a, b, dir, repeated, "missing")
 	if e != nil {
 		return false
 	}
+	s.stage = stage + "/recreate"
 	recreated, e := s.recreationTransition(a, core, generation(previous), "create", true)
-	if e != nil || !s.recreationAppendedViews(a, b, dir, previous, recreated, "baseline") {
+	if e != nil {
 		return false
 	}
+	s.stage = stage + "/baseline-views"
+	if !s.recreationAppendedViews(a, b, dir, previous, recreated, "baseline") {
+		return false
+	}
+	s.stage = stage + "/resume"
 	resumed, e := s.recreationNative(a, generation(recreated), nil)
-	if e != nil || !s.recreationAppendedViews(a, b, dir, recreated, resumed, "continuous") || !s.recreationViews(a, b, dir, first) || !s.recreationViews(a, b, dir, missing) || !s.recreationViews(a, b, dir, repeated) {
+	if e != nil {
 		return false
 	}
+	s.stage = stage + "/continuous-views"
+	if !s.recreationAppendedViews(a, b, dir, recreated, resumed, "continuous") {
+		return false
+	}
+	s.stage = stage + "/first-pin"
+	if !s.recreationViews(a, b, dir, first) {
+		return false
+	}
+	s.stage = stage + "/missing-pin"
+	if !s.recreationViews(a, b, dir, missing) {
+		return false
+	}
+	s.stage = stage + "/repeated-pin"
+	if !s.recreationViews(a, b, dir, repeated) {
+		return false
+	}
+	s.stage = stage
 	s.pass(s.stage)
 	return true
 }
