@@ -22,6 +22,10 @@ RULE_EXAMPLES = Path('docs/contracts/pf-rules-v1-examples.json')
 HISTORY_EXAMPLES = Path('docs/contracts/history-v1-examples.json')
 SERVICE_EXAMPLES = Path('docs/contracts/services-v1-examples.json')
 CHECK_EXAMPLES = Path('docs/contracts/service-checks-v1-examples.json')
+# Runtime inputs for the management tests executed inside the guest.
+MANAGEMENT_VECTORS = (Path('internal/policycompiler/testdata/initial-baseline.bin'),
+                      Path('native/guardian/tests/testdata/pending-candidate.bin'),
+                      Path('tools/installed-gateway/policy.json'))
 CLI_CHECKS = {
     'offline-draft-edit-review-refusal', 'offline-exposure-and-listener-conflict',
     'offline-access-order-default-and-refusal',
@@ -40,7 +44,8 @@ DIRECTORIES = ('cmd/arxwall-core', 'cmd/arxwallctl', 'internal/commands',
 
 def source_files():
     files = [ROOT / 'go.mod', ROOT / EXAMPLES, ROOT / HISTORY_EXAMPLES, ROOT / RULE_EXAMPLES, ROOT / SERVICE_EXAMPLES, ROOT / CHECK_EXAMPLES]
-    for directory in (*DIRECTORIES, str(EXAMPLES.parent)):
+    files.extend(ROOT / path for path in MANAGEMENT_VECTORS)
+    for directory in (*DIRECTORIES, EXAMPLES.parent, *(path.parent for path in MANAGEMENT_VECTORS)):
         relative = Path(directory)
         if any((ROOT / parent).is_symlink() for parent in (relative, *relative.parents)):
             raise ValueError('symlinked startup source directory')
