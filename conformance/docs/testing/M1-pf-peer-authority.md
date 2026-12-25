@@ -70,3 +70,21 @@ broader worker interruption, sustained flooding, resource budgets, installed-ser
 confinement, arbitrary orphan discovery, forwarding/history profile requalification,
 physical appliance, real browser/accessibility or full M1 acceptance. Core #43
 and Conformance #17 remain open.
+
+## Sustained mixed collection
+
+For [#43](https://github.com/gonz0w/arxwall-core/issues/43) and
+[#145](https://github.com/gonz0w/arxwall-core/issues/145), run 30 rounds after
+the helper and Core restart checks. Each round releases both fixed wrong-UID
+no-request probes, an authenticated refresh and a pinned PF read together.
+Require both original no-fact denials and server closures. Join all four
+operations within two seconds. After the interval, require one or two
+successive ready publications in the same instance. Check the intermediate
+selection if a periodic tick also advanced the generation. Compare the
+original pin again and require the helper descriptor baseline after every
+round. Check the read-only capability before and after the sequence.
+
+The mixed window must last 60–90 seconds within the existing suite deadline.
+The barrier establishes a concurrent workload. It cannot prove simultaneous
+kernel residency, interruption inside a PF ioctl or sustained appliance
+capacity. The independent resource pilot follows this group when selected.
