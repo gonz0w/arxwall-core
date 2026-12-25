@@ -37,3 +37,18 @@ service is used. Raw diagnostics stay ignored; publish sanitized receipts.
 Full forwarding/no-change/restart acceptance, flood/hardware performance, PF
 labels, ordinary inventory collectors, authenticated management contracts, CLI,
 Console and independent Conformance remain outside this component checkpoint.
+
+## Standalone receipt requirements
+
+For [#43](https://github.com/gonz0w/arxwall-core/issues/43) and
+[#145](https://github.com/gonz0w/arxwall-core/issues/145), require the named
+binding and helper test passes, including separate read and ancillary watchdog
+cases. Each required result must appear once. Require the exact four positive
+assertions from the fixed read-only descriptor probe, unchanged source hashes,
+clean source state, rejected bootstrap key, preserved observations, guest
+teardown and immutable base verification. A successful exit alone is insufficient.
+
+The watchdog cases block fixture callbacks in userspace. The descriptor probe
+observes completed kernel operations. Neither witnesses interruption of an
+in-flight PF ioctl. Such a claim requires evidence tying the owned process,
+operation entry, interruption and outcome to the same native call.

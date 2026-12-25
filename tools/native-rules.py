@@ -14,16 +14,8 @@ SPEC.loader.exec_module(HELPER)
 VM = HELPER.VM
 REPORT = ROOT / '.tools/native-rules-report.json'
 FAILURE = ROOT / '.tools/native-rules-failure.json'
-BINDING_TESTS = ['TestNativePeerIdentity', 'TestNativeConfinement',
-                 'TestPFRulesLifecycleAndPrecision', 'TestPFRulesFailureCleanup',
-                 'TestPFRulesBudgets', 'TestPFRulesOwnedDescriptorRefusals',
-                 'TestPFZeroValueCannotUseStdin', 'FuzzPFRules']
-HELPER_TESTS = ['TestNativePFHelper', 'TestNativePermanentPrivilegeDrop',
-                'TestNativeSocketParentRefusals', 'TestNativeClientBoundary',
-                'TestCallerDeniedBeforeReadOrExecution', 'TestInvalidRequestsNeverReadPF',
-                'TestPassedDescriptorIsClosedAndRejected', 'TestNativeFailureHasNoFabricatedFacts',
-                'TestIdleConnectionHasBoundedDeadline', 'TestWatchdogKillsStalledHelper',
-                'TestDescriptorCleanupErrorsAreFatalAndStillCloseOtherRights']
+BINDING_TESTS = HELPER.BINDING_TESTS
+HELPER_TESTS = HELPER.HELPER_TESTS
 RULE_ASSERTIONS = ['RULE-01 independent numbered counters and scope matched',
                    'RULE-02 repeated dropped-unveiled reads and concurrent close passed']
 

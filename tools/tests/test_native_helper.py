@@ -41,3 +41,34 @@ class NativeHelperTests(unittest.TestCase):
             experiment.probe(Path('/fixture/config'), report)
         self.assertFalse(report['helper_tests_passed'])
         self.assertEqual(report['probes']['helper-tests']['exit'], 1)
+
+    def test_zero_exit_cannot_replace_confinement_evidence(self):
+        def passed(names):
+            return {'exit': 0, 'stderr': '', 'stdout': ''.join(
+                '--- PASS: ' + name + ' (0.01s)\n' for name in names)}
+
+        report = dict.fromkeys(HELPER.REQUIRED_FLAGS, True)
+        report['kind'] = HELPER.KIND
+        report['working_tree_dirty'] = False
+        probes = report['probes'] = {
+            'binding-tests': passed(HELPER.BINDING_TESTS),
+            'helper-tests': passed(HELPER.HELPER_TESTS + HELPER.WATCHDOG_CASES),
+            'readonly-descriptor': {'exit': 0, 'stderr': '', 'stdout': HELPER.READONLY_RESULT}}
+        self.assertTrue(HELPER.qualified(report))
+        self.assertFalse(HELPER.qualified(report | {'kind': 'other'}))
+        self.assertFalse(HELPER.qualified(report | {'probes': probes | {'extra': {}}}))
+        for key in HELPER.REQUIRED_FLAGS:
+            self.assertFalse(HELPER.qualified(report | {key: 1}))
+        self.assertFalse(HELPER.qualified(report | {'working_tree_dirty': True}))
+        for key, probe in probes.items():
+            for change in ({'stdout': probe['stdout'] * 2}, {'stderr': 'error'}, {'exit': False}, {'exit': 1}, {'stdout': ''}, {'stdout': None}):
+                self.assertFalse(HELPER.qualified(report | {'probes': probes | {key: probe | change}}))
+        for key, names in [('binding-tests', HELPER.BINDING_TESTS), ('helper-tests', HELPER.HELPER_TESTS + HELPER.WATCHDOG_CASES)]:
+            for name in names:
+                skip = probes[key]['stdout'].replace('PASS: ' + name + ' ', 'SKIP: ' + name + ' ')
+                self.assertFalse(HELPER.qualified(report | {'probes': probes | {
+                    key: probes[key] | {'stdout': skip}}}))
+        for bad in ('{}', HELPER.READONLY_RESULT.replace('true', 'false', 1),
+                    HELPER.READONLY_RESULT + HELPER.READONLY_RESULT):
+            self.assertFalse(HELPER.qualified(report | {'probes': probes | {
+                'readonly-descriptor': probes['readonly-descriptor'] | {'stdout': bad}}}))

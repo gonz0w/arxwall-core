@@ -5,6 +5,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tarfile
@@ -16,6 +17,52 @@ SPEC.loader.exec_module(BINDING)
 VM = BINDING.VM
 REPORT = ROOT / '.tools/native-helper-report.json'
 FAILURE = ROOT / '.tools/native-helper-failure.json'
+
+KIND = 'native-pf-read-helper-component-not-m1-acceptance'
+BINDING_TESTS = ['TestNativePeerIdentity', 'TestNativeConfinement',
+                 'TestPFRulesLifecycleAndPrecision', 'TestPFRulesFailureCleanup',
+                 'TestPFRulesBudgets', 'TestPFRulesOwnedDescriptorRefusals',
+                 'TestPFZeroValueCannotUseStdin', 'FuzzPFRules']
+HELPER_TESTS = ['TestNativePFHelper', 'TestNativePermanentPrivilegeDrop',
+                'TestNativeSocketParentRefusals', 'TestNativeClientBoundary',
+                'TestCallerDeniedBeforeReadOrExecution', 'TestInvalidRequestsNeverReadPF',
+                'TestPassedDescriptorIsClosedAndRejected', 'TestNativeFailureHasNoFabricatedFacts',
+                'TestIdleConnectionHasBoundedDeadline', 'TestWatchdogKillsStalledHelper',
+                'TestDescriptorCleanupErrorsAreFatalAndStillCloseOtherRights']
+WATCHDOG_CASES = ['TestWatchdogKillsStalledHelper/read', 'TestWatchdogKillsStalledHelper/ancillary']
+REQUIRED_FLAGS = ('binding_tests_passed', 'helper_tests_passed', 'source_inputs_unchanged',
+                  'observation_snapshot_unchanged', 'bootstrap_key_rejected',
+                  'vm_teardown', 'baseline_unchanged')
+# The fixed C probe emits exactly one line. Reject duplicate keys and extra output.
+READONLY_RESULT = ('{"readonly_mutation_denied":true,"counter_clear_denied":true,'
+                   '"enabled_unchanged":true,"pf_pledge_rule_read_denied":true}\n')
+
+
+def qualified(report):
+    if not isinstance(report, dict) or report.get('working_tree_dirty') is not False or any(
+            report.get(key) is not True for key in REQUIRED_FLAGS):
+        return False
+    probes = report.get('probes')
+    if report.get('kind') != KIND or not isinstance(probes, dict) or set(probes) != {
+            'binding-tests', 'helper-tests', 'readonly-descriptor'}:
+        return False
+    for key, names in (('binding-tests', BINDING_TESTS), ('helper-tests', HELPER_TESTS + WATCHDOG_CASES),
+                       ('readonly-descriptor', ())):
+        probe = probes.get(key)
+        if not isinstance(probe, dict) or type(probe.get('exit')) is not int or probe['exit'] != 0:
+            return False
+        output = probe.get('stdout')
+        if not isinstance(output, str) or probe.get('stderr') != '':
+            return False
+        if key == 'readonly-descriptor':
+            if output != READONLY_RESULT:
+                return False
+            continue
+        outcomes = re.findall(r'^ *--- (PASS|SKIP|FAIL): (\S+) \([0-9]+(?:\.[0-9]+)?s\)$', output, re.M)
+        for name in names:
+            if [status for status, test in outcomes if test == name] != ['PASS']:
+                return False
+    return True
 
 
 def helper_files():
@@ -44,7 +91,7 @@ class HelperExperiment(BINDING.BindingExperiment):
 
     def prepare(self, config, report):
         super().prepare(config, report)
-        report['kind'] = 'native-pf-read-helper-component-not-m1-acceptance'
+        report['kind'] = KIND
         VM.required(config, 'tar -xf - -C /home/arxwall-binding/src', helper_archive())
         build = '''set -eu
 install -d -m 755 /home/arxwall-helper
@@ -86,8 +133,15 @@ if __name__ == '__main__':
         rc, changes, _ = VM.command(['git', '-C', str(ROOT), 'status', '--porcelain'])
         if rc or changes:
             raise ValueError('commit the helper candidate before qualification')
-        VM.run(None, HelperExperiment(BINDING.fetch_go()), REPORT, FAILURE)
-        if not json.loads(REPORT.read_text())['helper_tests_passed']:
+        experiment = HelperExperiment(BINDING.fetch_go())
+        selected = experiment.source_hashes()
+        VM.run(None, experiment, REPORT, FAILURE)
+        report = json.loads(REPORT.read_text())
+        report['source_inputs_unchanged'] = (selected == experiment.source_hashes() and
+            selected.items() <= report['source_sha256'].items() and all(
+                VM.digest(ROOT / path) == digest for path, digest in report['source_sha256'].items()))
+        REPORT.write_text(json.dumps(report, indent=2) + '\n')
+        if not qualified(report):
             raise SystemExit('Native helper tests failed; private diagnostic receipt retained.')
     except (OSError, ValueError, subprocess.SubprocessError):
         raise SystemExit('Native helper qualification failed; no raw credentials printed.')
