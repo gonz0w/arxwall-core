@@ -60,8 +60,11 @@ class NativeReadTests(unittest.TestCase):
         self.assertFalse(NATIVE.valid_pf_probe(0, json.dumps(result | {'profile': 'portable'}).encode()))
         for change in ({'version': True}, {'inventory': 'private'}, {'kind': 'independent-pf-composition-not-full-m1-acceptance'}, {'kind': 'independent-pf-peer-denial-descriptor-pressure-and-idle-composition-not-full-m1-acceptance'}, {'kind': 'independent-pf-descriptor-pressure-and-idle-composition-not-full-m1-acceptance'}, {'passed': NATIVE.PF_CHECKS[:3] + NATIVE.PF_CHECKS[5:]}):
             self.assertFalse(NATIVE.valid_pf_probe(0, json.dumps(result | change).encode()))
-        self.assertEqual(len(NATIVE.PF_CHECKS), 18)
-        prior_fault = [x for x in NATIVE.PF_CHECKS if 'resource-meter' not in x]
+        self.assertEqual(len(NATIVE.PF_CHECKS), 19)
+        previous = [x for x in NATIVE.PF_CHECKS if 'sustained-mixed' not in x]
+        self.assertEqual(len(previous), 18)
+        self.assertFalse(NATIVE.valid_pf_probe(0, json.dumps(result | {'passed': previous}).encode()))
+        prior_fault = [x for x in previous if 'resource-meter' not in x]
         self.assertEqual(len(prior_fault),17)
         self.assertFalse(NATIVE.valid_pf_probe(0,json.dumps(result | {'passed': prior_fault}).encode()))
         self.assertFalse(NATIVE.valid_pf_probe(0,json.dumps(result | {'kind': 'independent-pf-held-session-kill-slow-client-sandbox-concurrent-malformed-peer-denial-freshness-descriptor-pressure-and-idle-composition-not-full-m1-acceptance'}).encode()))

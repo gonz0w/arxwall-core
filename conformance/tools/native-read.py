@@ -42,7 +42,8 @@ PF_CHECKS = ['pf-missing-api-cli-console', 'pf-helper-authority-and-request-deni
              'pf-helper-kernel-sandbox-and-read-only-capability',
              'pf-helper-accepted-idle-sigkill-no-fact-eof-and-reaping',
              'pf-helper-outage-retains-stale-facts', 'pf-helper-restart-recovers-same-core',
-             'pf-restart-expires-selection', 'pf-owned-process-and-listener-shutdown']
+             'pf-restart-expires-selection', 'pf-helper-sustained-mixed-denials-refresh-and-pinned-reads',
+             'pf-owned-process-and-listener-shutdown']
 
 
 def valid_pf_probe(exit_code, output):

@@ -18,6 +18,11 @@ import (
 	"time"
 )
 
+type pfDeniedPeer struct {
+	mode, stage string
+	identity    *syscall.Credential
+}
+
 type PFConfig struct {
 	Core, Control, Console, Launcher string
 	Disposable                       bool
@@ -412,13 +417,11 @@ func RunPF(ctx context.Context, c PFConfig) (report Report, err error) {
 	if !ok || !s.pfSandboxNegative() {
 		return report, s.fail()
 	}
-	for _, peer := range []struct {
-		mode, stage string
-		identity    *syscall.Credential
-	}{
+	peers := [2]pfDeniedPeer{
 		{"wrong-primary-group", "pf-helper-wrong-primary-group-peer-denial", &syscall.Credential{Uid: 32765, Gid: 32767, Groups: []uint32{}}},
 		{"wrong-supplementary-group", "pf-helper-wrong-supplementary-group-peer-denial", &syscall.Credential{Uid: 32765, Gid: 32765, Groups: []uint32{32767}}},
-	} {
+	}
+	for _, peer := range peers {
 		for i := 0; i < 16; i++ {
 			s.stage = peer.stage + "/round-" + strconv.Itoa(i+1) + "/no-request-denial-and-closure"
 			if diagnostic := pfPeerCommand(ctx, peer.identity, self, peer.mode, socket); diagnostic != "" {
@@ -616,6 +619,16 @@ func RunPF(ctx context.Context, c PFConfig) (report Report, err error) {
 	}
 	r, e = b.get(ctx, "/access?generation="+url.QueryEscape(oldID))
 	if e != nil || r.status != 410 || htmlGeneration(r.body) != "" || strings.Contains(string(r.body), `aria-label="PF observation"`) {
+		return report, s.fail()
+	}
+	s.pass(s.stage)
+	s.stage = "pf-helper-sustained-mixed-denials-refresh-and-pinned-reads"
+	initial, ok := s.pfCapability(helper, restartBaseline)
+	if !ok || !s.pfMixed(a, helper, self, socket, restartBaseline, peers) {
+		return report, s.fail()
+	}
+	final, ok := s.pfCapability(helper, restartBaseline)
+	if !ok || final != initial {
 		return report, s.fail()
 	}
 	s.pass(s.stage)
