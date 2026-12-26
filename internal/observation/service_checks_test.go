@@ -168,3 +168,63 @@ func TestEndpointOwnershipAndStaleRetention(t *testing.T) {
 		t.Fatal("lost stale evidence")
 	}
 }
+
+// NTP-09: the two sections share a generation, but each has its own last
+// successful interval. Alternate faults so neither can borrow the other's time.
+func TestServiceEvidenceIndependentIntervals(t *testing.T) {
+	c := cacheFor(t, nil)
+	start := time.Date(2026, 12, 26, 0, 0, 0, 0, time.UTC)
+	now := start
+	c.now = func() time.Time { return now }
+	publish := func(at time.Time, clock, endpoints inventory.Status, synced bool, frame string) View {
+		t.Helper()
+		s := fixture(at)
+		s.ServiceChecks = inventory.Section[inventory.ServiceCheck]{
+			Status: clock, Started: at, Completed: at.Add(time.Second),
+		}
+		if clock == inventory.Ready {
+			s.ServiceChecks.Facts = &inventory.ServiceCheck{Synchronized: synced}
+		}
+		s.Endpoints = inventory.Section[inventory.EndpointFacts]{
+			Status: endpoints, Started: at.Add(2 * time.Second), Completed: at.Add(3 * time.Second),
+		}
+		if endpoints == inventory.Ready {
+			var facts inventory.EndpointFacts
+			copy(facts[:], frame)
+			s.Endpoints.Facts = &facts
+		}
+		now = at.Add(3 * time.Second)
+		c.publish(s, at, now)
+		return read(t, c, ID{})
+	}
+
+	first := publish(start, inventory.Ready, inventory.Ready, false, "???????0???")
+	if first.ServiceChecks.State != Ready || first.Endpoints.State != Ready {
+		t.Fatal("initial service evidence unavailable")
+	}
+	second := publish(start.Add(10*time.Second), inventory.NativeError, inventory.Ready, false, "???????11??")
+	third := publish(start.Add(20*time.Second), inventory.Ready, inventory.Timeout, true, "")
+	// Read the pinned generation again after clock recovery.
+	pinned := read(t, c, second.ID)
+	clock := pinned.ServiceChecks
+	if clock.State != Stale || clock.LatestStatus != inventory.NativeError ||
+		clock.Facts == nil || clock.Facts.Synchronized ||
+		clock.FactsStarted != start || clock.FactsCompleted != start.Add(time.Second) ||
+		clock.AttemptStarted != start.Add(10*time.Second) || clock.AttemptCompleted != start.Add(11*time.Second) {
+		t.Fatalf("clock fault changed the last report or its interval: %+v", clock)
+	}
+	if pinned.Endpoints.State != Ready || pinned.Endpoints.Facts == nil || string(pinned.Endpoints.Facts[:]) != "???????11??" {
+		t.Fatal("clock failure prevented the new endpoint sample")
+	}
+	endpoints := third.Endpoints
+	if endpoints.State != Stale || endpoints.LatestStatus != inventory.Timeout ||
+		endpoints.Facts == nil || *endpoints.Facts != *pinned.Endpoints.Facts ||
+		endpoints.FactsStarted != start.Add(12*time.Second) || endpoints.FactsCompleted != start.Add(13*time.Second) ||
+		endpoints.AttemptStarted != start.Add(22*time.Second) || endpoints.AttemptCompleted != start.Add(23*time.Second) {
+		t.Fatalf("endpoint timeout changed the previous sample or its interval: %+v", endpoints)
+	}
+	if got := third.ServiceChecks; got.State != Ready || got.Facts == nil || !got.Facts.Synchronized ||
+		got.FactsStarted != start.Add(20*time.Second) || got.FactsCompleted != start.Add(21*time.Second) {
+		t.Fatalf("clock recovery lost during endpoint failure: %+v", got)
+	}
+}
