@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
 """Qualify the PF-only helper in an isolated disposable OpenBSD snapshot."""
+import argparse
 import importlib.util
 import io
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tarfile
@@ -16,6 +18,52 @@ SPEC.loader.exec_module(BINDING)
 VM = BINDING.VM
 REPORT = ROOT / '.tools/native-helper-report.json'
 FAILURE = ROOT / '.tools/native-helper-failure.json'
+
+KIND = 'native-pf-read-helper-component-not-m1-acceptance'
+BINDING_TESTS = ['TestNativePeerIdentity', 'TestNativeConfinement',
+                 'TestPFRulesLifecycleAndPrecision', 'TestPFRulesFailureCleanup',
+                 'TestPFRulesBudgets', 'TestPFRulesOwnedDescriptorRefusals',
+                 'TestPFZeroValueCannotUseStdin', 'FuzzPFRules']
+HELPER_TESTS = ['TestNativePFHelper', 'TestNativePermanentPrivilegeDrop',
+                'TestNativeSocketParentRefusals', 'TestNativeClientBoundary',
+                'TestCallerDeniedBeforeReadOrExecution', 'TestInvalidRequestsNeverReadPF',
+                'TestPassedDescriptorIsClosedAndRejected', 'TestNativeFailureHasNoFabricatedFacts',
+                'TestIdleConnectionHasBoundedDeadline', 'TestWatchdogKillsStalledHelper',
+                'TestDescriptorCleanupErrorsAreFatalAndStillCloseOtherRights']
+WATCHDOG_CASES = ['TestWatchdogKillsStalledHelper/read', 'TestWatchdogKillsStalledHelper/ancillary']
+REQUIRED_FLAGS = ('binding_tests_passed', 'helper_tests_passed', 'source_inputs_unchanged',
+                  'observation_snapshot_unchanged', 'bootstrap_key_rejected',
+                  'vm_teardown', 'baseline_unchanged')
+# The fixed C probe emits exactly one line. Reject duplicate keys and extra output.
+READONLY_RESULT = ('{"readonly_mutation_denied":true,"counter_clear_denied":true,'
+                   '"enabled_unchanged":true,"pf_pledge_rule_read_denied":true}\n')
+
+
+def qualified(report):
+    if not isinstance(report, dict) or report.get('working_tree_dirty') is not False or any(
+            report.get(key) is not True for key in REQUIRED_FLAGS):
+        return False
+    probes = report.get('probes')
+    if report.get('kind') != KIND or not isinstance(probes, dict) or set(probes) != {
+            'binding-tests', 'helper-tests', 'readonly-descriptor'}:
+        return False
+    for key, names in (('binding-tests', BINDING_TESTS), ('helper-tests', HELPER_TESTS + WATCHDOG_CASES),
+                       ('readonly-descriptor', ())):
+        probe = probes.get(key)
+        if not isinstance(probe, dict) or type(probe.get('exit')) is not int or probe['exit'] != 0:
+            return False
+        output = probe.get('stdout')
+        if not isinstance(output, str) or probe.get('stderr') != '':
+            return False
+        if key == 'readonly-descriptor':
+            if output != READONLY_RESULT:
+                return False
+            continue
+        outcomes = re.findall(r'^ *--- (PASS|SKIP|FAIL): (\S+) \([0-9]+(?:\.[0-9]+)?s\)$', output, re.M)
+        for name in names:
+            if [status for status, test in outcomes if test == name] != ['PASS']:
+                return False
+    return True
 
 
 def helper_files():
@@ -44,7 +92,7 @@ class HelperExperiment(BINDING.BindingExperiment):
 
     def prepare(self, config, report):
         super().prepare(config, report)
-        report['kind'] = 'native-pf-read-helper-component-not-m1-acceptance'
+        report['kind'] = KIND
         VM.required(config, 'tar -xf - -C /home/arxwall-binding/src', helper_archive())
         build = '''set -eu
 install -d -m 755 /home/arxwall-helper
@@ -80,14 +128,98 @@ cc -Wall -Wextra -Werror -O2 -o /home/arxwall-helper/readonly tools/native-helpe
         report['helper_tests_passed'] = passed
 
 
+def interruption_counts(output):
+    """Match each kdump -nd entry and return for the single-threaded probe."""
+    header, *lines = output.splitlines()
+    pid, fd, command, signals, interrupted, pipe_fd = map(int, header.split())
+    if min(pid, fd, command, pipe_fd) <= 0 or fd == pipe_fd or len(lines) != 2 * 1026 + 2:
+        raise ValueError('incomplete PF syscall evidence')
+    prefix = f'{pid} pfintr '
+    call, result = (' '.join(line.split()) for line in lines[-2:])
+    if not re.fullmatch(prefix + rf'CALL read\({pipe_fd},[1-9][0-9]*,1\)', call) or (
+            result != prefix + 'RET read -1 errno 4'):
+        raise ValueError('missing interruptible pipe control')
+    count = 0
+    for i in range(1026):
+        call, result = (' '.join(line.split()) for line in lines[2*i:2*i+2])
+        if not re.fullmatch(prefix + rf'CALL ioctl\({fd},{command},[1-9][0-9]*\)', call):
+            raise ValueError('unexpected PF syscall')
+        if result == prefix + 'RET ioctl 0':
+            continue
+        if i in (0, 1025) or result != prefix + 'RET ioctl -1 errno 4':
+            raise ValueError('failed control or unexpected PF return')
+        count += 1
+    if count != interrupted or signals < count:
+        raise ValueError('inconsistent interruption evidence')
+    return {'pipe_eintr': True, 'signals': signals, 'eintr': count, 'completed': 1024 - count}
+
+
+def signal_control_passed(result):
+    return (result.get('pipe_eintr') is True and type(result.get('signals')) is int
+            and result['signals'] > 0 and result.get('completed') == 1024
+            and type(result.get('eintr')) is int and result['eintr'] == 0
+            and result.get('exit') == 0 and result.get('stderr_bytes') == 0)
+
+
+class InterruptionExperiment(HelperExperiment):
+    def prepare(self, config, report):
+        super().prepare(config, report)
+        hashes = VM.required(config, """set -eu
+cd /home/arxwall-helper
+cc -Wall -Wextra -Werror -O2 -o pfintr /home/arxwall-binding/src/tools/native-helper/pfintr.c
+sha256 -q /home/arxwall-helper/pfintr /usr/bin/ktrace /usr/bin/kdump
+""").decode().splitlines()
+        files = ['/home/arxwall-helper/pfintr', '/usr/bin/ktrace', '/usr/bin/kdump']
+        report['helper_native_sha256'].update(zip(files, hashes, strict=True))
+
+    def probe(self, config, report):
+        super().probe(config, report)
+        rc, out, err = VM.remote(config, """set -eu
+umask 077
+ulimit -c 0
+cd /home/arxwall-helper
+trap 'rm -f pf.trace pf.dump' EXIT
+ktrace -t c -f pf.trace ./pfintr
+kdump -nd -t c -f pf.trace >pf.dump
+awk '/ioctl/ { started=1 } started && (/ioctl/ || $4 ~ /^read[(]/ || $4 == "read")' pf.dump
+""", timeout=60)
+        report['interruption'] = {'exit': rc, 'stderr_bytes': len(err)}
+        if rc == 0 and not err:
+            try:
+                report['interruption'].update(interruption_counts(out.decode()))
+            except ValueError:
+                report['interruption']['invalid_trace'] = True
+
+
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--interruption', action='store_true')
+    modes.add_argument('--signal-control', action='store_true')
+    args = parser.parse_args()
+    trace = args.interruption or args.signal_control
+    if trace:
+        name = 'interruption' if args.interruption else 'signal-control'
+        REPORT = ROOT / f'.tools/native-pf-{name}-report.json'
+        FAILURE = ROOT / f'.tools/native-pf-{name}-failure.json'
     os.umask(0o077)
     try:
         rc, changes, _ = VM.command(['git', '-C', str(ROOT), 'status', '--porcelain'])
         if rc or changes:
             raise ValueError('commit the helper candidate before qualification')
-        VM.run(None, HelperExperiment(BINDING.fetch_go()), REPORT, FAILURE)
-        if not json.loads(REPORT.read_text())['helper_tests_passed']:
+        experiment = (InterruptionExperiment if trace else HelperExperiment)(BINDING.fetch_go())
+        selected = experiment.source_hashes()
+        VM.run(None, experiment, REPORT, FAILURE)
+        report = json.loads(REPORT.read_text())
+        report['source_inputs_unchanged'] = (selected == experiment.source_hashes() and
+            selected.items() <= report['source_sha256'].items() and all(
+                VM.digest(ROOT / path) == digest for path, digest in report['source_sha256'].items()))
+        REPORT.write_text(json.dumps(report, indent=2) + '\n')
+        if not qualified(report):
             raise SystemExit('Native helper tests failed; private diagnostic receipt retained.')
+        if args.signal_control and not signal_control_passed(report['interruption']):
+            raise SystemExit('PF signal control failed. Inspect private trace counts.')
+        if args.interruption and not report['interruption'].get('eintr'):
+            raise SystemExit('PF interruption unverified. Inspect private trace counts.')
     except (OSError, ValueError, subprocess.SubprocessError):
         raise SystemExit('Native helper qualification failed; no raw credentials printed.')
