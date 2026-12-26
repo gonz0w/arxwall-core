@@ -85,3 +85,26 @@ distinct exact fourteen-stage receipt. The nine-group receipt above retains its
 original candidate and scope. The [admission receipt](../research/M1/ntpd-admission-conformance-2026-10-15.md)
 records the strengthened candidate, all 174 component groups and all fourteen
 admission/consumer groups; it does not close the broader acceptance gaps.
+
+## Separate guest-only synchronized profile
+
+For Core #42, Cam authorized a disposable guest loopback reference and
+guest ntpd restart before observation on 2026-12-26. Run
+`make native-spike-build` in Core and `make -C conformance native-ntpd-synchronized`.
+The ordinary passive target retains its original daemon and peer policy.
+
+Only in the isolated 7.9 amd64 snapshot, stage a single guest loopback
+peer and replace the running guest ntpd with the same base executable
+using a private configuration. The fixture binds 127.0.0.1 UDP port 123,
+drops groups and all IDs to 32763, then answers at most 256 fixed NTPv4
+client requests over at most 40 minutes. It uses guest time as a synthetic
+stratum-one reference. No external peer or host clock is involved.
+The entire snapshot is discarded on success or failure.
+
+Allow 15 minutes from startup for synchronization, including preparation.
+Require one valid peer and stratum two before baseline and after checks,
+unchanged fixture, daemon and configuration hashes, a satisfied native
+bracket, and all ordinary independent consumer and teardown gates.
+The result qualifies a daemon-reported predicate only. It cannot establish
+independent accuracy, sensor or constraint median coverage, other daemons'
+health, installed reader identity, boot recovery or full M1 acceptance.

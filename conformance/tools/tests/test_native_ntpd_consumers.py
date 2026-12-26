@@ -40,6 +40,22 @@ def receipt():
 
 
 class NTPDCompositionTests(unittest.TestCase):
+    def test_synchronized_profile_needs_both_brackets_and_real_consumer_result(self):
+        v = receipt()
+        v.update(loopback_ready_before_baseline=True, loopback_ready_after_checks=True,
+                 qualified_native_inputs=dict.fromkeys(M.LOOP_FILES, 'a'*64))
+        self.assertFalse(M.synchronized_report(v))
+        v['native_result'] = 'satisfied'
+        self.assertFalse(M.synchronized_report(v))
+        v['probes']['independent-ntpd-consumers']['stdout'] = public().replace('unsatisfied', 'satisfied')
+        self.assertTrue(M.synchronized_report(v))
+        for key in ('loopback_ready_before_baseline', 'loopback_ready_after_checks',
+                    'native_inputs_unchanged', 'vm_teardown', 'independent_native_bracket_agreement'):
+            self.assertFalse(M.synchronized_report(v | {key: False}))
+        for path in M.LOOP_FILES:
+            self.assertFalse(M.synchronized_report(v | {'qualified_native_inputs':
+                v['qualified_native_inputs'] | {path: 'missing'}}))
+
     def test_incomplete_or_synthetic_receipts_cannot_qualify(self):
         self.assertTrue(M.qualified(receipt()))
         for name in M.CHECKS:
