@@ -23,14 +23,15 @@ func TestServiceRunnerReapsAndClosesOwnedResources(t *testing.T) {
 	if err != nil {
 		t.Fatal("descriptor oracle unavailable")
 	}
-	for n := 0; n < 12; n++ {
-		var pid int
-		budget := 40 * time.Millisecond
-		if n == 0 {
-			budget = time.Nanosecond
-		} // Expiration may precede the first polling event.
-		r, facts := executeOwned(context.Background(), command{"/bin/sh", []string{"-c", "sleep 2 & wait"}}, budget, 128, nil, nil)
-		pid = facts.pid
+	// Exercise both pre-launch expiry and twelve owned timeouts under the
+	// same descriptor count. Only a command that started requires a reap.
+	op := command{"/bin/sh", []string{"-c", "sleep 2 & wait"}}
+	if r, facts := executeOwned(context.Background(), op, 0, 128, nil, nil); r.status != Timeout || facts.pid != 0 {
+		t.Fatal("expired budget started a command")
+	}
+	for range 12 {
+		r, facts := executeOwned(context.Background(), op, 40*time.Millisecond, 128, nil, nil)
+		pid := facts.pid
 		if !facts.signaled || !facts.reaped {
 			t.Fatal("cleanup did not signal and reap the owned birth binding")
 		}
