@@ -14,6 +14,14 @@ Related: [requirements](PRD.md), [engineering](EDD.md),
 | M1-007 / PARSE-01 | Truncation, invalid UTF-8/control bytes, duplicate selected records, changed headers, bad mask/prefix, negative/overflow counters, oversized lists/lines/output | Whole section rejected; bounded allocations/lists; no guessed or prefix facts |
 | M1-009 / BUILD-01 | Local race/fuzz, native CGo compilation, independent disposable tests and snapshots | Exact source/toolchain/binary/header/kernel hashes, required root and unprivileged tests, VM teardown and unchanged baseline |
 
+For [#43](https://github.com/gonz0w/arxwall-core/issues/43), extend LIMIT-01
+to cancellation after launch. Have a finite fixture write partial facts and
+diagnostics, start a descendant and signal readiness with a private marker.
+Cancel once with both pipes open and once after early EOF. Require canceled
+status, no returned bytes, successful group signaling, direct child reap and
+absence of the original PID and group. This exercises user-space cleanup.
+PF kernel wait behavior needs separate OpenBSD evidence.
+
 For [#146](https://github.com/gonz0w/arxwall-core/issues/146), compare the
 three fixed identity queries with the independent base utility. Exercise
 cancellation between queries, refusal, missing values, wrong release and
