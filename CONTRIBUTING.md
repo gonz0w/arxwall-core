@@ -42,3 +42,35 @@ source, precommit and full gates. Install hooks once from the product root.
 A component-only command is focused evidence, not the product's full CI pass.
 Native and operational acceptance, source execution holds, signing, author DCO
 and required review are unchanged.
+
+## Verification efficiency
+
+Apply the [Suite verification profile](https://github.com/gonz0w/suite-standards/blob/90660522fc0bb07fb9ede04d999cae2527830541/docs/verification-efficiency.md)
+to development here. Agent Temper owns workflow and evidence retention.
+Time one already permitted `make check` from the root when investigating cost.
+Record revision, host, elapsed time, cache state and outcome in the PR.
+
+Review `tools/pins.json` and `tools/go-artifacts.json` separately at the
+root and under `console/` and `conformance/`. The root Go bootstrap marker
+does not verify installed files. Never infer component coverage from root checks.
+Compare ordered firewall policy output after a referenced object changes.
+Keep native firewall validation and Go patch reconciliation separate.
+
+Review `tools/pins.json` for checker archives and `tools/requirements-ci.txt` for
+the development Python dependencies. This profile enables no new cross-checkout reuse.
+Archive pins alone lack independent proof of the installed files. Reject
+a changed executable or supporting file even with an unchanged marker.
+Before reuse require a protected, independently verified tree or rebuild
+privately from verified inputs. Keep writable state private. Defer shared
+storage until ownership, byte limits, expiry and cleanup are defined.
+For Go scans require the exact official snapshot retrieved or revalidated
+within 24 hours and meeting stricter local event cutoffs. A local read
+never extends freshness. Leave the gate unmet if freshness is unknown.
+
+Use `make check` for root feedback, `make monorepo-source` across all three
+components and preserve `make monorepo-full` and component native gates.
+Adopt no additional selector. Unknown scope, policy or dependency changes
+require the full applicable gates. A hold leaves the gate outstanding.
+Check available host capacity before heavy work and wait if uncertain.
+Keep the current implementation unless a like-for-like comparison shows
+a useful gain with unchanged behavior and a tested fallback.
