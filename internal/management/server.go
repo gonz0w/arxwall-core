@@ -290,7 +290,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	resource := strings.TrimPrefix(path, "/api/v1/observations/current")
 	switch resource {
-	case "", "/interfaces", "/counters", "/routes", "/pf", "/history", "/pf-rules", "/services", "/service-checks":
+	case "", "/interfaces", "/counters", "/routes", "/pf", "/history", "/pf-rules", "/services", "/service-checks", "/service-readiness":
 	default:
 		deny(w, 404, "not_found", "Resource not found.")
 		return
@@ -305,7 +305,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	paged := resource == "/interfaces" || resource == "/counters" || resource == "/routes" || resource == "/pf-rules"
 	sel, err := selectPage(r.URL.RawQuery, resource, paged)
-	if resource == "/services" || resource == "/service-checks" {
+	if resource == "/services" || resource == "/service-checks" || resource == "/service-readiness" {
 		sel, err = selectServices(r.URL.RawQuery)
 		if r.URL.ForceQuery {
 			err = errQuery
@@ -373,6 +373,8 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.routes(w, v, sel, resource)
 	case "/pf-rules":
 		h.rulePage(w, v, sel, resource)
+	case "/service-readiness":
+		send(w, 200, readinessOf(v))
 	case "/service-checks":
 		send(w, 200, serviceChecksOf(v))
 	case "/services":

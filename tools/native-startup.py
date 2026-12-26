@@ -23,7 +23,8 @@ HISTORY_EXAMPLES = Path('docs/contracts/history-v1-examples.json')
 SERVICE_EXAMPLES = Path('docs/contracts/services-v1-examples.json')
 CHECK_EXAMPLES = Path('docs/contracts/service-checks-v1-examples.json')
 # Runtime inputs for the management tests executed inside the guest.
-MANAGEMENT_VECTORS = (Path('internal/policycompiler/testdata/initial-baseline.bin'),
+MANAGEMENT_VECTORS = (Path('docs/milestones/M1/service-health/service-readiness-v1.json'),
+                      Path('internal/policycompiler/testdata/initial-baseline.bin'),
                       Path('native/guardian/tests/testdata/pending-candidate.bin'),
                       Path('tools/installed-gateway/policy.json'))
 CLI_CHECKS = {

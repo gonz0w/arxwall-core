@@ -7,7 +7,7 @@ import unittest
 class OpenBSDPackageManifestTests(unittest.TestCase):
     def test_ordinary_and_commissioned_paths_are_unique_and_inert(self):
         package = Path(__file__).resolve().parents[2] / 'packaging/openbsd'
-        for manifests in (('PLIST',), ('PLIST', 'PLIST.commissioned')):
+        for manifests in (('PLIST',), ('PLIST', 'PLIST.commissioned'), ('PLIST', 'PLIST.observation')):
             with self.subTest(manifests=manifests):
                 paths = []
                 for manifest in manifests:

@@ -1,0 +1,31 @@
+#!/bin/ksh
+# SPDX-License-Identifier: BSD-3-Clause
+daemon=/usr/local/libexec/arxwall-ntpd-status
+daemon_user=root
+daemon_flags=
+# shellcheck disable=SC1091
+. /etc/rc.d/rc.subr
+# shellcheck disable=SC2034
+rc_bg=YES
+# shellcheck disable=SC2034
+rc_reload=NO
+pexp=$daemon
+rc_pre() {
+    ulimit -c 0
+    [ "$daemon_user" = root ] && [ -z "$daemon_flags" ] &&
+        [ "$(id -u _arxobserve)" = 32762 ] &&
+        [ "$(id -g _arxobserve)" = 32762 ] &&
+        [ "$(id -u _arxclock)" = 32764 ] &&
+        [ "$(id -g _arxclock)" = 32764 ] &&
+        [ -S /var/run/ntpd.sock ] &&
+        mkdir -m 0700 /var/run/arxwall-ntpd-status &&
+        chgrp _arxobserve /var/run/arxwall-ntpd-status &&
+        chmod 0710 /var/run/arxwall-ntpd-status
+}
+rc_check() {
+    pgrep -q -u _arxclock -xf "$pexp"
+}
+rc_stop() {
+    pkill -TERM -u _arxclock -xf "$pexp"
+}
+rc_cmd "$1"

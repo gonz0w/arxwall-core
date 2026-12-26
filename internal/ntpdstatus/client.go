@@ -171,7 +171,7 @@ func inspect(path string) error {
 			return ErrPeer
 		}
 		if current == parent {
-			if stat.Gid != 65534 || info.Mode().Perm() != 0710 {
+			if stat.Gid != observerGroup || info.Mode().Perm() != 0710 {
 				return ErrPeer
 			}
 		} else if info.Mode().Perm()&0022 != 0 {
@@ -187,7 +187,7 @@ func inspect(path string) error {
 	}
 	stat, ok := info.Sys().(*syscall.Stat_t)
 	if !ok || info.Mode()&os.ModeSocket == 0 || info.Mode().Perm() != 0660 ||
-		info.Mode()&(os.ModeSetuid|os.ModeSetgid|os.ModeSticky) != 0 || stat.Uid != 0 || stat.Gid != 65534 || stat.Nlink != 1 {
+		info.Mode()&(os.ModeSetuid|os.ModeSetgid|os.ModeSticky) != 0 || stat.Uid != 0 || stat.Gid != observerGroup || stat.Nlink != 1 {
 		return ErrPeer
 	}
 	return nil

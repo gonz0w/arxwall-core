@@ -52,6 +52,7 @@ type Section[T any] struct {
 }
 
 type View struct {
+	Endpoints                Section[inventory.EndpointFacts]
 	ID                       ID
 	Started, Completed, AsOf time.Time
 	Collecting, Stopped      bool // Scheduler health at read time, not generation facts.
@@ -166,6 +167,7 @@ func (c *Cache) runLoop(ctx context.Context, ticks <-chan time.Time) error {
 			snapshot = c.collect(attempt)
 		}
 		snapshot.ServiceChecks = check
+		snapshot.Endpoints = inventory.ReadEndpoints(attempt)
 		if c.pf != nil && attempt.Err() == nil {
 			snapshot.PF = c.pf(attempt)
 		} else {
@@ -199,6 +201,7 @@ func (c *Cache) runLoop(ctx context.Context, ticks <-chan time.Time) error {
 			snapshot.IPv4Routes = timedOut(snapshot.IPv4Routes, cutoff, started, completed)
 			snapshot.IPv6Routes = timedOut(snapshot.IPv6Routes, cutoff, started, completed)
 			snapshot.Services = timedOut(snapshot.Services, cutoff, started, completed)
+			snapshot.Endpoints = timedOut(snapshot.Endpoints, cutoff, started, completed)
 			snapshot.ServiceChecks = timedOut(snapshot.ServiceChecks, cutoff, started, completed)
 			snapshot.PF = timedOut(snapshot.PF, cutoff, started, completed)
 			snapshot.PFRules = timedOut(snapshot.PFRules, cutoff, started, completed)
@@ -264,6 +267,7 @@ func (c *Cache) readLocked(id ID) (View, error) {
 	project(&v.IPv4Routes, v.AsOf)
 	project(&v.IPv6Routes, v.AsOf)
 	project(&v.Services, v.AsOf)
+	project(&v.Endpoints, v.AsOf)
 	project(&v.ServiceChecks, v.AsOf)
 	project(&v.PF, v.AsOf)
 	project(&v.PFRules, v.AsOf)
@@ -322,6 +326,7 @@ func (c *Cache) publish(snapshot inventory.Snapshot, start, end time.Time) {
 	v.IPv4Routes = merge(snapshot.IPv4Routes, previous.IPv4Routes, start, end, validRoutes)
 	v.IPv6Routes = merge(snapshot.IPv6Routes, previous.IPv6Routes, start, end, validRoutes)
 	v.Services = merge(snapshot.Services, previous.Services, start, end, inventory.ValidServices)
+	v.Endpoints = merge(snapshot.Endpoints, previous.Endpoints, start, end, inventory.ValidEndpoints)
 	v.ServiceChecks = merge(snapshot.ServiceChecks, previous.ServiceChecks, start, end, func(inventory.ServiceCheck) bool { return true })
 	v.PF = merge(snapshot.PF, previous.PF, start, end, func(inventory.PFStatus) bool { return true })
 	v.PFRules = merge(snapshot.PFRules, previous.PFRules, start, end, validRules)
@@ -355,6 +360,7 @@ func failedSnapshot(status inventory.Status, start, end time.Time) inventory.Sna
 		IPv4Routes:    failedSection[[]inventory.Route](status, start, end),
 		IPv6Routes:    failedSection[[]inventory.Route](status, start, end),
 		Services:      failedSection[[]inventory.Service](status, start, end),
+		Endpoints:     failedSection[inventory.EndpointFacts](status, start, end),
 		ServiceChecks: failedSection[inventory.ServiceCheck](status, start, end),
 		PF:            failedSection[inventory.PFStatus](status, start, end),
 		PFRules:       failedSection[openbsd.PFRules](status, start, end),

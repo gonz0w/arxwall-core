@@ -85,6 +85,7 @@ type Service struct {
 type ServiceCheck struct{ Synchronized bool }
 
 type Snapshot struct {
+	Endpoints     Section[EndpointFacts]
 	ServiceChecks Section[ServiceCheck]
 	OS            Section[OS]
 	Interfaces    Section[[]Interface]

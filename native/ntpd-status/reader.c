@@ -22,6 +22,15 @@
 #include <time.h>
 #include <unistd.h>
 #include "ntpd.h"
+#ifdef ARX_OBSERVE80
+#define READER_RELEASE "8.0"
+#define READER_DIR "/usr/local/libexec"
+#define OBSERVER_ID 32762
+#else
+#define READER_RELEASE "7.9"
+#define READER_DIR "/usr/libexec"
+#define OBSERVER_ID 65534
+#endif
 
 _Static_assert(sizeof(struct imsg_hdr) == 16, "unreviewed imsg ABI");
 _Static_assert(sizeof(struct ctl_show_status) == 48, "unreviewed ntpd ABI");
@@ -59,7 +68,7 @@ static int identity(uid_t expected) {
 static int profile(void) {
  struct utsname value;
  return uname(&value) == 0 && !strcmp(value.sysname,"OpenBSD") &&
-  !strcmp(value.release,"7.9") && !strcmp(value.machine,"amd64");
+  !strcmp(value.release,READER_RELEASE) && !strcmp(value.machine,"amd64");
 }
 /* Held no-follow components; caller supplies only compiled absolute paths. */
 static int directory(const char *path, gid_t group, mode_t mode) {
@@ -88,7 +97,7 @@ static void socket_address(struct sockaddr_un *address, const char *path) {
  * or an accounting name. This metadata guard does not attest arbitrary root
  * execution; qualification binds the actual built image and static ABI. */
 static void image_metadata(void) {
- int dir = directory("/usr/libexec",0,0);
+ int dir = directory(READER_DIR,0,0);
  int fd = openat(dir,"arxwall-ntpd-status",O_RDONLY|O_NOFOLLOW|O_CLOEXEC);
  struct stat s;
  need(fd >= 0 && !fstat(fd,&s) && S_ISREG(s.st_mode) && !s.st_uid && !s.st_gid &&
@@ -115,16 +124,16 @@ static int native_connect(const char *path, long long deadline) {
  return fd;
 }
 static int listener_bind(const char *path) {
- int dir = directory(path,65534,0710), root = directory("/",0,0);
+ int dir = directory(path,OBSERVER_ID,0710), root = directory("/",0,0);
  struct stat value; errno = 0;
  need(fstatat(dir,"read.sock",&value,AT_SYMLINK_NOFOLLOW) == -1 && errno == ENOENT);
  int fd = socket(AF_UNIX,SOCK_STREAM|SOCK_NONBLOCK|SOCK_CLOEXEC,0); need(fd >= 0);
  need(!fchdir(dir));
  struct sockaddr_un address; socket_address(&address,"read.sock");
  need(!bind(fd,(struct sockaddr *)&address,address.sun_len));
- need(!fchownat(dir,"read.sock",0,65534,AT_SYMLINK_NOFOLLOW) && !fchmodat(dir,"read.sock",0660,0));
+ need(!fchownat(dir,"read.sock",0,OBSERVER_ID,AT_SYMLINK_NOFOLLOW) && !fchmodat(dir,"read.sock",0660,0));
  need(!fstatat(dir,"read.sock",&value,AT_SYMLINK_NOFOLLOW) && S_ISSOCK(value.st_mode) &&
-  !value.st_uid && value.st_gid == 65534 && value.st_nlink == 1 && (value.st_mode&07777) == 0660);
+  !value.st_uid && value.st_gid == OBSERVER_ID && value.st_nlink == 1 && (value.st_mode&07777) == 0660);
  need(!fchdir(root) && !close(root) && !close(dir));
  return fd;
 }
@@ -212,7 +221,7 @@ static int serve(int native, int listener) {
   if (client < 0 && (errno == EINTR || errno == EAGAIN)) continue;
   if (client < 0) return 71;
   long long deadline = milliseconds()+750; uid_t uid; gid_t gid;
-  if (getpeereid(client,&uid,&gid) || uid != 65534 || gid != 65534 || !admission(client,deadline)) {
+  if (getpeereid(client,&uid,&gid) || uid != OBSERVER_ID || gid != OBSERVER_ID || !admission(client,deadline)) {
    if (close(client)) return 71;
    continue;
   }
