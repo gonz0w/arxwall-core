@@ -490,3 +490,12 @@ the same command with `service-readiness`. Require fresh facts after reboot.
 A missing daemon or failed reader leaves synchronization unknown or stale.
 Do not remove a live socket. If setup fails, discard the guest and inspect
 the failed stage. This is not a production deployment procedure.
+
+The endpoint worker requires all observer IDs and zero supplementary groups
+or only the primary group. Check installation with
+`sh packaging/openbsd/check-installed.sh --observation` from the matching
+source checkout. For the fixed matching and refusal fixtures compile
+`cc -Wall -Wextra -Werror -o /tmp/endpoint-test tools/installed-observation/predicates.c`
+in a fresh disposable 8.0 guest and run the resulting test as an unprivileged
+user. This profile does not expand the 7.9 general inventory and PF release
+gates. Unsupported sections retain their existing status.

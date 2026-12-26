@@ -1,8 +1,13 @@
 #!/bin/ksh
 # SPDX-License-Identifier: BSD-3-Clause
 daemon=/usr/local/libexec/arxwall-ntpd-status
+daemon_user=root
+daemon_flags=
+# shellcheck disable=SC1091
 . /etc/rc.d/rc.subr
+# shellcheck disable=SC2034
 rc_bg=YES
+# shellcheck disable=SC2034
 rc_reload=NO
 pexp=$daemon
 rc_pre() {

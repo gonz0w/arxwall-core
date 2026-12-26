@@ -4,8 +4,11 @@ daemon=/usr/local/sbin/arxwall-core
 daemon_user=_arxobserve
 fixed='serve --development --state-dir /var/db/arxwall-observe --listen 127.0.0.1:8181 --ntpd-status'
 daemon_flags=$fixed
+# shellcheck disable=SC1091
 . /etc/rc.d/rc.subr
+# shellcheck disable=SC2034
 rc_bg=YES
+# shellcheck disable=SC2034
 rc_reload=NO
 pexp="$daemon $fixed"
 rc_pre() {

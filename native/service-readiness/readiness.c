@@ -72,6 +72,15 @@ observe(const struct check *c, const struct stat *s, size_t n)
 	return result;
 }
 
+static int
+allowed(uid_t r, uid_t e, uid_t saved, gid_t gr, gid_t ge, gid_t gs,
+    int n, gid_t group)
+{
+	return r == 32762 && e == r && saved == r &&
+	    gr == r && ge == r && gs == r &&
+	    (n == 0 || (n == 1 && group == gr));
+}
+
 int
 main(int argc, char **argv)
 {
@@ -80,11 +89,15 @@ main(int argc, char **argv)
 	size_t size = sizeof(rows);
 	char frame[] = "AXR1???????????\n";
 	struct utsname u;
+	uid_t r, e, saved;
+	gid_t gr, ge, gs, group = 0;
+	int n = getgroups(1, &group);
 	struct stat images[11];
 	(void)argv;
 
-	if (argc != 1 || getuid() != 32762 || geteuid() != 32762 ||
-	    getgid() != 32762 || getegid() != 32762 || issetugid() ||
+	if (argc != 1 || issetugid() || getresuid(&r, &e, &saved) ||
+	    getresgid(&gr, &ge, &gs) ||
+	    !allowed(r, e, saved, gr, ge, gs, n, group) ||
 	    uname(&u) || strcmp(u.release, "8.0") || strcmp(u.machine, "amd64"))
 		return 1;
 	closefrom(3);

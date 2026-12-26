@@ -46,7 +46,8 @@ class NativeStartupTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     STARTUP.source_archive()
             with tarfile.open(fileobj=io.BytesIO(data)) as archive:
-                self.assertEqual(len(archive.getnames()), 11)
+                self.assertEqual(len(archive.getnames()), 12)
+                self.assertIn('docs/milestones/M1/service-health/service-readiness-v1.json', archive.getnames())
                 self.assertNotIn('internal/policycompiler/testdata/extra.bin', archive.getnames())
                 self.assertIn('internal/policy/draft.go', archive.getnames())
                 self.assertNotIn('internal/policy/draft_test.go', archive.getnames())
