@@ -14,7 +14,7 @@ lint:
 	PATH="$(CURDIR)/.tools/bin:$$PATH" .tools/bin/actionlint -config-file .github/actionlint.yaml .github/workflows/repository.yml
 
 test:
-	.tools/venv/bin/python3 -m unittest discover -s tools/tests -v
+	python3 -B ../tools/run_retained.py conformance-tools -- .tools/venv/bin/python3 -m unittest discover -s tools/tests -v
 
 secrets:
 	.tools/bin/gitleaks dir --redact --no-banner --config .gitleaks.toml .
@@ -24,8 +24,8 @@ go-check: build
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwall-named-check-openbsd-amd64 ./cmd/arxwall-named-check
 	@test -z "$$(sh tools/go.sh fmt ./...)"
 	sh tools/go.sh vet ./...
-	sh tools/go.sh test -count=1 ./...
-	CGO_ENABLED=0 sh tools/go.sh test -count=1 ./...
+	python3 -B ../tools/run_retained.py conformance-go-unit -- sh tools/go.sh test -count=1 ./...
+	CGO_ENABLED=0 python3 -B ../tools/run_retained.py conformance-go-static -- sh tools/go.sh test -count=1 ./...
 	@mkdir -p .tools/build
 	GOOS=openbsd GOARCH=amd64 sh tools/go.sh build -trimpath -o .tools/build/go-smoke-openbsd-amd64 ./tools/go-smoke
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwall-check-openbsd-amd64 ./cmd/arxwall-check
@@ -53,19 +53,19 @@ build:
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/build/arxwall-forwarding-active-check-openbsd-amd64 ./cmd/arxwall-forwarding-active-check
 
 go-race:
-	sh tools/go.sh test -race -count=1 ./...
+	python3 -B ../tools/run_retained.py conformance-go-race -- sh tools/go.sh test -race -count=1 ./...
 
 go-fuzz:
-	sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzNTPDEvidenceTransitions -fuzztime 5s
-	sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzNamedCheckEnvelopeAndHTML -fuzztime 5s
-	sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzWorkerFrameAndCleanup -fuzztime 5s
-	sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzKernelCounterAndPublicRows -fuzztime 5s
-	sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzRouteOracleAndPublicTopology -fuzztime 5s
-	sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzServicePublicAndKernelEnvelope -fuzztime 5s
-	sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzPublicEnvelope -fuzztime 5s
-	sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzHistoryEnvelopeAndHTML -fuzztime 10s
-	sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzPFContractAndNativeText -fuzztime 5s
-	sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzRuleEnvelopeAndNativeOracle -fuzztime 5s
+	python3 -B ../tools/run_retained.py conformance-go-FuzzNTPDEvidenceTransitions -- sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzNTPDEvidenceTransitions -fuzztime 5s
+	python3 -B ../tools/run_retained.py conformance-go-FuzzNamedCheckEnvelopeAndHTML -- sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzNamedCheckEnvelopeAndHTML -fuzztime 5s
+	python3 -B ../tools/run_retained.py conformance-go-FuzzWorkerFrameAndCleanup -- sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzWorkerFrameAndCleanup -fuzztime 5s
+	python3 -B ../tools/run_retained.py conformance-go-FuzzKernelCounterAndPublicRows -- sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzKernelCounterAndPublicRows -fuzztime 5s
+	python3 -B ../tools/run_retained.py conformance-go-FuzzRouteOracleAndPublicTopology -- sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzRouteOracleAndPublicTopology -fuzztime 5s
+	python3 -B ../tools/run_retained.py conformance-go-FuzzServicePublicAndKernelEnvelope -- sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzServicePublicAndKernelEnvelope -fuzztime 5s
+	python3 -B ../tools/run_retained.py conformance-go-FuzzPublicEnvelope -- sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzPublicEnvelope -fuzztime 5s
+	python3 -B ../tools/run_retained.py conformance-go-FuzzHistoryEnvelopeAndHTML -- sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzHistoryEnvelopeAndHTML -fuzztime 10s
+	python3 -B ../tools/run_retained.py conformance-go-FuzzPFContractAndNativeText -- sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzPFContractAndNativeText -fuzztime 5s
+	python3 -B ../tools/run_retained.py conformance-go-FuzzRuleEnvelopeAndNativeOracle -- sh tools/go.sh test ./internal/readcheck -run '^$$' -fuzz FuzzRuleEnvelopeAndNativeOracle -fuzztime 5s
 
 native-read:
 	python3 tools/native-read.py
