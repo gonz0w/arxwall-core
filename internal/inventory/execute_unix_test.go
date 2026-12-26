@@ -116,6 +116,51 @@ func TestCanceledReadDoesNotStartChild(t *testing.T) {
 	}
 }
 
+func TestCancelActiveCommandDiscardsPartialOutput(t *testing.T) {
+	for _, tc := range []struct{ name, streams string }{
+		{"open-pipes", ""},
+		{"early-eof", "exec 1>&- 2>&-"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			marker := filepath.Join(t.TempDir(), "running")
+			// Publish the marker only after writing both streams and starting
+			// a descendant. No PID obtained from the fixture grants custody.
+			script := "printf partial; printf diagnostic >&2\n" + tc.streams + `
+sleep 10 &
+: > "$1"
+wait`
+			op := command{"/bin/sh", []string{"-c", script, "fixture", marker}}
+			started := make(chan bool, 1)
+			go func() {
+				for {
+					if _, err := os.Stat(marker); err == nil {
+						cancel()
+						started <- true
+						return
+					}
+					select {
+					case <-ctx.Done():
+						started <- false
+						return
+					case <-time.After(5 * time.Millisecond):
+					}
+				}
+			}()
+			r, facts := executeOwned(ctx, op, 3*time.Second, 128, nil, nil)
+			cancel()
+			if !<-started || facts.pid <= 1 || !facts.signaled || facts.killErr != nil || !facts.reaped {
+				t.Fatalf("active cancellation lost group cleanup: %+v", facts)
+			}
+			assertTerminalAbsence(t, facts.pid)
+			if r.status != Canceled || r.stdout != nil {
+				t.Fatalf("cancellation exposed output or wrong status: %+v", r)
+			}
+		})
+	}
+}
+
 func TestParentDeadlineRemainsTimeout(t *testing.T) {
 	ctx, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
 	defer cancel()
