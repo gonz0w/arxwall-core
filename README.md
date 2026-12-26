@@ -247,6 +247,40 @@ qualifies actual request/reply sends, feasible admission pressure and the separa
 kernel send limit at a fresh candidate. Historical 128-right component results
 do not establish delivery; public conformance and full M1 remain separate.
 
+### Compare service observations from one generation
+
+On a [provisioned disposable OpenBSD 8.0 observer](packaging/openbsd/README.md#disposable-80-observation-variant),
+run the following as `_arxobserve`. Read `observation.generation` from the
+first response and replace `GENERATION` with that value in the second command.
+
+```sh
+arxwallctl --state-dir /var/db/arxwall-observe service-readiness
+arxwallctl --state-dir /var/db/arxwall-observe --generation GENERATION service-checks
+```
+
+These commands read the cache. If a generation expires (HTTP 410), restart
+the comparison from the first command. Even within one generation, each
+section can retain facts from a different time. Check `section.state`,
+`latest_status` and `facts_completed` before interpreting the results.
+
+| Operation | What the evidence tells you |
+| --- | --- |
+| [service-readiness](docs/milestones/M1/service-health/installed80.md) | Whether a matching executable held a specific local endpoint. A stopped process can still hold a socket. |
+| [service-checks](docs/contracts/service-checks-v1.md) | Whether the local ntpd daemon reported synchronization. |
+
+The separate [services](docs/contracts/services-v1.md) process inventory
+requires OpenBSD 7.9 amd64. On 8.0, expect `unsupported` for that section.
+Missing process counts tell you nothing about whether a daemon is running.
+
+The [synthetic mixed readiness sample](docs/milestones/M1/service-health/service-readiness-v1.json)
+has a count of eleven. Only sshd and syslogd satisfied their checks. The
+other nine results are unknown. In `timeout_retains_mixed`, those same two
+results are stale. Neither response proves that a client can log in or that
+a log message reached its destination. Ordinary builds report endpoint
+collection as `not-collected`.
+
+### Development ntpd reader
+
 The [fixed ntpd reader](native/ntpd-status/README.md) and
 [named service checks contract](docs/contracts/service-checks-v1.md) implement
 an explicit development `--ntpd-status` collection option. It reads one local
@@ -262,6 +296,8 @@ records native reader/cache/API/CLI qualification at its exact signed candidate,
 including initialization, descriptor delivery/pressure, stale failures, explicit
 recovery and all four unqualified earlier attempts. Independent consumers,
 forwarding/resources, installed-service recovery and full M1 remain open.
+
+### Policy and change safety
 
 The [M2 policy and change-safety packet](docs/milestones/M2/README.md) proposes
 typed access/NAT intent, explicit PF ownership and independent recovery contracts
