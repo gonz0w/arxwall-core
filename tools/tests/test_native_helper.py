@@ -77,15 +77,23 @@ class NativeHelperTests(unittest.TestCase):
         call = '12 pfintr CALL ioctl(3,456,789)\n'
         ok = call + '12 pfintr RET ioctl 0\n'
         intr = call + '12 pfintr RET ioctl -1 errno 4\n'
-        header = '12 3 456 2 1\n'
-        trace = header + ok + intr + ok * 1024
+        pipe = '12 pfintr CALL read(4,999,1)\n12 pfintr RET read -1 errno 4\n'
+        header = '12 3 456 2 1 4\n'
+        trace = header + ok + intr + ok * 1024 + pipe
         self.assertEqual(HELPER.interruption_counts(trace),
-                         {'signals': 2, 'eintr': 1, 'completed': 1023})
-        self.assertEqual(HELPER.interruption_counts('12 3 456 2 0\n' + ok * 1026)['eintr'], 0)
-        for bad in (trace[:-len(ok)], trace + ok, header + ok * 1026,
-                    header + intr + ok * 1025, header + ok * 1025 + intr,
-                    trace.replace('errno 4', 'errno 5'), trace.replace('2 1\n', '0 1\n'),
+                         {'pipe_eintr': True, 'signals': 2, 'eintr': 1, 'completed': 1023})
+        sample = HELPER.interruption_counts('12 3 456 2 0 4\n' + ok * 1026 + pipe)
+        self.assertEqual(sample['eintr'], 0)
+        result = dict(sample, exit=0, stderr_bytes=0)
+        self.assertTrue(HELPER.signal_control_passed(result))
+        for change in (dict(pipe_eintr=False), dict(signals=0), dict(eintr=1),
+                       dict(completed=1023), dict(exit=1), dict(stderr_bytes=1)):
+            self.assertFalse(HELPER.signal_control_passed(result | change))
+        for bad in (trace[:-len(pipe)], trace + ok, header + ok * 1026 + pipe,
+                    header + intr + ok * 1025 + pipe, header + ok * 1025 + intr + pipe,
+                    trace.replace('errno 4', 'errno 5', 1), trace.replace('2 1 4', '0 1 4'),
                     trace.replace('12 pfintr', '13 pfintr', 1),
+                    trace.replace('read(4', 'read(3'), trace.replace('read -1 errno 4', 'read 0'),
                     trace.replace('3,456', '4,456', 1), trace.replace('456,', '457,', 1)):
             with self.assertRaises(ValueError):
                 HELPER.interruption_counts(bad)

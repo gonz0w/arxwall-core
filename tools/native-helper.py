@@ -131,13 +131,17 @@ cc -Wall -Wextra -Werror -O2 -o /home/arxwall-helper/readonly tools/native-helpe
 def interruption_counts(output):
     """Match each kdump -nd entry and return for the single-threaded probe."""
     header, *lines = output.splitlines()
-    pid, fd, command, signals, interrupted = map(int, header.split())
-    if min(pid, fd, command) <= 0 or len(lines) != 2 * 1026:
+    pid, fd, command, signals, interrupted, pipe_fd = map(int, header.split())
+    if min(pid, fd, command, pipe_fd) <= 0 or fd == pipe_fd or len(lines) != 2 * 1026 + 2:
         raise ValueError('incomplete PF syscall evidence')
+    prefix = f'{pid} pfintr '
+    call, result = (' '.join(line.split()) for line in lines[-2:])
+    if not re.fullmatch(prefix + rf'CALL read\({pipe_fd},[1-9][0-9]*,1\)', call) or (
+            result != prefix + 'RET read -1 errno 4'):
+        raise ValueError('missing interruptible pipe control')
     count = 0
     for i in range(1026):
         call, result = (' '.join(line.split()) for line in lines[2*i:2*i+2])
-        prefix = f'{pid} pfintr '
         if not re.fullmatch(prefix + rf'CALL ioctl\({fd},{command},[1-9][0-9]*\)', call):
             raise ValueError('unexpected PF syscall')
         if result == prefix + 'RET ioctl 0':
@@ -147,7 +151,14 @@ def interruption_counts(output):
         count += 1
     if count != interrupted or signals < count:
         raise ValueError('inconsistent interruption evidence')
-    return {'signals': signals, 'eintr': count, 'completed': 1024 - count}
+    return {'pipe_eintr': True, 'signals': signals, 'eintr': count, 'completed': 1024 - count}
+
+
+def signal_control_passed(result):
+    return (result.get('pipe_eintr') is True and type(result.get('signals')) is int
+            and result['signals'] > 0 and result.get('completed') == 1024
+            and type(result.get('eintr')) is int and result['eintr'] == 0
+            and result.get('exit') == 0 and result.get('stderr_bytes') == 0)
 
 
 class InterruptionExperiment(HelperExperiment):
@@ -170,7 +181,7 @@ cd /home/arxwall-helper
 trap 'rm -f pf.trace pf.dump' EXIT
 ktrace -t c -f pf.trace ./pfintr
 kdump -nd -t c -f pf.trace >pf.dump
-grep 'ioctl' pf.dump
+awk '/ioctl/ { started=1 } started && (/ioctl/ || $4 ~ /^read[(]/ || $4 == "read")' pf.dump
 """, timeout=60)
         report['interruption'] = {'exit': rc, 'stderr_bytes': len(err)}
         if rc == 0 and not err:
@@ -182,17 +193,21 @@ grep 'ioctl' pf.dump
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--interruption', action='store_true')
-    interrupt = parser.parse_args().interruption
-    if interrupt:
-        REPORT = ROOT / '.tools/native-pf-interruption-report.json'
-        FAILURE = ROOT / '.tools/native-pf-interruption-failure.json'
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--interruption', action='store_true')
+    modes.add_argument('--signal-control', action='store_true')
+    args = parser.parse_args()
+    trace = args.interruption or args.signal_control
+    if trace:
+        name = 'interruption' if args.interruption else 'signal-control'
+        REPORT = ROOT / f'.tools/native-pf-{name}-report.json'
+        FAILURE = ROOT / f'.tools/native-pf-{name}-failure.json'
     os.umask(0o077)
     try:
         rc, changes, _ = VM.command(['git', '-C', str(ROOT), 'status', '--porcelain'])
         if rc or changes:
             raise ValueError('commit the helper candidate before qualification')
-        experiment = (InterruptionExperiment if interrupt else HelperExperiment)(BINDING.fetch_go())
+        experiment = (InterruptionExperiment if trace else HelperExperiment)(BINDING.fetch_go())
         selected = experiment.source_hashes()
         VM.run(None, experiment, REPORT, FAILURE)
         report = json.loads(REPORT.read_text())
@@ -202,7 +217,9 @@ if __name__ == '__main__':
         REPORT.write_text(json.dumps(report, indent=2) + '\n')
         if not qualified(report):
             raise SystemExit('Native helper tests failed; private diagnostic receipt retained.')
-        if interrupt and not report['interruption'].get('eintr'):
+        if args.signal_control and not signal_control_passed(report['interruption']):
+            raise SystemExit('PF signal control failed. Inspect private trace counts.')
+        if args.interruption and not report['interruption'].get('eintr'):
             raise SystemExit('PF interruption unverified. Inspect private trace counts.')
     except (OSError, ValueError, subprocess.SubprocessError):
         raise SystemExit('Native helper qualification failed; no raw credentials printed.')
