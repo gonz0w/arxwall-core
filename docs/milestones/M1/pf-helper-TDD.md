@@ -52,3 +52,20 @@ The watchdog cases block fixture callbacks in userspace. The descriptor probe
 observes completed kernel operations. Neither witnesses interruption of an
 in-flight PF ioctl. Such a claim requires evidence tying the owned process,
 operation entry, interruption and outcome to the same native call.
+
+### LIMIT-01 status interruption observation
+
+Run `make native-pf-interruption` on a clean candidate. This adds a separate
+single-threaded O_RDONLY reader to the native-helper snapshot. A 10 ms real
+timer delivers SIGALRM without SA_RESTART during 1,024 DIOCGETSTATUS attempts.
+Two successful enabled controls bracket the sample. Guest ktrace records only
+system calls of the fixture. Require paired kdump entries and returns on the
+same PID, descriptor and request, with the same nonzero EINTR count reported
+by the reader. Discard raw traces with the guest. Keep aggregate counts in
+the private receipt. No interruption or incomplete evidence fails this target.
+
+The OpenBSD 7.9 release sys/net/pf_ioctl.c status path uses rw_enter_write
+and pf_status_read without an explicit interruptible wait. A timer does not
+guarantee cancellation. Even an EINTR establishes a syscall outcome only.
+It cannot locate a wait inside the driver or prove production watchdog
+cleanup during that wait. Keep those limits separate from confinement.

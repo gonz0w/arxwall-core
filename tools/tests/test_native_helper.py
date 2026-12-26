@@ -72,3 +72,20 @@ class NativeHelperTests(unittest.TestCase):
                     HELPER.READONLY_RESULT + HELPER.READONLY_RESULT):
             self.assertFalse(HELPER.qualified(report | {'probes': probes | {
                 'readonly-descriptor': probes['readonly-descriptor'] | {'stdout': bad}}}))
+
+    def test_interruption_requires_paired_pf_returns(self):
+        call = '12 pfintr CALL ioctl(3,456,789)\n'
+        ok = call + '12 pfintr RET ioctl 0\n'
+        intr = call + '12 pfintr RET ioctl -1 errno 4\n'
+        header = '12 3 456 2 1\n'
+        trace = header + ok + intr + ok * 1024
+        self.assertEqual(HELPER.interruption_counts(trace),
+                         {'signals': 2, 'eintr': 1, 'completed': 1023})
+        self.assertEqual(HELPER.interruption_counts('12 3 456 2 0\n' + ok * 1026)['eintr'], 0)
+        for bad in (trace[:-len(ok)], trace + ok, header + ok * 1026,
+                    header + intr + ok * 1025, header + ok * 1025 + intr,
+                    trace.replace('errno 4', 'errno 5'), trace.replace('2 1\n', '0 1\n'),
+                    trace.replace('12 pfintr', '13 pfintr', 1),
+                    trace.replace('3,456', '4,456', 1), trace.replace('456,', '457,', 1)):
+            with self.assertRaises(ValueError):
+                HELPER.interruption_counts(bad)

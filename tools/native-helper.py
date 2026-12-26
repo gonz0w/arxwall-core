@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
 """Qualify the PF-only helper in an isolated disposable OpenBSD snapshot."""
+import argparse
 import importlib.util
 import io
 import json
@@ -127,13 +128,71 @@ cc -Wall -Wextra -Werror -O2 -o /home/arxwall-helper/readonly tools/native-helpe
         report['helper_tests_passed'] = passed
 
 
+def interruption_counts(output):
+    """Match each kdump -nd entry and return for the single-threaded probe."""
+    header, *lines = output.splitlines()
+    pid, fd, command, signals, interrupted = map(int, header.split())
+    if min(pid, fd, command) <= 0 or len(lines) != 2 * 1026:
+        raise ValueError('incomplete PF syscall evidence')
+    count = 0
+    for i in range(1026):
+        call, result = (' '.join(line.split()) for line in lines[2*i:2*i+2])
+        prefix = f'{pid} pfintr '
+        if not re.fullmatch(prefix + rf'CALL ioctl\({fd},{command},[1-9][0-9]*\)', call):
+            raise ValueError('unexpected PF syscall')
+        if result == prefix + 'RET ioctl 0':
+            continue
+        if i in (0, 1025) or result != prefix + 'RET ioctl -1 errno 4':
+            raise ValueError('failed control or unexpected PF return')
+        count += 1
+    if count != interrupted or signals < count:
+        raise ValueError('inconsistent interruption evidence')
+    return {'signals': signals, 'eintr': count, 'completed': 1024 - count}
+
+
+class InterruptionExperiment(HelperExperiment):
+    def prepare(self, config, report):
+        super().prepare(config, report)
+        hashes = VM.required(config, """set -eu
+cd /home/arxwall-helper
+cc -Wall -Wextra -Werror -O2 -o pfintr /home/arxwall-binding/src/tools/native-helper/pfintr.c
+sha256 -q /home/arxwall-helper/pfintr /usr/bin/ktrace /usr/bin/kdump
+""").decode().splitlines()
+        files = ['/home/arxwall-helper/pfintr', '/usr/bin/ktrace', '/usr/bin/kdump']
+        report['helper_native_sha256'].update(zip(files, hashes, strict=True))
+
+    def probe(self, config, report):
+        super().probe(config, report)
+        rc, out, err = VM.remote(config, """set -eu
+umask 077
+ulimit -c 0
+cd /home/arxwall-helper
+trap 'rm -f pf.trace pf.dump' EXIT
+ktrace -t c -f pf.trace ./pfintr
+kdump -nd -t c -f pf.trace >pf.dump
+grep 'ioctl' pf.dump
+""", timeout=60)
+        report['interruption'] = {'exit': rc, 'stderr_bytes': len(err)}
+        if rc == 0 and not err:
+            try:
+                report['interruption'].update(interruption_counts(out.decode()))
+            except ValueError:
+                report['interruption']['invalid_trace'] = True
+
+
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--interruption', action='store_true')
+    interrupt = parser.parse_args().interruption
+    if interrupt:
+        REPORT = ROOT / '.tools/native-pf-interruption-report.json'
+        FAILURE = ROOT / '.tools/native-pf-interruption-failure.json'
     os.umask(0o077)
     try:
         rc, changes, _ = VM.command(['git', '-C', str(ROOT), 'status', '--porcelain'])
         if rc or changes:
             raise ValueError('commit the helper candidate before qualification')
-        experiment = HelperExperiment(BINDING.fetch_go())
+        experiment = (InterruptionExperiment if interrupt else HelperExperiment)(BINDING.fetch_go())
         selected = experiment.source_hashes()
         VM.run(None, experiment, REPORT, FAILURE)
         report = json.loads(REPORT.read_text())
@@ -143,5 +202,7 @@ if __name__ == '__main__':
         REPORT.write_text(json.dumps(report, indent=2) + '\n')
         if not qualified(report):
             raise SystemExit('Native helper tests failed; private diagnostic receipt retained.')
+        if interrupt and not report['interruption'].get('eintr'):
+            raise SystemExit('PF interruption unverified. Inspect private trace counts.')
     except (OSError, ValueError, subprocess.SubprocessError):
         raise SystemExit('Native helper qualification failed; no raw credentials printed.')
