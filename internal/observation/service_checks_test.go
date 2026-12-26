@@ -144,3 +144,27 @@ func TestExpiredHealthBudgetDoesNotStartLaterSources(t *testing.T) {
 		t.Fatal("late/expired facts survived")
 	}
 }
+
+func TestEndpointOwnershipAndStaleRetention(t *testing.T) {
+	c := cacheFor(t, nil)
+	at := time.Now()
+	c.now = func() time.Time { return at.Add(time.Second) }
+	s := fixture(at)
+	var facts inventory.EndpointFacts
+	copy(facts[:], "???????11??")
+	s.Endpoints = success(facts, at)
+	c.publish(s, at, at)
+	v := read(t, c, ID{})
+	v.Endpoints.Facts[7] = '0'
+	s.Endpoints.Facts[7] = '0'
+	if read(t, c, v.ID).Endpoints.Facts[7] != '1' {
+		t.Fatal("shared facts")
+	}
+	next := at.Add(time.Second)
+	s.Endpoints = failedSection[inventory.EndpointFacts](inventory.Timeout, next, next)
+	c.publish(s, next, next)
+	got := read(t, c, ID{}).Endpoints
+	if got.State != Stale || got.LatestStatus != inventory.Timeout || !got.FactsCompleted.Equal(at) || *got.Facts != facts {
+		t.Fatal("lost stale evidence")
+	}
+}

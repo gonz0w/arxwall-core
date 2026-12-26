@@ -464,3 +464,29 @@ Provision offline under root ownership, group wheel and umask 077.
 No WAN DHCP client, VLAN creation, arbitrary static routes, prefix
 renumbering, upstream availability or forwarding cutover is qualified by
 this profile. See the [isolated procedure](../../docs/milestones/M3/TDD.md#commissioned-static-network-recovery).
+
+## Disposable 8.0 observation variant
+
+The [installed observer design](../../docs/milestones/M1/service-health/installed80.md)
+specifies the additional read-only service checks. On a clean unprivileged
+builder use the signed OpenBSD 8.0 src.tar.gz release and point NTPD_HEADERS
+at its usr.sbin/ntpd directory. Run
+`make -C packaging/openbsd observation-package NTPD_HEADERS=/absolute/path/to/usr.sbin/ntpd`.
+The recipe checks the three private headers and the installed imsg header.
+The output in .observation-package is a separate flavor of the ordinary
+package with a static reader, a static fixed endpoint sampler, two inactive
+rc.d templates and an explicit lab provisioning script. Do not combine
+with ordinary or commissioned installations.
+
+After signing, verifying and installing on a fresh disposable guest with
+base ntpd running, run
+`sh /usr/local/share/arxwall/provision-observation.sh --disposable-observation`.
+This reserves two dedicated locked accounts and creates a private observer
+state directory. It enables the clock reader and the loopback development
+observer for boot. Start them in order using `rcctl start arxwall_clock`
+and `rcctl start arxwall_observe`. As _arxobserve run
+`arxwallctl --state-dir /var/db/arxwall-observe service-checks` and
+the same command with `service-readiness`. Require fresh facts after reboot.
+A missing daemon or failed reader leaves synchronization unknown or stale.
+Do not remove a live socket. If setup fails, discard the guest and inspect
+the failed stage. This is not a production deployment procedure.

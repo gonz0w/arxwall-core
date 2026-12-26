@@ -29,6 +29,12 @@ GUARDIAN_FLAGS= -include '${WORK}/profile.h' -DARX_RECOVERY_SEALED -DARX_RUNTIME
 GUARDIAN_EXTRA= ${ROOT}/native/guardian/network.c ${ROOT}/native/guardian/boot-seal.c ${ROOT}/native/guardian/runtime-seal.c
 COMMISSION_FLAGS= -include '${WORK}/profile.h' -DARX_COMMISSION_SEALED -DARX_COMMISSIONED_BOOT
 COMMISSION_EXTRA= ${COMPILER} ${ROOT}/native/guardian/commission-owned.c
+.elif make(observation-package)
+PACKAGE= arxwall-core-0.0.0-observation
+WORK= ${.CURDIR}/.observation-package
+PLIST_FILE= ${WORK}/PLIST
+COMPILER_GO= CGO_ENABLED=0
+CORE_FLAGS= -tags arxwall_observe80
 .else
 PLIST_FILE= PLIST
 COMPILER_GO= CGO_ENABLED=0
@@ -39,7 +45,7 @@ all:
 	@exit 77
 
 # No fetch, install, root hook, key/account/state creation or cleanup target.
-source-package commissioned-package:
+source-package commissioned-package observation-package:
 	@test "$$(uname -s)" = OpenBSD && test "$$(uname -r)" = 8.0 && test "$$(uname -m)" = amd64
 	@test "$$(id -u)" != 0
 	@test "$$(env GOTOOLCHAIN=local GOENV=off go env GOVERSION)" = go1.27.3
@@ -90,6 +96,19 @@ source-package commissioned-package:
 	    for arxwall_go_module in crypto net sys text; do \
 	        install -m 0444 "$$arxwall_go_root/src/vendor/golang.org/x/$$arxwall_go_module/LICENSE" "$$arxwall_go_root/src/vendor/golang.org/x/$$arxwall_go_module/PATENTS" "${STAGE}/usr/local/share/arxwall/licenses/golang.org-x-$$arxwall_go_module/"; \
 	    done
+.if make(observation-package)
+	@test "$$(sha256 -q /usr/include/imsg.h)" = c6e390d23ef37a2d679bd422cc934f5482c37b5e266054e60fd7f5c2bdaa9c35
+	@test "$$(sha256 -q '${NTPD_HEADERS}/ntpd.h')" = 20187f5ebbe70464a4edddafd5f806323fb0b7eb754d3d4c3d4ce8340923b44d
+	@test "$$(sha256 -q '${NTPD_HEADERS}/ntp.h')" = 514e4943333941424ce4adfffb2e5fd11afde371f49407013629c440ab52847f
+	@test "$$(sha256 -q '${NTPD_HEADERS}/log.h')" = 63b277d4f787aee53066086538f6fcf2680e260f330358e9d71508a8e235afce
+	mkdir '${WORK}/headers'
+	cp '${NTPD_HEADERS}/ntpd.h' '${NTPD_HEADERS}/ntp.h' '${NTPD_HEADERS}/log.h' '${WORK}/headers/'
+	cc -Wall -Wextra -Werror -static -O2 -DARX_OBSERVE80 -I'${WORK}/headers' -o '${STAGE}/usr/local/libexec/arxwall-ntpd-status' '${ROOT}/native/ntpd-status/reader.c'
+	cc -Wall -Wextra -Werror -static -O2 -o '${STAGE}/usr/local/libexec/arxwall-readiness' '${ROOT}/native/service-readiness/readiness.c'
+	chmod 0555 '${STAGE}/usr/local/libexec/arxwall-ntpd-status' '${STAGE}/usr/local/libexec/arxwall-readiness'
+	install -m 0444 arxwall_clock.rc arxwall_observe.rc provision-observation.sh '${STAGE}/usr/local/share/arxwall/'
+	cat PLIST PLIST.observation > '${PLIST_FILE}'
+.endif
 	sh check-libraries.sh '${STAGE}/usr/local' '${WORK}' > '${WORK}/base-libspecs'
 	@set -eu; set --; while read -r libspec; do set -- "$$@" -W "$$libspec"; done < '${WORK}/base-libspecs'; \
 	    pkg_create -A amd64 -B '${STAGE}' -p /usr/local -d DESCR -f '${PLIST_FILE}' "$$@" -D COMMENT='Arxwall firewall source candidate' -D FULLPKGPATH=local/arxwall-core -D PORTSDIR=/usr/ports '${WORK}/${PACKAGE}.tgz'

@@ -1,0 +1,455 @@
+{
+  "fixtures": [
+    {
+      "name": "mixed",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-readiness",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.1",
+          "started": "2026-10-15T00:00:00Z",
+          "completed": "2026-10-15T00:00:00.500Z",
+          "as_of": "2026-10-15T00:00:01Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "ready",
+          "latest_status": "ready",
+          "attempt_started": "2026-10-15T00:00:00Z",
+          "attempt_completed": "2026-10-15T00:00:00.500Z",
+          "facts_started": "2026-10-15T00:00:00Z",
+          "facts_completed": "2026-10-15T00:00:00.500Z",
+          "count": 11
+        },
+        "scope": "local-kernel-endpoint",
+        "checks": [
+          {
+            "id": "dhcpd.udp67-bound",
+            "service": "dhcpd",
+            "result": "unknown"
+          },
+          {
+            "id": "dhcpleased.control-bound",
+            "service": "dhcpleased",
+            "result": "unknown"
+          },
+          {
+            "id": "iked.control-bound",
+            "service": "iked",
+            "result": "unknown"
+          },
+          {
+            "id": "nsd.tcp53-listening",
+            "service": "nsd",
+            "result": "unknown"
+          },
+          {
+            "id": "rad.control-bound",
+            "service": "rad",
+            "result": "unknown"
+          },
+          {
+            "id": "relayd.control-bound",
+            "service": "relayd",
+            "result": "unknown"
+          },
+          {
+            "id": "slaacd.control-bound",
+            "service": "slaacd",
+            "result": "unknown"
+          },
+          {
+            "id": "sshd.tcp22-listening",
+            "service": "sshd",
+            "result": "satisfied"
+          },
+          {
+            "id": "syslogd.log-bound",
+            "service": "syslogd",
+            "result": "satisfied"
+          },
+          {
+            "id": "unbound.tcp53-listening",
+            "service": "unbound",
+            "result": "unknown"
+          },
+          {
+            "id": "unwind.control-bound",
+            "service": "unwind",
+            "result": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no_listener",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-readiness",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.1",
+          "started": "2026-10-15T00:00:00Z",
+          "completed": "2026-10-15T00:00:00.500Z",
+          "as_of": "2026-10-15T00:00:01Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "ready",
+          "latest_status": "ready",
+          "attempt_started": "2026-10-15T00:00:00Z",
+          "attempt_completed": "2026-10-15T00:00:00.500Z",
+          "facts_started": "2026-10-15T00:00:00Z",
+          "facts_completed": "2026-10-15T00:00:00.500Z",
+          "count": 11
+        },
+        "scope": "local-kernel-endpoint",
+        "checks": [
+          {
+            "id": "dhcpd.udp67-bound",
+            "service": "dhcpd",
+            "result": "unknown"
+          },
+          {
+            "id": "dhcpleased.control-bound",
+            "service": "dhcpleased",
+            "result": "unknown"
+          },
+          {
+            "id": "iked.control-bound",
+            "service": "iked",
+            "result": "unknown"
+          },
+          {
+            "id": "nsd.tcp53-listening",
+            "service": "nsd",
+            "result": "unknown"
+          },
+          {
+            "id": "rad.control-bound",
+            "service": "rad",
+            "result": "unknown"
+          },
+          {
+            "id": "relayd.control-bound",
+            "service": "relayd",
+            "result": "unknown"
+          },
+          {
+            "id": "slaacd.control-bound",
+            "service": "slaacd",
+            "result": "unknown"
+          },
+          {
+            "id": "sshd.tcp22-listening",
+            "service": "sshd",
+            "result": "unsatisfied"
+          },
+          {
+            "id": "syslogd.log-bound",
+            "service": "syslogd",
+            "result": "unknown"
+          },
+          {
+            "id": "unbound.tcp53-listening",
+            "service": "unbound",
+            "result": "unknown"
+          },
+          {
+            "id": "unwind.control-bound",
+            "service": "unwind",
+            "result": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unconfigured",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-readiness",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.1",
+          "started": "2026-10-15T00:00:00Z",
+          "completed": "2026-10-15T00:00:00.500Z",
+          "as_of": "2026-10-15T00:00:01Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "missing",
+          "latest_status": "not-collected",
+          "attempt_started": "2026-10-15T00:00:00Z",
+          "attempt_completed": "2026-10-15T00:00:00.500Z",
+          "facts_started": null,
+          "facts_completed": null,
+          "count": null
+        },
+        "scope": "local-kernel-endpoint",
+        "checks": [
+          {
+            "id": "dhcpd.udp67-bound",
+            "service": "dhcpd",
+            "result": "unknown"
+          },
+          {
+            "id": "dhcpleased.control-bound",
+            "service": "dhcpleased",
+            "result": "unknown"
+          },
+          {
+            "id": "iked.control-bound",
+            "service": "iked",
+            "result": "unknown"
+          },
+          {
+            "id": "nsd.tcp53-listening",
+            "service": "nsd",
+            "result": "unknown"
+          },
+          {
+            "id": "rad.control-bound",
+            "service": "rad",
+            "result": "unknown"
+          },
+          {
+            "id": "relayd.control-bound",
+            "service": "relayd",
+            "result": "unknown"
+          },
+          {
+            "id": "slaacd.control-bound",
+            "service": "slaacd",
+            "result": "unknown"
+          },
+          {
+            "id": "sshd.tcp22-listening",
+            "service": "sshd",
+            "result": "unknown"
+          },
+          {
+            "id": "syslogd.log-bound",
+            "service": "syslogd",
+            "result": "unknown"
+          },
+          {
+            "id": "unbound.tcp53-listening",
+            "service": "unbound",
+            "result": "unknown"
+          },
+          {
+            "id": "unwind.control-bound",
+            "service": "unwind",
+            "result": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unsupported_profile",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-readiness",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.1",
+          "started": "2026-10-15T00:00:00Z",
+          "completed": "2026-10-15T00:00:00.500Z",
+          "as_of": "2026-10-15T00:00:01Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "missing",
+          "latest_status": "unsupported",
+          "attempt_started": "2026-10-15T00:00:00Z",
+          "attempt_completed": "2026-10-15T00:00:00.500Z",
+          "facts_started": null,
+          "facts_completed": null,
+          "count": null
+        },
+        "scope": "local-kernel-endpoint",
+        "checks": [
+          {
+            "id": "dhcpd.udp67-bound",
+            "service": "dhcpd",
+            "result": "unknown"
+          },
+          {
+            "id": "dhcpleased.control-bound",
+            "service": "dhcpleased",
+            "result": "unknown"
+          },
+          {
+            "id": "iked.control-bound",
+            "service": "iked",
+            "result": "unknown"
+          },
+          {
+            "id": "nsd.tcp53-listening",
+            "service": "nsd",
+            "result": "unknown"
+          },
+          {
+            "id": "rad.control-bound",
+            "service": "rad",
+            "result": "unknown"
+          },
+          {
+            "id": "relayd.control-bound",
+            "service": "relayd",
+            "result": "unknown"
+          },
+          {
+            "id": "slaacd.control-bound",
+            "service": "slaacd",
+            "result": "unknown"
+          },
+          {
+            "id": "sshd.tcp22-listening",
+            "service": "sshd",
+            "result": "unknown"
+          },
+          {
+            "id": "syslogd.log-bound",
+            "service": "syslogd",
+            "result": "unknown"
+          },
+          {
+            "id": "unbound.tcp53-listening",
+            "service": "unbound",
+            "result": "unknown"
+          },
+          {
+            "id": "unwind.control-bound",
+            "service": "unwind",
+            "result": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "timeout_retains_mixed",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-readiness",
+      "status": 200,
+      "response": {
+        "version": 1,
+        "observation": {
+          "generation": "0123456789abcdef0123456789abcdef.2",
+          "started": "2026-10-15T00:00:10Z",
+          "completed": "2026-10-15T00:00:10.500Z",
+          "as_of": "2026-10-15T00:00:11Z",
+          "collecting": false,
+          "stopped": false,
+          "routing_table": 0
+        },
+        "section": {
+          "state": "stale",
+          "latest_status": "timeout",
+          "attempt_started": "2026-10-15T00:00:10Z",
+          "attempt_completed": "2026-10-15T00:00:10.500Z",
+          "facts_started": "2026-10-15T00:00:00Z",
+          "facts_completed": "2026-10-15T00:00:00.500Z",
+          "count": 11
+        },
+        "scope": "local-kernel-endpoint",
+        "checks": [
+          {
+            "id": "dhcpd.udp67-bound",
+            "service": "dhcpd",
+            "result": "unknown"
+          },
+          {
+            "id": "dhcpleased.control-bound",
+            "service": "dhcpleased",
+            "result": "unknown"
+          },
+          {
+            "id": "iked.control-bound",
+            "service": "iked",
+            "result": "unknown"
+          },
+          {
+            "id": "nsd.tcp53-listening",
+            "service": "nsd",
+            "result": "unknown"
+          },
+          {
+            "id": "rad.control-bound",
+            "service": "rad",
+            "result": "unknown"
+          },
+          {
+            "id": "relayd.control-bound",
+            "service": "relayd",
+            "result": "unknown"
+          },
+          {
+            "id": "slaacd.control-bound",
+            "service": "slaacd",
+            "result": "unknown"
+          },
+          {
+            "id": "sshd.tcp22-listening",
+            "service": "sshd",
+            "result": "satisfied"
+          },
+          {
+            "id": "syslogd.log-bound",
+            "service": "syslogd",
+            "result": "satisfied"
+          },
+          {
+            "id": "unbound.tcp53-listening",
+            "service": "unbound",
+            "result": "unknown"
+          },
+          {
+            "id": "unwind.control-bound",
+            "service": "unwind",
+            "result": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "pending",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-readiness",
+      "status": 503,
+      "response": {
+        "version": 1,
+        "error": {
+          "code": "observation_pending",
+          "message": "First observation is pending."
+        }
+      }
+    },
+    {
+      "name": "expired",
+      "method": "GET",
+      "target": "/api/v1/observations/current/service-readiness?generation=0123456789abcdef0123456789abcdef.9",
+      "status": 410,
+      "response": {
+        "version": 1,
+        "error": {
+          "code": "generation_expired",
+          "message": "Observation generation expired."
+        }
+      }
+    }
+  ]
+}

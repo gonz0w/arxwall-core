@@ -1,0 +1,8 @@
+@comment SPDX-License-Identifier: BSD-3-Clause
+@mode 0555
+@bin libexec/arxwall-ntpd-status
+@bin libexec/arxwall-readiness
+@mode 0444
+share/arxwall/arxwall_clock.rc
+share/arxwall/arxwall_observe.rc
+share/arxwall/provision-observation.sh

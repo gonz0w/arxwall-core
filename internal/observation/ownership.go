@@ -104,6 +104,7 @@ func cloneView(v View) View {
 		values := append([]inventory.Service{}, (*v.Services.Facts)...)
 		v.Services.Facts = &values
 	}
+	v.Endpoints.Facts = clonePointer(v.Endpoints.Facts)
 	v.ServiceChecks.Facts = clonePointer(v.ServiceChecks.Facts)
 	v.PF.Facts = clonePointer(v.PF.Facts)
 	v.PFRules.Facts = cloneRules(v.PFRules.Facts)

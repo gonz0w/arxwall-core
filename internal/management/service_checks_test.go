@@ -136,3 +136,55 @@ func canonicalCheckTimes(t *testing.T, value map[string]any) map[string]any {
 	}
 	return value
 }
+
+func TestEndpointContract(t *testing.T) {
+	var examples struct {
+		Fixtures []struct {
+			Name, Method, Target string
+			Status               int
+			Response             map[string]any
+		}
+	}
+	b, err := os.ReadFile("../../docs/milestones/M1/service-health/service-readiness-v1.json")
+	if err != nil || json.Unmarshal(b, &examples) != nil || len(examples.Fixtures) != 7 {
+		t.Fatal("missing readiness vectors")
+	}
+	for _, ex := range examples.Fixtures {
+		t.Run(ex.Name, func(t *testing.T) {
+			h, f := testHandler()
+			name := map[string]string{"mixed": "reported_synchronized", "no_listener": "reported_unsynchronized", "timeout_retains_mixed": "timeout_retains_satisfied"}[ex.Name]
+			if name == "" {
+				name = ex.Name
+			}
+			f.view = checkView(name)
+			if name == "pending" {
+				f.err = observation.ErrPending
+			}
+			s := f.view.ServiceChecks
+			e := observation.Section[inventory.EndpointFacts]{State: s.State, LatestStatus: s.LatestStatus, AttemptStarted: s.AttemptStarted, AttemptCompleted: s.AttemptCompleted, FactsStarted: s.FactsStarted, FactsCompleted: s.FactsCompleted}
+			if s.Facts != nil {
+				e.Facts = new(inventory.EndpointFacts)
+				if s.Facts.Synchronized {
+					copy(e.Facts[:], "???????11??")
+				} else {
+					copy(e.Facts[:], "???????0???")
+				}
+			}
+			f.view.Endpoints = e
+			w := request(h, ex.Method, ex.Target, nil)
+			if w.Code != ex.Status || !reflect.DeepEqual(canonicalCheckTimes(t, object(t, w)), canonicalCheckTimes(t, ex.Response)) || f.refreshes != 0 {
+				t.Fatalf("unexpected result %s", w.Body.String())
+			}
+		})
+	}
+	h, f := testHandler()
+	const base = "/api/v1/observations/current/service-readiness"
+	for _, q := range []string{"?", "?service=sshd", "?limit=1", "?generation=", "?target=x"} {
+		if w := request(h, "GET", base+q, nil); w.Code != 400 {
+			t.Fatal("selector admitted")
+		}
+	}
+	if w := request(h, "GET", base, func(r *http.Request) { r.Header.Del("Authorization") }); w.Code != 401 || f.reads != 0 {
+		t.Fatal("unauthorized cache read")
+	}
+}
