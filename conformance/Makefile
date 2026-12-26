@@ -113,6 +113,10 @@ native-named-checks:
 named-consumers: build
 	"$$(pwd)/.tools/build/arxwall-named-check" --disposable --core "$$(cd .. && pwd)/.tools/build/arxwall-core" --control "$$(cd .. && pwd)/.tools/build/arxwallctl" --console "$$(cd ../console && pwd)/.tools/build/arxwall-console"
 
+.PHONY: native-ntpd-synchronized
+native-ntpd-synchronized:
+	python3 tools/native-ntpd-consumers.py --synchronized-loopback
+
 native-ntpd-consumers:
 	python3 tools/native-ntpd-consumers.py
 

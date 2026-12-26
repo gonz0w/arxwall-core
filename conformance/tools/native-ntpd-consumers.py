@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
 """Independent actual ntpd/reader/Core/CLI/Console disposable composition."""
+import argparse
 import importlib.util
 import json
 import os
@@ -56,7 +57,7 @@ def candidate_inputs():
     selected['core'].update({str(p.relative_to(CORE)): digest(p) for p in NATIVE.source_files()})
     selected['conformance'].update(COMMON.inputs(ROOT, ('cmd/arxwall-ntpd-check',),
         ('tools/native-ntpd-consumers.py', 'tools/tests/test_native_ntpd_consumers.py',
-         'tools/native-ntpd-admission/request.c')))
+         'tools/native-ntpd-admission/request.c', 'tools/native-ntpd-admission/loopclock.c')))
     return selected
 
 
@@ -289,7 +290,70 @@ chmod 555 /usr/libexec/arxwall-ntpd-status /home/arxwall-ntpd-consumers/kernel-o
             PRIVATE.chmod(0o600)
 
 
+LOOP_DIR = '/home/arxwall-loopclock'
+LOOP_FILES = (LOOP_DIR + '/loopclock', LOOP_DIR + '/ntpd.conf', '/usr/sbin/ntpd')
+SYNC_LINE = b'1/1 peers valid, clock synced, stratum 2\n'
+
+
+def synchronized_report(report):
+    fixed = report.get('qualified_native_inputs', {})
+    return (qualified(report) and report.get('native_result') == 'satisfied'
+            and report.get('loopback_ready_before_baseline') is True
+            and report.get('loopback_ready_after_checks') is True
+            and isinstance(fixed, dict) and all(
+                re.fullmatch('[0-9a-f]{64}', str(fixed.get(path))) for path in LOOP_FILES))
+
+
+class SynchronizedExperiment(CompositionExperiment):
+    def prepare(self, config, report):
+        if not self.selected['conformance'].get('tools/native-ntpd-admission/loopclock.c'):
+            raise ValueError('unbound clock fixture')
+        source = (ROOT / 'tools/native-ntpd-admission/loopclock.c').read_bytes()
+        print('Preparing guest-only clock reference before observation.', flush=True)
+        VM.required(config, """set -eu
+test "$(uname -srm)" = 'OpenBSD 7.9 amd64'
+test ! -e /home/arxwall-loopclock
+install -d -m 700 /home/arxwall-loopclock
+cd /home/arxwall-loopclock
+cat > loopclock.c
+cc -Wall -Wextra -Werror -O2 -o loopclock loopclock.c
+echo 'server 127.0.0.1' > ntpd.conf
+/usr/sbin/ntpd -n -f /home/arxwall-loopclock/ntpd.conf
+/usr/sbin/rcctl stop ntpd
+./loopclock --disposable-loopback
+/usr/sbin/ntpd -f /home/arxwall-loopclock/ntpd.conf
+""", source, timeout=120)
+        import time
+        deadline = time.monotonic() + 900
+        super().prepare(config, report)
+        hashes = VM.required(config, 'sha256 -q ' + ' '.join(LOOP_FILES)).decode().splitlines()
+        report['qualified_native_inputs'].update(zip(LOOP_FILES, hashes, strict=True))
+        while time.monotonic() < deadline:
+            if self.ready(config):
+                report['loopback_ready_before_baseline'] = True
+                print('Guest ntpd reports one valid peer and synchronized stratum 2.', flush=True)
+                return
+            time.sleep(10)
+        raise ValueError('no synchronized loopback status before deadline')
+
+    @staticmethod
+    def ready(config):
+        return VM.required(config, 'pgrep -x loopclock >/dev/null && /usr/sbin/ntpctl -s status',
+                           timeout=10) == SYNC_LINE
+
+    def probe(self, config, report):
+        super().probe(config, report)
+        report['loopback_ready_after_checks'] = self.ready(config)
+
+
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--synchronized-loopback', action='store_true')
+    sync = parser.parse_args().synchronized_loopback
+    if sync:
+        REPORT = ROOT / '.tools/native-ntpd-synchronized-report.json'
+        FAILURE = ROOT / '.tools/native-ntpd-synchronized-failure.json'
+        PRIVATE = ROOT / '.tools/native-ntpd-synchronized-private.json'
     os.umask(0o077)
     try:
         for path in (REPORT, FAILURE, PRIVATE):
@@ -310,13 +374,13 @@ if __name__ == '__main__':
         NATIVE.PROTO.NTP.SNAPSHOT_PRIVATE.unlink(missing_ok=True)
         original = VM.snapshot
         VM.snapshot = lambda config: NATIVE.PROTO.NTP.private_snapshot(config, original)
-        experiment = CompositionExperiment(selected, revisions, NATIVE.STARTUP.BINDING.fetch_go(), NATIVE.PROTO.SOURCE.fetch())
+        experiment = (SynchronizedExperiment if sync else CompositionExperiment)(selected, revisions, NATIVE.STARTUP.BINDING.fetch_go(), NATIVE.PROTO.SOURCE.fetch())
         VM.run(None, experiment, REPORT, FAILURE)
         report = json.loads(REPORT.read_text())
         report['source_inputs_unchanged'] = (candidate_inputs() == selected and report['source_sha256'] == selected['core'] and
                                             report['candidate_inputs'] == selected and report['candidate_revisions'] == revisions)
         REPORT.write_text(json.dumps(report, indent=2) + '\n')
-        if not qualified(report):
+        if not (synchronized_report(report) if sync else qualified(report)):
             raise ValueError('incomplete independent ntpd qualification')
     except (OSError, ValueError, subprocess.SubprocessError):
         raise SystemExit('Independent native ntpd composition failed; private diagnostics retained, no qualification claimed.')
