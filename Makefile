@@ -16,11 +16,11 @@ lint:
 	PATH="$(CURDIR)/.tools/bin:$$PATH" .tools/bin/actionlint -config-file .github/actionlint.yaml .github/workflows/repository.yml
 
 test:
-	.tools/venv/bin/python3 -m unittest discover -s tools/tests -v
+	python3 -B tools/run_retained.py core-tools -- .tools/venv/bin/python3 -m unittest discover -s tools/tests -v
 
 .PHONY: recovery-model
 recovery-model:
-	python3 tools/recovery-model.py
+	python3 -B tools/run_retained.py core-recovery-model -- python3 tools/recovery-model.py
 
 .PHONY: native-storage
 native-storage: native-spike-build
@@ -32,8 +32,8 @@ secrets:
 go-check:
 	@test -z "$$(sh tools/go.sh fmt ./...)"
 	sh tools/go.sh vet ./...
-	sh tools/go.sh test -count=1 ./...
-	CGO_ENABLED=0 sh tools/go.sh test -count=1 ./...
+	python3 -B tools/run_retained.py core-go-unit -- sh tools/go.sh test -count=1 ./...
+	CGO_ENABLED=0 python3 -B tools/run_retained.py core-go-static -- sh tools/go.sh test -count=1 ./...
 	@mkdir -p .tools/build
 	GOOS=openbsd GOARCH=amd64 sh tools/go.sh build -trimpath -o .tools/build/go-smoke-openbsd-amd64 ./tools/go-smoke
 	GOOS=openbsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh test -c -trimpath -o .tools/build/inventory-test-openbsd-amd64 ./internal/inventory
@@ -57,7 +57,7 @@ hooks:
 	git config core.hooksPath .githooks
 
 go-race:
-	sh tools/go.sh test -race -count=1 ./...
+	python3 -B tools/run_retained.py core-go-race -- sh tools/go.sh test -race -count=1 ./...
 
 native-spike-build:
 	@mkdir -p .tools/build
@@ -128,16 +128,16 @@ native-worker-startup: native-spike-build
 	python3 tools/native-worker-startup.py
 
 go-fuzz:
-	sh tools/go.sh test ./internal/ntpdstatus -run '^$$' -fuzz FuzzStatusFrame -fuzztime 5s
-	sh tools/go.sh test ./internal/inventory -run '^$$' -fuzz FuzzServices -fuzztime 5s
-	sh tools/go.sh test ./internal/pfruleworker -run '^$$' -fuzz FuzzWorkerFrame -fuzztime 5s
-	sh tools/go.sh test ./internal/platform/openbsd -run '^$$' -fuzz FuzzPFRules -fuzztime 5s
-	sh tools/go.sh test ./internal/management -run '^$$' -fuzz FuzzHistorySelectors -fuzztime 5s
-	sh tools/go.sh test ./internal/observation -run '^$$' -fuzz FuzzTrafficDifference -fuzztime 5s
-	sh tools/go.sh test ./internal/pfhelper -run '^$$' -fuzz FuzzDecodeRequest -fuzztime 5s
-	sh tools/go.sh test ./internal/pfhelper -run '^$$' -fuzz FuzzDecodeResponse -fuzztime 5s
-	sh tools/go.sh test ./internal/inventory -run '^$$' -fuzz FuzzNativeParsers -fuzztime 5s
-	sh tools/go.sh test ./internal/management -run '^$$' -fuzz FuzzManagementSelectors -fuzztime 5s
+	python3 -B tools/run_retained.py core-go-FuzzStatusFrame -- sh tools/go.sh test ./internal/ntpdstatus -run '^$$' -fuzz FuzzStatusFrame -fuzztime 5s
+	python3 -B tools/run_retained.py core-go-FuzzServices -- sh tools/go.sh test ./internal/inventory -run '^$$' -fuzz FuzzServices -fuzztime 5s
+	python3 -B tools/run_retained.py core-go-FuzzWorkerFrame -- sh tools/go.sh test ./internal/pfruleworker -run '^$$' -fuzz FuzzWorkerFrame -fuzztime 5s
+	python3 -B tools/run_retained.py core-go-FuzzPFRules -- sh tools/go.sh test ./internal/platform/openbsd -run '^$$' -fuzz FuzzPFRules -fuzztime 5s
+	python3 -B tools/run_retained.py core-go-FuzzHistorySelectors -- sh tools/go.sh test ./internal/management -run '^$$' -fuzz FuzzHistorySelectors -fuzztime 5s
+	python3 -B tools/run_retained.py core-go-FuzzTrafficDifference -- sh tools/go.sh test ./internal/observation -run '^$$' -fuzz FuzzTrafficDifference -fuzztime 5s
+	python3 -B tools/run_retained.py core-go-FuzzDecodeRequest -- sh tools/go.sh test ./internal/pfhelper -run '^$$' -fuzz FuzzDecodeRequest -fuzztime 5s
+	python3 -B tools/run_retained.py core-go-FuzzDecodeResponse -- sh tools/go.sh test ./internal/pfhelper -run '^$$' -fuzz FuzzDecodeResponse -fuzztime 5s
+	python3 -B tools/run_retained.py core-go-FuzzNativeParsers -- sh tools/go.sh test ./internal/inventory -run '^$$' -fuzz FuzzNativeParsers -fuzztime 5s
+	python3 -B tools/run_retained.py core-go-FuzzManagementSelectors -- sh tools/go.sh test ./internal/management -run '^$$' -fuzz FuzzManagementSelectors -fuzztime 5s
 
 .PHONY: native-ntpd-status
 native-ntpd-status: native-spike-build
@@ -145,27 +145,27 @@ native-ntpd-status: native-spike-build
 
 .PHONY: model-race model-fuzz filter-fuzz source-nat-fuzz
 model-race:
-	sh tools/go.sh test -race -count=1 -timeout=60s ./internal/policy
+	python3 -B tools/run_retained.py core-model-race -- sh tools/go.sh test -race -count=1 -timeout=60s ./internal/policy
 model-fuzz:
-	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzModel$$' -fuzztime=3s -parallel=1 -timeout=20s
+	python3 -B tools/run_retained.py core-go-FuzzModel -- sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzModel$$' -fuzztime=3s -parallel=1 -timeout=20s
 
 filter-fuzz:
-	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzFilter$$' -fuzztime=3s -parallel=1 -timeout=20s
+	python3 -B tools/run_retained.py core-go-FuzzFilter -- sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzFilter$$' -fuzztime=3s -parallel=1 -timeout=20s
 
 source-nat-fuzz:
-	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzSourceNAT$$' -fuzztime=3s -parallel=1 -timeout=20s
+	python3 -B tools/run_retained.py core-go-FuzzSourceNAT -- sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzSourceNAT$$' -fuzztime=3s -parallel=1 -timeout=20s
 
 .PHONY: publication-fuzz
 publication-fuzz:
-	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzPublications$$' -fuzztime=3s -parallel=1 -timeout=20s
+	python3 -B tools/run_retained.py core-go-FuzzPublications -- sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzPublications$$' -fuzztime=3s -parallel=1 -timeout=20s
 
 .PHONY: policy-change-fuzz
 policy-change-fuzz:
-	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzPolicyChange$$' -fuzztime=3s -parallel=1 -timeout=20s
+	python3 -B tools/run_retained.py core-go-FuzzPolicyChange -- sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzPolicyChange$$' -fuzztime=3s -parallel=1 -timeout=20s
 
 .PHONY: deny-sample-fuzz
 deny-sample-fuzz:
-	sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzDenySamples$$' -fuzztime=3s -parallel=1 -timeout=20s
+	python3 -B tools/run_retained.py core-go-FuzzDenySamples -- sh tools/go.sh test ./internal/policy -run '^$$' -fuzz '^FuzzDenySamples$$' -fuzztime=3s -parallel=1 -timeout=20s
 
 # Exact component order; stop on the first failure and cap recursive work at -j1.
 .PHONY: monorepo-source-tools monorepo-precommit-tools monorepo-source monorepo-precommit monorepo-full monorepo-tools
