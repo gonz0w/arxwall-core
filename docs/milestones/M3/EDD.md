@@ -121,3 +121,13 @@ interval between PF transition and daemon shutdown. Only one service bundle
 is provisioned. A different confirmed profile leaves the fixture stopped.
 This does not provide an atomic production switch, process supervision
 of the owner itself or general migration between service configurations.
+
+## Offline service edits
+
+Use the authenticated Gateway setup form to reopen a complete v1 draft.
+Require a fresh Core review before download. Keep policy, credentials and
+observation data out of this input. The CLI extracts only gateway_services
+from a local service or managed-static policy. Accept replacements only
+for the lease, pools, fixed entries, DNS mode and forwarders. Parse the
+entire proposed policy again. Report changes before an operator proceeds
+to the existing planning workflow. No new authority or daemon operation.

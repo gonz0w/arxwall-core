@@ -50,6 +50,46 @@ field conflicts or an I/O failure. Exit 2 means invalid syntax or arguments.
 Fix the reported fields and rerun review. No Core credentials are needed
 for offline use. There is no apply command for this format.
 
+## Edit DHCP and DNS in an existing policy
+
+Use an existing OpenBSD 8.0 gateway-services or managed-static policy.
+Start with the disconnected example below to practice. Use the private
+directory and CLI from the preceding steps.
+
+```sh
+ctl="$work/arxwallctl"
+base=tools/installed-gateway/policy.json
+"$ctl" draft gateway-export < "$base" > "$work/original.json"
+```
+
+In **Networks → Gateway setup**, expand **Open a saved draft**. Paste
+the contents of `original.json` and choose **Open and review draft**.
+Keep the full policy and credentials out of this form. Opening replaces
+unsaved edits. If Core reports a conflict, follow the field link and
+review the corrected values.
+
+Choose **Edit draft**, change **Lease duration in hours** from 12 to 24,
+then choose **Review gateway draft** and **Download reviewed JSON**.
+Save the download as `edited.json` in the private directory. You can also
+edit a copy of the original JSON offline. Use a new output file each time.
+
+```sh
+"$ctl" gateway review < "$work/edited.json" &&
+cat "$base" "$work/edited.json" | "$ctl" draft gateway-replace > "$work/proposed.json" &&
+cat "$base" "$work/proposed.json" | "$ctl" draft review
+```
+
+Look for `lease  Before "12"  After "24"`. Check every other difference
+before using the proposal. The replacement takes **all** DHCP and DNS
+settings, including both pools, fixed entries, lease duration, resolver
+mode and forwarders. Start from the intended base to avoid overwriting
+another edit. All other draft fields must match. If replacement fails,
+discard the output and export again from the correct policy.
+
+The full policy still owns access, translation and management. This
+offline edit grants no permission to deploy. Discard the proposal to
+keep the original, or repeat the replacement with the original draft.
+
 ## Inspect the OpenBSD configuration
 
 Use the same reviewed JSON with the CLI to inspect exactly which configuration

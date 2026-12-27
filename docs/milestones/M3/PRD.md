@@ -50,3 +50,10 @@ Require the previous PF rules and matching services to return automatically.
 Test this separately from cold boot, with the same authenticated LAN verifier,
 hardware watchdog settings and deadline as a normal change. Keep the
 production gate closed until the complete network transaction is qualified.
+
+## Reuse a gateway draft
+
+For #48, #49, #50 and #122, let an operator reopen the service settings
+of an existing gateway policy, edit DHCP and DNS in Gateway setup, save
+the reviewed draft and compare a proposed policy offline. Preserve all
+other policy decisions. Require a separate observed plan for any activation.

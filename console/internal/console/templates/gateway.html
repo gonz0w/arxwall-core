@@ -9,12 +9,22 @@
 {{with .Gateway}}
 {{$review := .Review}}
 {{if .Failure}}<p class="notice" role="alert">{{.Failure}}</p>{{end}}
+<details class="gateway-import" {{if .ImportError}}open{{end}}>
+<summary>Open a saved draft</summary>
+<form method="post" action="/networks/setup" autocomplete="off">
+<input type="hidden" name="csrf" value="{{$csrf}}">
+<label for="saved-draft">Gateway draft JSON</label>
+<p id="saved-hint">Paste a downloaded draft or the output of <code>arxwallctl draft gateway-export</code>. Opening replaces edits on this page. Use only the draft JSON. Keep full policies and credentials private.</p>
+<textarea id="saved-draft" name="draft" rows="5" required maxlength="8192" spellcheck="false" aria-describedby="saved-hint" {{if .ImportError}}aria-invalid="true"{{end}}></textarea>
+<button type="submit">Open and review draft</button>
+</form></details>
 {{if .Review.Errors}}
 <section class="notice" role="alert"><h2>Correct the highlighted fields</h2>
 <ul>{{range .Groups}}{{range .Fields}}{{$key := .Key}}{{$label := .Label}}{{with index $review.Errors .Key}}<li><a href="#field-{{$key}}">{{$label}}</a> · {{.}}</li>{{end}}{{end}}{{end}}</ul></section>
 {{else if .Review.Zones}}
 <section class="gateway-review" aria-labelledby="review-title">
 <p class="eyebrow">DRAFT REVIEW</p><h2 id="review-title">Proposed network settings</h2>
+<p class="muted">Editing an existing policy? <code>draft gateway-replace</code> updates only DHCP and DNS. The full policy still controls management, access and translation.</p>
 <p><strong>WAN</strong> · {{.Review.Uplink}}</p>
 <div class="zone-grid">{{range .Review.Zones}}
 <section class="zone"><h3>{{.Name}} <span class="badge">{{.Interface}}</span></h3>

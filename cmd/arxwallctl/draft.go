@@ -6,14 +6,18 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"sort"
 	"strings"
 
+	"github.com/gonz0w/arxwall-core/internal/gateway"
 	"github.com/gonz0w/arxwall-core/internal/policy"
 )
 
 const draftHelp = `Work on a local policy draft. No connection to Core or change to live rules.
 Usage
   arxwallctl draft list
+  arxwallctl draft gateway-export
+  arxwallctl draft gateway-replace
   arxwallctl draft add [before ID]
   arxwallctl draft replace ID
   arxwallctl draft enable|disable|remove ID
@@ -23,8 +27,11 @@ Usage
   arxwallctl draft exposure
   arxwallctl draft access
 
-Read a policy from stdin. For add or replace, follow it with one complete
-rule object. For review, follow it with the proposed policy. For exposure,
+Read a policy from stdin. For gateway-export, extract the gateway draft.
+For gateway-replace, follow the policy with a complete gateway draft.
+Only DHCP and DNS settings may differ. Compare with draft review.
+For add or replace, follow it with one complete rule object.
+For review, follow it with the proposed policy. For exposure,
 follow it with declared-static-publication-v1 facts to check IPv4 port
 forwards offline. For access, supply the same two documents followed by
 one fresh flow after destination translation. Example third document
@@ -41,7 +48,7 @@ func parseEdit(args []string) (policy.RuleEdit, bool) {
 	}
 	e.Action = args[0]
 	switch e.Action {
-	case "list", "review", "exposure", "access":
+	case "list", "gateway-export", "gateway-replace", "review", "exposure", "access":
 		return e, len(args) == 1
 	case "add":
 		if len(args) == 1 {
@@ -80,6 +87,8 @@ func draftInput(in io.Reader, action string) (*policy.Candidate, []byte, error) 
 	switch action {
 	case "review", "add", "replace":
 		maximum *= 2
+	case "gateway-replace":
+		maximum += gateway.Limit
 	case "exposure":
 		maximum += 64 * 1024
 	case "access":
@@ -98,9 +107,9 @@ func draftInput(in io.Reader, action string) (*policy.Candidate, []byte, error) 
 	if dec.Decode(&first) != nil || dec.Decode(&second) != nil {
 		return nil, nil, policy.ErrInput
 	}
-	if action == "exposure" || action == "access" {
-		// Keep padding in the compiler's byte budgets. Inter-object whitespace
-		// belongs to the policy. The facts parser also checks for trailing data.
+	if action == "gateway-replace" || action == "exposure" || action == "access" {
+		// Keep padding in the individual input byte budgets. Inter-object whitespace
+		// belongs to the policy. The second parser checks for trailing data.
 		split := int(dec.InputOffset()) - len(second)
 		c, err := policy.ParseCandidate(data[:split])
 		return c, data[split:], err
@@ -140,6 +149,14 @@ func draft(args []string, in io.Reader, out, diagnostic io.Writer) int {
 	}
 	var result []byte
 	switch edit.Action {
+	case "gateway-export":
+		result, err = base.GatewayDraft()
+	case "gateway-replace":
+		var next *policy.Candidate
+		next, err = base.ReplaceGatewayServices(extra)
+		if err == nil {
+			result = next.Canonical()
+		}
 	case "list":
 		result, err = listDraft(base)
 	case "access":
@@ -224,6 +241,7 @@ func reviewDraft(base, next *policy.Candidate) ([]byte, error) {
 	}
 	var diff struct {
 		Zones, Services, Rules, Translations []change
+		Gateway                              *change `json:"gateway_services"`
 		Path                                 *change `json:"management_path"`
 	}
 	if json.Unmarshal(review.Export(), &diff) != nil {
@@ -272,6 +290,36 @@ func reviewDraft(base, next *policy.Candidate) ([]byte, error) {
 	group("service", diff.Services)
 	group("rule", diff.Rules)
 	group("translation", diff.Translations)
+	if diff.Gateway != nil {
+		out.WriteString("\nChanged gateway services\n")
+		var before, after map[string]string
+		if json.Unmarshal(diff.Gateway.Before, &before) != nil || json.Unmarshal(diff.Gateway.After, &after) != nil {
+			return nil, policy.ErrInput
+		}
+		// Include empty values on profile addition or removal.
+		var keys []string
+		for key, value := range before {
+			if v, ok := after[key]; !ok || v != value {
+				keys = append(keys, key)
+			}
+		}
+		for key := range after {
+			if _, ok := before[key]; !ok {
+				keys = append(keys, key)
+			}
+		}
+		sort.Strings(keys)
+		for _, key := range keys {
+			fmt.Fprintf(&out, "  %s", key)
+			if v, ok := before[key]; ok {
+				fmt.Fprintf(&out, "  Before %q", v)
+			}
+			if v, ok := after[key]; ok {
+				fmt.Fprintf(&out, "  After %q", v)
+			}
+			out.WriteByte('\n')
+		}
+	}
 	if diff.Path != nil {
 		out.WriteString("\nChanged management path\n")
 		write("Before", nil, diff.Path.Before)

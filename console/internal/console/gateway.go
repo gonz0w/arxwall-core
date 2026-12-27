@@ -5,7 +5,9 @@ import (
 	"context"
 	"crypto/subtle"
 	"encoding/json"
+	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/gonz0w/arxwall-console/internal/backend"
@@ -24,9 +26,10 @@ type draftGroup struct {
 	Fields             []draftField
 }
 type gatewayPage struct {
-	Groups  []draftGroup
-	Review  backend.GatewayReview
-	Failure string
+	Groups      []draftGroup
+	Review      backend.GatewayReview
+	Failure     string
+	ImportError bool
 }
 
 func field(k, l, h string, choices ...choice) draftField { return draftField{k, l, h, choices} }
@@ -45,7 +48,7 @@ func gatewayGroups() []draftGroup {
 			field("wan_addr", "WAN address", "Include the prefix length. Optional for a DHCP lease."),
 			field("next_hop", "Upstream gateway", "Required only for a static WAN."),
 		}},
-		{"Trusted network", "Administration is restricted to LAN.", append([]draftField{field("lan", "LAN interface", "Use a different port from WAN.")}, zoneFields("lan", "LAN")...)},
+		{"Trusted network", "The basic draft limits administration to LAN. Existing policies keep their management path.", append([]draftField{field("lan", "LAN interface", "Use a different port from WAN.")}, zoneFields("lan", "LAN")...)},
 		{"DMZ", "Give public-facing servers a separate network. A tagged DMZ uses the LAN port. With no DMZ, all DMZ settings are ignored.", append([]draftField{
 			field("dmz_mode", "Connection", "", choice{"physical", "Separate interface"}, choice{"tagged", "VLAN on LAN"}, choice{"off", "No DMZ"}),
 			field("dmz", "DMZ interface", "Used only for a separate interface."),
@@ -83,22 +86,36 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 	var draft backend.Draft
 	download := false
 	if r.Method == http.MethodPost {
-		v, ok := form(w, r, append(keys, "csrf", "action")...)
+		v, ok := readForm(w, r)
 		if !ok || subtle.ConstantTimeCompare([]byte(v.Get("csrf")), []byte(s.csrf)) != 1 {
 			deny(w, 403)
 			return
 		}
-		download = v.Get("action") == "download"
-		if !download && v.Get("action") != "review" {
-			deny(w, 400)
-			return
-		}
-		draft = backend.Draft{}
-		for _, k := range keys {
-			draft[k] = v.Get(k)
-		}
-		if draft["version"] != "1" {
-			deny(w, 400)
+		switch {
+		case exactFields(v, "csrf", "draft"):
+			draft = savedDraft(v.Get("draft"), keys)
+			if draft == nil {
+				g.ImportError = true
+				g.Failure = "Paste a complete gateway v1 draft up to 8 KiB. Use the downloaded JSON or draft gateway-export. Full policies and review reports cannot be opened here."
+				h.render(w, 400, "page", viewData{Title: "Gateway setup", Path: r.URL.Path, Nav: navigation(r.URL.Path), CSRF: s.csrf, Gateway: g})
+				return
+			}
+		case exactFields(v, append(keys, "csrf", "action")...):
+			download = v.Get("action") == "download"
+			if !download && v.Get("action") != "review" {
+				deny(w, 400)
+				return
+			}
+			draft = backend.Draft{}
+			for _, k := range keys {
+				draft[k] = v.Get(k)
+			}
+			if draft["version"] != "1" {
+				deny(w, 400)
+				return
+			}
+		default:
+			deny(w, 403)
 			return
 		}
 	}
@@ -131,4 +148,45 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 		g.Review = result
 	}
 	h.render(w, status, "page", viewData{Title: "Gateway setup", Path: r.URL.Path, Nav: navigation(r.URL.Path), CSRF: s.csrf, Gateway: g})
+}
+
+// Reject ambiguous input before re-encoding for Core. Core owns validation
+// of addresses, service settings and their relationships.
+func savedDraft(raw string, keys []string) backend.Draft {
+	if len(raw) > 8192 {
+		return nil
+	}
+	dec := json.NewDecoder(strings.NewReader(raw))
+	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {
+		return nil
+	}
+	d := backend.Draft{}
+	for dec.More() {
+		key, err := dec.Token()
+		k, ok := key.(string)
+		if err != nil || !ok {
+			return nil
+		}
+		if _, found := d[k]; found {
+			return nil
+		}
+		token, err := dec.Token()
+		value, ok := token.(string)
+		if err != nil || !ok || len(value) > 512 || strings.IndexFunc(value, func(r rune) bool { return r < 32 || r > 126 }) >= 0 {
+			return nil
+		}
+		d[k] = value
+	}
+	if tok, err := dec.Token(); err != nil || tok != json.Delim('}') || len(d) != len(keys) || d["version"] != "1" {
+		return nil
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return nil
+	}
+	for _, key := range keys {
+		if _, ok := d[key]; !ok {
+			return nil
+		}
+	}
+	return d
 }

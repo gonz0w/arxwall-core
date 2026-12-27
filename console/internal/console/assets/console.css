@@ -628,7 +628,10 @@ a.secondary:hover { background:var(--hover) }
 .gateway {overflow-wrap:anywhere}
 .draft-actions {display:flex;gap:1.3rem;flex-wrap:wrap;align-items:center}
 .gateway [id] {scroll-margin-top:1.2rem}
-.change textarea,.change pre {
+.gateway-import {margin:1rem 0}
+.gateway-import summary {cursor:pointer;font-weight:650}
+.gateway-import textarea {margin:.75rem 0;resize:vertical}
+.gateway-import textarea,.change textarea,.change pre {
   box-sizing:border-box;
   display:block;
   width:100%;

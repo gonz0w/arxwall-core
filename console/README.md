@@ -15,7 +15,8 @@ The separate [firewall operator workflow](../docs/engineering/firewall-changes.m
 adds **Access → Firewall changes**. The default Console stays read-only.
 
 In **Networks → Gateway setup**, [prepare a local gateway draft](../docs/engineering/gateway-setup.md)
-and export it for the CLI. This page requires the matching Core review endpoint.
+or reopen an exported draft to edit DHCP and DNS. Download the reviewed JSON
+for the offline CLI comparison. This page requires the matching Core review endpoint.
 It changes no live settings.
 
 From the product root:
