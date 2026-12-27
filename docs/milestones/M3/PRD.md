@@ -73,3 +73,7 @@ Offline review must not register the candidate or authorize a change.
 For #48 and #122, let the operator check proposed port names against a
 dated observation before saving a draft. Distinguish an absent name from
 unavailable evidence and keep offline review usable in both cases.
+
+For #48 and #122, warn when a supplied IPv4 network overlaps an observed
+network on another interface. Show the routing domain so the operator can
+distinguish intentional reuse from a potential conflict.

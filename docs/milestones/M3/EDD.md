@@ -159,3 +159,14 @@ name. Require a complete ready page with consistent counts, unique names,
 a current collection time and a running observer. Show the fact time and
 link to that generation. Never infer cabling, link state or switch behavior.
 Keep inventory out of the draft, policy, download and subsequent requests.
+
+## Observed subnet comparison
+
+Reuse the complete interface page from the optional name check. Compare
+each supplied active IPv4 prefix against addresses on other interfaces.
+Exclude the role's assigned device, including the generated VLAN device
+for a tagged DMZ. Skip unknown DHCP WAN addresses. Mark unusable address
+data as incomplete. Link the first overlap for each role to its editable
+address and show the observed prefix, device and routing domain. The
+comparison adds no requests, rewrites no inputs and grants no activation
+authority. Routes, VPNs and lease discovery remain separate.

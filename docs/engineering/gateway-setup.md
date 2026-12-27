@@ -25,10 +25,14 @@ rules, start services or set a recovery deadline.
 6. Review the firewall choices. Select **Review gateway draft**. Choose a
    highlighted field to fix a conflict. To try this, enter the LAN port as
    the physical DMZ port, then choose a distinct interface and review again.
-   Choose **Review and check interface names** to compare ports against
+   Choose **Review interfaces and subnets** to compare ports against
    Core’s cached inventory. Follow a **Not listed** entry to correct the
    name. Check the collection time and open the linked generation for details.
    Missing, stale or incomplete observations leave the comparison unavailable.
+   If an IPv4 network overlaps an address on another port, follow the
+   warning to the proposed address. Check the routing domain and planned
+   assignments before changing it. The page shows one example per affected
+   network. Check routes, VPNs and unknown WAN leases separately.
    You can still review and save a draft. Verify cables and VLANs separately.
 7. Check the zone cards, access table, NAT and remaining verification notes.
    **Download reviewed JSON** exports the last reviewed input. Review any
