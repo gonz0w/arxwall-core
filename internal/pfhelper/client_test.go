@@ -80,6 +80,50 @@ func clientFixture(t *testing.T, identity openbsd.Identity, stalled bool) (*Clie
 	return &Client{path: path, group: 1, network: "unix", inspect: func(string, uint32) error { return nil }, identity: func(*net.UnixConn) (openbsd.Identity, error) { return identity, nil }}, requests
 }
 
+// Model a parent deadline that passed before cancellation was delivered.
+type expiredParent struct{ context.Context }
+
+func (expiredParent) Deadline() (time.Time, bool) { return time.Unix(1, 0), true }
+
+func TestExpiredBudgetSkipsSocketInspection(t *testing.T) {
+	c := &Client{
+		inspect: func(string, uint32) error {
+			t.Error("inspected PF socket after deadline")
+			return ErrPeer
+		},
+		identity: func(*net.UnixConn) (openbsd.Identity, error) {
+			t.Fatal("looked up peer after deadline")
+			return openbsd.Identity{}, ErrPeer
+		},
+	}
+	r, err := c.Read(expiredParent{context.Background()})
+	if !errors.Is(err, context.DeadlineExceeded) || r.PF != nil {
+		t.Fatalf("expired read returned %+v, %v", r, err)
+	}
+}
+
+func TestCancelDuringPeerLookupSendsNoRequest(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	c, requests := clientFixture(t, openbsd.Identity{}, false)
+	c.identity = func(*net.UnixConn) (openbsd.Identity, error) {
+		cancel()
+		return openbsd.Identity{}, nil
+	}
+	r, err := c.Read(ctx)
+	if !errors.Is(err, context.Canceled) || r.PF != nil {
+		t.Fatalf("canceled read returned %+v, %v", r, err)
+	}
+	select {
+	case request := <-requests:
+		if len(request) != 0 {
+			t.Fatal("sent PF request after cancellation")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("PF fixture did not finish")
+	}
+}
+
 func TestFixedExchangePeerDenialAndCancellation(t *testing.T) {
 	c, requests := clientFixture(t, openbsd.Identity{UID: 0}, false)
 	r, err := c.Read(context.Background())
