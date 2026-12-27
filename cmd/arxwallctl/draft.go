@@ -18,6 +18,7 @@ Usage
   arxwallctl draft list
   arxwallctl draft gateway-export
   arxwallctl draft gateway-replace
+  arxwallctl draft gateway-static
   arxwallctl draft add [before ID]
   arxwallctl draft replace ID
   arxwallctl draft enable|disable|remove ID
@@ -29,7 +30,9 @@ Usage
 
 Read a policy from stdin. For gateway-export, extract the gateway draft.
 For gateway-replace, follow the policy with a complete gateway draft.
-Only DHCP and DNS settings may differ. Compare with draft review.
+Only DHCP and DNS settings may differ. For gateway-static, use the same
+inputs with a managed-static policy to also edit IPv4 host addresses
+within existing subnets and the WAN next hop. Compare with draft review.
 For add or replace, follow it with one complete rule object.
 For review, follow it with the proposed policy. For exposure,
 follow it with declared-static-publication-v1 facts to check IPv4 port
@@ -48,7 +51,7 @@ func parseEdit(args []string) (policy.RuleEdit, bool) {
 	}
 	e.Action = args[0]
 	switch e.Action {
-	case "list", "gateway-export", "gateway-replace", "review", "exposure", "access":
+	case "list", "gateway-export", "gateway-replace", "gateway-static", "review", "exposure", "access":
 		return e, len(args) == 1
 	case "add":
 		if len(args) == 1 {
@@ -87,7 +90,7 @@ func draftInput(in io.Reader, action string) (*policy.Candidate, []byte, error) 
 	switch action {
 	case "review", "add", "replace":
 		maximum *= 2
-	case "gateway-replace":
+	case "gateway-replace", "gateway-static":
 		maximum += gateway.Limit
 	case "exposure":
 		maximum += 64 * 1024
@@ -107,7 +110,7 @@ func draftInput(in io.Reader, action string) (*policy.Candidate, []byte, error) 
 	if dec.Decode(&first) != nil || dec.Decode(&second) != nil {
 		return nil, nil, policy.ErrInput
 	}
-	if action == "gateway-replace" || action == "exposure" || action == "access" {
+	if action == "gateway-replace" || action == "gateway-static" || action == "exposure" || action == "access" {
 		// Keep padding in the individual input byte budgets. Inter-object whitespace
 		// belongs to the policy. The second parser checks for trailing data.
 		split := int(dec.InputOffset()) - len(second)
@@ -151,9 +154,13 @@ func draft(args []string, in io.Reader, out, diagnostic io.Writer) int {
 	switch edit.Action {
 	case "gateway-export":
 		result, err = base.GatewayDraft()
-	case "gateway-replace":
+	case "gateway-replace", "gateway-static":
 		var next *policy.Candidate
-		next, err = base.ReplaceGatewayServices(extra)
+		if edit.Action == "gateway-static" {
+			next, err = base.ReplaceStaticGateway(extra)
+		} else {
+			next, err = base.ReplaceGatewayServices(extra)
+		}
 		if err == nil {
 			result = next.Canonical()
 		}

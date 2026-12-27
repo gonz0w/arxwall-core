@@ -57,3 +57,10 @@ For #48, #49, #50 and #122, let an operator reopen the service settings
 of an existing gateway policy, edit DHCP and DNS in Gateway setup, save
 the reviewed draft and compare a proposed policy offline. Preserve all
 other policy decisions. Require a separate observed plan for any activation.
+
+## Prepare a managed static change
+
+For #48 and BASE-12, prepare the address and next-hop changes in the
+commissioned static recovery scenario without editing policy JSON by hand.
+Keep network ownership, management, delegation and policy intent fixed.
+Offline review must not register the candidate or authorize a change.
