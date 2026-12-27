@@ -27,6 +27,13 @@ status, no returned bytes, successful group signaling, direct child reap and
 absence of the original PID and group. This exercises user-space cleanup.
 PF kernel wait behavior needs separate OpenBSD evidence.
 
+For the [readiness worker's combined output limit](service-health/installed80.md),
+exercise the command runner with a 16-byte frame and 48 diagnostic bytes in
+both write orders. At 64 bytes a successful command returns only the frame.
+One extra byte on either stream must yield limit-exceeded and no facts.
+A nonzero exit at the limit must yield native-error and no facts. Verify
+direct-child reap and terminal group absence in each case.
+
 For [#146](https://github.com/gonz0w/arxwall-core/issues/146), compare the
 three fixed identity queries with the independent base utility. Exercise
 cancellation between queries, refusal, missing values, wrong release and
