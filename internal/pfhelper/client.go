@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"syscall"
+	"time"
 	"unicode/utf8"
 
 	"github.com/gonz0w/arxwall-core/internal/platform/openbsd"
@@ -69,10 +70,25 @@ func (c *Client) Read(ctx context.Context) (Response, error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, RequestDeadline)
 	defer cancel()
-	if err := ctx.Err(); err != nil {
+	expires, _ := ctx.Deadline()
+	// The parent deadline can pass before its timer delivers cancellation.
+	// A socket deadline alone does not cover inspection or decoding.
+	budgetError := func() error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if !time.Now().Before(expires) {
+			return context.DeadlineExceeded
+		}
+		return nil
+	}
+	if err := budgetError(); err != nil {
 		return Response{}, err
 	}
 	if err := c.inspect(c.path, c.group); err != nil {
+		return Response{}, err
+	}
+	if err := budgetError(); err != nil {
 		return Response{}, err
 	}
 	dialer := net.Dialer{}
@@ -87,15 +103,20 @@ func (c *Client) Read(ctx context.Context) (Response, error) {
 	}
 	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
 	defer stop()
-	expires, _ := ctx.Deadline()
 	if err := conn.SetDeadline(expires); err != nil {
 		return Response{}, ErrTransport
+	}
+	if err := budgetError(); err != nil {
+		return Response{}, err
 	}
 	peer, err := c.identity(conn)
 	// The helper binds while root, before its permanent drop. OpenBSD records
 	// the listener's bind-time identity, not its later worker identity.
 	if err != nil || peer.UID != 0 {
 		return Response{}, ErrPeer
+	}
+	if err := budgetError(); err != nil {
+		return Response{}, err
 	}
 	request := []byte(`{"version":1,"operation":"pf-status"}`)
 	n, _, err := conn.WriteMsgUnix(request, nil, nil)
@@ -112,10 +133,17 @@ func (c *Client) Read(ctx context.Context) (Response, error) {
 	if err != nil {
 		return Response{}, clientError(ctx, err)
 	}
-	if err := ctx.Err(); err != nil {
+	if err := budgetError(); err != nil {
 		return Response{}, err
 	}
-	return DecodeResponse(data[:n])
+	response, err := DecodeResponse(data[:n])
+	if err != nil {
+		return Response{}, err
+	}
+	if err := budgetError(); err != nil {
+		return Response{}, err
+	}
+	return response, nil
 }
 
 func clientError(ctx context.Context, err error) error {
