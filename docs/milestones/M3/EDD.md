@@ -131,3 +131,12 @@ from a local service or managed-static policy. Accept replacements only
 for the lease, pools, fixed entries, DNS mode and forwarders. Parse the
 entire proposed policy again. Report changes before an operator proceeds
 to the existing planning workflow. No new authority or daemon operation.
+
+## Static address edits
+
+Use a separate explicit command for an existing managed-static policy.
+Compare the masked IPv4 prefixes including prefix lengths on WAN, LAN and
+DMZ. Revalidate the next hop against the proposed WAN host and subnet.
+Leave DHCP and DNS edits available in the same candidate. Reject other
+field changes, including port swaps and IPv6 renumbering. The installed
+guardian still needs fresh observations and a registered policy revision.

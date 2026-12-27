@@ -182,3 +182,11 @@ setup, correct a conflict and download it. Change the lease and resolver,
 replace the service settings and check the exact differences. Restore the
 original draft and require the original revision. Reject ambiguous input,
 missing CSRF, unrelated profiles and changes to interface or access intent.
+
+## Offline managed static change (BASE-12)
+
+Prepare candidate B from the commissioned static network recovery example
+above. Require all three address changes, the next hop and lease in the
+review. Restore A and compare canonical policies. Refuse a service-only
+base, changed port, changed subnet or prefix length, new delegation or
+self-referential next hop. Keep the ordinary service edit address-free.

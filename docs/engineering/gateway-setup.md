@@ -90,6 +90,30 @@ The full policy still owns access, translation and management. This
 offline edit grants no permission to deploy. Discard the proposal to
 keep the original, or repeat the replacement with the original draft.
 
+## Prepare a static address change
+
+Use this workflow only with an existing `openbsd-8.0-managed-static-v1`
+policy. The service-only example above cannot manage addresses.
+
+1. Set `base` to the managed policy file. Run the export step again and
+   open the draft in Gateway setup.
+2. Change the IPv4 host addresses inside their original subnets. Keep
+   the same ports, prefix lengths, delegation and management network.
+   Set the upstream gateway to another usable host on the WAN subnet.
+3. Review DHCP ranges, reserved hosts and DNS dependencies against the
+   new addresses. Download the reviewed draft as `static.json`.
+
+```sh
+cat "$base" "$work/static.json" | "$ctl" draft gateway-static > "$work/next.json" &&
+cat "$base" "$work/next.json" | "$ctl" draft review
+```
+
+For the [commissioned example](../milestones/M3/TDD.md#commissioned-static-network-recovery),
+check for host 3 on all three links, next hop `198.51.100.4` and a six-hour
+lease. This step cannot detect another device already using an address.
+It changes no live link, route or service. The installed owner must verify
+the topology and recovery path separately.
+
 ## Inspect the OpenBSD configuration
 
 Use the same reviewed JSON with the CLI to inspect exactly which configuration
