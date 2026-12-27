@@ -159,7 +159,8 @@ func TestGatewayDraftComparison(t *testing.T) {
 		return html.UnescapeString(value)
 	}
 	raw, _ := json.MarshalIndent(d, "", "  ")
-	body := post(url.Values{"draft": {string(raw)}}, 200)
+	// Tabs expand to three bytes each during form encoding.
+	body := post(url.Values{"draft": {strings.Repeat("\t", 6000) + string(raw)}}, 200)
 	if !strings.Contains(body, `name="original"`) || !strings.Contains(body, "No changes since opening") {
 		t.Fatal("missing original draft")
 	}
