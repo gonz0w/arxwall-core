@@ -200,3 +200,13 @@ above. Require all three address changes, the next hop and lease in the
 review. Restore A and compare canonical policies. Refuse a service-only
 base, changed port, changed subnet or prefix length, new delegation or
 self-referential next hop. Keep the ordinary service edit address-free.
+
+## Check draft interface names (BASE-07, BASE-14)
+
+In Gateway setup with scripts disabled, check the proposed WAN, LAN and
+physical DMZ against a single ready interface snapshot. Omit a port and
+verify the operator can find and correct the affected field. For a tagged
+DMZ check only the LAN parent. Refuse conclusions from a stale, missing,
+stopped or partial inventory. Review and download must still work without
+inventory. Confirm no extra observation request for invalid input or ordinary
+review. Keep browser and native checks separate.

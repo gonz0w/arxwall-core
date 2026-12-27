@@ -67,3 +67,9 @@ For #48 and BASE-12, prepare the address and next-hop changes in the
 commissioned static recovery scenario without editing policy JSON by hand.
 Keep network ownership, management, delegation and policy intent fixed.
 Offline review must not register the candidate or authorize a change.
+
+## Interface name check
+
+For #48 and #122, let the operator check proposed port names against a
+dated observation before saving a draft. Distinguish an absent name from
+unavailable evidence and keep offline review usable in both cases.

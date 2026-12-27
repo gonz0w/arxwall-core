@@ -149,3 +149,13 @@ DMZ. Revalidate the next hop against the proposed WAN host and subnet.
 Leave DHCP and DNS edits available in the same candidate. Reject other
 field changes, including port swaps and IPv6 renumbering. The installed
 guardian still needs fresh observations and a registered policy revision.
+
+## Optional interface name check
+
+After a valid draft review, use the remaining request deadline for one
+[interface page](../../contracts/management-v1.md) of up to 500 rows when
+the operator requests it. Match WAN, LAN and a physical DMZ by exact
+name. Require a complete ready page with consistent counts, unique names,
+a current collection time and a running observer. Show the fact time and
+link to that generation. Never infer cabling, link state or switch behavior.
+Keep inventory out of the draft, policy, download and subsequent requests.

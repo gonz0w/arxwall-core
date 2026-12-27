@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gonz0w/arxwall-console/internal/backend"
 )
@@ -201,5 +202,79 @@ func TestGatewayDraftComparison(t *testing.T) {
 	post(v, 400)
 	if f.calls != calls {
 		t.Fatal("ambiguous original reached Core")
+	}
+}
+
+func TestGatewayInventory(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	count := 2
+	at := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	doc := backend.Document{
+		Observation: &backend.Metadata{Generation: "01000000000000000000000000000000.1", AsOf: at},
+		Section:     &backend.Section{State: "ready", Latest: "ready", FactsStarted: &at, FactsCompleted: &at, Count: &count},
+		Page:        &backend.Page{Limit: 500, Total: &count, Items: json.RawMessage(`[{"name":"em0"},{"name":"em1"}]`)},
+	}
+	reads := 0
+	f := &draftReader{reader: readerFunc(func(_ context.Context, resource string, q url.Values) (backend.Document, error) {
+		reads++
+		if resource != "interfaces" || q.Encode() != "limit=500" {
+			t.Fatal("unexpected lookup", resource, q)
+		}
+		return doc, nil
+	})}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	v := url.Values{"action": {"inventory"}, "csrf": {csrf}}
+	for k, val := range start.Draft {
+		v.Set(k, val)
+	}
+	v.Set("wan", "em0")
+	v.Set("lan", "em1")
+	v.Set("dmz", "em2")
+	v.Set("dmz_mode", "physical")
+	submit := func() string {
+		t.Helper()
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 {
+			t.Fatal(w.Code)
+		}
+		return w.Body.String()
+	}
+	body := submit()
+	for _, want := range []string{"WAN · em0", "Listed", "DMZ · em2", "Not listed", `href="#field-dmz"`, doc.Observation.Generation} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	v.Set("dmz_mode", "tagged")
+	if s := submit(); strings.Contains(s, "DMZ · em2") || !strings.Contains(s, "LAN · em1") {
+		t.Fatal("tagged DMZ needs only the parent")
+	}
+	unknown := func() {
+		t.Helper()
+		if s := submit(); strings.Contains(s, "Not listed") || strings.Contains(s, "WAN · em0") || !strings.Contains(s, "Download reviewed JSON") || !strings.Contains(s, "Cannot compare") {
+			t.Fatal("unavailable inventory produced a conclusion or lost the draft")
+		}
+	}
+	doc.Section.State = "stale"
+	unknown()
+	doc.Section.State = "ready"
+	doc.Observation.Stopped = true
+	unknown()
+	doc.Observation.Stopped = false
+	count = 3
+	unknown()
+	doc.Section = nil
+	unknown()
+	v.Set("lan", "em0")
+	submit()
+	v.Set("lan", "em1")
+	v.Set("action", "review")
+	submit()
+	v.Set("action", "download")
+	submit()
+	if reads != 6 {
+		t.Fatal("unexpected inventory reads", reads)
 	}
 }

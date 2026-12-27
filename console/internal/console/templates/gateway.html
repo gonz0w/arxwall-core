@@ -35,6 +35,14 @@
 {{end}}</div>
 {{else}}<p>No changes since opening this draft.</p>{{end}}
 {{end}}
+{{if .InventoryIssue}}
+<p class="notice" role="status">{{.InventoryIssue}} <a href="/networks">Inspect interface status</a></p>
+{{else if .Ports}}
+<h3>Interface names in the observation</h3>
+<p>Collected at {{.Observed}} · <a href="/networks?generation={{.Generation}}">View generation {{.Generation}}</a></p>
+<ul>{{range .Ports}}<li><a href="#field-{{.Key}}">{{.Role}} · {{.Name}}</a> — {{if .Listed}}Listed{{else}}<strong>Not listed</strong>{{end}}</li>{{end}}</ul>
+<p class="muted">A name match cannot verify cabling, link state or VLAN support. A tagged DMZ uses the LAN port.</p>
+{{end}}
 <p><strong>WAN</strong> · {{.Review.Uplink}}</p>
 <div class="zone-grid">{{range .Review.Zones}}
 <section class="zone"><h3>{{.Name}} <span class="badge">{{.Interface}}</span></h3>
@@ -81,7 +89,9 @@
 <div class="field-hint" id="hint-{{$key}}">{{if $issue}}<strong>{{$issue}}</strong> {{end}}{{.Hint}}</div></div>
 {{end}}</div></fieldset>
 {{end}}
-<div class="draft-actions"><button type="submit" name="action" value="review">Review gateway draft</button><a href="/networks/setup">Reset to defaults</a></div>
+<div class="draft-actions"><button type="submit" name="action" value="review">Review gateway draft</button>
+<button type="submit" name="action" value="inventory">Review and check interface names</button>
+<a href="/networks/setup">Reset to defaults</a></div>
 </form>
 {{else}}<a href="/networks/setup">Retry loading defaults</a>{{end}}
 {{end}}</main>
