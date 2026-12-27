@@ -36,7 +36,17 @@ func parseEndpoints(data []byte) (EndpointFacts, error) {
 func ReadEndpoints(ctx context.Context) Section[EndpointFacts] {
 	s := Section[EndpointFacts]{Started: time.Now().UTC(), Status: NotCollected}
 	if installedObserver {
-		s.Status = nativeProfile()
+		// Earlier inventory reads can consume the entire generation budget.
+		// Check it before the release sysctl, not just at worker launch.
+		deadline, bounded := ctx.Deadline()
+		switch {
+		case ctx.Err() != nil:
+			s.Status = contextStatus(ctx)
+		case bounded && !time.Now().Before(deadline):
+			s.Status = Timeout
+		default:
+			s.Status = nativeProfile()
+		}
 		if s.Status == Ready {
 			release, err := nativeQuery("kern.osrelease")
 			switch {
