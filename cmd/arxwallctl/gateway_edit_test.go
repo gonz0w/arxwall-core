@@ -50,3 +50,40 @@ func TestGatewayDraftRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+func TestManagedStaticGatewayEdit(t *testing.T) {
+	raw, err := os.ReadFile("../../tools/installed-gateway/policy.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	base := strings.NewReplacer("openbsd-8.0-gateway-services-v1", "openbsd-8.0-managed-static-v1",
+		`"wan_mode": "dhcp"`, `"wan_mode": "static"`,
+		`"wan_addr": ""`, `"wan_addr": "198.51.100.1/24"`,
+		`"next_hop": ""`, `"next_hop": "198.51.100.2"`).Replace(string(raw))
+	a := runDraft(t, base, "gateway-export")
+	b := strings.NewReplacer(".1/24", ".3/24", "198.51.100.2", "198.51.100.4", `"lease":"12"`, `"lease":"6"`).Replace(a)
+	next := runDraft(t, base+b, "gateway-static")
+	review := runDraft(t, base+next, "review")
+	for _, change := range []string{`wan_addr  Before "198.51.100.1/24"  After "198.51.100.3/24"`, `next_hop  Before "198.51.100.2"  After "198.51.100.4"`, "192.168.51.3/24", "192.168.60.3/24", `lease  Before "12"  After "6"`} {
+		if !strings.Contains(review, change) {
+			t.Fatal(review)
+		}
+	}
+	if runDraft(t, next+a, "gateway-static") != runDraft(t, base+a, "gateway-static") {
+		t.Fatal("failed to restore A")
+	}
+	for _, tc := range []struct{ action, input string }{
+		{"gateway-replace", base + b},
+		{"gateway-static", string(raw) + b},
+		{"gateway-static", base + strings.Replace(b, "192.168.51.3/24", "192.168.52.3/24", 1)},
+		{"gateway-static", base + strings.Replace(b, "198.51.100.3/24", "198.51.100.3/25", 1)},
+		{"gateway-static", base + strings.Replace(b, "em0", "em5", 1)},
+		{"gateway-static", base + strings.Replace(b, "2001:db8:48::", "2001:db8:49::", 1)},
+		{"gateway-static", base + strings.Replace(b, "198.51.100.4", "198.51.100.3", 1)},
+	} {
+		var out, diag bytes.Buffer
+		if draft([]string{tc.action}, strings.NewReader(tc.input), &out, &diag) != 1 || out.Len() != 0 {
+			t.Fatal("invalid change accepted", tc.action)
+		}
+	}
+}

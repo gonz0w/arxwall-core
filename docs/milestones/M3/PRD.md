@@ -60,3 +60,10 @@ other policy decisions. Require a separate observed plan for any activation.
 
 For #122, show operators each change from the opened draft before download.
 Preserve the comparison through corrections and distinguish it from live state.
+
+## Prepare a managed static change
+
+For #48 and BASE-12, prepare the address and next-hop changes in the
+commissioned static recovery scenario without editing policy JSON by hand.
+Keep network ownership, management, delegation and policy intent fixed.
+Offline review must not register the candidate or authorize a change.

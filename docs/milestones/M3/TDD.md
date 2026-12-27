@@ -192,3 +192,11 @@ the original values clears the changes. Download only the reviewed v1 JSON.
 Reset to defaults to clear the comparison. A supplied draft cannot establish
 which configuration is active. Browser and keyboard acceptance remain with
 the Console walkthrough.
+
+## Offline managed static change (BASE-12)
+
+Prepare candidate B from the commissioned static network recovery example
+above. Require all three address changes, the next hop and lease in the
+review. Restore A and compare canonical policies. Refuse a service-only
+base, changed port, changed subnet or prefix length, new delegation or
+self-referential next hop. Keep the ordinary service edit address-free.

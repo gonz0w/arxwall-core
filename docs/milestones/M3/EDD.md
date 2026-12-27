@@ -140,3 +140,12 @@ including the comparison. Core reviews only the proposed fields. Display
 changes in form order after successful review and omit the original from
 the download. Retain no server-side copy and grant no authority to the
 browser-supplied comparison.
+
+## Static address edits
+
+Use a separate explicit command for an existing managed-static policy.
+Compare the masked IPv4 prefixes including prefix lengths on WAN, LAN and
+DMZ. Revalidate the next hop against the proposed WAN host and subnet.
+Leave DHCP and DNS edits available in the same candidate. Reject other
+field changes, including port swaps and IPv6 renumbering. The installed
+guardian still needs fresh observations and a registered policy revision.
