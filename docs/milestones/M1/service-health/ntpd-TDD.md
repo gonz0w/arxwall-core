@@ -31,6 +31,12 @@ unseen formatter branches remain unexecuted historical gaps.
 | NTP-11 preservation | Independent configuration/drift/PF/routes/service metadata and fixed IPv4/IPv6 established/fresh forwarding before/during/after success/fault/helper death/recovery | No observer-induced change or forwarding interruption. Preserve failed attempts. Do not alter real time, daemon state, socket permissions or live lab systems to obtain success. Root fixture socket setup/removal is declared before/after the measured windows. |
 | NTP-12 resource/consumer | Idle/refresh/cached-read load, actual maximum FDs, fixed application buffers, native CPU/RSS and API p95; Console full/fragment/no-JS/keyboard/light-dark/narrow/reduced-motion/screen-reader review | Numeric measurements at identified profiles; actual no-root steady state and no children. Rate caps do not qualify connect-flood availability. Predicate/time/status/freshness accessible without generic green health; independent Conformance and Console PRs required. |
 
+For NTP-07 and NTP-09, model an expired parent deadline before its timer
+delivers cancellation. Require timeout at client entry and on an established
+test connection without invoking the peer lookup. Cancel during a successful
+peer lookup and require cancellation, no clock fact and EOF without request
+bytes at the other end of the synthetic socket.
+
 Owned fake endpoints use separately built fixed fixture images with recorded
 hashes. Production images accept no test mode, endpoint override, environment
 switch or dynamic target. A fixture result cannot qualify the real daemon.
