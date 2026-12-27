@@ -69,7 +69,12 @@ unsaved edits. If Core reports a conflict, follow the field link and
 review the corrected values.
 
 Choose **Edit draft**, change **Lease duration in hours** from 12 to 24,
-then choose **Review gateway draft** and **Download reviewed JSON**.
+then choose **Review gateway draft**. Under **Changes since opening this
+draft**, verify that the lease changed from 12 to 24 and no other field
+changed. The comparison uses the draft you supplied. It cannot tell you
+which settings are live. **Reset to defaults** clears the comparison.
+
+Choose **Download reviewed JSON**.
 Save the download as `edited.json` in the private directory. You can also
 edit a copy of the original JSON offline. Use a new output file each time.
 

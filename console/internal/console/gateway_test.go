@@ -4,6 +4,7 @@ package console
 import (
 	"context"
 	"encoding/json"
+	"html"
 	"net/url"
 	"strings"
 	"testing"
@@ -128,5 +129,77 @@ func TestReopenGatewayDraft(t *testing.T) {
 	}
 	if code, body := post(strings.Replace(raw, "em2", "em0", 1), csrf); code != 200 || !strings.Contains(body, "Choose another interface.") || strings.Contains(body, "Download reviewed JSON") {
 		t.Fatal("missing field correction", code)
+	}
+}
+
+func TestGatewayDraftComparison(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &draftReader{reader: h.backend}
+	h.backend = f
+	post := func(v url.Values, want int) string {
+		v.Set("csrf", csrf)
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != want {
+			t.Fatalf("got %d, want %d", w.Code, want)
+		}
+		return w.Body.String()
+	}
+	start, _ := f.Gateway(context.Background(), nil)
+	d := start.Draft
+	d["lan"], d["lease"], d["dns"] = "em1", "12", "local"
+	original := func(body string) string {
+		t.Helper()
+		_, form, ok := strings.Cut(body, `id="gateway-form"`)
+		_, tail, found := strings.Cut(form, `name="original" value="`)
+		value, _, end := strings.Cut(tail, `"`)
+		if !ok || !found || !end {
+			t.Fatal("missing comparison in edit form")
+		}
+		return html.UnescapeString(value)
+	}
+	raw, _ := json.MarshalIndent(d, "", "  ")
+	// Tabs expand to three bytes each during form encoding.
+	body := post(url.Values{"draft": {strings.Repeat("\t", 6000) + string(raw)}}, 200)
+	if !strings.Contains(body, `name="original"`) || !strings.Contains(body, "No changes since opening") {
+		t.Fatal("missing original draft")
+	}
+	v := url.Values{"original": {original(body)}, "action": {"review"}}
+	for k, val := range d {
+		v.Set(k, val)
+	}
+	v.Set("lan", "em0")
+	v.Set("lease", "6")
+	v.Set("dns", "forward")
+	v.Set("forwarders", "192.0.2.1")
+	body = post(v, 200)
+	if !strings.Contains(body, `name="original"`) || strings.Contains(body, "Changes since opening") {
+		t.Fatal("lost original during correction or showed invalid review")
+	}
+	v.Set("lan", "em1")
+	v.Set("original", original(body))
+	body = post(v, 200)
+	for _, s := range []string{"Changes since opening", "Lease duration in hours", "Before</dt><dd>12", "After</dt><dd>6", "Local DNSSEC validation", "Forward to external DNS", "Before</dt><dd>Blank"} {
+		if !strings.Contains(body, s) {
+			t.Fatal("missing", s)
+		}
+	}
+	v.Set("action", "download")
+	var downloaded backend.Draft
+	if json.Unmarshal([]byte(post(v, 200)), &downloaded) != nil || len(downloaded) != len(d) || downloaded["lease"] != "6" {
+		t.Fatal("unexpected download")
+	}
+	v.Set("action", "review")
+	for k, val := range d {
+		v.Set(k, val)
+	}
+	if !strings.Contains(post(v, 200), "No changes since opening") {
+		t.Fatal("unexpected change")
+	}
+	calls := f.calls
+	v.Set("original", string(raw)+"{}")
+	post(v, 400)
+	if f.calls != calls {
+		t.Fatal("ambiguous original reached Core")
 	}
 }

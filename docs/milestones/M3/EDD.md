@@ -132,6 +132,15 @@ for the lease, pools, fixed entries, DNS mode and forwarders. Parse the
 entire proposed policy again. Report changes before an operator proceeds
 to the existing planning workflow. No new authority or daemon operation.
 
+## Reopened draft comparison
+
+Keep the original v1 JSON in the form. Check its schema and 8 KiB limit
+on each submission. Allow up to 40 KiB for the URL-encoded setup form
+including the comparison. Core reviews only the proposed fields. Display
+changes in form order after successful review and omit the original from
+the download. Retain no server-side copy and grant no authority to the
+browser-supplied comparison.
+
 ## Static address edits
 
 Use a separate explicit command for an existing managed-static policy.
