@@ -21,9 +21,9 @@ func TestEndpointFrame(t *testing.T) {
 }
 
 // Model a deadline that has elapsed before the timer delivers cancellation.
-type elapsedEndpointDeadline struct{ context.Context }
+type elapsedParentDeadline struct{ context.Context }
 
-func (elapsedEndpointDeadline) Deadline() (time.Time, bool) { return time.Unix(1, 0), true }
+func (elapsedParentDeadline) Deadline() (time.Time, bool) { return time.Unix(1, 0), true }
 
 func TestEndpointBudgetBeforeProfile(t *testing.T) {
 	canceled, stop := context.WithCancel(context.Background())
@@ -37,7 +37,7 @@ func TestEndpointBudgetBeforeProfile(t *testing.T) {
 	}{
 		{"canceled", canceled, Canceled},
 		{"expired", expired, Timeout},
-		{"timer pending", elapsedEndpointDeadline{context.Background()}, Timeout},
+		{"timer pending", elapsedParentDeadline{context.Background()}, Timeout},
 	} {
 		if !installedObserver {
 			tc.want = NotCollected
