@@ -35,6 +35,26 @@ func TestSchedulerDeadlineBeforeFirstHealthCheck(t *testing.T) {
 	}
 }
 
+func TestUnconfiguredSourcesAfterDeadline(t *testing.T) {
+	cutoff := time.Now().Add(deadline / 2)
+	ctx, cancel := context.WithDeadline(context.Background(), cutoff)
+	defer cancel()
+	c := cacheFor(t, func(context.Context) inventory.Snapshot {
+		t.Error("inventory started past cutoff")
+		return inventory.Snapshot{}
+	})
+	c.now = func() time.Time { return cutoff.Add(time.Nanosecond) }
+	v := runDeadlineGeneration(t, c, ctx, cancel)
+	if v.OS.LatestStatus != inventory.Timeout || v.Endpoints.LatestStatus != inventory.Timeout {
+		t.Fatal("skipped configured sources must time out")
+	}
+	if v.ServiceChecks.LatestStatus != inventory.NotCollected || v.PF.LatestStatus != inventory.NotCollected ||
+		v.PFRules.LatestStatus != inventory.NotCollected {
+		t.Fatalf("unconfigured health, PF and rules: %s, %s, %s",
+			v.ServiceChecks.LatestStatus, v.PF.LatestStatus, v.PFRules.LatestStatus)
+	}
+}
+
 func TestSchedulerDeadlineBeforeTimerDelivery(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
