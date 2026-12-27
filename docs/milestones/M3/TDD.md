@@ -229,3 +229,13 @@ exact generation. Preserve the download. Exclude inactive roles and a
 tagged DMZ's own VLAN. A stale or mismatched IPv4 count, another routing
 table, pagination or observation failure must leave the comparison
 unavailable. Ordinary edits and invalid drafts require no route request.
+
+## Delegated IPv6 conflict review (BASE-07, BASE-10, BASE-14)
+
+Review a delegated LAN and tagged DMZ against addresses and routes. Check
+that the generated VLAN's own prefix, the default route and an unused
+part of the delegation do not trigger warnings. Require a narrower route
+and another port's address to link to the delegation. Make each route
+family stale in turn and retain the other family's result and collection
+time. Remove delegation and require IPv4-only comparison. No extra reads,
+automatic changes or inferred transit support.

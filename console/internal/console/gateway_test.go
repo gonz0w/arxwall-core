@@ -272,7 +272,7 @@ func TestGatewayInventory(t *testing.T) {
 	}
 	count = 2
 	doc.Page.Items = json.RawMessage(`[{"name":"em1","addresses":[{"ip":"192.168.50.2","prefix_length":24}]},{"name":"em0","addresses":[{"ip":"198.51.100.5","prefix_length":24}]}]`)
-	if strings.Contains(submit(), "IPv4 subnet overlap") {
+	if strings.Contains(submit(), "Subnet overlap on another interface") {
 		t.Fatal("reported own assignment or inferred WAN")
 	}
 	doc.Page.Items = json.RawMessage(`[{"name":"em1"},{"name":"em0","addresses":[{"ip":"192.168.50.1","prefix_length":64}]}]`)
@@ -386,5 +386,94 @@ func TestGatewayRouteReview(t *testing.T) {
 	serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
 	if calls != 6 {
 		t.Fatal("extra route request", calls)
+	}
+}
+
+type delegatedReader struct {
+	*draftReader
+}
+
+func (f delegatedReader) Gateway(ctx context.Context, d backend.Draft) (backend.GatewayReview, error) {
+	report, err := f.draftReader.Gateway(ctx, d)
+	if d["delegation"] != "" && len(report.Errors) == 0 {
+		report.Zones = []backend.GatewayZone{{Name: "LAN", IPv6: "2001:db8:10::/64"}, {Name: "DMZ", IPv6: "2001:db8:10:1::/64"}}
+	}
+	return report, err
+}
+
+func TestGatewayDelegatedNetworks(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	at := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	earlier := at.Add(-5 * time.Second)
+	section := func(n int, stamp time.Time) *backend.Section {
+		return &backend.Section{State: "ready", Latest: "ready", FactsStarted: &stamp, FactsCompleted: &stamp, Count: &n}
+	}
+	v4, v6 := section(1, at), section(4, earlier)
+	calls := 0
+	f := delegatedReader{&draftReader{reader: readerFunc(func(_ context.Context, resource string, q url.Values) (backend.Document, error) {
+		calls++
+		doc := backend.Document{Observation: &backend.Metadata{Generation: "01000000000000000000000000000000.3", AsOf: at}, Page: &backend.Page{Limit: 500}}
+		total := 5
+		switch resource {
+		case "routes":
+			doc.IPv4, doc.IPv6 = v4, v6
+			doc.Page.Items = json.RawMessage(`[
+ {"family":4,"destination":"192.168.50.128/25","interface":"wg4"},
+ {"family":6,"destination":"::/0","interface":"em0"},
+ {"family":6,"destination":"2001:db8:10:1::/64","interface":"vlan20"},
+ {"family":6,"destination":"2001:db8:10:7::/64","interface":"unused0"},
+ {"family":6,"destination":"2001:db8:10::/80","interface":"wg6"}]`)
+		case "interfaces":
+			total = 2
+			doc.Section = section(total, at)
+			doc.Page.Items = json.RawMessage(`[{"name":"em1","addresses":[{"ip":"2001:db8:10::1","prefix_length":64}]},{"name":"em3","addresses":[{"ip":"2001:db8:10:1::8","prefix_length":64}]}]`)
+		default:
+			t.Fatal(resource)
+		}
+		doc.Page.Total = &total
+		return doc, nil
+	})}}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	v := url.Values{"action": {"routes"}, "csrf": {csrf}}
+	for k, val := range start.Draft {
+		v.Set(k, val)
+	}
+	v.Set("lan", "em1")
+	v.Set("lan_addr", "192.168.50.1/24")
+	v.Set("dmz_mode", "tagged")
+	v.Set("tag", "20")
+	v.Set("dmz_addr", "192.168.60.1/24")
+	v.Set("delegation", "2001:db8:10::/56")
+	submit := func() string {
+		t.Helper()
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 || !strings.Contains(w.Body.String(), "Download reviewed JSON") {
+			t.Fatal(w.Code)
+		}
+		return w.Body.String()
+	}
+	body := submit()
+	if !strings.Contains(body, `href="#field-delegation"`) || !strings.Contains(body, "wg6") || !strings.Contains(body, "wg4") || !strings.Contains(body, utcStamp(earlier)) || strings.Contains(body, "unused0") || strings.Contains(body, "vlan20") {
+		t.Fatal("incorrect delegated route review")
+	}
+	v6.State = "stale"
+	if b := submit(); !strings.Contains(b, "Cannot compare IPv6 routes") || strings.Contains(b, "wg6") || !strings.Contains(b, "wg4") {
+		t.Fatal("stale IPv6")
+	}
+	v6.State = "ready"
+	v4.State = "stale"
+	if b := submit(); !strings.Contains(b, "Cannot compare IPv4 routes") || strings.Contains(b, "wg4") || !strings.Contains(b, "wg6") {
+		t.Fatal("stale IPv4")
+	}
+	v.Set("action", "inventory")
+	if b := submit(); !strings.Contains(b, "DMZ · 2001:db8:10:1::/64") || !strings.Contains(b, "on em3") || strings.Contains(b, "LAN · 2001:db8:10::/64") {
+		t.Fatal("incorrect delegated address review")
+	}
+	v.Set("delegation", "")
+	v.Set("action", "routes")
+	if b := submit(); strings.Contains(b, "wg6") || strings.Contains(b, "IPv6 routes") || calls != 5 {
+		t.Fatal("unexpected delegated check")
 	}
 }
