@@ -101,6 +101,46 @@ func TestConnectedFrameEOFAndErrorClassification(t *testing.T) {
 		})
 	}
 }
+
+// The absolute deadline has passed, but cancellation has not been delivered.
+type expiredBudget struct{ context.Context }
+
+func (expiredBudget) Deadline() (time.Time, bool) { return time.Unix(1, 0), true }
+
+func TestExpiredBudgetBeforeClientAndPeerChecks(t *testing.T) {
+	ctx := expiredBudget{context.Background()}
+	if value, err := (&Client{}).Read(ctx); value || !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("expired client read: %v, %v", value, err)
+	}
+	conn := connected(t, func(*net.UnixConn) {})
+	value, err := readConnected(ctx, conn, func(*net.UnixConn) (openbsd.Identity, error) {
+		t.Error("peer lookup started after deadline")
+		return openbsd.Identity{}, ErrPeer
+	})
+	if value || !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("expired connected read: %v, %v", value, err)
+	}
+}
+
+func TestCancellationDuringPeerCheckSendsNoRequest(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	conn := connected(t, func(c *net.UnixConn) {
+		var first [1]byte
+		if n, err := c.Read(first[:]); n != 0 || !errors.Is(err, io.EOF) {
+			t.Errorf("expected EOF without request, got %d bytes and %v", n, err)
+		}
+	})
+	value, err := readConnected(ctx, conn, func(c *net.UnixConn) (openbsd.Identity, error) {
+		cancel()
+		return rootPeer(c)
+	})
+	_ = conn.Close()
+	if value || !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled peer check: %v, %v", value, err)
+	}
+}
+
 func TestDeadlineCancellationAndPeerBeforeRequest(t *testing.T) {
 	for _, cancelled := range []bool{false, true} {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Millisecond)
