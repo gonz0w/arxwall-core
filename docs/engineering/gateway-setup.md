@@ -49,6 +49,24 @@ rules, start services or set a recovery deadline.
    edits again before downloading. Keep the file private because it describes
    your network. **Reset to defaults** discards the current page's edits.
 
+## Change one DHCP entry
+
+1. In **Change one DHCP entry**, select **Add to LAN** or **Add to DMZ**.
+   Enter a host address in the selected network. Leave the MAC field empty
+   for a static exclusion or enter the device MAC for a reservation.
+2. Choose **Review gateway draft**. Check the selected zone’s exclusions,
+   reservations and remaining dynamic ranges. For example, reserving
+   `192.168.50.110` in the default LAN splits the pool into addresses
+   100–109 and 111–199. The entry moves into the zone’s editable list.
+   Follow any field error to correct that list before downloading.
+3. To undo the entry, select **Remove from LAN** or **Remove from DMZ**.
+   Enter just the IPv4 address and review again. Check that other entries
+   remain in the list. Removing an exclusion can return the address to
+   the dynamic pool. Verify the device has stopped using it before deployment.
+
+The downloaded draft keeps the same v1 format. Editing it cannot revoke a
+lease or change a running DHCP service.
+
 ## CLI walkthrough
 
 From the repository root with pinned tools installed, use a fresh private

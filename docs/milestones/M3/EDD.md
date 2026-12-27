@@ -194,3 +194,12 @@ whole delegation. Keep the one-page limit and shared deadline. Check
 each route family's state, count and fact time separately. Never infer
 fresh IPv6 facts from IPv4 success. Leave IPv6 comparison off when no
 delegation is supplied. No new discovery, activation or NAT behavior.
+
+## Individual DHCP entries
+
+Keep the three editor controls together in the authenticated draft form.
+Accept one LAN or enabled DMZ edit per review. Check address syntax and
+the existing 512-byte list limit. Convert the edit to the existing v1
+fixed field before requesting Core review. Keep the full list editable
+for corrections. Core decides scope, uniqueness, pool and DNS conflicts.
+Reject editor controls on download. Store no draft or lease state.

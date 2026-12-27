@@ -477,3 +477,80 @@ func TestGatewayDelegatedNetworks(t *testing.T) {
 		t.Fatal("unexpected delegated check")
 	}
 }
+
+func TestGatewayDHCPEntries(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &draftReader{reader: h.backend}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	v := url.Values{"csrf": {csrf}, "action": {"review"}}
+	for k, val := range start.Draft {
+		v.Set(k, val)
+	}
+	v.Set("lan", "em1")
+	v.Set("lease", "24")
+	v.Set("dmz_mode", "physical")
+	v.Set("lan_fixed", "192.168.50.10")
+	v.Set("entry_change", "add_lan")
+	v.Set("entry_ip", "192.168.50.110")
+	v.Set("entry_mac", "02:00:00:00:00:10")
+	post := func(want int) string {
+		t.Helper()
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != want {
+			t.Fatalf("got %d, want %d", w.Code, want)
+		}
+		return w.Body.String()
+	}
+	const added = "192.168.50.10, 192.168.50.110=02:00:00:00:00:10"
+	if body := post(200); !strings.Contains(body, added) || !strings.Contains(body, `name="lease" value="24"`) || !strings.Contains(body, "Download reviewed JSON") {
+		t.Fatal("lost reservation or draft")
+	}
+	v.Set("lan_fixed", added)
+	v.Set("action", "download")
+	post(400)
+	v.Del("entry_change")
+	v.Del("entry_ip")
+	v.Del("entry_mac")
+	var saved backend.Draft
+	if json.Unmarshal([]byte(post(200)), &saved) != nil || len(saved) != len(start.Draft) || saved["lan_fixed"] != added || saved["lease"] != "24" {
+		t.Fatal("unexpected download")
+	}
+	v.Set("action", "review")
+	v.Set("entry_change", "add_dmz")
+	v.Set("entry_ip", "192.168.60.101")
+	v.Set("entry_mac", "")
+	if body := post(200); !strings.Contains(body, `name="dmz_fixed" value="192.168.60.101"`) || !strings.Contains(body, added) {
+		t.Fatal("missing exclusion")
+	}
+	v.Set("dmz_fixed", "192.168.60.101")
+	v.Set("entry_change", "remove_lan")
+	v.Set("entry_ip", "192.168.50.110")
+	if body := post(200); !strings.Contains(body, `name="lan_fixed" value="192.168.50.10"`) || strings.Contains(body, added) {
+		t.Fatal("incorrect removal")
+	}
+	calls := f.calls
+	v.Set("dmz_mode", "off")
+	for _, tc := range []struct{ change, ip string }{
+		{"remove_lan", "192.168.50.11"}, {"add_dmz", "192.168.60.20"}, {"add_lan", "192.168.50.3,192.168.50.4"}, {"add_wan", "192.168.50.5"}, {"", "192.168.50.5"},
+	} {
+		v.Set("entry_change", tc.change)
+		v.Set("entry_ip", tc.ip)
+		body := post(400)
+		if strings.Contains(body, "Download reviewed JSON") || !strings.Contains(body, added) || !strings.Contains(body, tc.ip) {
+			t.Fatal("lost invalid edit", tc)
+		}
+	}
+	v.Set("entry_change", "add_lan")
+	v.Set("entry_mac", "02:00:00:00:00:10,192.168.50.3")
+	post(400)
+	v.Set("entry_mac", "")
+	v.Set("lan_fixed", strings.Repeat("1", 510))
+	post(400)
+	v.Add("entry_ip", "192.168.50.5")
+	post(403)
+	if f.calls != calls {
+		t.Fatal("invalid edit reached Core")
+	}
+}
