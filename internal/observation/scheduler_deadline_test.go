@@ -10,6 +10,31 @@ import (
 	"github.com/gonz0w/arxwall-core/internal/platform/openbsd"
 )
 
+func TestSchedulerDeadlineBeforeFirstHealthCheck(t *testing.T) {
+	// The scheduler clock has reached the earlier parent deadline, but the
+	// real context timer has not delivered cancellation yet.
+	cutoff := time.Now().Add(deadline / 2)
+	ctx, cancel := context.WithDeadline(context.Background(), cutoff)
+	defer cancel()
+	c := cacheFor(t, func(context.Context) inventory.Snapshot {
+		t.Error("inventory started at cutoff")
+		return fixture(cutoff)
+	})
+	c.now = func() time.Time { return cutoff }
+	c.checks = func(context.Context) inventory.Section[inventory.ServiceCheck] {
+		t.Error("health check started at cutoff")
+		return success(inventory.ServiceCheck{Synchronized: true}, cutoff)
+	}
+	v := runDeadlineGeneration(t, c, ctx, cancel)
+	if v.ServiceChecks.LatestStatus != inventory.Timeout || v.ServiceChecks.Facts != nil ||
+		v.OS.LatestStatus != inventory.Timeout || v.Endpoints.LatestStatus != inventory.Timeout {
+		t.Fatal("expired generation must report timeout without a clock report")
+	}
+	if v.PF.LatestStatus != inventory.NotCollected || v.PFRules.LatestStatus != inventory.NotCollected {
+		t.Fatal("unconfigured sources must remain not-collected")
+	}
+}
+
 func TestSchedulerDeadlineBeforeTimerDelivery(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -33,6 +58,18 @@ func TestSchedulerDeadlineBeforeTimerDelivery(t *testing.T) {
 		t.Error("rules started at cutoff")
 		return inventory.Section[openbsd.PFRules]{}
 	}
+	v := runDeadlineGeneration(t, c, ctx, cancel)
+	if v.ServiceChecks.State != Ready || v.ServiceChecks.Facts == nil || !v.ServiceChecks.Facts.Synchronized {
+		t.Fatal("lost completed clock report")
+	}
+	if v.OS.LatestStatus != inventory.Timeout || v.Endpoints.LatestStatus != inventory.Timeout ||
+		v.PF.LatestStatus != inventory.Timeout || v.PFRules.LatestStatus != inventory.Timeout {
+		t.Fatal("skipped sections must record timeouts")
+	}
+}
+
+func runDeadlineGeneration(t *testing.T, c *Cache, ctx context.Context, cancel context.CancelFunc) View {
+	t.Helper()
 	done := make(chan error, 1)
 	go func() { done <- c.runLoop(ctx, nil) }()
 	waitFor(t, func() bool {
@@ -44,12 +81,5 @@ func TestSchedulerDeadlineBeforeTimerDelivery(t *testing.T) {
 	if err := <-done; err != context.Canceled {
 		t.Fatal(err)
 	}
-	v := read(t, c, ID{})
-	if v.ServiceChecks.State != Ready || v.ServiceChecks.Facts == nil || !v.ServiceChecks.Facts.Synchronized {
-		t.Fatal("lost completed clock report")
-	}
-	if v.OS.LatestStatus != inventory.Timeout || v.Endpoints.LatestStatus != inventory.Timeout ||
-		v.PF.LatestStatus != inventory.Timeout || v.PFRules.LatestStatus != inventory.Timeout {
-		t.Fatal("skipped sections must record timeouts")
-	}
+	return read(t, c, ID{})
 }
