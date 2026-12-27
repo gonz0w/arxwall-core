@@ -117,6 +117,15 @@ func executeOwned(parent context.Context, op command, budget time.Duration, outp
 	cmd.Stdout = outW
 	cmd.Stderr = errW
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	// Pipe setup consumes the command budget. The deadline can pass before
+	// the context timer runs, so check the clock at the launch boundary too.
+	if ctx.Err() != nil {
+		return execution{status: contextStatus(ctx)}, facts
+	}
+	deadline, _ := ctx.Deadline() // WithTimeout always provides a deadline.
+	if !time.Now().Before(deadline) {
+		return execution{status: Timeout}, facts
+	}
 	var started time.Time
 	if sample != nil {
 		sample.beforeErr = syscall.Getrusage(syscall.RUSAGE_SELF, &sample.before)
@@ -206,7 +215,7 @@ func executeOwned(parent context.Context, op command, budget time.Duration, outp
 		case <-retry.C:
 		}
 	}
-	interrupted := ctx.Err() != nil
+	interrupted := ctx.Err() != nil || !time.Now().Before(deadline)
 	finish()
 	killErr := facts.killErr
 	err = facts.waitErr
