@@ -114,3 +114,19 @@ func TestIdentityCancellationStopsQueries(t *testing.T) {
 		t.Fatal("late identity query", s)
 	}
 }
+
+func TestIdentityParentDeadlineBeforeTimerDelivery(t *testing.T) {
+	ctx := elapsedParentDeadline{context.Background()}
+	s := collect(ctx, nil, Ready, func(string) (string, error) {
+		t.Fatal("identity query started after the parent deadline")
+		return "", nil
+	})
+	if s.OS.Status != Timeout || s.Interfaces.Status != Timeout || s.Counters.Status != Timeout ||
+		s.IPv4Routes.Status != Timeout || s.IPv6Routes.Status != Timeout || s.Services.Status != Timeout {
+		t.Fatal("parent timeout lost before timer delivery", s)
+	}
+	if s.OS.Facts != nil || s.Interfaces.Facts != nil || s.Counters.Facts != nil ||
+		s.IPv4Routes.Facts != nil || s.IPv6Routes.Facts != nil || s.Services.Facts != nil {
+		t.Fatal("expired collection returned facts")
+	}
+}

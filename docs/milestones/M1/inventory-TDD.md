@@ -19,6 +19,11 @@ An already expired budget must prevent launch. A child that exits successfully
 after the parent deadline but before cancellation must still yield timeout
 and no facts. Check direct-child reap and absence of its PID and process group.
 
+For FAIL-01, expire the shared parent deadline before its timer fires. Require
+no identity queries or commands, timeout on all six inventory sections and
+no facts. An identity failure with parent budget remaining still leaves
+dependent reads not-collected, except for an unsupported release.
+
 For [#43](https://github.com/gonz0w/arxwall-core/issues/43), extend LIMIT-01
 to cancellation after launch. Have a finite fixture write partial facts and
 diagnostics, start a descendant and signal readiness with a private marker.
