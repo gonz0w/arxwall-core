@@ -232,6 +232,8 @@ func TestGatewayInventory(t *testing.T) {
 	v.Set("wan", "em0")
 	v.Set("lan", "em1")
 	v.Set("dmz", "em2")
+	v.Set("lan_addr", "192.168.50.1/24")
+	v.Set("dmz_addr", "192.168.60.1/24")
 	v.Set("dmz_mode", "physical")
 	submit := func() string {
 		t.Helper()
@@ -250,6 +252,32 @@ func TestGatewayInventory(t *testing.T) {
 	v.Set("dmz_mode", "tagged")
 	if s := submit(); strings.Contains(s, "DMZ · em2") || !strings.Contains(s, "LAN · em1") {
 		t.Fatal("tagged DMZ needs only the parent")
+	}
+	v.Set("tag", "20")
+	count = 4
+	doc.Page.Items = json.RawMessage(`[
+ {"name":"em0","addresses":[{"ip":"2001:db8::1","prefix_length":64}]},
+ {"name":"em1","addresses":[{"ip":"192.168.50.2","prefix_length":24}]},
+ {"name":"vlan20","addresses":[{"ip":"192.168.60.2","prefix_length":24}]},
+ {"name":"em3","routing_domain":7,"addresses":[{"ip":"192.168.50.129","prefix_length":25},{"ip":"192.168.61.1","prefix_length":23}]}]`)
+	body = submit()
+	for _, want := range []string{`href="#field-lan_addr"`, "192.168.50.128/25", "192.168.60.0/23", "em3", "routing domain 7", "Download reviewed JSON"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing observed overlap", want)
+		}
+	}
+	v.Set("dmz_mode", "off")
+	if strings.Contains(submit(), "192.168.60.0/23") {
+		t.Fatal("inactive DMZ checked")
+	}
+	count = 2
+	doc.Page.Items = json.RawMessage(`[{"name":"em1","addresses":[{"ip":"192.168.50.2","prefix_length":24}]},{"name":"em0","addresses":[{"ip":"198.51.100.5","prefix_length":24}]}]`)
+	if strings.Contains(submit(), "IPv4 subnet overlap") {
+		t.Fatal("reported own assignment or inferred WAN")
+	}
+	doc.Page.Items = json.RawMessage(`[{"name":"em1"},{"name":"em0","addresses":[{"ip":"192.168.50.1","prefix_length":64}]}]`)
+	if !strings.Contains(submit(), "Cannot compare IPv4") {
+		t.Fatal("invalid prefix presented as usable")
 	}
 	unknown := func() {
 		t.Helper()
@@ -274,7 +302,7 @@ func TestGatewayInventory(t *testing.T) {
 	submit()
 	v.Set("action", "download")
 	submit()
-	if reads != 6 {
+	if reads != 10 {
 		t.Fatal("unexpected inventory reads", reads)
 	}
 }

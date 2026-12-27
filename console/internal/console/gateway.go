@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"strings"
 	"time"
@@ -46,7 +47,14 @@ type portMatch struct {
 	Listed          bool
 }
 
+type subnetOverlap struct {
+	Key, Role, Network, Interface, Observed string
+	Domain                                  uint32
+}
+
 type gatewayPage struct {
+	Overlaps             []subnetOverlap
+	IncompleteAddresses  bool
 	InventoryIssue       string
 	Ports                []portMatch
 	Generation, Observed string
@@ -237,6 +245,52 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 			continue
 		}
 		g.Ports = append(g.Ports, portMatch{key, strings.ToUpper(key), d[key], names[d[key]]})
+	}
+	g.compareSubnets(doc.InterfaceRows)
+}
+
+// Report one example per role. An overlap across routing domains is
+// a reason to inspect the assignments, not proof of a routing conflict.
+func (g *gatewayPage) compareSubnets(rows []backend.Interface) {
+	d := g.Review.Draft
+	for _, role := range []string{"wan", "lan", "dmz"} {
+		key := role + "_addr"
+		if (role == "dmz" && d["dmz_mode"] == "off") || (role == "wan" && d[key] == "") {
+			continue
+		}
+		network, err := netip.ParsePrefix(d[key])
+		if err != nil || !network.Addr().Is4() {
+			g.IncompleteAddresses = true
+			continue
+		}
+		assigned := d[role]
+		if role == "dmz" && d["dmz_mode"] == "tagged" {
+			assigned = "vlan" + d["tag"]
+		}
+		found := false
+		for _, row := range rows {
+			if row.Name == assigned {
+				continue
+			}
+			for _, a := range row.Addresses {
+				ip, err := netip.ParseAddr(a.IP)
+				if err != nil || ip.Is4In6() || a.PrefixLength == 0 || int(a.PrefixLength) > ip.BitLen() {
+					g.IncompleteAddresses = true
+					continue
+				}
+				if found || !ip.Is4() {
+					continue
+				}
+				observed := netip.PrefixFrom(ip, int(a.PrefixLength)).Masked()
+				if network.Overlaps(observed) {
+					g.Overlaps = append(g.Overlaps, subnetOverlap{
+						Key: key, Role: strings.ToUpper(role), Network: network.Masked().String(),
+						Interface: row.Name, Observed: observed.String(), Domain: row.RoutingDomain,
+					})
+					found = true
+				}
+			}
+		}
 	}
 }
 

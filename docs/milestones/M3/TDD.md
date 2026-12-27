@@ -210,3 +210,12 @@ DMZ check only the LAN parent. Refuse conclusions from a stale, missing,
 stopped or partial inventory. Review and download must still work without
 inventory. Confirm no extra observation request for invalid input or ordinary
 review. Keep browser and native checks separate.
+
+## Observed IPv4 overlap warnings (BASE-07, BASE-14)
+
+With a reviewed LAN and a tagged DMZ, check a ready inventory containing
+the current LAN, its VLAN, a narrower prefix on a third interface and an
+unrelated IPv6 address. Identify the overlap and routing domain, link to the
+affected field and exclude the assigned interface. Check a broader network,
+a disabled DMZ, unknown WAN lease and malformed or stale observations.
+Preserve the download and leave the proposed addresses unchanged.
