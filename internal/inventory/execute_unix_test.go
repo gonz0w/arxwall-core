@@ -57,6 +57,41 @@ func TestCommandBoundaries(t *testing.T) {
 		t.Fatal("missing executable", r)
 	}
 }
+func TestCommandCombinedOutputLimit(t *testing.T) {
+	// A complete readiness frame can fit by itself while the two streams
+	// together exceed the worker's 64-byte allowance.
+	const frame = "AXR1???????11??\n"
+	const limit = 64
+	diagnostic := strings.Repeat("d", limit-len(frame))
+	const stdoutFirst = `printf '%s' "$1"; printf '%s' "$2" >&2`
+	const stderrFirst = `printf '%s' "$2" >&2; printf '%s' "$1"`
+	for _, tc := range []struct {
+		name, script, out, diagnostic string
+		want                          Status
+	}{
+		{"exact stdout first", stdoutFirst, frame, diagnostic, Ready},
+		{"exact stderr first", stderrFirst, frame, diagnostic, Ready},
+		{"extra diagnostic byte", stdoutFirst, frame, diagnostic + "d", LimitExceeded},
+		{"extra stdout byte", stderrFirst, frame + "x", diagnostic, LimitExceeded},
+		{"failed after complete frame", stdoutFirst + "; exit 7", frame, diagnostic, NativeError},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			op := command{"/bin/sh", []string{"-c", tc.script, "fixture", tc.out, tc.diagnostic}}
+			r, facts := executeOwned(context.Background(), op, time.Second, limit, nil, nil)
+			if facts.pid <= 1 || !facts.signaled || !facts.reaped {
+				t.Fatalf("missing cleanup: %+v", facts)
+			}
+			assertTerminalAbsence(t, facts.pid)
+			if r.status != tc.want {
+				t.Fatalf("got %s, want %s", r.status, tc.want)
+			}
+			if tc.want == Ready && string(r.stdout) != frame || tc.want != Ready && r.stdout != nil {
+				t.Fatal("output must contain only the complete frame on success and no bytes on failure")
+			}
+		})
+	}
+}
+
 func TestMeasuredCommandRetainsCleanupAndResult(t *testing.T) {
 	for _, tc := range []struct {
 		script string
