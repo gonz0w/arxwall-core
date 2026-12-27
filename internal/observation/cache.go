@@ -154,21 +154,34 @@ func (c *Cache) runLoop(ctx context.Context, ticks <-chan time.Time) error {
 		}
 		started := c.now()
 		attempt, cancel := context.WithTimeout(ctx, deadline)
+		cutoff, _ := attempt.Deadline()
+		// The timer can deliver cancellation after the deadline. Check both
+		// before starting each source, even if earlier facts are still valid.
+		hasBudget := func() bool {
+			return attempt.Err() == nil && c.now().Before(cutoff)
+		}
 		now := c.now()
 		check := failedSection[inventory.ServiceCheck](inventory.NotCollected, now, now)
-		if c.checks != nil {
+		if c.checks != nil && hasBudget() {
 			check = c.checks(attempt)
+		} else if c.checks != nil {
+			check.Status = inventory.Timeout
 		}
 		var snapshot inventory.Snapshot
-		if attempt.Err() != nil {
+		if !hasBudget() {
 			now = c.now()
 			snapshot = failedSnapshot(inventory.Timeout, now, now)
 		} else {
 			snapshot = c.collect(attempt)
 		}
 		snapshot.ServiceChecks = check
-		snapshot.Endpoints = inventory.ReadEndpoints(attempt)
-		if c.pf != nil && attempt.Err() == nil {
+		if hasBudget() {
+			snapshot.Endpoints = inventory.ReadEndpoints(attempt)
+		} else {
+			now := c.now()
+			snapshot.Endpoints = failedSection[inventory.EndpointFacts](inventory.Timeout, now, now)
+		}
+		if c.pf != nil && hasBudget() {
 			snapshot.PF = c.pf(attempt)
 		} else {
 			now := c.now()
@@ -178,7 +191,7 @@ func (c *Cache) runLoop(ctx context.Context, ticks <-chan time.Time) error {
 			}
 			snapshot.PF = failedSection[inventory.PFStatus](status, now, now)
 		}
-		if c.rules != nil && attempt.Err() == nil {
+		if c.rules != nil && hasBudget() {
 			snapshot.PFRules = c.rules(attempt)
 		} else {
 			now := c.now()
@@ -190,7 +203,6 @@ func (c *Cache) runLoop(ctx context.Context, ticks <-chan time.Time) error {
 		}
 		completed := c.now()
 		err := attempt.Err()
-		cutoff, _ := attempt.Deadline()
 		cancel()
 		// Keep sections completed within the deadline, even if later reads time
 		// out. Explicit shutdown discards the in-flight candidate's facts.
