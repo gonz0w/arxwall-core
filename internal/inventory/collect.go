@@ -66,6 +66,10 @@ func collect(parent context.Context, run runner, profile Status, query func(stri
 		}
 		if ctx.Err() != nil {
 			status = contextStatus(ctx)
+		} else if deadline, ok := ctx.Deadline(); ok && !time.Now().Before(deadline) {
+			// The shared budget can expire before cancellation is delivered.
+			// An identity-only timeout still leaves later reads not collected.
+			status = Timeout
 		}
 		s.Interfaces = Section[[]Interface]{Status: status, Started: now, Completed: now}
 		s.Counters = Section[[]Counter]{Status: status, Started: now, Completed: now}
