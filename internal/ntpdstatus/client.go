@@ -28,22 +28,42 @@ func NewClient() (*Client, error) {
 	return &Client{}, nil
 }
 
+// A context timer can deliver cancellation after the absolute deadline.
+func budgetError(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if end, ok := ctx.Deadline(); ok && !time.Now().Before(end) {
+		return context.DeadlineExceeded
+	}
+	return nil
+}
+
 func (c *Client) Read(ctx context.Context) (synchronized bool, result error) {
 	if c == nil || ctx == nil {
 		return false, ErrClient
 	}
-	if err := ctx.Err(); err != nil {
+	ctx, cancel := context.WithTimeout(ctx, clientDeadline)
+	defer cancel()
+	if err := budgetError(ctx); err != nil {
 		return false, err
 	}
 	if !supported() {
 		return false, openbsd.ErrUnavailable
 	}
+	if err := budgetError(ctx); err != nil {
+		return false, err
+	}
 	if !callerAllowed() {
 		return false, ErrPeer
 	}
-	ctx, cancel := context.WithTimeout(ctx, clientDeadline)
-	defer cancel()
+	if err := budgetError(ctx); err != nil {
+		return false, err
+	}
 	if err := inspect(socketPath); err != nil {
+		return false, err
+	}
+	if err := budgetError(ctx); err != nil {
 		return false, err
 	}
 	conn, err := (&net.Dialer{}).DialContext(ctx, "unix", socketPath)
@@ -63,6 +83,9 @@ func (c *Client) Read(ctx context.Context) (synchronized bool, result error) {
 	// Recheck protected metadata after connect. Kernel peer credentials bind the
 	// actual connection; neither check attests the answering executable or IDs
 	// after its privileged bind. The reader's permanent drop needs native proof.
+	if err := budgetError(ctx); err != nil {
+		return false, err
+	}
 	if err := inspect(socketPath); err != nil {
 		return false, err
 	}
@@ -72,7 +95,7 @@ func (c *Client) Read(ctx context.Context) (synchronized bool, result error) {
 func readConnected(ctx context.Context, conn *net.UnixConn, peer func(*net.UnixConn) (openbsd.Identity, error)) (bool, error) {
 	ctx, cancel := context.WithTimeout(ctx, clientDeadline)
 	defer cancel()
-	if err := ctx.Err(); err != nil {
+	if err := budgetError(ctx); err != nil {
 		return false, err
 	}
 	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
@@ -84,6 +107,9 @@ func readConnected(ctx context.Context, conn *net.UnixConn, peer func(*net.UnixC
 	identity, err := peer(conn)
 	if err != nil || identity != (openbsd.Identity{}) {
 		return false, ErrPeer
+	}
+	if err := budgetError(ctx); err != nil {
+		return false, err
 	}
 	n, _, err := conn.WriteMsgUnix(request[:], nil, nil)
 	if err != nil || n != len(request) {
@@ -118,11 +144,8 @@ func readConnected(ctx context.Context, conn *net.UnixConn, peer func(*net.UnixC
 			break
 		}
 	}
-	if err := ctx.Err(); err != nil {
+	if err := budgetError(ctx); err != nil {
 		return false, err
-	}
-	if !time.Now().Before(deadline) {
-		return false, context.DeadlineExceeded
 	}
 	if used == 0 {
 		return false, ErrTransport
@@ -131,11 +154,8 @@ func readConnected(ctx context.Context, conn *net.UnixConn, peer func(*net.UnixC
 	if err != nil {
 		return false, err
 	}
-	if err := ctx.Err(); err != nil {
+	if err := budgetError(ctx); err != nil {
 		return false, err
-	}
-	if !time.Now().Before(deadline) {
-		return false, context.DeadlineExceeded
 	}
 	return value, nil
 }
