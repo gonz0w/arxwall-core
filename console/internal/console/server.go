@@ -222,7 +222,8 @@ func readForm(w http.ResponseWriter, r *http.Request) (url.Values, bool) {
 		limit = 1 << 20
 	}
 	if r.URL.Path == "/networks/setup" {
-		limit = 16384
+		// Allow the existing fields plus a URL-encoded 8 KiB original draft.
+		limit = 16384 + 3*8192
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, limit)
 	if r.ParseForm() != nil {

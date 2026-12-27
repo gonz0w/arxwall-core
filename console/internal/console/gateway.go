@@ -2,6 +2,7 @@
 package console
 
 import (
+	"bytes"
 	"context"
 	"crypto/subtle"
 	"encoding/json"
@@ -25,7 +26,23 @@ type draftGroup struct {
 	Title, Description string
 	Fields             []draftField
 }
+type draftChange struct{ Label, Before, After string }
+
+func (f draftField) display(value string) string {
+	if value == "" {
+		return "Blank"
+	}
+	for _, option := range f.Choices {
+		if option.Key == value {
+			return option.Label
+		}
+	}
+	return value
+}
+
 type gatewayPage struct {
+	Original    string
+	Changes     []draftChange
 	Groups      []draftGroup
 	Review      backend.GatewayReview
 	Failure     string
@@ -83,7 +100,7 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 			keys = append(keys, f.Key)
 		}
 	}
-	var draft backend.Draft
+	var draft, original backend.Draft
 	download := false
 	if r.Method == http.MethodPost {
 		v, ok := readForm(w, r)
@@ -100,7 +117,23 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 				h.render(w, 400, "page", viewData{Title: "Gateway setup", Path: r.URL.Path, Nav: navigation(r.URL.Path), CSRF: s.csrf, Gateway: g})
 				return
 			}
-		case exactFields(v, append(keys, "csrf", "action")...):
+			original = draft
+			var compact bytes.Buffer
+			// savedDraft already checked the complete JSON document.
+			if err := json.Compact(&compact, []byte(v.Get("draft"))); err != nil {
+				deny(w, 400)
+				return
+			}
+			g.Original = compact.String()
+		case exactFields(v, append(keys, "csrf", "action")...), exactFields(v, append(keys, "csrf", "action", "original")...):
+			if v.Has("original") {
+				g.Original = v.Get("original")
+				original = savedDraft(g.Original, keys)
+				if original == nil {
+					deny(w, 400)
+					return
+				}
+			}
 			download = v.Get("action") == "download"
 			if !download && v.Get("action") != "review" {
 				deny(w, 400)
@@ -146,8 +179,24 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 		return
 	} else {
 		g.Review = result
+		if original != nil && len(result.Errors) == 0 {
+			g.compare(original)
+		}
 	}
 	h.render(w, status, "page", viewData{Title: "Gateway setup", Path: r.URL.Path, Nav: navigation(r.URL.Path), CSRF: s.csrf, Gateway: g})
+}
+
+// Only the current draft goes to Core. The browser-supplied comparison
+// is descriptive and never establishes the active configuration.
+func (g *gatewayPage) compare(original backend.Draft) {
+	for _, group := range g.Groups {
+		for _, field := range group.Fields {
+			before, after := original[field.Key], g.Review.Draft[field.Key]
+			if before != after {
+				g.Changes = append(g.Changes, draftChange{field.Label, field.display(before), field.display(after)})
+			}
+		}
+	}
 }
 
 // Reject ambiguous input before re-encoding for Core. Core owns validation

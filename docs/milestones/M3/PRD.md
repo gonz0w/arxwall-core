@@ -57,3 +57,6 @@ For #48, #49, #50 and #122, let an operator reopen the service settings
 of an existing gateway policy, edit DHCP and DNS in Gateway setup, save
 the reviewed draft and compare a proposed policy offline. Preserve all
 other policy decisions. Require a separate observed plan for any activation.
+
+For #122, show operators each change from the opened draft before download.
+Preserve the comparison through corrections and distinguish it from live state.

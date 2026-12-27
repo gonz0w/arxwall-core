@@ -182,3 +182,13 @@ setup, correct a conflict and download it. Change the lease and resolver,
 replace the service settings and check the exact differences. Restore the
 original draft and require the original revision. Reject ambiguous input,
 missing CSRF, unrelated profiles and changes to interface or access intent.
+
+## Compare a reopened draft (BASE-14, #122)
+
+Open a saved draft in Gateway setup with scripts disabled. Change the lease
+and DNS mode, introduce an interface conflict and then correct it. Compare
+the reviewed fields with the opened draft in form order. Check that restoring
+the original values clears the changes. Download only the reviewed v1 JSON.
+Reset to defaults to clear the comparison. A supplied draft cannot establish
+which configuration is active. Browser and keyboard acceptance remain with
+the Console walkthrough.

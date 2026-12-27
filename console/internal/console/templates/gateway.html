@@ -25,6 +25,16 @@
 <section class="gateway-review" aria-labelledby="review-title">
 <p class="eyebrow">DRAFT REVIEW</p><h2 id="review-title">Proposed network settings</h2>
 <p class="muted">Editing an existing policy? <code>draft gateway-replace</code> updates only DHCP and DNS. The full policy still controls management, access and translation.</p>
+{{if .Original}}
+{{if .Changes}}
+<h3>Changes since opening this draft</h3>
+<p class="muted">Compare the file you supplied with the reviewed draft. Live gateway settings are unknown.</p>
+<div class="zone-grid">{{range .Changes}}
+<section class="zone"><h4>{{.Label}}</h4>
+<dl><dt>Before</dt><dd>{{.Before}}</dd><dt>After</dt><dd>{{.After}}</dd></dl></section>
+{{end}}</div>
+{{else}}<p>No changes since opening this draft.</p>{{end}}
+{{end}}
 <p><strong>WAN</strong> · {{.Review.Uplink}}</p>
 <div class="zone-grid">{{range .Review.Zones}}
 <section class="zone"><h3>{{.Name}} <span class="badge">{{.Interface}}</span></h3>
@@ -46,6 +56,7 @@
 <p class="muted">No active rule, lease or service has changed. There is no confirmation timer for a draft.</p>
 <form method="post" action="/networks/setup" class="draft-actions">
 <input type="hidden" name="csrf" value="{{$csrf}}">
+{{if .Original}}<input type="hidden" name="original" value="{{.Original}}">{{end}}
 {{range $key,$value := .Review.Draft}}<input type="hidden" name="{{$key}}" value="{{$value}}">{{end}}
 <button type="submit" name="action" value="download">Download reviewed JSON</button>
 <a href="#gateway-form">Edit draft</a>
@@ -54,6 +65,7 @@
 {{if .Review.Draft}}
 <form id="gateway-form" method="post" action="/networks/setup" autocomplete="off">
 <input type="hidden" name="csrf" value="{{$csrf}}">
+{{if .Original}}<input type="hidden" name="original" value="{{.Original}}">{{end}}
 <input type="hidden" name="version" value="1">
 {{range .Groups}}
 <fieldset><legend>{{.Title}}</legend><p class="muted">{{.Description}}</p>
