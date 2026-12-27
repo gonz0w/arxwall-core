@@ -14,6 +14,11 @@ Related: [requirements](PRD.md), [engineering](EDD.md),
 | M1-007 / PARSE-01 | Truncation, invalid UTF-8/control bytes, duplicate selected records, changed headers, bad mask/prefix, negative/overflow counters, oversized lists/lines/output | Whole section rejected; bounded allocations/lists; no guessed or prefix facts |
 | M1-009 / BUILD-01 | Local race/fuzz, native CGo compilation, independent disposable tests and snapshots | Exact source/toolchain/binary/header/kernel hashes, required root and unprivileged tests, VM teardown and unchanged baseline |
 
+For LIMIT-01, simulate delayed cancellation on both sides of command launch.
+An already expired budget must prevent launch. A child that exits successfully
+after the parent deadline but before cancellation must still yield timeout
+and no facts. Check direct-child reap and absence of its PID and process group.
+
 For [#43](https://github.com/gonz0w/arxwall-core/issues/43), extend LIMIT-01
 to cancellation after launch. Have a finite fixture write partial facts and
 diagnostics, start a descendant and signal readiness with a private marker.
