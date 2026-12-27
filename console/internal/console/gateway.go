@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -40,13 +41,21 @@ func (f draftField) display(value string) string {
 	return value
 }
 
+type portMatch struct {
+	Key, Role, Name string
+	Listed          bool
+}
+
 type gatewayPage struct {
-	Original    string
-	Changes     []draftChange
-	Groups      []draftGroup
-	Review      backend.GatewayReview
-	Failure     string
-	ImportError bool
+	InventoryIssue       string
+	Ports                []portMatch
+	Generation, Observed string
+	Original             string
+	Changes              []draftChange
+	Groups               []draftGroup
+	Review               backend.GatewayReview
+	Failure              string
+	ImportError          bool
 }
 
 func field(k, l, h string, choices ...choice) draftField { return draftField{k, l, h, choices} }
@@ -101,7 +110,7 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 		}
 	}
 	var draft, original backend.Draft
-	download := false
+	download, inventory := false, false
 	if r.Method == http.MethodPost {
 		v, ok := readForm(w, r)
 		if !ok || subtle.ConstantTimeCompare([]byte(v.Get("csrf")), []byte(s.csrf)) != 1 {
@@ -135,7 +144,8 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 				}
 			}
 			download = v.Get("action") == "download"
-			if !download && v.Get("action") != "review" {
+			inventory = v.Get("action") == "inventory"
+			if !download && !inventory && v.Get("action") != "review" {
 				deny(w, 400)
 				return
 			}
@@ -179,11 +189,55 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 		return
 	} else {
 		g.Review = result
+		if inventory && len(result.Errors) == 0 {
+			g.checkPorts(ctx, h.backend)
+		}
 		if original != nil && len(result.Errors) == 0 {
 			g.compare(original)
 		}
 	}
 	h.render(w, status, "page", viewData{Title: "Gateway setup", Path: r.URL.Path, Nav: navigation(r.URL.Path), CSRF: s.csrf, Gateway: g})
+}
+
+// A partial page cannot establish that a proposed name was absent.
+// Keep observation failure independent of the reviewed draft.
+func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
+	doc, err := api.Read(ctx, "interfaces", url.Values{"limit": {"500"}})
+	if err != nil {
+		g.InventoryIssue = "Cannot compare interface names. Core could not provide an inventory."
+		return
+	}
+	m, s, p := doc.Observation, doc.Section, doc.Page
+	if m == nil || m.Stopped || !backend.Generation(m.Generation) ||
+		s == nil || s.State != "ready" || s.Latest != "ready" ||
+		s.FactsCompleted == nil || s.FactsCompleted.IsZero() ||
+		m.AsOf.Before(*s.FactsCompleted) || m.AsOf.Sub(*s.FactsCompleted) > 30*time.Second {
+		g.InventoryIssue = "Cannot compare interface names. No current inventory is available."
+		return
+	}
+	doc.DecodeRows("interfaces")
+	g.InventoryIssue = "Cannot compare interface names. The inventory is incomplete."
+	if p == nil || p.Offset != 0 || p.Next != nil ||
+		p.Total == nil || s.Count == nil || *p.Total != *s.Count || *p.Total != len(doc.InterfaceRows) {
+		return
+	}
+	names := make(map[string]bool, len(doc.InterfaceRows))
+	for _, row := range doc.InterfaceRows {
+		if row.Name == "" || names[row.Name] {
+			return
+		}
+		names[row.Name] = true
+	}
+	g.InventoryIssue = ""
+	g.Generation = m.Generation
+	g.Observed = utcStamp(*s.FactsCompleted)
+	d := g.Review.Draft
+	for _, key := range []string{"wan", "lan", "dmz"} {
+		if key == "dmz" && d["dmz_mode"] != "physical" {
+			continue
+		}
+		g.Ports = append(g.Ports, portMatch{key, strings.ToUpper(key), d[key], names[d[key]]})
+	}
 }
 
 // Only the current draft goes to Core. The browser-supplied comparison

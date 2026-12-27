@@ -25,6 +25,11 @@ rules, start services or set a recovery deadline.
 6. Review the firewall choices. Select **Review gateway draft**. Choose a
    highlighted field to fix a conflict. To try this, enter the LAN port as
    the physical DMZ port, then choose a distinct interface and review again.
+   Choose **Review and check interface names** to compare ports against
+   Core’s cached inventory. Follow a **Not listed** entry to correct the
+   name. Check the collection time and open the linked generation for details.
+   Missing, stale or incomplete observations leave the comparison unavailable.
+   You can still review and save a draft. Verify cables and VLANs separately.
 7. Check the zone cards, access table, NAT and remaining verification notes.
    **Download reviewed JSON** exports the last reviewed input. Review any
    edits again before downloading. Keep the file private because it describes
