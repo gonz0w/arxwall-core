@@ -25,7 +25,8 @@ after recovery-first boot.
 [Prepare a gateway draft](docs/engineering/gateway-setup.md) in
 **Networks → Gateway setup** or with `arxwallctl gateway`. Check subnets,
 DHCP pools, DNS and time endpoints, translation and zone access without
-changing the running firewall.
+changing the running firewall. [Reopen a saved draft](docs/engineering/gateway-setup.md#edit-dhcp-and-dns-in-an-existing-policy)
+to edit DHCP and DNS and compare the proposed policy offline.
 
 [Try editing firewall rules offline](docs/engineering/firewall-drafts.md)
 with `arxwallctl draft`. The walkthrough adds a LAN-to-DMZ exception, reviews

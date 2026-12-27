@@ -205,6 +205,14 @@ func (h *handler) boundary(r *http.Request) bool {
 	return true
 }
 func form(w http.ResponseWriter, r *http.Request, keys ...string) (url.Values, bool) {
+	v, ok := readForm(w, r)
+	if !ok || !exactFields(v, keys...) {
+		return nil, false
+	}
+	return v, true
+}
+
+func readForm(w http.ResponseWriter, r *http.Request) (url.Values, bool) {
 	media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if err != nil || media != "application/x-www-form-urlencoded" || r.URL.RawQuery != "" {
 		return nil, false
@@ -220,15 +228,18 @@ func form(w http.ResponseWriter, r *http.Request, keys ...string) (url.Values, b
 	if r.ParseForm() != nil {
 		return nil, false
 	}
-	if len(r.PostForm) != len(keys) {
-		return nil, false
+	return r.PostForm, true
+}
+func exactFields(v url.Values, keys ...string) bool {
+	if len(v) != len(keys) {
+		return false
 	}
 	for _, key := range keys {
-		if len(r.PostForm[key]) != 1 {
-			return nil, false
+		if len(v[key]) != 1 {
+			return false
 		}
 	}
-	return r.PostForm, true
+	return true
 }
 func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	headers(w)

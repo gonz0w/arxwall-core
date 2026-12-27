@@ -174,3 +174,11 @@ both forwarding sysctls off. Do not run the earlier fixture owner.
    client. Check the boot selection, addresses, route, service files, PF
    digest and both client links again. Compare parent disk digests after
    shutdown. A reboot alone cannot satisfy the live timeout case.
+
+## Service edits (BASE-01, BASE-08, BASE-14)
+
+Extract a gateway draft from the installed example, reopen it in Gateway
+setup, correct a conflict and download it. Change the lease and resolver,
+replace the service settings and check the exact differences. Restore the
+original draft and require the original revision. Reject ambiguous input,
+missing CSRF, unrelated profiles and changes to interface or access intent.

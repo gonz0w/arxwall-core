@@ -3,10 +3,12 @@ package console
 
 import (
 	"context"
-	"github.com/gonz0w/arxwall-console/internal/backend"
+	"encoding/json"
 	"net/url"
 	"strings"
 	"testing"
+
+	"github.com/gonz0w/arxwall-console/internal/backend"
 )
 
 type draftReader struct {
@@ -87,5 +89,44 @@ func TestGatewayWorkflow(t *testing.T) {
 	v.Add("lan", "em2")
 	if code, _ = post(); code != 403 {
 		t.Fatal("duplicate accepted")
+	}
+}
+
+func TestReopenGatewayDraft(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &draftReader{reader: h.backend}
+	h.backend = f
+	const path = "/networks/setup"
+	post := func(raw, key string) (int, string) {
+		form := url.Values{"csrf": {key}, "draft": {raw}}
+		w := serve(h, request(h, "POST", path, form.Encode(), cookie))
+		return w.Code, w.Body.String()
+	}
+	d := backend.Draft{"version": "1"}
+	for _, g := range gatewayGroups() {
+		for _, field := range g.Fields {
+			d[field.Key] = ""
+			if len(field.Choices) > 0 {
+				d[field.Key] = field.Choices[0].Key
+			}
+		}
+	}
+	d["wan"], d["lan"], d["lease"] = "em0", "em2", "24"
+	b, _ := json.Marshal(d)
+	raw := string(b)
+	if code, _ := post(raw, "invalid"); code != 403 || f.calls != 0 {
+		t.Fatal("invalid CSRF reached Core")
+	}
+	for _, bad := range []string{raw + raw, strings.Replace(raw, "{", `{"wan":"em9",`, 1), `{"version":"1"}`, strings.Repeat(" ", 8192) + raw} {
+		if code, body := post(bad, csrf); code != 400 || f.calls != 0 || !strings.Contains(body, "Open a saved draft") || strings.Contains(body, "Download reviewed JSON") {
+			t.Fatal("expected recoverable refusal", code)
+		}
+	}
+	if code, body := post(raw, csrf); code != 200 || !strings.Contains(body, `name="lease" value="24"`) || !strings.Contains(body, "Download reviewed JSON") || f.calls != 1 {
+		t.Fatal("missing reviewed draft", code)
+	}
+	if code, body := post(strings.Replace(raw, "em2", "em0", 1), csrf); code != 200 || !strings.Contains(body, "Choose another interface.") || strings.Contains(body, "Download reviewed JSON") {
+		t.Fatal("missing field correction", code)
 	}
 }
