@@ -77,3 +77,9 @@ unavailable evidence and keep offline review usable in both cases.
 For #48 and #122, warn when a supplied IPv4 network overlaps an observed
 network on another interface. Show the routing domain so the operator can
 distinguish intentional reuse from a potential conflict.
+
+## Review observed IPv4 routes
+
+For #48 and #122, let operators spot proposed IPv4 subnets that intersect
+non-default routes through other interfaces. Identify the route, outgoing
+interface and observation. Leave the draft editable when routes are missing.

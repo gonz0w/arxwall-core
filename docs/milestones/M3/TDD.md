@@ -219,3 +219,13 @@ unrelated IPv6 address. Identify the overlap and routing domain, link to the
 affected field and exclude the assigned interface. Check a broader network,
 a disabled DMZ, unknown WAN lease and malformed or stale observations.
 Preserve the download and leave the proposed addresses unchanged.
+
+## Observed IPv4 route overlaps (BASE-07, BASE-14)
+
+Review a LAN draft against a current table-zero snapshot with a default
+route, a connected LAN route and a narrower route via a VPN interface.
+Require the VPN destination, outgoing interface, address field link and
+exact generation. Preserve the download. Exclude inactive roles and a
+tagged DMZ's own VLAN. A stale or mismatched IPv4 count, another routing
+table, pagination or observation failure must leave the comparison
+unavailable. Ordinary edits and invalid drafts require no route request.

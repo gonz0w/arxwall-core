@@ -306,3 +306,85 @@ func TestGatewayInventory(t *testing.T) {
 		t.Fatal("unexpected inventory reads", reads)
 	}
 }
+
+func TestGatewayRouteReview(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	at := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	count, total := 4, 5
+	doc := backend.Document{
+		Observation: &backend.Metadata{Generation: "01000000000000000000000000000000.2", AsOf: at},
+		IPv4:        &backend.Section{State: "ready", Latest: "ready", FactsStarted: &at, FactsCompleted: &at, Count: &count},
+		Page: &backend.Page{Limit: 500, Total: &total, Items: json.RawMessage(`[
+ {"family":4,"destination":"0.0.0.0/0","interface":"em0"},
+ {"family":4,"destination":"192.168.50.0/24","interface":"em1"},
+ {"family":4,"destination":"192.168.60.0/24","interface":"vlan20"},
+ {"family":4,"destination":"192.168.50.128/25","interface":"wg0"},
+ {"family":6,"destination":"2001:db8::/32","interface":"em0"}]`)},
+	}
+	calls := 0
+	var failure error
+	f := &draftReader{reader: readerFunc(func(_ context.Context, resource string, q url.Values) (backend.Document, error) {
+		calls++
+		if resource != "routes" || q.Encode() != "limit=500" {
+			t.Fatal(resource, q)
+		}
+		return doc, failure
+	})}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	v := url.Values{"action": {"routes"}, "csrf": {csrf}}
+	for k, val := range start.Draft {
+		v.Set(k, val)
+	}
+	v.Set("lan", "em1")
+	v.Set("lan_addr", "192.168.50.1/24")
+	v.Set("dmz_mode", "tagged")
+	v.Set("tag", "20")
+	v.Set("dmz_addr", "192.168.60.1/24")
+	submit := func() string {
+		t.Helper()
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 || !strings.Contains(w.Body.String(), "Download reviewed JSON") {
+			t.Fatal("lost review", w.Code)
+		}
+		return w.Body.String()
+	}
+	body := submit()
+	for _, want := range []string{"192.168.50.128/25", "wg0", `href="#field-lan_addr"`, "/networks/routes?generation=" + doc.Observation.Generation} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing route", want)
+		}
+	}
+	if strings.Contains(body, "0.0.0.0/0") || strings.Contains(body, `href="#field-dmz_addr"`) {
+		t.Fatal("unexpected route")
+	}
+	unknown := func() {
+		t.Helper()
+		if body := submit(); !strings.Contains(body, "Cannot compare IPv4 routes") || strings.Contains(body, "wg0") {
+			t.Fatal("unavailable routes used")
+		}
+	}
+	count = 3
+	unknown()
+	count = 4
+	doc.IPv4.State = "stale"
+	unknown()
+	doc.IPv4.State = "ready"
+	doc.Observation.RoutingTable = 1
+	unknown()
+	doc.Observation.RoutingTable = 0
+	total = 6
+	unknown()
+	total = 5
+	failure = backend.ErrConnection
+	unknown()
+	v.Set("action", "review")
+	submit()
+	v.Set("action", "routes")
+	v.Set("lan", "em0")
+	serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+	if calls != 6 {
+		t.Fatal("extra route request", calls)
+	}
+}

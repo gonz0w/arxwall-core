@@ -47,12 +47,20 @@ type portMatch struct {
 	Listed          bool
 }
 
+type observedPrefix struct {
+	name    string
+	network netip.Prefix
+	domain  uint32
+}
+
 type subnetOverlap struct {
 	Key, Role, Network, Interface, Observed string
 	Domain                                  uint32
 }
 
 type gatewayPage struct {
+	RouteIssue           string
+	RoutesChecked        bool
 	Overlaps             []subnetOverlap
 	IncompleteAddresses  bool
 	InventoryIssue       string
@@ -118,7 +126,7 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 		}
 	}
 	var draft, original backend.Draft
-	download, inventory := false, false
+	var action string
 	if r.Method == http.MethodPost {
 		v, ok := readForm(w, r)
 		if !ok || subtle.ConstantTimeCompare([]byte(v.Get("csrf")), []byte(s.csrf)) != 1 {
@@ -151,9 +159,10 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 					return
 				}
 			}
-			download = v.Get("action") == "download"
-			inventory = v.Get("action") == "inventory"
-			if !download && !inventory && v.Get("action") != "review" {
+			action = v.Get("action")
+			switch action {
+			case "review", "download", "inventory", "routes":
+			default:
 				deny(w, 400)
 				return
 			}
@@ -188,7 +197,7 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 		status = 502
 		g.Failure = "Core could not review this draft. Check the connection and input lengths, then retry."
 		g.Review.Draft = draft
-	} else if download && len(result.Errors) == 0 {
+	} else if action == "download" && len(result.Errors) == 0 {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Content-Disposition", `attachment; filename="gateway-draft.json"`)
 		enc := json.NewEncoder(w)
@@ -197,14 +206,70 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 		return
 	} else {
 		g.Review = result
-		if inventory && len(result.Errors) == 0 {
-			g.checkPorts(ctx, h.backend)
-		}
-		if original != nil && len(result.Errors) == 0 {
-			g.compare(original)
+		if len(result.Errors) == 0 {
+			switch action {
+			case "inventory":
+				g.checkPorts(ctx, h.backend)
+			case "routes":
+				g.checkRoutes(ctx, h.backend)
+			}
+			if original != nil {
+				g.compare(original)
+			}
 		}
 	}
 	h.render(w, status, "page", viewData{Title: "Gateway setup", Path: r.URL.Path, Nav: navigation(r.URL.Path), CSRF: s.csrf, Gateway: g})
+}
+
+func currentGatewayFacts(m *backend.Metadata, s *backend.Section) bool {
+	return m != nil && !m.Stopped && backend.Generation(m.Generation) &&
+		s != nil && s.State == "ready" && s.Latest == "ready" &&
+		s.FactsCompleted != nil && !s.FactsCompleted.IsZero() &&
+		!m.AsOf.Before(*s.FactsCompleted) && m.AsOf.Sub(*s.FactsCompleted) <= 30*time.Second
+}
+
+// A separate action keeps each review bounded to one observation page.
+// IPv6 may be unavailable. Only the IPv4 section supplies route evidence.
+func (g *gatewayPage) checkRoutes(ctx context.Context, api reader) {
+	g.RouteIssue = "Cannot compare IPv4 routes. Check that the latest observation covers table 0 and fits on one page of 500 routes."
+	doc, err := api.Read(ctx, "routes", url.Values{"limit": {"500"}})
+	m, s, p := doc.Observation, doc.IPv4, doc.Page
+	if err != nil || !currentGatewayFacts(m, s) || m.RoutingTable != 0 || s.Count == nil ||
+		p == nil || p.Offset != 0 || p.Next != nil || p.Total == nil {
+		return
+	}
+	doc.DecodeRows("routes")
+	if *p.Total != len(doc.RouteRows) {
+		return
+	}
+	var routes []observedPrefix
+	count := 0
+	for _, r := range doc.RouteRows {
+		if r.Family == 6 {
+			continue
+		}
+		prefix, err := netip.ParsePrefix(r.Destination)
+		if r.Family != 4 || err != nil || !prefix.Addr().Is4() || prefix != prefix.Masked() || r.DestinationZone != "" || r.Interface == "" {
+			return
+		}
+		count++
+		if prefix.Bits() == 0 {
+			continue
+		}
+		routes = append(routes, observedPrefix{name: r.Interface, network: prefix})
+	}
+	if count != *s.Count {
+		return
+	}
+	g.compareSubnets(routes)
+	if g.IncompleteAddresses {
+		g.Overlaps = nil
+		return
+	}
+	g.RouteIssue = ""
+	g.RoutesChecked = true
+	g.Generation = m.Generation
+	g.Observed = utcStamp(*s.FactsCompleted)
 }
 
 // A partial page cannot establish that a proposed name was absent.
@@ -216,10 +281,7 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 		return
 	}
 	m, s, p := doc.Observation, doc.Section, doc.Page
-	if m == nil || m.Stopped || !backend.Generation(m.Generation) ||
-		s == nil || s.State != "ready" || s.Latest != "ready" ||
-		s.FactsCompleted == nil || s.FactsCompleted.IsZero() ||
-		m.AsOf.Before(*s.FactsCompleted) || m.AsOf.Sub(*s.FactsCompleted) > 30*time.Second {
+	if !currentGatewayFacts(m, s) {
 		g.InventoryIssue = "Cannot compare interface names. No current inventory is available."
 		return
 	}
@@ -246,12 +308,25 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 		}
 		g.Ports = append(g.Ports, portMatch{key, strings.ToUpper(key), d[key], names[d[key]]})
 	}
-	g.compareSubnets(doc.InterfaceRows)
+	var addresses []observedPrefix
+	for _, row := range doc.InterfaceRows {
+		for _, a := range row.Addresses {
+			ip, err := netip.ParseAddr(a.IP)
+			if err != nil || ip.Is4In6() || a.PrefixLength == 0 || int(a.PrefixLength) > ip.BitLen() {
+				g.IncompleteAddresses = true
+				continue
+			}
+			if ip.Is4() {
+				addresses = append(addresses, observedPrefix{name: row.Name, network: netip.PrefixFrom(ip, int(a.PrefixLength)).Masked(), domain: row.RoutingDomain})
+			}
+		}
+	}
+	g.compareSubnets(addresses)
 }
 
 // Report one example per role. An overlap across routing domains is
 // a reason to inspect the assignments, not proof of a routing conflict.
-func (g *gatewayPage) compareSubnets(rows []backend.Interface) {
+func (g *gatewayPage) compareSubnets(rows []observedPrefix) {
 	d := g.Review.Draft
 	for _, role := range []string{"wan", "lan", "dmz"} {
 		key := role + "_addr"
@@ -267,28 +342,13 @@ func (g *gatewayPage) compareSubnets(rows []backend.Interface) {
 		if role == "dmz" && d["dmz_mode"] == "tagged" {
 			assigned = "vlan" + d["tag"]
 		}
-		found := false
 		for _, row := range rows {
-			if row.Name == assigned {
-				continue
-			}
-			for _, a := range row.Addresses {
-				ip, err := netip.ParseAddr(a.IP)
-				if err != nil || ip.Is4In6() || a.PrefixLength == 0 || int(a.PrefixLength) > ip.BitLen() {
-					g.IncompleteAddresses = true
-					continue
-				}
-				if found || !ip.Is4() {
-					continue
-				}
-				observed := netip.PrefixFrom(ip, int(a.PrefixLength)).Masked()
-				if network.Overlaps(observed) {
-					g.Overlaps = append(g.Overlaps, subnetOverlap{
-						Key: key, Role: strings.ToUpper(role), Network: network.Masked().String(),
-						Interface: row.Name, Observed: observed.String(), Domain: row.RoutingDomain,
-					})
-					found = true
-				}
+			if row.name != assigned && network.Overlaps(row.network) {
+				g.Overlaps = append(g.Overlaps, subnetOverlap{
+					Key: key, Role: strings.ToUpper(role), Network: network.Masked().String(),
+					Interface: row.name, Observed: row.network.String(), Domain: row.domain,
+				})
+				break
 			}
 		}
 	}

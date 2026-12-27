@@ -32,7 +32,12 @@ rules, start services or set a recovery deadline.
    If an IPv4 network overlaps an address on another port, follow the
    warning to the proposed address. Check the routing domain and planned
    assignments before changing it. The page shows one example per affected
-   network. Check routes, VPNs and unknown WAN leases separately.
+   network.
+   Choose **Review IPv4 routes** for a separate check against cached
+   destinations in routing table 0. Follow the generation link to inspect
+   the routes. The review skips the default route and routes through the
+   proposed interface. Check those routes, VPNs and unknown WAN leases
+   separately. Each review uses its own observation and collection time.
    You can still review and save a draft. Verify cables and VLANs separately.
 7. Check the zone cards, access table, NAT and remaining verification notes.
    **Download reviewed JSON** exports the last reviewed input. Review any

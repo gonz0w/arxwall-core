@@ -170,3 +170,15 @@ data as incomplete. Link the first overlap for each role to its editable
 address and show the observed prefix, device and routing domain. The
 comparison adds no requests, rewrites no inputs and grants no activation
 authority. Routes, VPNs and lease discovery remain separate.
+
+## Observed route comparison
+
+Use a separate form action after Core validates the draft. Request one
+cached routes page of at most 500 entries within the existing deadline.
+Require routing table zero, a ready IPv4 section within 30 seconds, a
+complete page and matching IPv4 row count. IPv6 availability is independent.
+Use canonical IPv4 destinations excluding the default and the proposed
+interface. Show the first overlap per role and the IPv4 fact time. Link
+to that generation without substituting a newer one. Do not combine this
+with an earlier interface observation or infer a VPN from an interface name.
+This review neither refreshes Core nor changes the saved JSON.
