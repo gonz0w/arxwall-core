@@ -214,9 +214,16 @@ func (c *Cache) runLoop(ctx context.Context, ticks <-chan time.Time) error {
 			snapshot.IPv6Routes = timedOut(snapshot.IPv6Routes, cutoff, started, completed)
 			snapshot.Services = timedOut(snapshot.Services, cutoff, started, completed)
 			snapshot.Endpoints = timedOut(snapshot.Endpoints, cutoff, started, completed)
-			snapshot.ServiceChecks = timedOut(snapshot.ServiceChecks, cutoff, started, completed)
-			snapshot.PF = timedOut(snapshot.PF, cutoff, started, completed)
-			snapshot.PFRules = timedOut(snapshot.PFRules, cutoff, started, completed)
+			// An unconfigured source has no attempt that can time out.
+			if c.checks != nil {
+				snapshot.ServiceChecks = timedOut(snapshot.ServiceChecks, cutoff, started, completed)
+			}
+			if c.pf != nil {
+				snapshot.PF = timedOut(snapshot.PF, cutoff, started, completed)
+			}
+			if c.rules != nil {
+				snapshot.PFRules = timedOut(snapshot.PFRules, cutoff, started, completed)
+			}
 		} else {
 			snapshot = failedSnapshot(inventory.Canceled, started, completed)
 		}
