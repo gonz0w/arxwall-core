@@ -222,3 +222,13 @@ addresses with the current inventory, including aliases. Show the first
 matching interface and routing domain for each reservation and link to
 its zone's editable list. Exclude bare addresses from this comparison.
 No extra observation, address probe, lease lookup or policy change occurs.
+
+## Dynamic DHCP address comparison
+
+Reuse the current complete interface inventory and Core's remaining v1
+pool spans for each active zone. Read each span as one IPv4 address or
+an inclusive pair separated by an en dash. A malformed span makes the
+zone comparison unavailable. Compare the observed host address before
+masking it for subnet display. Show one example per affected zone with
+the interface and routing domain. Never expand a range into addresses,
+fetch leases or change the draft during comparison.

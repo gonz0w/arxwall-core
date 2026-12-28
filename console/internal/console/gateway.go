@@ -77,14 +77,16 @@ type dhcpAssignments struct {
 	Reservations []dhcpReservation
 	Exclusions   []string
 }
-type reservationConflict struct {
+type dhcpConflict struct {
 	Zone, Key, Address, Interface string
 	Domain                        uint32
 }
 
 type gatewayPage struct {
 	Assignments          map[string]dhcpAssignments
-	ReservationConflicts []reservationConflict
+	ReservationConflicts []dhcpConflict
+	PoolConflicts        []dhcpConflict
+	UnknownPools         []string
 	LocalForwarders      []localForwarder
 	Entry                dhcpEdit
 	EntryError           string
@@ -490,7 +492,7 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 				continue
 			}
 			if zone, ok := reservations[ip]; ok {
-				g.ReservationConflicts = append(g.ReservationConflicts, reservationConflict{
+				g.ReservationConflicts = append(g.ReservationConflicts, dhcpConflict{
 					Zone: zone, Key: strings.ToLower(zone) + "_fixed", Address: ip.String(), Interface: row.Name, Domain: row.RoutingDomain,
 				})
 				delete(reservations, ip)
@@ -500,11 +502,22 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 				delete(forwarders, ip)
 			}
 			if ip.Is4() || d["delegation"] != "" {
-				addresses = append(addresses, observedPrefix{name: row.Name, network: netip.PrefixFrom(ip, int(a.PrefixLength)).Masked(), domain: row.RoutingDomain})
+				addresses = append(addresses, observedPrefix{name: row.Name, network: netip.PrefixFrom(ip, int(a.PrefixLength)), domain: row.RoutingDomain})
 			}
 		}
 	}
 	var valid bool
+	for _, z := range g.Review.Zones {
+		match, ok := poolMatch(z.Pool, addresses)
+		if !ok {
+			g.UnknownPools = append(g.UnknownPools, z.Name)
+		} else if match != nil {
+			g.PoolConflicts = append(g.PoolConflicts, dhcpConflict{
+				Zone: z.Name, Key: strings.ToLower(z.Name) + "_pool", Address: match.network.Addr().String(),
+				Interface: match.name, Domain: match.domain,
+			})
+		}
+	}
 	g.Overlaps, valid = g.compareSubnets(addresses, 4)
 	g.IncompleteAddresses = g.IncompleteAddresses || !valid
 	if d["delegation"] != "" {
@@ -512,6 +525,33 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 		g.Overlaps = append(g.Overlaps, extra...)
 		g.IncompleteAddresses = g.IncompleteAddresses || !ok
 	}
+}
+
+// Use Core's remaining v1 ranges so automatic pools and holes have the
+// same meaning as in the review. Validate every span before reporting a hit.
+func poolMatch(pool string, addresses []observedPrefix) (*observedPrefix, bool) {
+	var match *observedPrefix
+	for span := range strings.SplitSeq(pool, ",") {
+		start, end, pair := strings.Cut(strings.TrimSpace(span), "–")
+		if !pair {
+			end = start
+		}
+		first, err := netip.ParseAddr(start)
+		last, lastErr := netip.ParseAddr(end)
+		if err != nil || lastErr != nil || !first.Is4() || !last.Is4() || last.Less(first) {
+			return nil, false
+		}
+		if match == nil {
+			for i, a := range addresses {
+				ip := a.network.Addr()
+				if ip.Is4() && !ip.Less(first) && !last.Less(ip) {
+					match = &addresses[i]
+					break
+				}
+			}
+		}
+	}
+	return match, true
 }
 
 // Use Core's allocated /64s, never the unused remainder of a delegation.
@@ -563,7 +603,7 @@ func (g *gatewayPage) compareSubnets(rows []observedPrefix, family uint8) ([]sub
 			if row.name != assigned && network.Overlaps(row.network) {
 				overlaps = append(overlaps, subnetOverlap{
 					Key: key, Role: strings.ToUpper(role), Network: network.Masked().String(),
-					Interface: row.name, Observed: row.network.String(), Domain: row.domain,
+					Interface: row.name, Observed: row.network.Masked().String(), Domain: row.domain,
 				})
 				break
 			}

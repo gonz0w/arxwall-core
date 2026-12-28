@@ -706,3 +706,75 @@ func TestGatewayDHCPAssignmentReview(t *testing.T) {
 		t.Fatal("download or extra reads")
 	}
 }
+
+type poolReviewReader struct {
+	*draftReader
+	pool string
+}
+
+func (f *poolReviewReader) Gateway(ctx context.Context, d backend.Draft) (backend.GatewayReview, error) {
+	r, err := f.draftReader.Gateway(ctx, d)
+	if len(r.Zones) == 2 {
+		r.Zones[0].Pool = f.pool
+		r.Zones[1].Pool = "192.168.60.7"
+	}
+	return r, err
+}
+
+func TestGatewayDynamicPoolReview(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	at := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	count := 1
+	state := "ready"
+	f := &poolReviewReader{draftReader: &draftReader{reader: readerFunc(func(_ context.Context, route string, _ url.Values) (backend.Document, error) {
+		if route != "interfaces" {
+			t.Fatal(route)
+		}
+		return backend.Document{
+			Observation: &backend.Metadata{Generation: "01000000000000000000000000000000.1", AsOf: at},
+			Section:     &backend.Section{State: state, Latest: "ready", FactsStarted: &at, FactsCompleted: &at, Count: &count},
+			Page:        &backend.Page{Limit: 500, Total: &count, Items: json.RawMessage(`[{"name":"em1","routing_domain":3,"addresses":[{"ip":"192.168.50.110","prefix_length":24},{"ip":"192.168.60.7","prefix_length":24}]}]`)},
+		}, nil
+	})}}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	v := url.Values{"csrf": {csrf}, "action": {"inventory"}}
+	for k, value := range start.Draft {
+		v.Set(k, value)
+	}
+	v.Set("lan", "em1")
+	v.Set("lan_addr", "192.168.50.1/24")
+	v.Set("dmz_mode", "physical")
+	v.Set("dmz", "em2")
+	v.Set("dmz_addr", "192.168.60.1/24")
+	submit := func(pool string) string {
+		t.Helper()
+		f.pool = pool
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 || !strings.Contains(w.Body.String(), "Download reviewed JSON") {
+			t.Fatal("lost draft", w.Code)
+		}
+		return w.Body.String()
+	}
+	const lan = `href="#field-lan_pool"`
+	for _, pool := range []string{"192.168.50.100–192.168.50.110", "192.168.50.110–192.168.50.199", "192.168.50.100–192.168.50.199"} {
+		body := submit(pool)
+		for _, want := range []string{lan, `href="#field-dmz_pool"`, "192.168.50.110 on em1", "192.168.60.7 on em1", "routing domain 3"} {
+			if !strings.Contains(body, want) {
+				t.Fatal("missing pool warning", want)
+			}
+		}
+	}
+	v.Set("lan_fixed", "192.168.50.110")
+	if strings.Contains(submit("192.168.50.100–192.168.50.109, 192.168.50.111–192.168.50.199"), lan) {
+		t.Fatal("excluded address still flagged")
+	}
+	if body := submit("192.168.50.110, unknown"); strings.Contains(body, lan) || !strings.Contains(body, "Cannot compare the LAN DHCP pool") {
+		t.Fatal("partial pool comparison")
+	}
+	state = "stale"
+	if strings.Contains(submit("192.168.50.110"), lan) {
+		t.Fatal("stale pool warning")
+	}
+}

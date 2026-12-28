@@ -89,6 +89,13 @@ Check the interface and routing domain before changing the reservation.
 An exclusion can intentionally protect a local address. This check cannot
 detect a conflicting lease or address on another device.
 
+If you see **Gateway address in a dynamic DHCP pool**, check whether
+the listed address will still belong to the gateway in that routing domain.
+If so, follow the DHCP range link to adjust the pool or add the address
+as an exclusion with the MAC field blank. Choose **Review interfaces and
+subnets** again. The review shows one example per zone, so repeat until
+you have checked every warning.
+
 The downloaded draft keeps the same v1 format. Editing it cannot revoke a
 lease or change a running DHCP service.
 

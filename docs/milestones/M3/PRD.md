@@ -109,3 +109,9 @@ DNS enforcement.
 For #49 and #122, show reservations and exclusions separately for each
 active zone. Identify reservations that match observed gateway addresses
 without confusing exclusions with client assignments.
+
+## Check dynamic DHCP pools
+
+For #49 and #122, help an operator identify a gateway address that the
+draft could lease to a client. Show how to correct the affected range.
+Keep reservations and exclusions separate from available addresses.

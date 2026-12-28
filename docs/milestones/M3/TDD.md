@@ -268,3 +268,10 @@ same address. Check that an inactive DMZ, stale inventory or a neighboring
 address does not produce a reservation warning. Follow the warning to the
 correct zone and verify the original lists survive download without any
 observation data. Keep lease verification separate.
+
+## Dynamic DHCP pool review (BASE-06, BASE-14)
+
+With scripts disabled, review a LAN range containing a gateway alias at
+each endpoint and in the middle. Include a single-address DMZ pool. Follow
+each warning to its range, exclude the alias and repeat the comparison.
+Check gaps, stale inventory and a malformed span. Keep download available.
