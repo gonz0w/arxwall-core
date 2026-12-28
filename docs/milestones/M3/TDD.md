@@ -275,3 +275,11 @@ With scripts disabled, review a LAN range containing a gateway alias at
 each endpoint and in the middle. Include a single-address DMZ pool. Follow
 each warning to its range, exclude the alias and repeat the comparison.
 Check gaps, stale inventory and a malformed span. Keep download available.
+
+## Static next hop review (BASE-07, BASE-09, BASE-14)
+
+With scripts disabled, choose a static WAN next hop matching a secondary
+address on the selected WAN port. Follow the warning to the field. Change
+it to another host on the subnet and review again. Check missing warnings
+for DHCP, stale and incomplete inventories. Confirm the download contains
+the operator’s values and no observation data. Check forwarding separately.

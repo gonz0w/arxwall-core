@@ -778,3 +778,75 @@ func TestGatewayDynamicPoolReview(t *testing.T) {
 		t.Fatal("stale pool warning")
 	}
 }
+
+func TestGatewayStaticNextHop(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	at := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	count, reads := 1, 0
+	state := "ready"
+	f := &draftReader{reader: readerFunc(func(_ context.Context, resource string, _ url.Values) (backend.Document, error) {
+		reads++
+		if resource != "interfaces" {
+			t.Fatal(resource)
+		}
+		return backend.Document{
+			Observation: &backend.Metadata{Generation: "01000000000000000000000000000000.1", AsOf: at},
+			Section:     &backend.Section{State: state, Latest: "ready", FactsStarted: &at, FactsCompleted: &at, Count: &count},
+			Page:        &backend.Page{Limit: 500, Total: &count, Items: json.RawMessage(`[{"name":"em0","routing_domain":2,"addresses":[{"ip":"192.0.2.2","prefix_length":24},{"ip":"192.0.2.9","prefix_length":24}]}]`)},
+		}, nil
+	})}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	v := url.Values{"csrf": {csrf}, "action": {"inventory"}}
+	for k, val := range start.Draft {
+		v.Set(k, val)
+	}
+	v.Set("lan", "em1")
+	v.Set("lan_addr", "192.168.50.1/24")
+	v.Set("dmz_mode", "off")
+	v.Set("wan_mode", "static")
+	v.Set("wan_addr", "192.0.2.2/24")
+	v.Set("next_hop", "192.0.2.9")
+	submit := func() string {
+		t.Helper()
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 {
+			t.Fatal(w.Code)
+		}
+		return w.Body.String()
+	}
+	const link = `href="#field-next_hop"`
+	body := submit()
+	for _, want := range []string{link, "192.0.2.9 on em0", "routing domain 2", "Download reviewed JSON"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	state = "stale"
+	if strings.Contains(submit(), link) {
+		t.Fatal("stale inventory")
+	}
+	state = "ready"
+	count = 2
+	if strings.Contains(submit(), link) {
+		t.Fatal("partial inventory")
+	}
+	count = 1
+	v.Set("next_hop", "192.0.2.1")
+	if strings.Contains(submit(), link) {
+		t.Fatal("neighbor on same subnet")
+	}
+	v.Set("wan_mode", "dhcp")
+	v.Set("next_hop", "")
+	if strings.Contains(submit(), link) {
+		t.Fatal("DHCP uplink")
+	}
+	v.Set("wan_mode", "static")
+	v.Set("next_hop", "192.0.2.9")
+	v.Set("action", "download")
+	var d backend.Draft
+	if json.Unmarshal([]byte(submit()), &d) != nil || d["next_hop"] != "192.0.2.9" || len(d) != len(start.Draft) || reads != 5 {
+		t.Fatal("changed download or extra reads")
+	}
+}

@@ -115,3 +115,10 @@ without confusing exclusions with client assignments.
 For #49 and #122, help an operator identify a gateway address that the
 draft could lease to a client. Show how to correct the affected range.
 Keep reservations and exclusions separate from available addresses.
+
+## Static WAN upstream review
+
+For #48 and #122, help operators spot a static upstream gateway that
+matches an observed address on the appliance, including a WAN alias.
+Identify the interface and routing domain so the operator can check
+planned changes before deployment.
