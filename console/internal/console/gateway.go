@@ -72,7 +72,19 @@ type localForwarder struct {
 	Domain             uint32
 }
 
+type dhcpReservation struct{ Address, MAC string }
+type dhcpAssignments struct {
+	Reservations []dhcpReservation
+	Exclusions   []string
+}
+type reservationConflict struct {
+	Zone, Key, Address, Interface string
+	Domain                        uint32
+}
+
 type gatewayPage struct {
+	Assignments          map[string]dhcpAssignments
+	ReservationConflicts []reservationConflict
 	LocalForwarders      []localForwarder
 	Entry                dhcpEdit
 	EntryError           string
@@ -310,6 +322,7 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 	} else {
 		g.Review = result
 		if len(result.Errors) == 0 {
+			g.groupAssignments()
 			switch action {
 			case "inventory":
 				g.checkPorts(ctx, h.backend)
@@ -322,6 +335,25 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 		}
 	}
 	h.render(w, status, "page", viewData{Title: "Gateway setup", Path: r.URL.Path, Nav: navigation(r.URL.Path), CSRF: s.csrf, Gateway: g})
+}
+
+// Only zones returned by Core are active. Ignore saved fields for a
+// disabled DMZ and keep the reviewed v1 lists intact for download.
+func (g *gatewayPage) groupAssignments() {
+	g.Assignments = make(map[string]dhcpAssignments)
+	for _, z := range g.Review.Zones {
+		var entries dhcpAssignments
+		raw := g.Review.Draft[strings.ToLower(z.Name)+"_fixed"]
+		for _, item := range strings.Split(raw, ",") {
+			ip, mac, reserved := strings.Cut(strings.TrimSpace(item), "=")
+			if reserved {
+				entries.Reservations = append(entries.Reservations, dhcpReservation{ip, mac})
+			} else if ip != "" {
+				entries.Exclusions = append(entries.Exclusions, ip)
+			}
+		}
+		g.Assignments[z.Name] = entries
+	}
 }
 
 func currentGatewayFacts(m *backend.Metadata, s *backend.Section) bool {
@@ -440,6 +472,15 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 			}
 		}
 	}
+	// Match reservations only. An exclusion may protect a gateway alias.
+	reservations := map[netip.Addr]string{}
+	for zone, entries := range g.Assignments {
+		for _, r := range entries.Reservations {
+			if ip, err := netip.ParseAddr(r.Address); err == nil && ip.Is4() {
+				reservations[ip] = zone
+			}
+		}
+	}
 	var addresses []observedPrefix
 	for _, row := range doc.InterfaceRows {
 		for _, a := range row.Addresses {
@@ -447,6 +488,12 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 			if err != nil || ip.Is4In6() || a.PrefixLength == 0 || int(a.PrefixLength) > ip.BitLen() {
 				g.IncompleteAddresses = true
 				continue
+			}
+			if zone, ok := reservations[ip]; ok {
+				g.ReservationConflicts = append(g.ReservationConflicts, reservationConflict{
+					Zone: zone, Key: strings.ToLower(zone) + "_fixed", Address: ip.String(), Interface: row.Name, Domain: row.RoutingDomain,
+				})
+				delete(reservations, ip)
 			}
 			if forwarders[ip] {
 				g.LocalForwarders = append(g.LocalForwarders, localForwarder{ip.String(), row.Name, row.RoutingDomain})

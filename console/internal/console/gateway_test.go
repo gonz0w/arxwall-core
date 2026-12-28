@@ -37,6 +37,9 @@ func (f *draftReader) Gateway(_ context.Context, d backend.Draft) (backend.Gatew
 		r.Errors = map[string]string{"lan": "Choose another interface."}
 	} else {
 		r.Zones = []backend.GatewayZone{{Name: "LAN"}}
+		if d["dmz_mode"] == "physical" || d["dmz_mode"] == "tagged" {
+			r.Zones = append(r.Zones, backend.GatewayZone{Name: "DMZ"})
+		}
 	}
 	return r, nil
 }
@@ -626,5 +629,80 @@ func TestGatewayResolverReview(t *testing.T) {
 	v.Set("delegation", "")
 	if b := submit(); strings.Contains(b, "2001:db8:10::1") || strings.Contains(b, "#field-forwarders") {
 		t.Fatal("unconfigured service shown")
+	}
+}
+
+func TestGatewayDHCPAssignmentReview(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	at := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	count, reads := 1, 0
+	state := "ready"
+	f := &draftReader{reader: readerFunc(func(_ context.Context, resource string, q url.Values) (backend.Document, error) {
+		reads++
+		if resource != "interfaces" || q.Encode() != "limit=500" {
+			t.Fatal(resource, q)
+		}
+		return backend.Document{
+			Observation: &backend.Metadata{Generation: "01000000000000000000000000000000.1", AsOf: at},
+			Section:     &backend.Section{State: state, Latest: "ready", FactsStarted: &at, FactsCompleted: &at, Count: &count},
+			Page:        &backend.Page{Limit: 500, Total: &count, Items: json.RawMessage(`[{"name":"em1","routing_domain":3,"addresses":[{"ip":"192.168.50.1","prefix_length":24},{"ip":"192.168.50.9","prefix_length":24},{"ip":"192.168.60.7","prefix_length":24}]}]`)},
+		}, nil
+	})}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	v := url.Values{"csrf": {csrf}, "action": {"inventory"}}
+	for k, val := range start.Draft {
+		v.Set(k, val)
+	}
+	v.Set("lan", "em1")
+	v.Set("lan_addr", "192.168.50.1/24")
+	v.Set("dmz_mode", "off")
+	v.Set("dmz_fixed", "192.168.60.7=02:00:00:00:00:07")
+	const entries = "192.168.50.8, 192.168.50.9=02:00:00:00:00:09"
+	v.Set("lan_fixed", entries)
+	submit := func() string {
+		t.Helper()
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 {
+			t.Fatal(w.Code)
+		}
+		return w.Body.String()
+	}
+	body := submit()
+	for _, want := range []string{"Reservations (1)", "Exclusions (1)", "192.168.50.9 on em1", "routing domain 3", `href="#field-lan_fixed"`, "Download reviewed JSON"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	if strings.Contains(body, "192.168.60.7 on em1") {
+		t.Fatal("inactive DMZ")
+	}
+	v.Set("dmz_mode", "physical")
+	v.Set("dmz", "em2")
+	v.Set("dmz_addr", "192.168.60.1/24")
+	if b := submit(); !strings.Contains(b, `href="#field-dmz_fixed"`) || !strings.Contains(b, "192.168.60.7 on em1") {
+		t.Fatal("missing DMZ conflict")
+	}
+	v.Set("dmz_mode", "off")
+	const warning = "Possible DHCP address conflict"
+	state = "stale"
+	if strings.Contains(submit(), warning) {
+		t.Fatal("stale warning")
+	}
+	state = "ready"
+	v.Set("lan_fixed", "192.168.50.9, 192.168.50.8=02:00:00:00:00:08")
+	if strings.Contains(submit(), warning) {
+		t.Fatal("exclusion or neighbor flagged")
+	}
+	v.Set("lan_fixed", entries)
+	v.Set("action", "review")
+	if b := submit(); strings.Contains(b, warning) || !strings.Contains(b, "Reservations (1)") {
+		t.Fatal("offline review")
+	}
+	v.Set("action", "download")
+	var d backend.Draft
+	if json.Unmarshal([]byte(submit()), &d) != nil || d["lan_fixed"] != entries || len(d) != len(start.Draft) || reads != 4 {
+		t.Fatal("download or extra reads")
 	}
 }
