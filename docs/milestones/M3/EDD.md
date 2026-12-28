@@ -240,3 +240,11 @@ existing interface review. Include the selected WAN interface even though
 its subnet overlap is expected. Show the first exact match with a link
 to the next hop field. Keep this advisory independent of route checks.
 No additional requests, reachability probes or changes to v1 downloads.
+
+## Compare WAN settings with default routes
+
+Reuse the complete, current IPv4 rows accepted by the table 0 route review.
+Keep defaults out of subnet overlap detection. Compare each default's port
+and, for static WAN only, its numeric IPv4 next hop. Treat link identifiers
+and unspecified addresses as unavailable next hops. Do not infer route
+selection from order, change the draft or make additional requests.

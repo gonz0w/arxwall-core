@@ -45,6 +45,20 @@
 {{else}}
 <h3>IPv{{.Family}} routes in table 0</h3>
 <p>Collected at {{.Observed}} · <a href="/networks/routes?generation={{$generation}}">View routes for generation {{$generation}}</a></p>
+{{if eq .Family 4}}
+<h4>IPv4 default routes</h4>
+{{$static := .StaticWAN}}
+{{if .Defaults}}
+<ul>{{range .Defaults}}
+<li>{{if .Gateway}}{{.Gateway}} on {{.Interface}}{{else}}{{.Interface}} · No IPv4 next hop to compare{{end}}.
+{{if .OtherPort}}Interface differs from the proposed <a href="#field-wan">WAN interface</a>.
+{{else if and $static .Gateway (not .OtherHop)}}Matches the proposed WAN and upstream gateway.
+{{else}}Matches the proposed WAN interface.{{end}}
+{{if .OtherHop}}Next hop differs from the proposed <a href="#field-next_hop">Upstream gateway</a>.{{end}}</li>
+{{end}}</ul>
+<p class="muted">Check planned changes and backup routes. These entries do not establish which route carries traffic or whether the upstream router is reachable.</p>
+{{else}}<p class="notice">No IPv4 default route observed in table 0. Check the uplink before deployment.</p>{{end}}
+{{end}}
 {{if .Overlaps}}
 <section class="notice"><h4>Overlapping routes through other interfaces</h4>
 <ul>{{range .Overlaps}}<li><a href="#field-{{.Key}}">{{.Role}} · {{.Network}}</a> overlaps the route to {{.Observed}} via {{.Interface}}.</li>{{end}}</ul>

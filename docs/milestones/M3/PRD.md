@@ -122,3 +122,9 @@ For #48 and #122, help operators spot a static upstream gateway that
 matches an observed address on the appliance, including a WAN alias.
 Identify the interface and routing domain so the operator can check
 planned changes before deployment.
+
+## Review IPv4 default routes
+
+For #48 and #122, compare the proposed WAN interface and static upstream
+gateway with each observed IPv4 default route in table 0. Distinguish an
+empty result from unavailable observations. Keep backup routes visible.

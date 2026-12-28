@@ -59,10 +59,17 @@ type subnetOverlap struct {
 	Domain                                  uint32
 }
 
+type defaultRoute struct {
+	Interface, Gateway  string
+	OtherPort, OtherHop bool
+}
+
 type routeReview struct {
-	Family   uint8
-	Observed string
-	Overlaps []subnetOverlap
+	Defaults  []defaultRoute
+	StaticWAN bool
+	Family    uint8
+	Observed  string
+	Overlaps  []subnetOverlap
 }
 
 type dhcpEdit struct{ Change, IP, MAC string }
@@ -400,7 +407,27 @@ func (g *gatewayPage) checkRoutes(ctx context.Context, api reader) {
 		if valid {
 			result.Observed = utcStamp(*section.FactsCompleted)
 			result.Overlaps = overlaps
+			if result.Family == 4 {
+				result.compareDefaults(doc.RouteRows, g.Review.Draft)
+			}
 		}
+	}
+}
+
+// Compare each observed default independently. Table order does not
+// identify the selected route, and a DHCP draft has no static next hop.
+func (r *routeReview) compareDefaults(rows []backend.Route, d backend.Draft) {
+	r.StaticWAN = d["wan_mode"] == "static"
+	for _, row := range rows {
+		if row.Family != 4 || row.Destination != "0.0.0.0/0" {
+			continue
+		}
+		entry := defaultRoute{Interface: row.Interface, OtherPort: row.Interface != d["wan"]}
+		if ip, err := netip.ParseAddr(row.Gateway); err == nil && ip.Is4() && !ip.IsUnspecified() {
+			entry.Gateway = ip.String()
+			entry.OtherHop = r.StaticWAN && entry.Gateway != d["next_hop"]
+		}
+		r.Defaults = append(r.Defaults, entry)
 	}
 }
 
