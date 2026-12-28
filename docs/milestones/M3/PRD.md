@@ -96,3 +96,10 @@ advertisement behavior or transit isolation.
 For #49 and #122, let operators add a reservation or static exclusion
 and remove an entry by address without rewriting the entire list.
 Show the resulting dynamic ranges before download. Preserve other edits.
+
+## DNS and time review
+
+For #50 and #122, show the internal DNS and time addresses for both
+address families. Highlight a forwarder that matches an observed local
+address and explain the consequences of upstream loss and the limits of
+DNS enforcement.

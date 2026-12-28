@@ -8,6 +8,7 @@
 {{$csrf := .CSRF}}
 {{with .Gateway}}
 {{$review := .Review}}
+{{$gateway := .}}
 {{if .Failure}}<p class="notice" role="alert">{{.Failure}}</p>{{end}}
 <details class="gateway-import" {{if .ImportError}}open{{end}}>
 <summary>Open a saved draft</summary>
@@ -64,6 +65,14 @@
 <p>One example per affected network. Check routing domains and planned port changes before deployment.</p>
 </section>
 {{end}}
+{{if .LocalForwarders}}
+<section class="notice">
+<h4>Possible DNS forwarding loop</h4>
+<p>These <a href="#field-forwarders">DNS forwarders</a> match addresses observed on this gateway.</p>
+<ul>{{range .LocalForwarders}}<li>{{.Address}} on {{.Interface}} (routing domain {{.Domain}})</li>{{end}}</ul>
+<p>Check the routing domain and planned address changes. Choose an upstream that does not send queries back to this gateway.</p>
+</section>
+{{end}}
 {{if .IncompleteAddresses}}<p class="notice">Cannot compare IPv4{{if index $review.Draft "delegation"}} and delegated IPv6{{end}} subnets completely. Check the address data in Interfaces.</p>{{end}}
 <p class="muted">Only supplied IPv4 networks and assigned IPv6 /64s are compared with observed addresses on other interfaces. Check routes, VPNs and any unknown WAN lease separately.</p>
 <p class="muted">A name match cannot verify cabling, link state or VLAN support. A tagged DMZ uses the LAN port.</p>
@@ -73,12 +82,15 @@
 <section class="zone"><h3>{{.Name}} <span class="badge">{{.Interface}}</span></h3>
 <dl>
 <dt>IPv4 network</dt><dd>{{.Network}}</dd>
-<dt>Gateway, DNS and NTP</dt><dd>{{.Gateway}}</dd>
+<dt>IPv4 gateway, DNS and NTP</dt><dd>{{.Gateway}}</dd>
 <dt>DHCP pool · {{index $review.Draft "lease"}} h</dt><dd>{{.Pool}}</dd>
 {{if .Fixed}}<dt>Excluded and reserved</dt><dd>{{.Fixed}}</dd>{{end}}
 <dt>IPv6 network</dt><dd>{{.IPv6}}</dd>
+{{with $gateway.IPv6Listener .IPv6}}<dt>IPv6 DNS and NTP listeners</dt><dd>{{.}}</dd>{{end}}
 </dl></section>{{end}}</div>
 <p><strong>DNS</strong> · {{.Review.Resolver}}</p>
+{{if same (index $review.Draft "dns") "forward"}}<p>If all forwarders fail, uncached queries can fail. The gateway will not switch to public DNS. Verify upstream routing before deployment.</p>{{end}}
+<p class="muted">DNS and NTP listen on the proposed internal addresses only. Advertising gateway DNS does not prevent clients from using encrypted DNS.</p>
 <p><strong>Translation</strong> · {{.Review.NAT}}</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Proposed firewall access">
 <table><caption>New connections · proposed defaults</caption>

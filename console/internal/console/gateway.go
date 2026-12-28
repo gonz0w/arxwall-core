@@ -67,7 +67,13 @@ type routeReview struct {
 
 type dhcpEdit struct{ Change, IP, MAC string }
 
+type localForwarder struct {
+	Address, Interface string
+	Domain             uint32
+}
+
 type gatewayPage struct {
+	LocalForwarders      []localForwarder
 	Entry                dhcpEdit
 	EntryError           string
 	Routes               []routeReview
@@ -82,6 +88,20 @@ type gatewayPage struct {
 	Review               backend.GatewayReview
 	Failure              string
 	ImportError          bool
+}
+
+// The managed gateway binds DNS and time to the first host of each
+// reviewed internal /64. This describes the draft, not service health.
+func (g *gatewayPage) IPv6Listener(raw string) string {
+	delegation, err := netip.ParsePrefix(g.Review.Draft["delegation"])
+	if err != nil || !delegation.Addr().Is6() || delegation.Bits() > 64 {
+		return ""
+	}
+	network, err := netip.ParsePrefix(raw)
+	if err != nil || network.Bits() != 64 || network != network.Masked() || !delegation.Contains(network.Addr()) {
+		return ""
+	}
+	return network.Addr().Next().String()
 }
 
 func field(k, l, h string, choices ...choice) draftField { return draftField{k, l, h, choices} }
@@ -411,6 +431,15 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 		}
 		g.Ports = append(g.Ports, portMatch{key, strings.ToUpper(key), d[key], names[d[key]]})
 	}
+	// Keep the first exact match per upstream, including local aliases.
+	forwarders := map[netip.Addr]bool{}
+	if d["dns"] == "forward" {
+		for _, v := range strings.Split(d["forwarders"], ",") {
+			if ip, err := netip.ParseAddr(strings.TrimSpace(v)); err == nil && ip.Is4() {
+				forwarders[ip] = true
+			}
+		}
+	}
 	var addresses []observedPrefix
 	for _, row := range doc.InterfaceRows {
 		for _, a := range row.Addresses {
@@ -418,6 +447,10 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 			if err != nil || ip.Is4In6() || a.PrefixLength == 0 || int(a.PrefixLength) > ip.BitLen() {
 				g.IncompleteAddresses = true
 				continue
+			}
+			if forwarders[ip] {
+				g.LocalForwarders = append(g.LocalForwarders, localForwarder{ip.String(), row.Name, row.RoutingDomain})
+				delete(forwarders, ip)
 			}
 			if ip.Is4() || d["delegation"] != "" {
 				addresses = append(addresses, observedPrefix{name: row.Name, network: netip.PrefixFrom(ip, int(a.PrefixLength)).Masked(), domain: row.RoutingDomain})

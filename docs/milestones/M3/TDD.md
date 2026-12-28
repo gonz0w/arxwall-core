@@ -249,3 +249,13 @@ fields. Refuse an unknown action, duplicate controls, multiple addresses
 in one input, disabled DMZ, missing removal target or oversized result.
 Keep failed edits correctable with no stale download. Send duplicate MAC
 and subnet conflicts to Core for the normal field review.
+
+## DNS and time review (BASE-08, BASE-11, BASE-13)
+
+Review a delegated LAN and DMZ with scripts disabled. Compare the displayed
+IPv6 listeners with the compiled Unbound, NTP and router advertisement
+addresses. In forwarding mode, include a local alias as the second upstream.
+Require a field link, interface and routing domain for the exact match.
+Do not flag a neighboring address or repeat the warning for stale inventory,
+ordinary review or local DNS. Confirm that the download contains only the
+draft. Check resolver loss and encrypted-DNS limitations in the walkthrough.
