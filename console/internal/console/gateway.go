@@ -43,6 +43,11 @@ func (f draftField) display(value string) string {
 	return value
 }
 
+type addressReview struct {
+	Key, Role, Interface, Proposed, Observed string
+	Domain                                   uint32
+}
+
 type taggedDMZReview struct {
 	Name, Parent string
 	Domain       uint32
@@ -96,6 +101,7 @@ type dhcpConflict struct {
 }
 
 type gatewayPage struct {
+	Addresses            []addressReview
 	TaggedDMZ            *taggedDMZReview
 	Assignments          map[string]dhcpAssignments
 	ReservationConflicts []dhcpConflict
@@ -587,6 +593,46 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 		extra, ok := g.compareSubnets(addresses, 6)
 		g.Overlaps = append(g.Overlaps, extra...)
 		g.IncompleteAddresses = g.IncompleteAddresses || !ok
+	}
+	if !g.IncompleteAddresses {
+		g.compareAddresses(domains, addresses)
+	}
+}
+
+// Compare host prefixes before masking. Prefer an exact alias over a
+// different prefix length on the same IP. Never infer a DHCP lease.
+func (g *gatewayPage) compareAddresses(domains map[string]uint32, rows []observedPrefix) {
+	d := g.Review.Draft
+	for _, role := range []string{"wan", "lan", "dmz"} {
+		if role == "dmz" && d["dmz_mode"] == "off" {
+			continue
+		}
+		name := d[role]
+		if role == "dmz" && g.TaggedDMZ != nil {
+			name = g.TaggedDMZ.Name
+		}
+		domain, listed := domains[name]
+		if !listed {
+			continue
+		}
+		key := role + "_addr"
+		item := addressReview{Key: key, Role: strings.ToUpper(role), Interface: name, Proposed: d[key], Domain: domain}
+		if item.Proposed != "" {
+			want, err := netip.ParsePrefix(item.Proposed)
+			if err != nil || !want.Addr().Is4() {
+				continue
+			}
+			item.Proposed = want.String()
+			for _, row := range rows {
+				if row.name == name && row.network.Addr() == want.Addr() {
+					item.Observed = row.network.String()
+					if row.network == want {
+						break
+					}
+				}
+			}
+		}
+		g.Addresses = append(g.Addresses, item)
 	}
 }
 

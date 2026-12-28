@@ -233,6 +233,7 @@ func TestGatewayInventory(t *testing.T) {
 		v.Set(k, val)
 	}
 	v.Set("wan", "em0")
+	v.Set("wan_mode", "dhcp")
 	v.Set("lan", "em1")
 	v.Set("dmz", "em2")
 	v.Set("lan_addr", "192.168.50.1/24")
@@ -261,8 +262,8 @@ func TestGatewayInventory(t *testing.T) {
 	count = 4
 	doc.Page.Items = json.RawMessage(`[
  {"name":"em0","addresses":[{"ip":"2001:db8::1","prefix_length":64}]},
- {"name":"em1","addresses":[{"ip":"192.168.50.2","prefix_length":24}]},
- {"name":"vlan20","routing_domain":4,"addresses":[{"ip":"192.168.60.2","prefix_length":24}]},
+ {"name":"em1","addresses":[{"ip":"192.168.50.2","prefix_length":24},{"ip":"192.168.50.1","prefix_length":24}]},
+ {"name":"vlan20","routing_domain":4,"addresses":[{"ip":"192.168.60.1","prefix_length":25}]},
  {"name":"em3","routing_domain":7,"addresses":[{"ip":"192.168.50.129","prefix_length":25},{"ip":"192.168.61.1","prefix_length":23}]}]`)
 	body = submit()
 	for _, want := range []string{"vlan20 already exists in routing domain 4", "em1", `href="#field-tag"`, "Check its parent and tag", `href="#field-lan_addr"`, "192.168.50.128/25", "192.168.60.0/23", "em3", "routing domain 7", "Download reviewed JSON"} {
@@ -270,23 +271,32 @@ func TestGatewayInventory(t *testing.T) {
 			t.Fatal("missing observed overlap", want)
 		}
 	}
+	for _, want := range []string{"192.168.50.1/24 matches an address on em1", "192.168.60.1/24 differs from 192.168.60.1/25 on vlan20", "No WAN address supplied"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing address comparison", want)
+		}
+	}
 	v.Set("dmz_mode", "off")
-	if s := submit(); strings.Contains(s, "192.168.60.0/23") || strings.Contains(s, "Tagged DMZ interface") {
+	if s := submit(); strings.Contains(s, "192.168.60.0/23") || strings.Contains(s, "Tagged DMZ interface") || strings.Contains(s, "on vlan20") {
 		t.Fatal("inactive DMZ checked")
 	}
 	count = 2
 	doc.Page.Items = json.RawMessage(`[{"name":"em1","addresses":[{"ip":"192.168.50.2","prefix_length":24}]},{"name":"em0","addresses":[{"ip":"198.51.100.5","prefix_length":24}]}]`)
-	if strings.Contains(submit(), "Subnet overlap on another interface") {
+	if body := submit(); strings.Contains(body, "Subnet overlap on another interface") || !strings.Contains(body, "192.168.50.1/24 was not observed on em1") || strings.Contains(body, "198.51.100.5") {
 		t.Fatal("reported own assignment or inferred WAN")
 	}
+	v.Set("wan_addr", "198.51.100.5/24")
+	if !strings.Contains(submit(), "198.51.100.5/24 matches an address on em0") {
+		t.Fatal("missing supplied WAN address")
+	}
 	doc.Page.Items = json.RawMessage(`[{"name":"em1"},{"name":"em0","addresses":[{"ip":"192.168.50.1","prefix_length":64}]}]`)
-	if !strings.Contains(submit(), "Cannot compare IPv4") {
+	if body := submit(); !strings.Contains(body, "Cannot compare IPv4") || strings.Contains(body, "IPv4 addresses on selected interfaces") {
 		t.Fatal("invalid prefix presented as usable")
 	}
 	v.Set("dmz_mode", "tagged")
 	unknown := func() {
 		t.Helper()
-		if s := submit(); strings.Contains(s, "Tagged DMZ interface") || strings.Contains(s, "Not listed") || strings.Contains(s, "WAN · em0") || !strings.Contains(s, "Download reviewed JSON") || !strings.Contains(s, "Cannot compare") {
+		if s := submit(); strings.Contains(s, "IPv4 addresses on selected interfaces") || strings.Contains(s, "Tagged DMZ interface") || strings.Contains(s, "Not listed") || strings.Contains(s, "WAN · em0") || !strings.Contains(s, "Download reviewed JSON") || !strings.Contains(s, "Cannot compare") {
 			t.Fatal("unavailable inventory produced a conclusion or lost the draft")
 		}
 	}
@@ -307,7 +317,7 @@ func TestGatewayInventory(t *testing.T) {
 	submit()
 	v.Set("action", "download")
 	submit()
-	if reads != 10 {
+	if reads != 11 {
 		t.Fatal("unexpected inventory reads", reads)
 	}
 }

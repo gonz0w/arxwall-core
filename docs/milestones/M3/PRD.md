@@ -141,3 +141,9 @@ a current table without a default.
 For #48 and #122, show the proposed VLAN device and LAN parent. Identify
 a name already in use without requiring a virtual interface to exist before
 setup. Keep switch configuration and isolation checks explicit.
+
+## Compare proposed IPv4 addresses
+
+For #48 and #122, help operators distinguish a planned address change
+from a prefix length change or an address already present on a selected
+interface. Keep unknown WAN leases explicit and the draft editable.

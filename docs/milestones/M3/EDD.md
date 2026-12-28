@@ -267,3 +267,13 @@ an existing device. Only the LAN parent is a required physical port for a
 tagged DMZ. The snapshot cannot establish VLAN membership, the current
 parent or connectivity. Keep the comparison separate from validation and
 out of v1 downloads. No additional requests.
+
+## IPv4 host address comparison
+
+Use the complete interface observation before masking host bits. For each
+listed active role, compare the proposed address with every IPv4 alias on
+that device. Prefer an exact address and prefix match. Otherwise show a
+different prefix for the same host or report that the host was not observed.
+Use the generated VLAN name for a tagged DMZ. Leave missing devices to
+the port and VLAN review. Never infer a DHCP lease or copy observed data
+into the draft. No additional requests.
