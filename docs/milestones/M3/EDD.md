@@ -203,3 +203,13 @@ the existing 512-byte list limit. Convert the edit to the existing v1
 fixed field before requesting Core review. Keep the full list editable
 for corrections. Core decides scope, uniqueness, pool and DNS conflicts.
 Reject editor controls on download. Store no draft or lease state.
+
+## Resolver and listener review
+
+Use the reviewed internal /64s and the compiler’s first-host convention
+for IPv6 DNS and NTP endpoints. Display these only for a supplied
+delegation. During interface review, compare each configured forwarder
+with exact IPv4 addresses in the same current inventory, including aliases.
+Report the first matching interface and routing domain per forwarder.
+A match is advisory. Never infer forwarding behavior, make a DNS query,
+add a request or put observation data in the download.

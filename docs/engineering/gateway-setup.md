@@ -49,6 +49,23 @@ rules, start services or set a recovery deadline.
    edits again before downloading. Keep the file private because it describes
    your network. **Reset to defaults** discards the current page's edits.
 
+## Review DNS and time services
+
+Check each zone’s IPv4 gateway and, with a delegation, its IPv6 DNS and
+NTP listeners. The proposed IPv6 address is the first host of that zone’s
+/64. For example, `2001:db8:10:1::/64` uses `2001:db8:10:1::1`.
+The review describes proposed settings. It cannot establish service health.
+
+For external DNS, choose **Review interfaces and subnets**. A **Possible
+DNS forwarding loop** warning means a forwarder matches an observed local
+address. Follow the link to the DNS forwarders and verify the interface,
+routing domain and planned assignments. Check the upstream configuration
+independently. An indirect loop can exist even without an address match.
+
+If all forwarders fail, uncached lookups may fail. The gateway does not
+silently switch to another resolver. Advertising gateway DNS does not
+prevent clients from using encrypted DNS.
+
 ## Change one DHCP entry
 
 1. In **Change one DHCP entry**, select **Add to LAN** or **Add to DMZ**.

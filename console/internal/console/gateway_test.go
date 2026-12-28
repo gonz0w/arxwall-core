@@ -554,3 +554,77 @@ func TestGatewayDHCPEntries(t *testing.T) {
 		t.Fatal("invalid edit reached Core")
 	}
 }
+
+func TestGatewayResolverReview(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	at := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	count := 1
+	state := "ready"
+	reads := 0
+	f := delegatedReader{&draftReader{reader: readerFunc(func(_ context.Context, resource string, q url.Values) (backend.Document, error) {
+		reads++
+		if resource != "interfaces" || q.Encode() != "limit=500" {
+			t.Fatal(resource, q)
+		}
+		return backend.Document{
+			Observation: &backend.Metadata{Generation: "01000000000000000000000000000000.1", AsOf: at},
+			Section:     &backend.Section{State: state, Latest: "ready", FactsStarted: &at, FactsCompleted: &at, Count: &count},
+			Page:        &backend.Page{Limit: 500, Total: &count, Items: json.RawMessage(`[{"name":"em1","routing_domain":3,"addresses":[{"ip":"192.168.50.1","prefix_length":24},{"ip":"192.168.50.9","prefix_length":24}]}]`)},
+		}, nil
+	})}}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	v := url.Values{"csrf": {csrf}, "action": {"inventory"}}
+	for k, val := range start.Draft {
+		v.Set(k, val)
+	}
+	v.Set("lan", "em1")
+	v.Set("lan_addr", "192.168.50.1/24")
+	v.Set("dmz_mode", "physical")
+	v.Set("dmz", "em2")
+	v.Set("dmz_addr", "192.168.60.1/24")
+	v.Set("delegation", "2001:db8:10::/56")
+	v.Set("dns", "forward")
+	v.Set("forwarders", "192.168.50.8, 192.168.50.9")
+	submit := func() string {
+		t.Helper()
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 {
+			t.Fatal(w.Code)
+		}
+		return w.Body.String()
+	}
+	body := submit()
+	for _, want := range []string{"2001:db8:10::1", "2001:db8:10:1::1", `href="#field-forwarders"`, "192.168.50.9 on em1", "routing domain 3", "encrypted DNS", "Download reviewed JSON"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	noWarning := func() {
+		t.Helper()
+		if strings.Contains(submit(), `href="#field-forwarders"`) {
+			t.Fatal("unexpected forwarder warning")
+		}
+	}
+	state = "stale"
+	noWarning()
+	state = "ready"
+	v.Set("forwarders", "192.168.50.8")
+	noWarning()
+	v.Set("forwarders", "192.168.50.9")
+	v.Set("action", "review")
+	noWarning()
+	v.Set("action", "download")
+	var draft backend.Draft
+	if json.Unmarshal([]byte(submit()), &draft) != nil || len(draft) != len(start.Draft) || draft["forwarders"] != "192.168.50.9" || reads != 3 {
+		t.Fatal("unexpected data or lookup")
+	}
+	v.Set("action", "inventory")
+	v.Set("dns", "local")
+	v.Set("forwarders", "")
+	v.Set("delegation", "")
+	if b := submit(); strings.Contains(b, "2001:db8:10::1") || strings.Contains(b, "#field-forwarders") {
+		t.Fatal("unconfigured service shown")
+	}
+}
