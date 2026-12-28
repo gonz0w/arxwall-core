@@ -83,3 +83,10 @@ distinguish intentional reuse from a potential conflict.
 For #48 and #122, let operators spot proposed IPv4 subnets that intersect
 non-default routes through other interfaces. Identify the route, outgoing
 interface and observation. Leave the draft editable when routes are missing.
+
+## Delegated network review
+
+For #51 and #122, show overlaps between assigned internal IPv6 /64s and
+observed addresses or routes through other interfaces. Report availability
+for each route family separately. This draft cannot establish ISP support,
+advertisement behavior or transit isolation.

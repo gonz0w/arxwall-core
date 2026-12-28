@@ -182,3 +182,15 @@ interface. Show the first overlap per role and the IPv4 fact time. Link
 to that generation without substituting a newer one. Do not combine this
 with an earlier interface observation or infer a VPN from an interface name.
 This review neither refreshes Core nor changes the saved JSON.
+
+## Delegated network comparison
+
+Use the /64s returned by Core for the active zones inside a supplied
+delegation. Require distinct aligned prefixes. Exclude each assigned
+device, including the generated tagged DMZ device. Compare only those
+allocations, leaving the rest of the delegation out of observed warnings.
+Core still checks manually entered VPN and route prefixes against the
+whole delegation. Keep the one-page limit and shared deadline. Check
+each route family's state, count and fact time separately. Never infer
+fresh IPv6 facts from IPv4 success. Leave IPv6 comparison off when no
+delegation is supplied. No new discovery, activation or NAT behavior.

@@ -58,9 +58,14 @@ type subnetOverlap struct {
 	Domain                                  uint32
 }
 
+type routeReview struct {
+	Family   uint8
+	Observed string
+	Overlaps []subnetOverlap
+}
+
 type gatewayPage struct {
-	RouteIssue           string
-	RoutesChecked        bool
+	Routes               []routeReview
 	Overlaps             []subnetOverlap
 	IncompleteAddresses  bool
 	InventoryIssue       string
@@ -229,47 +234,67 @@ func currentGatewayFacts(m *backend.Metadata, s *backend.Section) bool {
 }
 
 // A separate action keeps each review bounded to one observation page.
-// IPv6 may be unavailable. Only the IPv4 section supplies route evidence.
+// Use the same generation but assess each family's evidence independently.
 func (g *gatewayPage) checkRoutes(ctx context.Context, api reader) {
-	g.RouteIssue = "Cannot compare IPv4 routes. Check that the latest observation covers table 0 and fits on one page of 500 routes."
 	doc, err := api.Read(ctx, "routes", url.Values{"limit": {"500"}})
-	m, s, p := doc.Observation, doc.IPv4, doc.Page
-	if err != nil || !currentGatewayFacts(m, s) || m.RoutingTable != 0 || s.Count == nil ||
-		p == nil || p.Offset != 0 || p.Next != nil || p.Total == nil {
+	g.Routes = []routeReview{{Family: 4}}
+	if g.Review.Draft["delegation"] != "" {
+		g.Routes = append(g.Routes, routeReview{Family: 6})
+	}
+	m, p := doc.Observation, doc.Page
+	if err != nil || m == nil || m.RoutingTable != 0 || p == nil || p.Offset != 0 || p.Next != nil || p.Total == nil {
 		return
 	}
 	doc.DecodeRows("routes")
 	if *p.Total != len(doc.RouteRows) {
 		return
 	}
+	g.Generation = m.Generation
+	for i := range g.Routes {
+		result := &g.Routes[i]
+		section := doc.IPv4
+		if result.Family == 6 {
+			section = doc.IPv6
+		}
+		if !currentGatewayFacts(m, section) || section.Count == nil {
+			continue
+		}
+		routes, ok := routePrefixes(doc.RouteRows, result.Family, *section.Count)
+		if !ok {
+			continue
+		}
+		overlaps, valid := g.compareSubnets(routes, result.Family)
+		if valid {
+			result.Observed = utcStamp(*section.FactsCompleted)
+			result.Overlaps = overlaps
+		}
+	}
+}
+
+func routePrefixes(rows []backend.Route, family uint8, expected int) ([]observedPrefix, bool) {
 	var routes []observedPrefix
 	count := 0
-	for _, r := range doc.RouteRows {
-		if r.Family == 6 {
+	for _, r := range rows {
+		if r.Family != family {
 			continue
 		}
 		prefix, err := netip.ParsePrefix(r.Destination)
-		if r.Family != 4 || err != nil || !prefix.Addr().Is4() || prefix != prefix.Masked() || r.DestinationZone != "" || r.Interface == "" {
-			return
+		if err != nil || prefix.Addr().Is4In6() || prefix.Addr().Is4() != (family == 4) ||
+			prefix != prefix.Masked() || r.Interface == "" {
+			return nil, false
 		}
 		count++
-		if prefix.Bits() == 0 {
+		if r.DestinationZone != "" {
+			if family != 6 || !prefix.Addr().IsLinkLocalUnicast() && !prefix.Addr().IsMulticast() {
+				return nil, false
+			}
 			continue
 		}
-		routes = append(routes, observedPrefix{name: r.Interface, network: prefix})
+		if prefix.Bits() != 0 {
+			routes = append(routes, observedPrefix{name: r.Interface, network: prefix})
+		}
 	}
-	if count != *s.Count {
-		return
-	}
-	g.compareSubnets(routes)
-	if g.IncompleteAddresses {
-		g.Overlaps = nil
-		return
-	}
-	g.RouteIssue = ""
-	g.RoutesChecked = true
-	g.Generation = m.Generation
-	g.Observed = utcStamp(*s.FactsCompleted)
+	return routes, count == expected
 }
 
 // A partial page cannot establish that a proposed name was absent.
@@ -316,27 +341,61 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 				g.IncompleteAddresses = true
 				continue
 			}
-			if ip.Is4() {
+			if ip.Is4() || d["delegation"] != "" {
 				addresses = append(addresses, observedPrefix{name: row.Name, network: netip.PrefixFrom(ip, int(a.PrefixLength)).Masked(), domain: row.RoutingDomain})
 			}
 		}
 	}
-	g.compareSubnets(addresses)
+	var valid bool
+	g.Overlaps, valid = g.compareSubnets(addresses, 4)
+	g.IncompleteAddresses = g.IncompleteAddresses || !valid
+	if d["delegation"] != "" {
+		extra, ok := g.compareSubnets(addresses, 6)
+		g.Overlaps = append(g.Overlaps, extra...)
+		g.IncompleteAddresses = g.IncompleteAddresses || !ok
+	}
 }
 
-// Report one example per role. An overlap across routing domains is
-// a reason to inspect the assignments, not proof of a routing conflict.
-func (g *gatewayPage) compareSubnets(rows []observedPrefix) {
+// Use Core's allocated /64s, never the unused remainder of a delegation.
+func (g *gatewayPage) compareSubnets(rows []observedPrefix, family uint8) ([]subnetOverlap, bool) {
 	d := g.Review.Draft
-	for _, role := range []string{"wan", "lan", "dmz"} {
+	var overlaps []subnetOverlap
+	var delegation, lan netip.Prefix
+	if family == 6 {
+		var err error
+		delegation, err = netip.ParsePrefix(d["delegation"])
+		if err != nil || !delegation.Addr().Is6() || delegation.Addr().Is4In6() || delegation != delegation.Masked() || delegation.Bits() > 64 {
+			return nil, false
+		}
+	}
+	for i, role := range []string{"wan", "lan", "dmz"} {
 		key := role + "_addr"
-		if (role == "dmz" && d["dmz_mode"] == "off") || (role == "wan" && d[key] == "") {
+		if role == "dmz" && d["dmz_mode"] == "off" {
 			continue
 		}
-		network, err := netip.ParsePrefix(d[key])
-		if err != nil || !network.Addr().Is4() {
-			g.IncompleteAddresses = true
+		raw := d[key]
+		if family == 6 {
+			if role == "wan" {
+				continue
+			}
+			if len(g.Review.Zones) < i || g.Review.Zones[i-1].Name != strings.ToUpper(role) {
+				return nil, false
+			}
+			key, raw = "delegation", g.Review.Zones[i-1].IPv6
+		} else if role == "wan" && raw == "" {
 			continue
+		}
+		network, err := netip.ParsePrefix(raw)
+		if err != nil || network.Addr().Is4() != (family == 4) {
+			return nil, false
+		}
+		if family == 6 {
+			if network.Bits() != 64 || network != network.Masked() || !delegation.Contains(network.Addr()) || network == lan {
+				return nil, false
+			}
+			if role == "lan" {
+				lan = network
+			}
 		}
 		assigned := d[role]
 		if role == "dmz" && d["dmz_mode"] == "tagged" {
@@ -344,7 +403,7 @@ func (g *gatewayPage) compareSubnets(rows []observedPrefix) {
 		}
 		for _, row := range rows {
 			if row.name != assigned && network.Overlaps(row.network) {
-				g.Overlaps = append(g.Overlaps, subnetOverlap{
+				overlaps = append(overlaps, subnetOverlap{
 					Key: key, Role: strings.ToUpper(role), Network: network.Masked().String(),
 					Interface: row.name, Observed: row.network.String(), Domain: row.domain,
 				})
@@ -352,6 +411,7 @@ func (g *gatewayPage) compareSubnets(rows []observedPrefix) {
 			}
 		}
 	}
+	return overlaps, true
 }
 
 // Only the current draft goes to Core. The browser-supplied comparison
