@@ -35,7 +35,18 @@
 {{end}}</div>
 {{else}}<p>No changes since opening this draft.</p>{{end}}
 {{end}}
-{{if .InventoryIssue}}
+{{if .RouteIssue}}
+<p class="notice" role="status">{{.RouteIssue}} <a href="/networks/routes">Inspect routes</a></p>
+{{else if .RoutesChecked}}
+<h3>IPv4 routes in table 0</h3>
+<p>Collected at {{.Observed}} · <a href="/networks/routes?generation={{.Generation}}">View routes for generation {{.Generation}}</a></p>
+{{if .Overlaps}}
+<section class="notice"><h4>Overlapping routes through other interfaces</h4>
+<ul>{{range .Overlaps}}<li><a href="#field-{{.Key}}">{{.Role}} · {{.Network}}</a> overlaps the route to {{.Observed}} via {{.Interface}}.</li>{{end}}</ul>
+<p>One example per affected network. Verify each route before deployment.</p></section>
+{{else}}<p>No overlaps found with non-default routes through other interfaces.</p>{{end}}
+<p class="muted">Only supplied IPv4 networks are compared. Check same-interface routes, unobserved VPNs and unknown WAN leases separately.</p>
+{{else if .InventoryIssue}}
 <p class="notice" role="status">{{.InventoryIssue}} <a href="/networks">Inspect interface status</a></p>
 {{else if .Ports}}
 <h3>Interface names in the observation</h3>
@@ -100,6 +111,7 @@
 {{end}}
 <div class="draft-actions"><button type="submit" name="action" value="review">Review gateway draft</button>
 <button type="submit" name="action" value="inventory">Review interfaces and subnets</button>
+<button type="submit" name="action" value="routes">Review IPv4 routes</button>
 <a href="/networks/setup">Reset to defaults</a></div>
 </form>
 {{else}}<a href="/networks/setup">Retry loading defaults</a>{{end}}
