@@ -81,6 +81,14 @@ prevent clients from using encrypted DNS.
    remain in the list. Removing an exclusion can return the address to
    the dynamic pool. Verify the device has stopped using it before deployment.
 
+Check **Reservations** for IP-to-MAC assignments and **Exclusions** for
+addresses withheld from the dynamic pool. Choose **Review interfaces and
+subnets** to compare reservations with observed gateway addresses. A
+**Possible DHCP address conflict** warning links to the affected zone.
+Check the interface and routing domain before changing the reservation.
+An exclusion can intentionally protect a local address. This check cannot
+detect a conflicting lease or address on another device.
+
 The downloaded draft keeps the same v1 format. Editing it cannot revoke a
 lease or change a running DHCP service.
 

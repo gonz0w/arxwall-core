@@ -65,6 +65,14 @@
 <p>One example per affected network. Check routing domains and planned port changes before deployment.</p>
 </section>
 {{end}}
+{{if .ReservationConflicts}}
+<section class="notice">
+<h4>Possible DHCP address conflict</h4>
+<p>These reservations match addresses observed on the gateway.</p>
+<ul>{{range .ReservationConflicts}}<li><a href="#field-{{.Key}}">{{.Zone}} reservation</a> · {{.Address}} on {{.Interface}} (routing domain {{.Domain}})</li>{{end}}</ul>
+<p>Verify the routing domain and planned assignments. Use an exclusion to keep an address out of the pool without assigning it to a client.</p>
+</section>
+{{end}}
 {{if .LocalForwarders}}
 <section class="notice">
 <h4>Possible DNS forwarding loop</h4>
@@ -84,7 +92,10 @@
 <dt>IPv4 network</dt><dd>{{.Network}}</dd>
 <dt>IPv4 gateway, DNS and NTP</dt><dd>{{.Gateway}}</dd>
 <dt>DHCP pool · {{index $review.Draft "lease"}} h</dt><dd>{{.Pool}}</dd>
-{{if .Fixed}}<dt>Excluded and reserved</dt><dd>{{.Fixed}}</dd>{{end}}
+{{with index $gateway.Assignments .Name}}
+{{with .Reservations}}<dt>Reservations ({{len .}})</dt><dd><ul>{{range .}}<li>{{.Address}} · <code>{{.MAC}}</code></li>{{end}}</ul></dd>{{end}}
+{{with .Exclusions}}<dt>Exclusions ({{len .}})</dt><dd><ul>{{range .}}<li>{{.}}</li>{{end}}</ul></dd>{{end}}
+{{end}}
 <dt>IPv6 network</dt><dd>{{.IPv6}}</dd>
 {{with $gateway.IPv6Listener .IPv6}}<dt>IPv6 DNS and NTP listeners</dt><dd>{{.}}</dd>{{end}}
 </dl></section>{{end}}</div>

@@ -103,3 +103,9 @@ For #50 and #122, show the internal DNS and time addresses for both
 address families. Highlight a forwarder that matches an observed local
 address and explain the consequences of upstream loss and the limits of
 DNS enforcement.
+
+## Review DHCP assignments
+
+For #49 and #122, show reservations and exclusions separately for each
+active zone. Identify reservations that match observed gateway addresses
+without confusing exclusions with client assignments.

@@ -213,3 +213,12 @@ with exact IPv4 addresses in the same current inventory, including aliases.
 Report the first matching interface and routing domain per forwarder.
 A match is advisory. Never infer forwarding behavior, make a DNS query,
 add a request or put observation data in the download.
+
+## DHCP assignment review
+
+Group each active zone's validated v1 list for display without modifying
+the original. During the existing interface check, compare reservation
+addresses with the current inventory, including aliases. Show the first
+matching interface and routing domain for each reservation and link to
+its zone's editable list. Exclude bare addresses from this comparison.
+No extra observation, address probe, lease lookup or policy change occurs.

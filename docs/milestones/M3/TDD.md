@@ -259,3 +259,12 @@ Require a field link, interface and routing domain for the exact match.
 Do not flag a neighboring address or repeat the warning for stale inventory,
 ordinary review or local DNS. Confirm that the download contains only the
 draft. Check resolver loss and encrypted-DNS limitations in the walkthrough.
+
+## DHCP assignment review (BASE-06, BASE-14)
+
+Review mixed reservations and exclusions with scripts disabled. Distinguish
+a reservation for a local interface alias from an exclusion protecting the
+same address. Check that an inactive DMZ, stale inventory or a neighboring
+address does not produce a reservation warning. Follow the warning to the
+correct zone and verify the original lists survive download without any
+observation data. Keep lease verification separate.
