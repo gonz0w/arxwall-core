@@ -65,6 +65,15 @@
 <p>One example per affected network. Check routing domains and planned port changes before deployment.</p>
 </section>
 {{end}}
+{{range .UnknownPools}}<p class="notice">Cannot compare the {{.}} DHCP pool. Check the reviewed ranges manually.</p>{{end}}
+{{if .PoolConflicts}}
+<section class="notice">
+<h4>Gateway address in a dynamic DHCP pool</h4>
+<p>DHCP could offer an address already in use on this gateway. One example is shown per affected zone.</p>
+<ul>{{range .PoolConflicts}}<li><a href="#field-{{.Key}}">{{.Zone}} DHCP range</a> · {{.Address}} on {{.Interface}} (routing domain {{.Domain}})</li>{{end}}</ul>
+<p>Check the routing domain. If the address will remain in use, exclude it or adjust the range and review again.</p>
+</section>
+{{end}}
 {{if .ReservationConflicts}}
 <section class="notice">
 <h4>Possible DHCP address conflict</h4>
