@@ -412,18 +412,20 @@ func TestGatewayDelegatedNetworks(t *testing.T) {
 	section := func(n int, stamp time.Time) *backend.Section {
 		return &backend.Section{State: "ready", Latest: "ready", FactsStarted: &stamp, FactsCompleted: &stamp, Count: &n}
 	}
-	v4, v6 := section(1, at), section(4, earlier)
+	v4, v6 := section(1, at), section(6, earlier)
 	calls := 0
 	f := delegatedReader{&draftReader{reader: readerFunc(func(_ context.Context, resource string, q url.Values) (backend.Document, error) {
 		calls++
 		doc := backend.Document{Observation: &backend.Metadata{Generation: "01000000000000000000000000000000.3", AsOf: at}, Page: &backend.Page{Limit: 500}}
-		total := 5
+		total := 7
 		switch resource {
 		case "routes":
 			doc.IPv4, doc.IPv6 = v4, v6
 			doc.Page.Items = json.RawMessage(`[
  {"family":4,"destination":"192.168.50.128/25","interface":"wg4"},
- {"family":6,"destination":"::/0","interface":"em0"},
+ {"family":6,"destination":"::/0","interface":"em0","gateway":"fe80::1%em0"},
+ {"family":6,"destination":"::/0","interface":"em3","gateway":"2001:db8::1"},
+ {"family":6,"destination":"::ffff:0.0.0.0/96","interface":"lo0","gateway":"::1","flags":"UGRS","priority":8},
  {"family":6,"destination":"2001:db8:10:1::/64","interface":"vlan20"},
  {"family":6,"destination":"2001:db8:10:7::/64","interface":"unused0"},
  {"family":6,"destination":"2001:db8:10::/80","interface":"wg6"}]`)
@@ -443,6 +445,9 @@ func TestGatewayDelegatedNetworks(t *testing.T) {
 	for k, val := range start.Draft {
 		v.Set(k, val)
 	}
+	v.Set("wan_mode", "static")
+	v.Set("wan_addr", "192.0.2.2/24")
+	v.Set("next_hop", "192.0.2.1")
 	v.Set("lan", "em1")
 	v.Set("lan_addr", "192.168.50.1/24")
 	v.Set("dmz_mode", "tagged")
@@ -458,16 +463,24 @@ func TestGatewayDelegatedNetworks(t *testing.T) {
 		return w.Body.String()
 	}
 	body := submit()
+	for _, want := range []string{"IPv6 default routes", "fe80::1%em0 on em0", "2001:db8::1 on em3", `href="#field-wan"`, "Matches the proposed WAN interface"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing IPv6 default", want)
+		}
+	}
+	if strings.Contains(body, `href="#field-next_hop"`) || strings.Contains(body, "Matches the proposed WAN and upstream gateway") {
+		t.Fatal("IPv6 compared with IPv4 next hop")
+	}
 	if !strings.Contains(body, `href="#field-delegation"`) || !strings.Contains(body, "wg6") || !strings.Contains(body, "wg4") || !strings.Contains(body, utcStamp(earlier)) || strings.Contains(body, "unused0") || strings.Contains(body, "vlan20") {
 		t.Fatal("incorrect delegated route review")
 	}
 	v6.State = "stale"
-	if b := submit(); !strings.Contains(b, "Cannot compare IPv6 routes") || strings.Contains(b, "wg6") || !strings.Contains(b, "wg4") {
+	if b := submit(); !strings.Contains(b, "Cannot compare IPv6 routes") || strings.Contains(b, "wg6") || strings.Contains(b, "IPv6 default routes") || !strings.Contains(b, "wg4") {
 		t.Fatal("stale IPv6")
 	}
 	v6.State = "ready"
 	v4.State = "stale"
-	if b := submit(); !strings.Contains(b, "Cannot compare IPv4 routes") || strings.Contains(b, "wg4") || !strings.Contains(b, "wg6") {
+	if b := submit(); !strings.Contains(b, "Cannot compare IPv4 routes") || strings.Contains(b, "wg4") || !strings.Contains(b, "wg6") || !strings.Contains(b, "IPv6 default routes") {
 		t.Fatal("stale IPv4")
 	}
 	v.Set("action", "inventory")
@@ -476,7 +489,7 @@ func TestGatewayDelegatedNetworks(t *testing.T) {
 	}
 	v.Set("delegation", "")
 	v.Set("action", "routes")
-	if b := submit(); strings.Contains(b, "wg6") || strings.Contains(b, "IPv6 routes") || calls != 5 {
+	if b := submit(); strings.Contains(b, "wg6") || strings.Contains(b, "IPv6 routes") || strings.Contains(b, "IPv6 default routes") || calls != 5 {
 		t.Fatal("unexpected delegated check")
 	}
 }
@@ -915,5 +928,29 @@ func TestGatewayDefaultRoutes(t *testing.T) {
 	doc.Page.Items = json.RawMessage("[]")
 	if !strings.Contains(submit(), "No IPv4 default route observed") || reads != 4 {
 		t.Fatal("empty table or extra read")
+	}
+}
+
+func TestMappedRouteRequiresLoopbackReject(t *testing.T) {
+	row := backend.Route{Family: 6, Destination: "::ffff:0.0.0.0/96", Interface: "lo0", Gateway: "::1", Flags: "UGR", Priority: 8}
+	if prefixes, ok := routePrefixes([]backend.Route{row}, 6, 1); !ok || len(prefixes) != 0 {
+		t.Fatal("loopback reject must count without forwarding")
+	}
+	if _, ok := routePrefixes([]backend.Route{row}, 6, 0); ok {
+		t.Fatal("ignored count mismatch")
+	}
+	for _, change := range []func(*backend.Route){
+		func(r *backend.Route) { r.Flags = "UG" },
+		func(r *backend.Route) { r.Interface = "em0" },
+		func(r *backend.Route) { r.Gateway = "2001:db8::1" },
+		func(r *backend.Route) { r.Destination = "::ffff:192.0.2.0/120" },
+		func(r *backend.Route) { r.DestinationZone = "lo0" },
+		func(r *backend.Route) { r.Priority = 1 },
+	} {
+		other := row
+		change(&other)
+		if _, ok := routePrefixes([]backend.Route{other}, 6, 1); ok {
+			t.Fatal("accepted unsupported mapped route", other)
+		}
 	}
 }

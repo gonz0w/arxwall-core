@@ -291,3 +291,12 @@ a different port and gateway, and a link identifier. Follow differences
 to the proposed fields. Switch to DHCP and verify that only interfaces
 are compared. Distinguish a current empty table from stale observations.
 Keep draft download and non-default route overlap checks available.
+
+## IPv6 default routes (BASE-07, BASE-10, BASE-14)
+
+Review a delegated network with scripts disabled. Check a scoped gateway
+on the WAN port and a second default on another port. Follow the WAN link.
+Verify independent stale families and omit IPv6 without delegation.
+Include the mapped loopback reject from the OpenBSD 7.9 route fixture and
+the Conformance variant. Change the port, flags, prefix, scope, gateway,
+priority or row count and check that the comparison becomes unavailable.

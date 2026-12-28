@@ -128,3 +128,10 @@ planned changes before deployment.
 For #48 and #122, compare the proposed WAN interface and static upstream
 gateway with each observed IPv4 default route in table 0. Distinguish an
 empty result from unavailable observations. Keep backup routes visible.
+
+## Review IPv6 default routes
+
+For #51 and #122, let operators compare the proposed WAN port with
+each observed IPv6 default route when reviewing a delegated network.
+Preserve scoped next hops and distinguish unavailable observations from
+a current table without a default.
