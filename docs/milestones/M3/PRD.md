@@ -147,3 +147,9 @@ setup. Keep switch configuration and isolation checks explicit.
 For #48 and #122, help operators distinguish a planned address change
 from a prefix length change or an address already present on a selected
 interface. Keep unknown WAN leases explicit and the draft editable.
+
+## Compare delegated gateway addresses
+
+For #51 and #122, help operators spot an IPv6 gateway address or prefix
+length change on LAN and DMZ before renumbering. Keep the managed address
+distinct from any other host in the same delegated network.
