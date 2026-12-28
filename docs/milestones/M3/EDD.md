@@ -258,3 +258,12 @@ route in the OpenBSD 7.9 and Conformance fixtures without considering it
 a forwarding path. Require the exact mapped /96, no destination zone,
 lo0, ::1, priority 8 and UGR or UGRS flags. Other mapped routes still
 make the comparison unavailable. No additional requests or draft changes.
+
+## Tagged DMZ inventory
+
+After validating the existing interface snapshot, compare the device name
+Core derives from the tag with observed names. Show the routing domain of
+an existing device. Only the LAN parent is a required physical port for a
+tagged DMZ. The snapshot cannot establish VLAN membership, the current
+parent or connectivity. Keep the comparison separate from validation and
+out of v1 downloads. No additional requests.

@@ -135,3 +135,9 @@ For #51 and #122, let operators compare the proposed WAN port with
 each observed IPv6 default route when reviewing a delegated network.
 Preserve scoped next hops and distinguish unavailable observations from
 a current table without a default.
+
+## Review a tagged DMZ
+
+For #48 and #122, show the proposed VLAN device and LAN parent. Identify
+a name already in use without requiring a virtual interface to exist before
+setup. Keep switch configuration and isolation checks explicit.

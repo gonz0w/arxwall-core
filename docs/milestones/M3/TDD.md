@@ -206,7 +206,7 @@ self-referential next hop. Keep the ordinary service edit address-free.
 In Gateway setup with scripts disabled, check the proposed WAN, LAN and
 physical DMZ against a single ready interface snapshot. Omit a port and
 verify the operator can find and correct the affected field. For a tagged
-DMZ check only the LAN parent. Refuse conclusions from a stale, missing,
+DMZ require only the LAN parent as a physical port. Refuse conclusions from a stale, missing,
 stopped or partial inventory. Review and download must still work without
 inventory. Confirm no extra observation request for invalid input or ordinary
 review. Keep browser and native checks separate.
@@ -300,3 +300,11 @@ Verify independent stale families and omit IPv6 without delegation.
 Include the mapped loopback reject from the OpenBSD 7.9 route fixture and
 the Conformance variant. Change the port, flags, prefix, scope, gateway,
 priority or row count and check that the comparison becomes unavailable.
+
+## Tagged DMZ review (BASE-07, BASE-09, BASE-14)
+
+With scripts disabled, review a tagged DMZ whose virtual device is absent.
+Check that it is separate from missing physical ports. Repeat with the
+generated name present and check the routing domain and links to the tag
+and parent. Omit this advice for a disabled DMZ and unavailable inventory.
+Keep switch and isolation acceptance separate.

@@ -29,6 +29,11 @@ rules, start services or set a recovery deadline.
    Core’s cached inventory. Follow a **Not listed** entry to correct the
    name. Check the collection time and open the linked generation for details.
    Missing, stale or incomplete observations leave the comparison unavailable.
+   For a tagged DMZ, check **Tagged DMZ interface**. Tag 20 on LAN port
+   em1 proposes vlan20 on em1. If vlan20 already exists, verify its current
+   parent, tag and routing domain. Follow **VLAN tag** or the parent name
+   to correct the proposal. A new virtual device may be absent before setup.
+   Verify switch tagging and isolation separately.
    For static WAN, **Upstream gateway matches a local address** means
    the proposed next hop appears on the appliance, possibly as an alias.
    Check the routing domain and planned changes. Follow **Upstream gateway**

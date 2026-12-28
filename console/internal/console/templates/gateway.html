@@ -72,6 +72,13 @@
 <h3>Interface names in the observation</h3>
 <p>Collected at {{.Observed}} · <a href="/networks?generation={{.Generation}}">View generation {{.Generation}}</a></p>
 <ul>{{range .Ports}}<li><a href="#field-{{.Key}}">{{.Role}} · {{.Name}}</a> — {{if .Listed}}Listed{{else}}<strong>Not listed</strong>{{end}}</li>{{end}}</ul>
+{{with .TaggedDMZ}}
+<h4>Tagged DMZ interface</h4>
+<p>The proposed <a href="#field-tag">VLAN tag</a> uses {{.Name}} on <a href="#field-lan">{{.Parent}}</a>.</p>
+{{if .Exists}}<p class="notice">{{.Name}} already exists in routing domain {{.Domain}}. Check its parent and tag before reusing the name.</p>
+{{else}}<p>{{.Name}} is absent from this inventory. A new virtual interface can be absent before setup.</p>{{end}}
+<p>Verify that the switch port carries the proposed tag and test DMZ isolation before deployment.</p>
+{{end}}
 {{with .LocalNextHop}}
 <section class="notice">
 <h4>Upstream gateway matches a local address</h4>

@@ -43,6 +43,12 @@ func (f draftField) display(value string) string {
 	return value
 }
 
+type taggedDMZReview struct {
+	Name, Parent string
+	Domain       uint32
+	Exists       bool
+}
+
 type portMatch struct {
 	Key, Role, Name string
 	Listed          bool
@@ -90,6 +96,7 @@ type dhcpConflict struct {
 }
 
 type gatewayPage struct {
+	TaggedDMZ            *taggedDMZReview
 	Assignments          map[string]dhcpAssignments
 	ReservationConflicts []dhcpConflict
 	PoolConflicts        []dhcpConflict
@@ -487,12 +494,12 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 		p.Total == nil || s.Count == nil || *p.Total != *s.Count || *p.Total != len(doc.InterfaceRows) {
 		return
 	}
-	names := make(map[string]bool, len(doc.InterfaceRows))
+	domains := make(map[string]uint32, len(doc.InterfaceRows))
 	for _, row := range doc.InterfaceRows {
-		if row.Name == "" || names[row.Name] {
+		if _, exists := domains[row.Name]; row.Name == "" || exists {
 			return
 		}
-		names[row.Name] = true
+		domains[row.Name] = row.RoutingDomain
 	}
 	g.InventoryIssue = ""
 	g.Generation = m.Generation
@@ -502,7 +509,15 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 		if key == "dmz" && d["dmz_mode"] != "physical" {
 			continue
 		}
-		g.Ports = append(g.Ports, portMatch{key, strings.ToUpper(key), d[key], names[d[key]]})
+		_, listed := domains[d[key]]
+		g.Ports = append(g.Ports, portMatch{key, strings.ToUpper(key), d[key], listed})
+	}
+	// Core derives a virtual device name. Only the LAN parent is
+	// required as a port, and a name match cannot prove its VLAN settings.
+	if d["dmz_mode"] == "tagged" {
+		name := "vlan" + d["tag"]
+		domain, exists := domains[name]
+		g.TaggedDMZ = &taggedDMZReview{Name: name, Parent: d["lan"], Domain: domain, Exists: exists}
 	}
 	// A static next hop must belong to the upstream router. Include
 	// aliases on the WAN port itself, unlike subnet overlap checks.
