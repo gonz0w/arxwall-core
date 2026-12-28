@@ -283,3 +283,11 @@ address on the selected WAN port. Follow the warning to the field. Change
 it to another host on the subnet and review again. Check missing warnings
 for DHCP, stale and incomplete inventories. Confirm the download contains
 the operator’s values and no observation data. Check forwarding separately.
+
+## IPv4 default routes (BASE-07, BASE-09, BASE-14)
+
+Review multiple defaults with scripts disabled. Check a matching route,
+a different port and gateway, and a link identifier. Follow differences
+to the proposed fields. Switch to DHCP and verify that only interfaces
+are compared. Distinguish a current empty table from stale observations.
+Keep draft download and non-default route overlap checks available.

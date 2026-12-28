@@ -40,8 +40,12 @@ rules, start services or set a recovery deadline.
    network.
    Choose **Review routes** for a separate check against cached
    destinations in routing table 0. Follow the generation link to inspect
-   the routes. The review skips the default route and routes through the
-   proposed interface. Check those routes, VPNs and unknown WAN leases
+   the routes. Under **IPv4 default routes**, compare each port with the
+   proposed WAN. For static WAN, check the upstream address too. Follow
+   the field links to correct unintended differences. A backup route can
+   differ by design. Verify the active path and connectivity separately.
+   The subnet overlap check skips defaults and routes through the proposed
+   interface. Check same-interface routes, VPNs and unknown WAN leases
    separately. Each review uses its own observation and collection time.
    With a delegation, both checks include the LAN and optional DMZ IPv6
    /64s. Follow an IPv6 warning to **IPv6 delegation**. Check the time

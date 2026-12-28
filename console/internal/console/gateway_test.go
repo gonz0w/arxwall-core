@@ -850,3 +850,70 @@ func TestGatewayStaticNextHop(t *testing.T) {
 		t.Fatal("changed download or extra reads")
 	}
 }
+
+func TestGatewayDefaultRoutes(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	at := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	count, reads := 3, 0
+	doc := backend.Document{
+		Observation: &backend.Metadata{Generation: "01000000000000000000000000000000.2", AsOf: at},
+		IPv4:        &backend.Section{State: "ready", Latest: "ready", FactsStarted: &at, FactsCompleted: &at, Count: &count},
+		Page: &backend.Page{Limit: 500, Total: &count, Items: json.RawMessage(`[
+ {"family":4,"destination":"0.0.0.0/0","interface":"em0","gateway":"192.0.2.1"},
+ {"family":4,"destination":"0.0.0.0/0","interface":"em3","gateway":"198.51.100.1"},
+ {"family":4,"destination":"0.0.0.0/0","interface":"tun0","gateway":"link#8"}]`)},
+	}
+	f := &draftReader{reader: readerFunc(func(_ context.Context, resource string, _ url.Values) (backend.Document, error) {
+		reads++
+		if resource != "routes" {
+			t.Fatal(resource)
+		}
+		return doc, nil
+	})}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	v := url.Values{"action": {"routes"}, "csrf": {csrf}}
+	for k, val := range start.Draft {
+		v.Set(k, val)
+	}
+	v.Set("lan", "em1")
+	v.Set("lan_addr", "192.168.50.1/24")
+	v.Set("dmz_mode", "off")
+	v.Set("wan_mode", "static")
+	v.Set("wan_addr", "192.0.2.2/24")
+	v.Set("next_hop", "192.0.2.1")
+	submit := func() string {
+		t.Helper()
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 || !strings.Contains(w.Body.String(), "Download reviewed JSON") {
+			t.Fatal("lost draft", w.Code)
+		}
+		return w.Body.String()
+	}
+	body := submit()
+	for _, want := range []string{"192.0.2.1 on em0", "198.51.100.1 on em3", "Matches the proposed WAN and upstream gateway", "No IPv4 next hop to compare", "No overlaps found"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	if strings.Count(body, `href="#field-next_hop"`) != 1 || strings.Count(body, `href="#field-wan"`) != 2 {
+		t.Fatal("incorrect default route differences")
+	}
+	v.Set("wan_mode", "dhcp")
+	v.Set("next_hop", "")
+	v.Set("wan_addr", "")
+	if body := submit(); strings.Contains(body, `href="#field-next_hop"`) || !strings.Contains(body, "Matches the proposed WAN interface") {
+		t.Fatal("DHCP compared a next hop")
+	}
+	doc.IPv4.State = "stale"
+	if strings.Contains(submit(), "IPv4 default routes") {
+		t.Fatal("used stale defaults")
+	}
+	doc.IPv4.State = "ready"
+	count = 0
+	doc.Page.Items = json.RawMessage("[]")
+	if !strings.Contains(submit(), "No IPv4 default route observed") || reads != 4 {
+		t.Fatal("empty table or extra read")
+	}
+}
