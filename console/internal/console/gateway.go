@@ -407,9 +407,7 @@ func (g *gatewayPage) checkRoutes(ctx context.Context, api reader) {
 		if valid {
 			result.Observed = utcStamp(*section.FactsCompleted)
 			result.Overlaps = overlaps
-			if result.Family == 4 {
-				result.compareDefaults(doc.RouteRows, g.Review.Draft)
-			}
+			result.compareDefaults(doc.RouteRows, g.Review.Draft)
 		}
 	}
 }
@@ -417,13 +415,19 @@ func (g *gatewayPage) checkRoutes(ctx context.Context, api reader) {
 // Compare each observed default independently. Table order does not
 // identify the selected route, and a DHCP draft has no static next hop.
 func (r *routeReview) compareDefaults(rows []backend.Route, d backend.Draft) {
-	r.StaticWAN = d["wan_mode"] == "static"
+	// Only IPv4 has a proposed next hop in the v1 draft.
+	r.StaticWAN = r.Family == 4 && d["wan_mode"] == "static"
+	destination := "0.0.0.0/0"
+	if r.Family == 6 {
+		destination = "::/0"
+	}
 	for _, row := range rows {
-		if row.Family != 4 || row.Destination != "0.0.0.0/0" {
+		if row.Family != r.Family || row.Destination != destination {
 			continue
 		}
 		entry := defaultRoute{Interface: row.Interface, OtherPort: row.Interface != d["wan"]}
-		if ip, err := netip.ParseAddr(row.Gateway); err == nil && ip.Is4() && !ip.IsUnspecified() {
+		if ip, err := netip.ParseAddr(row.Gateway); err == nil && !ip.IsUnspecified() &&
+			!ip.Is4In6() && ip.Is4() == (r.Family == 4) {
 			entry.Gateway = ip.String()
 			entry.OtherHop = r.StaticWAN && entry.Gateway != d["next_hop"]
 		}
@@ -436,6 +440,13 @@ func routePrefixes(rows []backend.Route, family uint8, expected int) ([]observed
 	count := 0
 	for _, r := range rows {
 		if r.Family != family {
+			continue
+		}
+		// Count the OpenBSD loopback reject entry without treating
+		// its mapped prefix as a forwarding path.
+		if family == 6 && r.Destination == "::ffff:0.0.0.0/96" && r.DestinationZone == "" &&
+			r.Interface == "lo0" && r.Gateway == "::1" && (r.Flags == "UGR" || r.Flags == "UGRS") && r.Priority == 8 {
+			count++
 			continue
 		}
 		prefix, err := netip.ParsePrefix(r.Destination)

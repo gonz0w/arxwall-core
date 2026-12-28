@@ -248,3 +248,13 @@ Keep defaults out of subnet overlap detection. Compare each default's port
 and, for static WAN only, its numeric IPv4 next hop. Treat link identifiers
 and unspecified addresses as unavailable next hops. Do not infer route
 selection from order, change the draft or make additional requests.
+
+## IPv6 default route comparison
+
+Reuse the validated table 0 IPv6 observation independently of IPv4.
+Show numeric next hops with scope and compare only the outgoing port.
+The draft has no IPv6 upstream field. Count the mapped loopback reject
+route in the OpenBSD 7.9 and Conformance fixtures without considering it
+a forwarding path. Require the exact mapped /96, no destination zone,
+lo0, ::1, priority 8 and UGR or UGRS flags. Other mapped routes still
+make the comparison unavailable. No additional requests or draft changes.

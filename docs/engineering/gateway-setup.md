@@ -48,7 +48,12 @@ rules, start services or set a recovery deadline.
    interface. Check same-interface routes, VPNs and unknown WAN leases
    separately. Each review uses its own observation and collection time.
    With a delegation, both checks include the LAN and optional DMZ IPv6
-   /64s. Follow an IPv6 warning to **IPv6 delegation**. Check the time
+   /64s. Under **IPv6 default routes**, check each outgoing interface
+   against the proposed WAN. A link-local gateway can include the interface
+   after a percent sign. The static upstream gateway field applies only
+   to IPv4. If no IPv6 default appears, check the uplink and router
+   advertisements before relying on IPv6 connectivity.
+   Follow an IPv6 warning to **IPv6 delegation**. Check the time
    shown for each route family. A missing family leaves its overlaps
    unknown. Unused delegation space is outside this comparison. Verify ISP
    delegation and IPv6 connectivity independently.
