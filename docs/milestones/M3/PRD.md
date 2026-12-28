@@ -90,3 +90,9 @@ For #51 and #122, show overlaps between assigned internal IPv6 /64s and
 observed addresses or routes through other interfaces. Report availability
 for each route family separately. This draft cannot establish ISP support,
 advertisement behavior or transit isolation.
+
+## Edit individual DHCP entries
+
+For #49 and #122, let operators add a reservation or static exclusion
+and remove an entry by address without rewriting the entire list.
+Show the resulting dynamic ranges before download. Preserve other edits.

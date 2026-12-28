@@ -239,3 +239,13 @@ and another port's address to link to the delegation. Make each route
 family stale in turn and retain the other family's result and collection
 time. Remove delegation and require IPv4-only comparison. No extra reads,
 automatic changes or inferred transit support.
+
+## Edit DHCP entries (BASE-06, BASE-14)
+
+With scripts disabled, open an existing draft, add a LAN reservation and
+a DMZ exclusion, then remove the LAN entry by address. Preserve unrelated
+entries and pending edits. Check the reviewed ranges and downloaded v1
+fields. Refuse an unknown action, duplicate controls, multiple addresses
+in one input, disabled DMZ, missing removal target or oversized result.
+Keep failed edits correctable with no stale download. Send duplicate MAC
+and subnet conflicts to Core for the normal field review.

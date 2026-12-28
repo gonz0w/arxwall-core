@@ -18,6 +18,7 @@
 <textarea id="saved-draft" name="draft" rows="5" required maxlength="8192" spellcheck="false" aria-describedby="saved-hint" {{if .ImportError}}aria-invalid="true"{{end}}></textarea>
 <button type="submit">Open and review draft</button>
 </form></details>
+{{if .EntryError}}<p class="notice" role="alert"><a href="#entry-change">Correct the DHCP entry</a> · {{.EntryError}}</p>{{end}}
 {{if .Review.Errors}}
 <section class="notice" role="alert"><h2>Correct the highlighted fields</h2>
 <ul>{{range .Groups}}{{range .Fields}}{{$key := .Key}}{{$label := .Label}}{{with index $review.Errors .Key}}<li><a href="#field-{{$key}}">{{$label}}</a> · {{.}}</li>{{end}}{{end}}{{end}}</ul></section>
@@ -113,6 +114,20 @@
 <div class="field-hint" id="hint-{{$key}}">{{if $issue}}<strong>{{$issue}}</strong> {{end}}{{.Hint}}</div></div>
 {{end}}</div></fieldset>
 {{end}}
+<fieldset><legend>Change one DHCP entry</legend>
+<p id="entry-help" class="muted">Choose an action and enter an IPv4 address. To reserve it for a device, include its MAC address. Leave the MAC blank to exclude an address or remove an entry. Review to update the list in this draft.</p>
+<div class="draft-fields">
+<div><label for="entry-change">List change</label>
+<select id="entry-change" name="entry_change" aria-describedby="entry-help">
+<option value="">Keep existing lists</option>
+<option value="add_lan" {{if same .Entry.Change "add_lan"}}selected{{end}}>Add to LAN</option>
+<option value="add_dmz" {{if same .Entry.Change "add_dmz"}}selected{{end}}>Add to DMZ</option>
+<option value="remove_lan" {{if same .Entry.Change "remove_lan"}}selected{{end}}>Remove from LAN</option>
+<option value="remove_dmz" {{if same .Entry.Change "remove_dmz"}}selected{{end}}>Remove from DMZ</option>
+</select></div>
+<div><label for="entry-ip">IPv4 address</label><input id="entry-ip" name="entry_ip" maxlength="15" value="{{.Entry.IP}}" spellcheck="false" aria-describedby="entry-help"></div>
+<div><label for="entry-mac">MAC address (optional)</label><input id="entry-mac" name="entry_mac" maxlength="17" value="{{.Entry.MAC}}" spellcheck="false" aria-describedby="entry-help"></div>
+</div></fieldset>
 <div class="draft-actions"><button type="submit" name="action" value="review">Review gateway draft</button>
 <button type="submit" name="action" value="inventory">Review interfaces and subnets</button>
 <button type="submit" name="action" value="routes">Review routes</button>

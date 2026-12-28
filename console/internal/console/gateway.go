@@ -7,6 +7,7 @@ import (
 	"crypto/subtle"
 	"encoding/json"
 	"io"
+	"net"
 	"net/http"
 	"net/netip"
 	"net/url"
@@ -64,7 +65,11 @@ type routeReview struct {
 	Overlaps []subnetOverlap
 }
 
+type dhcpEdit struct{ Change, IP, MAC string }
+
 type gatewayPage struct {
+	Entry                dhcpEdit
+	EntryError           string
 	Routes               []routeReview
 	Overlaps             []subnetOverlap
 	IncompleteAddresses  bool
@@ -118,6 +123,59 @@ func gatewayGroups() []draftGroup {
 	}
 }
 
+// The editor changes one v1 list. Core still owns all subnet, lease,
+// reservation and cross-zone validation.
+func (e dhcpEdit) apply(d backend.Draft) string {
+	if e == (dhcpEdit{}) {
+		return ""
+	}
+	op, zone, _ := strings.Cut(e.Change, "_")
+	if (op != "add" && op != "remove") || (zone != "lan" && zone != "dmz") {
+		return "Choose how to change the LAN or DMZ list."
+	}
+	if zone == "dmz" && d["dmz_mode"] == "off" {
+		return "Enable the DMZ before editing its DHCP entries."
+	}
+	ip, err := netip.ParseAddr(e.IP)
+	if err != nil || !ip.Is4() {
+		return "Enter one IPv4 address."
+	}
+	key := zone + "_fixed"
+	list := d[key]
+	if op == "remove" {
+		if e.MAC != "" {
+			return "Clear the MAC address to remove an entry by IP."
+		}
+		entries := strings.Split(list, ",")
+		for i, entry := range entries {
+			address, _, _ := strings.Cut(strings.TrimSpace(entry), "=")
+			if address == e.IP {
+				d[key] = strings.TrimSpace(strings.Join(append(entries[:i], entries[i+1:]...), ","))
+				return ""
+			}
+		}
+		return "That address is missing from the selected list."
+	}
+	if e.MAC != "" {
+		mac, err := net.ParseMAC(e.MAC)
+		if err != nil || len(mac) != 6 {
+			return "Use a MAC address such as 02:00:00:00:00:10 or leave it blank."
+		}
+	}
+	if list != "" {
+		list += ", "
+	}
+	list += e.IP
+	if e.MAC != "" {
+		list += "=" + e.MAC
+	}
+	if len(list) > 512 {
+		return "This change would exceed the 512-character limit. Shorten the selected list."
+	}
+	d[key] = list
+	return ""
+}
+
 func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 	if r.URL.RawQuery != "" || r.URL.ForceQuery {
 		deny(w, 400)
@@ -138,6 +196,13 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 			deny(w, 403)
 			return
 		}
+		fields := append(keys, "csrf", "action")
+		if v.Has("original") {
+			fields = append(fields, "original")
+		}
+		if v.Has("entry_change") {
+			fields = append(fields, "entry_change", "entry_ip", "entry_mac")
+		}
 		switch {
 		case exactFields(v, "csrf", "draft"):
 			draft = savedDraft(v.Get("draft"), keys)
@@ -155,7 +220,7 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 				return
 			}
 			g.Original = compact.String()
-		case exactFields(v, append(keys, "csrf", "action")...), exactFields(v, append(keys, "csrf", "action", "original")...):
+		case exactFields(v, fields...):
 			if v.Has("original") {
 				g.Original = v.Get("original")
 				original = savedDraft(g.Original, keys)
@@ -178,6 +243,19 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 			if draft["version"] != "1" {
 				deny(w, 400)
 				return
+			}
+			if v.Has("entry_change") {
+				if action == "download" {
+					deny(w, 400)
+					return
+				}
+				edit := dhcpEdit{v.Get("entry_change"), strings.TrimSpace(v.Get("entry_ip")), strings.TrimSpace(v.Get("entry_mac"))}
+				if msg := edit.apply(draft); msg != "" {
+					g.Entry, g.EntryError = edit, msg
+					g.Review.Draft = draft
+					h.render(w, 400, "page", viewData{Title: "Gateway setup", Path: r.URL.Path, Nav: navigation(r.URL.Path), CSRF: s.csrf, Gateway: g})
+					return
+				}
 			}
 		default:
 			deny(w, 403)
