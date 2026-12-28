@@ -58,6 +58,13 @@
 <h3>Interface names in the observation</h3>
 <p>Collected at {{.Observed}} · <a href="/networks?generation={{.Generation}}">View generation {{.Generation}}</a></p>
 <ul>{{range .Ports}}<li><a href="#field-{{.Key}}">{{.Role}} · {{.Name}}</a> — {{if .Listed}}Listed{{else}}<strong>Not listed</strong>{{end}}</li>{{end}}</ul>
+{{with .LocalNextHop}}
+<section class="notice">
+<h4>Upstream gateway matches a local address</h4>
+<p>The proposed <a href="#field-next_hop">Upstream gateway</a> matches {{.Address}} on {{.Interface}} (routing domain {{.Domain}}).</p>
+<p>Check the routing domain and planned address changes. Use the upstream router’s address on the WAN subnet.</p>
+</section>
+{{end}}
 {{if .Overlaps}}
 <section class="notice">
 <h4>Subnet overlap on another interface</h4>

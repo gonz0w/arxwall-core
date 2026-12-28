@@ -29,6 +29,11 @@ rules, start services or set a recovery deadline.
    Core’s cached inventory. Follow a **Not listed** entry to correct the
    name. Check the collection time and open the linked generation for details.
    Missing, stale or incomplete observations leave the comparison unavailable.
+   For static WAN, **Upstream gateway matches a local address** means
+   the proposed next hop appears on the appliance, possibly as an alias.
+   Check the routing domain and planned changes. Follow **Upstream gateway**
+   to enter the upstream router’s address and repeat the interface review.
+   This comparison cannot verify that the router is reachable.
    If an IPv4 network overlaps an address on another port, follow the
    warning to the proposed address. Check the routing domain and planned
    assignments before changing it. The page shows one example per affected

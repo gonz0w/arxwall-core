@@ -67,7 +67,7 @@ type routeReview struct {
 
 type dhcpEdit struct{ Change, IP, MAC string }
 
-type localForwarder struct {
+type localAddress struct {
 	Address, Interface string
 	Domain             uint32
 }
@@ -87,7 +87,8 @@ type gatewayPage struct {
 	ReservationConflicts []dhcpConflict
 	PoolConflicts        []dhcpConflict
 	UnknownPools         []string
-	LocalForwarders      []localForwarder
+	LocalNextHop         *localAddress
+	LocalForwarders      []localAddress
 	Entry                dhcpEdit
 	EntryError           string
 	Routes               []routeReview
@@ -465,6 +466,12 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 		}
 		g.Ports = append(g.Ports, portMatch{key, strings.ToUpper(key), d[key], names[d[key]]})
 	}
+	// A static next hop must belong to the upstream router. Include
+	// aliases on the WAN port itself, unlike subnet overlap checks.
+	var hop netip.Addr
+	if d["wan_mode"] == "static" {
+		hop, _ = netip.ParseAddr(d["next_hop"])
+	}
 	// Keep the first exact match per upstream, including local aliases.
 	forwarders := map[netip.Addr]bool{}
 	if d["dns"] == "forward" {
@@ -497,8 +504,11 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 				})
 				delete(reservations, ip)
 			}
+			if ip.Is4() && ip == hop && g.LocalNextHop == nil {
+				g.LocalNextHop = &localAddress{ip.String(), row.Name, row.RoutingDomain}
+			}
 			if forwarders[ip] {
-				g.LocalForwarders = append(g.LocalForwarders, localForwarder{ip.String(), row.Name, row.RoutingDomain})
+				g.LocalForwarders = append(g.LocalForwarders, localAddress{ip.String(), row.Name, row.RoutingDomain})
 				delete(forwarders, ip)
 			}
 			if ip.Is4() || d["delegation"] != "" {

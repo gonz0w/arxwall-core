@@ -232,3 +232,11 @@ zone comparison unavailable. Compare the observed host address before
 masking it for subnet display. Show one example per affected zone with
 the interface and routing domain. Never expand a range into addresses,
 fetch leases or change the draft during comparison.
+
+## Static next hop comparison
+
+Compare the validated static IPv4 next hop with host addresses in the
+existing interface review. Include the selected WAN interface even though
+its subnet overlap is expected. Show the first exact match with a link
+to the next hop field. Keep this advisory independent of route checks.
+No additional requests, reachability probes or changes to v1 downloads.
