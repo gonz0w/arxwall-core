@@ -351,3 +351,10 @@ the port survives, the comparison baseline stays intact and the lease
 restore button disappears. Verify that an invalid port still suppresses
 download. Reject missing originals, unknown fields and version changes.
 A pending DHCP edit must survive refusal with the restore control intact.
+
+## DMZ connection changes (BASE-14)
+
+With scripts disabled, change only the VLAN tag, then only its LAN parent.
+Check the proposed port and tag. Switch to a separate interface, move
+that port and disable the DMZ. Verify that changes to inactive fields,
+unrelated edits and invalid proposals produce no connection guidance.

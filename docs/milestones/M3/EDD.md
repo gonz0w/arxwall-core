@@ -313,3 +313,10 @@ the submitted draft and run the ordinary Core review. Keep comparison
 controls through validation errors. Reject simultaneous DHCP entry edits
 without applying either action. Do not retain server state or change
 download fields. Restoring an input cannot authorize a live change.
+
+## DMZ connection review
+
+Compare the mode and its active inputs (physical interface or VLAN tag
+and LAN parent) against the opened file. Show the reviewed destination
+only after Core accepts the proposal. Leave LAN access guidance separate.
+No switch discovery, live changes or new draft fields.

@@ -1081,3 +1081,38 @@ func TestMappedRouteRequiresLoopbackReject(t *testing.T) {
 		}
 	}
 }
+
+func TestGatewayDMZTransition(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &draftReader{reader: h.backend}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	d := start.Draft
+	d["lan"], d["dmz_mode"], d["tag"], d["dmz"] = "em1", "tagged", "20", "em2"
+	for _, tc := range []struct{ mode, key, value, want string }{
+		{"tagged", "tag", "30", "DMZ tag 30 on em1"},
+		{"tagged", "lan", "em3", "DMZ tag 20 on em3"},
+		{"tagged", "dmz_mode", "physical", "Connect DMZ hosts through em2"},
+		{"physical", "dmz", "em4", "Connect DMZ hosts through em4"},
+		{"physical", "dmz_mode", "off", "Plan where to move DMZ hosts"},
+		{"physical", "tag", "30", ""},
+		{"tagged", "dmz", "em4", ""},
+		{"off", "dmz", "em4", ""},
+		{"tagged", "lease", "6", ""},
+		{"tagged", "lan", "em0", ""},
+	} {
+		d["dmz_mode"] = tc.mode
+		raw, _ := json.Marshal(d)
+		v := url.Values{"csrf": {csrf}, "action": {"review"}, "original": {string(raw)}}
+		for k, value := range d {
+			v.Set(k, value)
+		}
+		v.Set(tc.key, tc.value)
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		body := w.Body.String()
+		if w.Code != 200 || strings.Contains(body, "Plan the DMZ connection") != (tc.want != "") || !strings.Contains(body, tc.want) {
+			t.Errorf("unexpected DMZ plan for %+v", tc)
+		}
+	}
+}

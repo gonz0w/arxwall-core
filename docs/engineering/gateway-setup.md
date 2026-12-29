@@ -192,6 +192,11 @@ recovery paths in the full policy before deployment. The service-only
 replacement below cannot move the LAN. Reopen the original draft to
 discard unintended edits.
 
+When the DMZ connection changes, **Plan the DMZ connection** shows
+which separate port or shared LAN port and VLAN tag to check on the
+switch. If disabling the DMZ, plan how to relocate its hosts and review
+their access rules first. The draft cannot verify switch settings.
+
 Choose **Download reviewed JSON**.
 Save the download as `edited.json` in the private directory. You can also
 edit a copy of the original JSON offline. Use a new output file each time.
