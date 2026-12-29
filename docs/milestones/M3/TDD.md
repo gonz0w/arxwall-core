@@ -325,3 +325,11 @@ the link to the delegation. Change to a physical DMZ with another host
 in the same subnet and check that the proposed address is absent there.
 Clear the delegation and verify that the IPv6 comparison disappears.
 Keep route and interface reads separate and verify the request count.
+
+## LAN reconnection (BASE-09, BASE-12, BASE-14)
+
+Reopen a draft without scripts. Move the LAN port with a tagged DMZ and
+follow the links to the port and tag. Test a gateway-only edit, prefix-only
+edit and a move to a new network. Verify the proposed gateway and masked
+network. Suppress guidance for invalid and service-only edits. Check the
+v1 download contains only the edited draft. Verify live recovery separately.

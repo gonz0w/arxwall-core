@@ -31,6 +31,17 @@
 {{if .Changes}}
 <h3>Changes since opening this draft</h3>
 <p class="muted">Compare the file you supplied with the reviewed draft. Live gateway settings are unknown.</p>
+{{with .Reconnect}}
+<section class="notice">
+<h4>Plan LAN reconnection</h4>
+<ul>
+{{if .Port}}<li><a href="#field-lan">Check the switch port for {{.Port}}</a> before moving the LAN connection.{{if .Tag}} Verify that it also carries <a href="#field-tag">DMZ tag {{.Tag}}</a>.{{end}}</li>{{end}}
+{{if .Gateway}}<li><a href="#field-lan_addr">Proposed gateway {{.Gateway}}</a>. Check clients with static gateway or DNS settings.</li>{{end}}
+{{if .Network}}<li><a href="#field-lan_addr">Check client addressing for {{.Network}}</a>. Plan DHCP renewal and update any static addresses that fall outside the new network.</li>{{end}}
+</ul>
+<p>Before applying changes, verify the management path in the full policy and keep a separate recovery path available. Saving this draft leaves the live LAN unchanged.</p>
+</section>
+{{end}}
 <div class="zone-grid">{{range .Changes}}
 <section class="zone"><h4>{{.Label}}</h4>
 <dl><dt>Before</dt><dd>{{.Before}}</dd><dt>After</dt><dd>{{.After}}</dd></dl></section>

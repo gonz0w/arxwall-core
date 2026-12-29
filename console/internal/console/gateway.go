@@ -100,7 +100,12 @@ type dhcpConflict struct {
 	Domain                        uint32
 }
 
+type lanReconnect struct {
+	Port, Tag, Gateway, Network string
+}
+
 type gatewayPage struct {
+	Reconnect            *lanReconnect
 	Addresses            []addressReview
 	TaggedDMZ            *taggedDMZReview
 	Assignments          map[string]dhcpAssignments
@@ -752,6 +757,32 @@ func (g *gatewayPage) compareSubnets(rows []observedPrefix, family uint8) ([]sub
 // Only the current draft goes to Core. The browser-supplied comparison
 // is descriptive and never establishes the active configuration.
 func (g *gatewayPage) compare(original backend.Draft) {
+	d := g.Review.Draft
+	var plan lanReconnect
+	if original["lan"] != d["lan"] {
+		plan.Port = d["lan"]
+		if d["dmz_mode"] == "tagged" {
+			plan.Tag = d["tag"]
+		}
+	}
+	if original["lan_addr"] != d["lan_addr"] {
+		// The original may be an unvalidated draft. Only use values
+		// from the reviewed proposal for reconnection guidance.
+		before, err := netip.ParsePrefix(original["lan_addr"])
+		after, parseErr := netip.ParsePrefix(d["lan_addr"])
+		if parseErr == nil && after.Addr().Is4() {
+			if err != nil || before.Addr() != after.Addr() {
+				plan.Gateway = after.Addr().String()
+			}
+			if err != nil || before.Masked() != after.Masked() {
+				plan.Network = after.Masked().String()
+			}
+		}
+	}
+	if plan != (lanReconnect{}) {
+		g.Reconnect = &plan
+	}
+
 	for _, group := range g.Groups {
 		for _, field := range group.Fields {
 			before, after := original[field.Key], g.Review.Draft[field.Key]
