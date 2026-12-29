@@ -152,12 +152,14 @@
 <dt>IPv4 gateway, DNS and NTP</dt><dd>{{.Gateway}}</dd>
 <dt>DHCP pool · {{index $review.Draft "lease"}} h</dt><dd>{{.Pool}}</dd>
 {{with index $gateway.Assignments .Name}}
+<dt>DHCP capacity</dt><dd>{{if .Capacity}}{{.Capacity}} dynamic address{{if ne .Capacity 1}}es{{end}}{{else}}Capacity unavailable{{end}}</dd>
 {{with .Reservations}}<dt>Reservations ({{len .}})</dt><dd><ul>{{range .}}<li>{{.Address}} · <code>{{.MAC}}</code></li>{{end}}</ul></dd>{{end}}
 {{with .Exclusions}}<dt>Exclusions ({{len .}})</dt><dd><ul>{{range .}}<li>{{.}}</li>{{end}}</ul></dd>{{end}}
 {{end}}
 <dt>IPv6 network</dt><dd>{{.IPv6}}</dd>
 {{with $gateway.IPv6Listener .IPv6}}<dt>IPv6 DNS and NTP listeners</dt><dd>{{.}}</dd>{{end}}
 </dl></section>{{end}}</div>
+<p class="muted">DHCP capacity counts proposed dynamic addresses after exclusions and reservations. Active leases are unknown.</p>
 <p><strong>DNS</strong> · {{.Review.Resolver}}</p>
 {{if same (index $review.Draft "dns") "forward"}}<p>If all forwarders fail, uncached queries can fail. The gateway will not switch to public DNS. Verify upstream routing before deployment.</p>{{end}}
 <p class="muted">DNS and NTP listen on the proposed internal addresses only. Advertising gateway DNS does not prevent clients from using encrypted DNS.</p>

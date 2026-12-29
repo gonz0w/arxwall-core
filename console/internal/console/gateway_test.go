@@ -855,6 +855,23 @@ func TestGatewayDynamicPoolReview(t *testing.T) {
 	if strings.Contains(submit("192.168.50.110"), lan) {
 		t.Fatal("stale pool warning")
 	}
+	v.Set("action", "review")
+	body := submit("192.168.50.100–192.168.50.109, 192.168.50.111–192.168.50.199")
+	for _, want := range []string{"99 dynamic addresses", "1 dynamic address<", "Active leases are unknown"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing offline capacity", want)
+		}
+	}
+	v.Set("lan_fixed", "")
+	v.Set("lan_addr", "10.0.0.1/8")
+	if !strings.Contains(submit("10.0.0.2–10.255.255.254"), "16777213 dynamic addresses") {
+		t.Fatal("large range")
+	}
+	for _, bad := range []string{"10.0.0.2, unknown", "10.0.0.2–10.0.0.5, 10.0.0.5", "10.0.0.3–10.0.0.2", "2001:db8::1"} {
+		if b := submit(bad); !strings.Contains(b, "Capacity unavailable") || !strings.Contains(b, "1 dynamic address<") {
+			t.Fatal("bad LAN pool affected DMZ or showed partial capacity", bad)
+		}
+	}
 }
 
 func TestGatewayStaticNextHop(t *testing.T) {

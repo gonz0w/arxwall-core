@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/subtle"
+	"encoding/binary"
 	"encoding/json"
 	"io"
 	"net"
@@ -91,7 +92,11 @@ type localAddress struct {
 }
 
 type dhcpReservation struct{ Address, MAC string }
+type poolSpan struct{ first, last netip.Addr }
+
 type dhcpAssignments struct {
+	spans        []poolSpan
+	Capacity     uint64
 	Reservations []dhcpReservation
 	Exclusions   []string
 }
@@ -378,6 +383,7 @@ func (g *gatewayPage) groupAssignments() {
 	g.Assignments = make(map[string]dhcpAssignments)
 	for _, z := range g.Review.Zones {
 		var entries dhcpAssignments
+		entries.spans, entries.Capacity = reviewedPool(z.Pool)
 		raw := g.Review.Draft[strings.ToLower(z.Name)+"_fixed"]
 		for _, item := range strings.Split(raw, ",") {
 			ip, mac, reserved := strings.Cut(strings.TrimSpace(item), "=")
@@ -589,10 +595,10 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 	}
 	var valid bool
 	for _, z := range g.Review.Zones {
-		match, ok := poolMatch(z.Pool, addresses)
-		if !ok {
+		entries := g.Assignments[z.Name]
+		if entries.spans == nil {
 			g.UnknownPools = append(g.UnknownPools, z.Name)
-		} else if match != nil {
+		} else if match := entries.poolMatch(addresses); match != nil {
 			g.PoolConflicts = append(g.PoolConflicts, dhcpConflict{
 				Zone: z.Name, Key: strings.ToLower(z.Name) + "_pool", Address: match.network.Addr().String(),
 				Interface: match.name, Domain: match.domain,
@@ -669,10 +675,11 @@ func observedHost(rows []observedPrefix, name string, want netip.Prefix) string 
 	return observed
 }
 
-// Use Core's remaining v1 ranges so automatic pools and holes have the
-// same meaning as in the review. Validate every span before reporting a hit.
-func poolMatch(pool string, addresses []observedPrefix) (*observedPrefix, bool) {
-	var match *observedPrefix
+// Core already removed the gateway, reservations and exclusions.
+// Count inclusive ordered spans without expanding them into individual hosts.
+func reviewedPool(pool string) ([]poolSpan, uint64) {
+	var spans []poolSpan
+	var capacity uint64
 	for span := range strings.SplitSeq(pool, ",") {
 		start, end, pair := strings.Cut(strings.TrimSpace(span), "–")
 		if !pair {
@@ -681,19 +688,28 @@ func poolMatch(pool string, addresses []observedPrefix) (*observedPrefix, bool) 
 		first, err := netip.ParseAddr(start)
 		last, lastErr := netip.ParseAddr(end)
 		if err != nil || lastErr != nil || !first.Is4() || !last.Is4() || last.Less(first) {
-			return nil, false
+			return nil, 0
 		}
-		if match == nil {
-			for i, a := range addresses {
-				ip := a.network.Addr()
-				if ip.Is4() && !ip.Less(first) && !last.Less(ip) {
-					match = &addresses[i]
-					break
-				}
+		if len(spans) > 0 && !spans[len(spans)-1].last.Less(first) {
+			return nil, 0
+		}
+		spans = append(spans, poolSpan{first, last})
+		lo, hi := first.As4(), last.As4()
+		capacity += uint64(binary.BigEndian.Uint32(hi[:])-binary.BigEndian.Uint32(lo[:])) + 1
+	}
+	return spans, capacity
+}
+
+func (entries dhcpAssignments) poolMatch(addresses []observedPrefix) *observedPrefix {
+	for _, span := range entries.spans {
+		for i, a := range addresses {
+			ip := a.network.Addr()
+			if ip.Is4() && !ip.Less(span.first) && !span.last.Less(ip) {
+				return &addresses[i]
 			}
 		}
 	}
-	return match, true
+	return nil
 }
 
 // Use Core's allocated /64s, never the unused remainder of a delegation.

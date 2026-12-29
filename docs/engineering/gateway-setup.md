@@ -109,6 +109,12 @@ prevent clients from using encrypted DNS.
    remain in the list. Removing an exclusion can return the address to
    the dynamic pool. Verify the device has stopped using it before deployment.
 
+Check **DHCP capacity** in each zone. A pool from 192.168.50.100 to
+192.168.50.199 contains 100 addresses. Excluding 192.168.50.110 leaves
+99 for dynamic assignment. A reservation inside that range also takes
+its address out of the dynamic pool. Check active leases separately to
+find out how many addresses are free now.
+
 Check **Reservations** for IP-to-MAC assignments and **Exclusions** for
 addresses withheld from the dynamic pool. Choose **Review interfaces and
 subnets** to compare reservations with observed gateway addresses. A

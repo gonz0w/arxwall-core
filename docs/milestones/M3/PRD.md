@@ -160,3 +160,9 @@ For #48 and #122, help operators recognize how changes to a reopened
 draft affect LAN access. Distinguish port moves, gateway address changes
 and network changes. Point operators to the affected fields and remind
 them to verify the management and recovery paths before deployment.
+
+## Review dynamic DHCP capacity
+
+For #49 and #122, show how many IPv4 addresses each active zone can
+offer dynamically after withholding the gateway, reservations and
+exclusions. Distinguish the proposed capacity from live availability.
