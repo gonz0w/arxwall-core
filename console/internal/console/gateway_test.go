@@ -1333,3 +1333,63 @@ func TestGatewayDelegationChange(t *testing.T) {
 		t.Fatal("invalid draft")
 	}
 }
+
+func TestGatewayReplacementScope(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &draftReader{reader: h.backend}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	d := start.Draft
+	d["lan"], d["lan_addr"], d["lease"] = "em1", "192.168.50.1/24", "12"
+	d["wan_mode"], d["next_hop"] = "static", "192.0.2.1"
+	raw, _ := json.Marshal(d)
+	v := url.Values{"csrf": {csrf}, "action": {"review"}, "original": {string(raw)}}
+	for k, val := range d {
+		v.Set(k, val)
+	}
+	submit := func() string {
+		t.Helper()
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 || !strings.Contains(w.Body.String(), "Download reviewed JSON") {
+			t.Fatal("lost download")
+		}
+		return w.Body.String()
+	}
+	const title = "Offline replacement scope"
+	const services = "Only DHCP and DNS fields changed"
+	const outside = "Outside both replacement commands"
+	if strings.Contains(submit(), title) {
+		t.Fatal("no edits")
+	}
+	v.Set("lease", "24")
+	v.Set("dns", "forward")
+	v.Set("forwarders", "192.0.2.8")
+	if body := submit(); !strings.Contains(body, title) || !strings.Contains(body, services) {
+		t.Fatal("service edits")
+	}
+	v.Set("lan_addr", "192.168.50.2/24")
+	v.Set("next_hop", "192.0.2.3")
+	staticReview := submit()
+	for _, want := range []string{"draft gateway-static", "openbsd-8.0-managed-static-v1", "LAN gateway", "Upstream gateway"} {
+		if !strings.Contains(staticReview, want) || strings.Contains(staticReview, services) || strings.Contains(staticReview, outside) {
+			t.Fatal("static edits", want)
+		}
+	}
+	for _, value := range []string{"192.168.50.2/25", "192.168.51.2/24"} {
+		v.Set("lan_addr", value)
+		if body := submit(); !strings.Contains(body, outside) || !strings.Contains(body, `href="#field-lan_addr"`) {
+			t.Fatal("subnet change", value)
+		}
+	}
+	v.Set("lan_addr", d["lan_addr"])
+	v.Set("next_hop", d["next_hop"])
+	v.Set("lan", "em3")
+	if body := submit(); !strings.Contains(body, outside) || !strings.Contains(body, `href="#field-lan"`) {
+		t.Fatal("port change")
+	}
+	v.Set("action", "restore:lan")
+	if body := submit(); !strings.Contains(body, services) || strings.Contains(body, outside) {
+		t.Fatal("stale scope after restore")
+	}
+}

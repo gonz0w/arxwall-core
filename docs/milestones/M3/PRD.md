@@ -208,3 +208,10 @@ an external filtering resolver before deployment.
 For #51 and #122, explain the client impact of adding, replacing or
 removing an IPv6 delegation in a reopened draft. Show proposed internal
 networks and service addresses without assuming live ISP support.
+
+## Review offline replacement scope
+
+For #48 and #122, show before download which changed fields go beyond
+DHCP and DNS replacement. Distinguish same-subnet host changes from
+edits requiring a different network plan. Never infer the installed
+policy profile or grant deployment permission.

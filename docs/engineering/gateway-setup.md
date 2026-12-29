@@ -224,6 +224,12 @@ which separate port or shared LAN port and VLAN tag to check on the
 switch. If disabling the DMZ, plan how to relocate its hosts and review
 their access rules first. The draft cannot verify switch settings.
 
+Check **Offline replacement scope** before downloading. For this
+service-only workflow, restore any listed network edits. A same-subnet
+host change or next-hop edit requires the managed static workflow below.
+Neither replacement command changes interfaces or subnet boundaries.
+The comparison cannot verify which policy the opened file came from.
+
 Choose **Download reviewed JSON**.
 Save the download as `edited.json` in the private directory. You can also
 edit a copy of the original JSON offline. Use a new output file each time.

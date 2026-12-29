@@ -356,3 +356,11 @@ Treat malformed opened prefixes as unknown. Display only Core-reviewed
 zone prefixes with the existing IPv6 listener calculation. A removed
 delegation has no proposed downstream advertisements. No route reads,
 service changes or inferred history.
+
+## Offline replacement field review
+
+Classify differences against the opened file using the field rules of
+Candidate.replaceGateway. Group DHCP and DNS separately from next-hop
+and same-prefix IPv4 host edits. Treat all remaining edits as outside
+both commands. Keep the complete draft downloadable. The CLI must still
+check the actual base, profile and whole policy.

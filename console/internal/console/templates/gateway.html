@@ -31,6 +31,23 @@
 {{if .Changes}}
 <h3>Changes since opening this draft</h3>
 <p class="muted">Compare the file you supplied with the reviewed draft. Live gateway settings are unknown. <a href="#restore-settings">Restore one setting</a></p>
+{{with .Replacement}}
+<section class="notice">
+<h4>Offline replacement scope</h4>
+{{if .Outside}}
+<p>Outside both replacement commands</p>
+<ul>{{range .Outside}}<li><a href="#field-{{.Key}}">{{.Label}}</a></li>{{end}}</ul>
+<p>Restore these settings before replacing an exported draft, or review the changes as a separate network plan.</p>
+{{end}}
+{{if .Static}}
+<p>These fields require <code>draft gateway-static</code> and an existing <code>openbsd-8.0-managed-static-v1</code> policy.</p>
+<ul>{{range .Static}}<li><a href="#field-{{.Key}}">{{.Label}}</a></li>{{end}}</ul>
+{{else if not .Outside}}
+<p>Only DHCP and DNS fields changed. <code>draft gateway-replace</code> replaces all DHCP and DNS settings together.</p>
+{{end}}
+<p>This comparison uses the opened file. Verify the exported base and review the complete policy with the CLI before deployment.</p>
+</section>
+{{end}}
 {{range .UnknownReuse}}<p class="notice">Cannot check {{.}} address reuse completely. Compare the opened entries with the proposed DHCP ranges manually.</p>{{end}}
 {{with .DelegationChange}}
 <section class="notice">
