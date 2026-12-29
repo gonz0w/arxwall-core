@@ -100,6 +100,10 @@ type dhcpAssignments struct {
 	Reservations []dhcpReservation
 	Exclusions   []string
 }
+type reservationChange struct {
+	Zone, Key, Address, Before, After string
+}
+
 type reuseWarning struct {
 	Zone, Key, Address string
 }
@@ -114,6 +118,7 @@ type lanReconnect struct {
 }
 
 type gatewayPage struct {
+	ReservationChanges   []reservationChange
 	DMZConnectionChanged bool
 	Reuse                []reuseWarning
 	UnknownReuse         []string
@@ -812,7 +817,7 @@ func (g *gatewayPage) compareSubnets(rows []observedPrefix, family uint8) ([]sub
 // Only the current draft goes to Core. The browser-supplied comparison
 // is descriptive and never establishes the active configuration.
 func (g *gatewayPage) compare(original backend.Draft) {
-	g.compareReuse(original)
+	g.compareAssignments(original)
 	d := g.Review.Draft
 	switch d["dmz_mode"] {
 	case "tagged":
@@ -855,8 +860,16 @@ func (g *gatewayPage) compare(original backend.Draft) {
 	}
 }
 
+func reservationMAC(raw string) string {
+	mac, err := net.ParseMAC(raw)
+	if err != nil || len(mac) != 6 || mac[0]&1 != 0 || mac.String() == "00:00:00:00:00:00" {
+		return ""
+	}
+	return mac.String()
+}
+
 // The opened file is a comparison baseline, not evidence of a live lease.
-func (g *gatewayPage) compareReuse(original backend.Draft) {
+func (g *gatewayPage) compareAssignments(original backend.Draft) {
 	for _, zone := range g.Review.Zones {
 		if zone.Name == "DMZ" && original["dmz_mode"] != "physical" && original["dmz_mode"] != "tagged" {
 			continue
@@ -867,24 +880,37 @@ func (g *gatewayPage) compareReuse(original backend.Draft) {
 		}
 		spans := g.Assignments[zone.Name].spans
 		unknown := len(spans) == 0
-		seen := make(map[netip.Addr]bool)
+		opened := make(map[netip.Addr]string)
 		for item := range strings.SplitSeq(original[key], ",") {
-			addr, _, _ := strings.Cut(strings.TrimSpace(item), "=")
+			addr, mac, _ := strings.Cut(strings.TrimSpace(item), "=")
 			ip, err := netip.ParseAddr(addr)
 			if err != nil || !ip.Is4() {
 				unknown = true
 				continue
 			}
-			if seen[ip] {
+			if _, duplicate := opened[ip]; duplicate {
+				opened[ip] = "" // No unique original device.
 				continue
 			}
-			seen[ip] = true
+			opened[ip] = mac
 			for _, span := range spans {
 				if span.contains(ip) {
 					g.Reuse = append(g.Reuse, reuseWarning{zone.Name, key, addr})
 					break
 				}
 			}
+		}
+		for _, r := range g.Assignments[zone.Name].Reservations {
+			ip, err := netip.ParseAddr(r.Address)
+			if err != nil || opened[ip] == "" {
+				continue
+			}
+			before := reservationMAC(opened[ip])
+			after := reservationMAC(r.MAC)
+			if before == "" || after == "" || before == after {
+				continue
+			}
+			g.ReservationChanges = append(g.ReservationChanges, reservationChange{zone.Name, key, r.Address, before, after})
 		}
 		if unknown {
 			g.UnknownReuse = append(g.UnknownReuse, zone.Name)

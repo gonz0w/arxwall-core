@@ -114,6 +114,10 @@ prevent clients from using encrypted DNS.
    remain in the list. Removing an exclusion can return the address to
    the dynamic pool. Verify the device has stopped using it before deployment.
 
+**Check reservation device changes** shows the old and proposed MAC
+addresses when a reservation keeps its IP in the same zone. Check both
+devices before deployment. Follow the IP link to correct the list.
+
 After reopening a draft, **Check DHCP address reuse** lists addresses
 from the opened reservations or exclusions now inside the same zone’s
 proposed dynamic ranges. Follow the address link to restore an exclusion
