@@ -401,3 +401,11 @@ host within the same IPv4 subnet and the upstream gateway. Check the
 managed-profile caveat. Change a prefix length, subnet or interface and
 check the linked fields. Restore the incompatible edit and verify the
 summary updates. Keep download available for valid proposals.
+
+## Service-only preview (BASE-12, BASE-14)
+
+With scripts disabled, change network, DHCP and DNS fields. Preview the
+service edits in a new tab. Verify that the opened network returns and
+all seven service fields survive. Require a separate download after review.
+Check that invalid combinations suppress download, and missing originals
+or pending entry edits are refused. Keep the mixed draft in the first tab.

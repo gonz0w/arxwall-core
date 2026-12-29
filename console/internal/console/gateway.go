@@ -127,16 +127,27 @@ type delegationChange struct {
 	Unknown, HadPrefix bool
 }
 
+func gatewayServiceField(key string) bool {
+	switch key {
+	case "lease", "lan_pool", "lan_fixed", "dmz_pool", "dmz_fixed", "dns", "forwarders":
+		return true
+	}
+	return false
+}
+
 type replacementScope struct {
+	Services        bool
 	Static, Outside []draftField
 }
 
 // Describe changed fields only. The browser has neither the base policy
 // nor its profile. Candidate.replaceGateway remains authoritative.
 func (scope *replacementScope) classify(field draftField, before, after string) {
-	switch field.Key {
-	case "lease", "lan_pool", "lan_fixed", "dmz_pool", "dmz_fixed", "dns", "forwarders":
+	if gatewayServiceField(field.Key) {
+		scope.Services = true
 		return
+	}
+	switch field.Key {
 	case "next_hop":
 		scope.Static = append(scope.Static, field)
 		return
@@ -152,6 +163,7 @@ func (scope *replacementScope) classify(field draftField, before, after string) 
 }
 
 type gatewayPage struct {
+	ServicePreview       bool
 	Replacement          replacementScope
 	DelegationChange     *delegationChange
 	DNSChanges           dnsChanges
@@ -365,6 +377,12 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 			action = v.Get("action")
 			restore, restoring := strings.CutPrefix(action, "restore:")
 			switch action {
+			case "preview-services":
+				if original == nil || v.Has("entry_change") {
+					deny(w, 400)
+					return
+				}
+				g.ServicePreview = true
 			case "review", "download", "inventory", "routes":
 			default:
 				// savedDraft admits only the exact v1 schema.
@@ -403,7 +421,13 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 					return
 				}
 			}
-			if restoring {
+			if g.ServicePreview {
+				for key, value := range original {
+					if !gatewayServiceField(key) {
+						draft[key] = value
+					}
+				}
+			} else if restoring {
 				draft[restore] = original[restore]
 			}
 		default:

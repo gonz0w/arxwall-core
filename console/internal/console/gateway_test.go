@@ -1393,3 +1393,72 @@ func TestGatewayReplacementScope(t *testing.T) {
 		t.Fatal("stale scope after restore")
 	}
 }
+
+func TestGatewayServicePreview(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &draftReader{reader: h.backend}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	d := start.Draft
+	d["lan"], d["lan_addr"], d["lease"] = "em1", "192.168.50.1/24", "12"
+	d["dns"], d["dmz_mode"] = "local", "physical"
+	raw, _ := json.Marshal(d)
+	v := url.Values{"csrf": {csrf}, "action": {"review"}, "original": {string(raw)}}
+	for k, val := range d {
+		v.Set(k, val)
+	}
+	submit := func(code int) string {
+		t.Helper()
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != code || w.Header().Get("Content-Disposition") != "" {
+			t.Fatal("unexpected response", w.Code)
+		}
+		return w.Body.String()
+	}
+	const button = `value="preview-services"`
+	v.Set("lan", "em3")
+	v.Set("lan_addr", "192.168.50.2/24")
+	if strings.Contains(submit(200), button) {
+		t.Fatal("no service edits")
+	}
+	services := map[string]string{"lease": "24", "lan_pool": "192.168.50.90-192.168.50.99", "lan_fixed": "192.168.50.20", "dmz_pool": "192.168.60.80-192.168.60.90", "dmz_fixed": "192.168.60.9", "dns": "forward", "forwarders": "192.0.2.8"}
+	for k, val := range services {
+		v.Set(k, val)
+	}
+	if body := submit(200); !strings.Contains(body, button) || !strings.Contains(body, `formtarget="_blank"`) || !strings.Contains(body, `rel="noopener"`) {
+		t.Fatal("missing separate preview")
+	}
+	v.Set("action", "preview-services")
+	body := submit(200)
+	for _, want := range []string{"Service preview", `name="lan" value="em1"`, `name="lan_addr" value="192.168.50.1/24"`, "Download reviewed JSON", "Only DHCP and DNS fields changed"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	for k, val := range services {
+		if !strings.Contains(body, `name="`+k+`" value="`+val+`"`) {
+			t.Fatal("lost", k)
+		}
+	}
+	if strings.Contains(body, button) || strings.Contains(body, "em3") {
+		t.Fatal("kept network change")
+	}
+	d["lan"] = "em0"
+	invalid, _ := json.Marshal(d)
+	v.Set("original", string(invalid))
+	if body := submit(200); strings.Contains(body, "Download reviewed JSON") || !strings.Contains(body, "Choose another interface") {
+		t.Fatal("skipped Core validation")
+	}
+	calls := f.calls
+	v.Del("original")
+	submit(400)
+	v.Set("original", string(raw))
+	v.Set("entry_change", "add_lan")
+	v.Set("entry_ip", "192.168.50.5")
+	v.Set("entry_mac", "")
+	submit(400)
+	if f.calls != calls {
+		t.Fatal("invalid preview reached Core")
+	}
+}
