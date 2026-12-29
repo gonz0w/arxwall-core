@@ -227,3 +227,9 @@ the opened network settings and require validation before download.
 For #48 and #122, separate same-subnet IPv4 host and next-hop changes
 from unrelated network edits in an opened static draft. Retain DHCP
 and DNS inputs for review and preserve the mixed proposal separately.
+
+## Review DHCP WAN network conflicts
+
+For #48 and #122, when a DHCP WAN address is unknown, warn if an
+observed IPv4 network on the selected uplink overlaps an entered route
+or VPN network. Do not infer lease ownership or change the draft.

@@ -417,3 +417,10 @@ a next-hop change and a lease edit. Check that the new tab retains the
 host, next hop and lease but restores the port and DMZ subnet. Require
 a valid combination for download. Reject a missing or DHCP baseline
 and a pending entry edit. Keep the managed-profile caveat visible.
+
+## DHCP WAN overlaps (BASE-07, BASE-09, BASE-14)
+
+With a blank DHCP WAN address, compare a route and VPN against primary
+and alias uplink prefixes. Cover both containment directions, another
+port, IPv6, malformed observations, stale inventory and a supplied WAN.
+Keep download available and never fill the WAN address from inventory.
