@@ -365,3 +365,10 @@ Without JavaScript, replace a LAN reservation's MAC, then clear it to
 exclude that IP. Convert a DMZ exclusion to a reservation. Verify list
 order, unrelated settings and the other zone. Missing, duplicate,
 disabled-zone and oversized edits must preserve the draft for correction.
+
+## DHCP address reuse (BASE-01, BASE-06, BASE-14)
+
+Reopen a draft, remove reservations and exclusions, then review without
+scripts. Check range boundaries, gaps, a single-address DMZ pool and
+inactive settings. Confirm invalid ranges cannot imply a match and
+new drafts without a baseline show no reuse claims.

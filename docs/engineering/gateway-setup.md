@@ -114,6 +114,11 @@ prevent clients from using encrypted DNS.
    remain in the list. Removing an exclusion can return the address to
    the dynamic pool. Verify the device has stopped using it before deployment.
 
+After reopening a draft, **Check DHCP address reuse** lists addresses
+from the opened reservations or exclusions now inside the same zone’s
+proposed dynamic ranges. Follow the address link to restore an exclusion
+if a device still uses it. Check live leases separately.
+
 Check **DHCP capacity** in each zone. A pool from 192.168.50.100 to
 192.168.50.199 contains 100 addresses. Excluding 192.168.50.110 leaves
 99 for dynamic assignment. A reservation inside that range also takes

@@ -327,3 +327,10 @@ Use the selected zone and exact IPv4 address to identify one entry in
 the draft list. Replace it in position with an exclusion or reservation.
 Refuse missing or ambiguous matches and overlong results before mutation.
 Keep the existing draft schema and Core validation of the complete edit.
+
+## Compare opened assignments with proposed pools
+
+Compare IPv4 addresses in each opened active zone's fixed list with the
+same zone's reviewed dynamic spans. Ignore disabled DMZ settings and
+deduplicate address matches. Report unavailable comparisons for missing
+pool data when entries changed. Use no live queries or lease state.
