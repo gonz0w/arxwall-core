@@ -410,3 +410,10 @@ Compare the two Core-reviewed lists by prefix, including equal networks
 and containment in either direction. For each distinct affected VPN
 prefix, show one example, preferring an exact match. Use canonical
 addresses and link both fields. No inventory or route reads are needed.
+
+## WAN address scope
+
+Use the host portion of the Core-reviewed WAN IPv4 prefix. Distinguish
+private IPv4 addresses from shared space (100.64.0.0/10). Never classify
+an unknown DHCP lease from inventory or treat other addresses as public.
+Keep the guidance advisory and the draft unchanged.

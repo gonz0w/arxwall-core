@@ -262,6 +262,22 @@ type gatewayPage struct {
 	ImportError          bool
 }
 
+// The supplied host can suggest upstream translation, but neither a
+// network boundary nor an observed alias identifies the WAN lease.
+func (g *gatewayPage) WANScope() string {
+	prefix, err := netip.ParsePrefix(g.Review.Draft["wan_addr"])
+	if err != nil || !prefix.Addr().Is4() {
+		return ""
+	}
+	switch {
+	case prefix.Addr().IsPrivate():
+		return "private"
+	case netip.MustParsePrefix("100.64.0.0/10").Contains(prefix.Addr()):
+		return "shared"
+	}
+	return ""
+}
+
 // The managed gateway binds DNS and time to the first host of each
 // reviewed internal /64. This describes the draft, not service health.
 func (g *gatewayPage) ipv6Gateway(raw string) netip.Prefix {

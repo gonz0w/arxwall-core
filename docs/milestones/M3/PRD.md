@@ -251,3 +251,10 @@ and make clear that these entries do not install routes or tunnels.
 For #48 and #122, identify IPv4 and IPv6 destinations shared by the
 draft's routed and VPN networks. Keep intentional overlaps editable
 and downloadable. Do not imply that a particular path is active.
+
+## Review upstream IPv4 translation
+
+For #48 and #122, help operators recognize private WAN and provider
+shared address space when testing behind another router. Explain the
+possible impact on incoming connections without claiming that upstream
+translation or public reachability has been verified.
