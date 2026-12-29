@@ -372,3 +372,11 @@ other fields changed. Require an exact v1 original. Keep only the seven
 service inputs from the snapshot and restore all other fields from the
 opened file. Submit that combination to normal Core review. No automatic
 download, server persistence or change to the offline replacement format.
+
+## Managed static preview
+
+Use the same field classification for scope guidance and preview.
+For an opened static WAN, retain service edits, same-subnet IPv4 host
+changes and next hop. Restore other fields from the opened draft.
+Revalidate the result with Core and keep profile verification in the
+offline CLI. No installed state is inferred from the file.

@@ -19,6 +19,7 @@
 <textarea id="saved-draft" name="draft" rows="5" required maxlength="8192" spellcheck="false" aria-describedby="saved-hint" {{if .ImportError}}aria-invalid="true"{{end}}></textarea>
 <button type="submit">Open and review draft</button>
 </form></details>
+{{if .StaticPreview}}<p class="notice"><strong>Managed static preview</strong> · This tab keeps same-subnet host, next-hop, DHCP and DNS edits on the opened network. Verify the base uses <code>openbsd-8.0-managed-static-v1</code> with the CLI. Your mixed draft remains in the original tab.</p>{{end}}
 {{if .ServicePreview}}<p class="notice"><strong>Service preview</strong> · This tab combines the reviewed DHCP and DNS settings with the network and policy settings from the opened draft. Your other edits remain in the original tab.</p>{{end}}
 {{if .EntryError}}<p class="notice" role="alert"><a href="#entry-change">Correct the DHCP entry</a> · {{.EntryError}}</p>{{end}}
 {{if .Review.Errors}}
@@ -249,6 +250,9 @@
 <button type="submit" name="action" value="download">Download reviewed JSON</button>
 {{if and .Replacement.Services (or .Replacement.Static .Replacement.Outside)}}
 <button class="secondary" type="submit" name="action" value="preview-services" formtarget="_blank">Preview DHCP and DNS edits on the opened network in a new tab</button>
+{{end}}
+{{if and .OpenedStaticWAN .Replacement.Static .Replacement.Outside}}
+<button class="secondary" type="submit" name="action" value="preview-static" formtarget="_blank">Preview managed static and service edits in a new tab</button>
 {{end}}
 <a href="#gateway-form">Edit draft</a>
 </form></section>

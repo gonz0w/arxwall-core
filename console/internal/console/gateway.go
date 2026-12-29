@@ -147,22 +147,28 @@ func (scope *replacementScope) classify(field draftField, before, after string) 
 		scope.Services = true
 		return
 	}
-	switch field.Key {
-	case "next_hop":
+	if gatewayStaticField(field.Key, before, after) {
 		scope.Static = append(scope.Static, field)
-		return
+	} else {
+		scope.Outside = append(scope.Outside, field)
+	}
+}
+
+func gatewayStaticField(key, before, after string) bool {
+	switch key {
+	case "next_hop":
+		return true
 	case "wan_addr", "lan_addr", "dmz_addr":
 		old, oldErr := netip.ParsePrefix(before)
 		next, nextErr := netip.ParsePrefix(after)
-		if oldErr == nil && nextErr == nil && old.Addr().Is4() && old.Masked() == next.Masked() {
-			scope.Static = append(scope.Static, field)
-			return
-		}
+		return oldErr == nil && nextErr == nil && old.Addr().Is4() && old.Masked() == next.Masked()
 	}
-	scope.Outside = append(scope.Outside, field)
+	return false
 }
 
 type gatewayPage struct {
+	StaticPreview        bool
+	OpenedStaticWAN      bool
 	ServicePreview       bool
 	Replacement          replacementScope
 	DelegationChange     *delegationChange
@@ -377,12 +383,17 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 			action = v.Get("action")
 			restore, restoring := strings.CutPrefix(action, "restore:")
 			switch action {
-			case "preview-services":
+			case "preview-services", "preview-static":
 				if original == nil || v.Has("entry_change") {
 					deny(w, 400)
 					return
 				}
-				g.ServicePreview = true
+				g.StaticPreview = action == "preview-static"
+				if g.StaticPreview && original["wan_mode"] != "static" {
+					deny(w, 400)
+					return
+				}
+				g.ServicePreview = action == "preview-services"
 			case "review", "download", "inventory", "routes":
 			default:
 				// savedDraft admits only the exact v1 schema.
@@ -421,9 +432,9 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 					return
 				}
 			}
-			if g.ServicePreview {
+			if g.ServicePreview || g.StaticPreview {
 				for key, value := range original {
-					if !gatewayServiceField(key) {
+					if !gatewayServiceField(key) && !(g.StaticPreview && gatewayStaticField(key, value, draft[key])) {
 						draft[key] = value
 					}
 				}
@@ -947,6 +958,7 @@ func compareDelegation(original backend.Draft, proposed string) *delegationChang
 // Only the current draft goes to Core. The browser-supplied comparison
 // is descriptive and never establishes the active configuration.
 func (g *gatewayPage) compare(original backend.Draft) {
+	g.OpenedStaticWAN = original["wan_mode"] == "static"
 	g.compareAssignments(original)
 	g.DelegationChange = compareDelegation(original, g.Review.Draft["delegation"])
 	g.DNSChanges = compareForwarders(original, g.Review.Draft)

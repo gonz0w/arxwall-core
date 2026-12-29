@@ -268,7 +268,11 @@ policy. The service-only example above cannot manage addresses.
    the same ports, prefix lengths, delegation and management network.
    Set the upstream gateway to another usable host on the WAN subnet.
 3. Review DHCP ranges, reserved hosts and DNS dependencies against the
-   new addresses. Download the reviewed draft as `static.json`.
+   new addresses. If the opened static draft also has changes outside
+   both commands, choose **Preview managed static and service edits in
+   a new tab**. Check which addresses remain. The preview restores the
+   original ports and subnet boundaries, and keeps DHCP and DNS edits.
+   Resolve any errors before downloading the reviewed draft as `static.json`.
 
 ```sh
 cat "$base" "$work/static.json" | "$ctl" draft gateway-static > "$work/next.json" &&

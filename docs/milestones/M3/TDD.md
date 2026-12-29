@@ -409,3 +409,11 @@ service edits in a new tab. Verify that the opened network returns and
 all seven service fields survive. Require a separate download after review.
 Check that invalid combinations suppress download, and missing originals
 or pending entry edits are refused. Keep the mixed draft in the first tab.
+
+## Managed static preview (BASE-12, BASE-14)
+
+With scripts off, mix a port move, a DMZ subnet change, a LAN host edit,
+a next-hop change and a lease edit. Check that the new tab retains the
+host, next hop and lease but restores the port and DMZ subnet. Require
+a valid combination for download. Reject a missing or DHCP baseline
+and a pending entry edit. Keep the managed-profile caveat visible.

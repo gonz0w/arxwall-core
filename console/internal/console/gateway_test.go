@@ -1462,3 +1462,79 @@ func TestGatewayServicePreview(t *testing.T) {
 		t.Fatal("invalid preview reached Core")
 	}
 }
+
+func TestGatewayStaticPreview(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &draftReader{reader: h.backend}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	d := start.Draft
+	d["lan"], d["lan_addr"], d["lease"] = "em1", "192.168.50.1/24", "12"
+	d["dmz_mode"], d["dmz"], d["dmz_addr"] = "physical", "em2", "192.168.60.1/24"
+	d["wan_mode"], d["wan_addr"], d["next_hop"] = "static", "192.0.2.2/24", "192.0.2.1"
+	d["delegation"] = "2001:db8:10::/56"
+	v := url.Values{"csrf": {csrf}, "action": {"review"}}
+	for k, val := range d {
+		v.Set(k, val)
+	}
+	baseline := func() { raw, _ := json.Marshal(d); v.Set("original", string(raw)) }
+	baseline()
+	submit := func(code int) string {
+		t.Helper()
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != code || w.Header().Get("Content-Disposition") != "" {
+			t.Fatal("unexpected response", w.Code)
+		}
+		return w.Body.String()
+	}
+	const button = `value="preview-static"`
+	v.Set("lan_addr", "192.168.50.2/24")
+	v.Set("next_hop", "192.0.2.3")
+	v.Set("lease", "24")
+	if strings.Contains(submit(200), button) {
+		t.Fatal("no unrelated changes")
+	}
+	v.Set("lan", "em3")
+	v.Set("dmz_addr", "192.168.61.1/24")
+	if !strings.Contains(submit(200), button) {
+		t.Fatal("missing static preview")
+	}
+	v.Set("action", "preview-static")
+	body := submit(200)
+	for _, want := range []string{"Managed static preview", "openbsd-8.0-managed-static-v1", `name="lan" value="em1"`, `name="lan_addr" value="192.168.50.2/24"`, `name="dmz_addr" value="192.168.60.1/24"`, `name="next_hop" value="192.0.2.3"`, `name="lease" value="24"`, "Download reviewed JSON"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	if strings.Contains(body, button) || strings.Contains(body, "Outside both replacement commands") {
+		t.Fatal("retained incompatible edits")
+	}
+	d["lan"] = "em0"
+	baseline()
+	if strings.Contains(submit(200), "Download reviewed JSON") {
+		t.Fatal("invalid preview")
+	}
+	d["lan"] = "em1"
+	calls := f.calls
+	v.Del("original")
+	submit(400)
+	v.Set("entry_change", "add_lan")
+	v.Set("entry_ip", "192.168.50.5")
+	v.Set("entry_mac", "")
+	baseline()
+	submit(400)
+	v.Del("entry_change")
+	v.Del("entry_ip")
+	v.Del("entry_mac")
+	d["wan_mode"] = "dhcp"
+	baseline()
+	submit(400)
+	if f.calls != calls {
+		t.Fatal("invalid request reached Core")
+	}
+	v.Set("action", "review")
+	if strings.Contains(submit(200), button) {
+		t.Fatal("DHCP baseline")
+	}
+}
