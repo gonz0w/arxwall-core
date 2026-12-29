@@ -189,6 +189,51 @@ func TestGatewayDraftComparison(t *testing.T) {
 			t.Fatal("missing", s)
 		}
 	}
+	const restoreLease = `value="restore:lease"`
+	if !strings.Contains(body, restoreLease) || strings.Contains(body, `value="restore:lan"`) || strings.Index(body, restoreLease) < strings.Index(body, `value="review"`) {
+		t.Fatal("missing changed-field restore or unsafe default submit")
+	}
+	v.Set("action", "restore:lease")
+	v.Set("entry_change", "")
+	v.Set("entry_ip", "")
+	v.Set("entry_mac", "")
+	v.Set("lan", "em3")
+	restored := post(v, 200)
+	for _, want := range []string{`name="lease" value="12"`, `name="lan" value="em3"`, `value="restore:dns"`, "Download reviewed JSON"} {
+		if !strings.Contains(restored, want) {
+			t.Fatal("restore lost edit", want)
+		}
+	}
+	if strings.Contains(restored, restoreLease) || original(restored) != v.Get("original") {
+		t.Fatal("restore changed baseline")
+	}
+	v.Set("lan", "em0")
+	if invalid := post(v, 200); !strings.Contains(invalid, "Choose another interface") || strings.Contains(invalid, "Download reviewed JSON") || !strings.Contains(invalid, `value="restore:lan"`) {
+		t.Fatal("restore bypassed Core or lost correction")
+	}
+	v.Set("lan", "em1")
+	callsBefore := f.calls
+	v.Set("entry_change", "add_lan")
+	v.Set("entry_ip", "192.168.50.8")
+	if pending := post(v, 400); !strings.Contains(pending, restoreLease) || !strings.Contains(pending, "Finish or clear") || !strings.Contains(pending, `value="192.168.50.8"`) || !strings.Contains(pending, `name="lease" value="6"`) {
+		t.Fatal("mixed restore and list edit")
+	}
+	v.Del("entry_change")
+	v.Del("entry_ip")
+	v.Del("entry_mac")
+	for _, bad := range []string{"restore:version", "restore:unknown", "restore:"} {
+		v.Set("action", bad)
+		post(v, 400)
+	}
+	v.Set("action", "restore:lease")
+	baseline := v.Get("original")
+	v.Del("original")
+	post(v, 400)
+	v.Set("original", baseline)
+	if f.calls != callsBefore {
+		t.Fatal("invalid restore reached Core")
+	}
+	v.Set("action", "review")
 	const plan = "Plan LAN reconnection"
 	if strings.Contains(body, plan) {
 		t.Fatal("service-only edit changed LAN")

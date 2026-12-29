@@ -342,3 +342,12 @@ explicit statement that live leases are unknown. Verify a large range
 across octets. A malformed or overlapping LAN range must leave its count
 unavailable while retaining the DMZ count. Check pool conflict warnings
 against the same spans.
+
+## Restore one setting (BASE-14)
+
+With scripts disabled, reopen a draft and change several fields. Restore
+the lease duration with another port edit still in the form. Check that
+the port survives, the comparison baseline stays intact and the lease
+restore button disappears. Verify that an invalid port still suppresses
+download. Reject missing originals, unknown fields and version changes.
+A pending DHCP edit must survive refusal with the restore control intact.

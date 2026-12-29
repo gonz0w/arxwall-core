@@ -166,3 +166,9 @@ them to verify the management and recovery paths before deployment.
 For #49 and #122, show how many IPv4 addresses each active zone can
 offer dynamically after withholding the gateway, reservations and
 exclusions. Distinguish the proposed capacity from live availability.
+
+## Restore an opened setting
+
+For #122, let operators restore one changed field from an opened draft
+without discarding their other edits. Keep related conflicts correctable
+and retain the original comparison until the draft is reset or replaced.

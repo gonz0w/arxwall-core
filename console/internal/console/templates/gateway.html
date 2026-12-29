@@ -30,7 +30,7 @@
 {{if .Original}}
 {{if .Changes}}
 <h3>Changes since opening this draft</h3>
-<p class="muted">Compare the file you supplied with the reviewed draft. Live gateway settings are unknown.</p>
+<p class="muted">Compare the file you supplied with the reviewed draft. Live gateway settings are unknown. <a href="#restore-settings">Restore one setting</a></p>
 {{with .Reconnect}}
 <section class="notice">
 <h4>Plan LAN reconnection</h4>
@@ -216,6 +216,13 @@
 <button type="submit" name="action" value="inventory">Review interfaces and subnets</button>
 <button type="submit" name="action" value="routes">Review routes</button>
 <a href="/networks/setup">Reset to defaults</a></div>
+{{if .Changes}}
+<fieldset id="restore-settings"><legend>Restore one setting</legend>
+<p class="muted">Use the value from the opened draft and review the other edits in this form. Finish or clear any pending DHCP entry first.</p>
+<div class="draft-actions">{{range .Changes}}
+<button type="submit" name="action" value="restore:{{.Key}}">Restore {{.Label}}</button>
+{{end}}</div></fieldset>
+{{end}}
 </form>
 {{else}}<a href="/networks/setup">Retry loading defaults</a>{{end}}
 {{end}}</main>

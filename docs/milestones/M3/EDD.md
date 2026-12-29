@@ -303,3 +303,13 @@ comparison. Sum inclusive IPv4 ranges and single addresses without
 expanding ranges. Reject malformed, reversed, overlapping or unordered
 spans for that zone. Never subtract fixed entries twice. No lease reads,
 extra requests or changes to the exported draft.
+
+## Restore a draft field
+
+Place restore buttons after normal review actions in the editor so
+implicit submission still reviews the form. Accept a single field name
+from the exact v1 original, excluding version. Copy only that value into
+the submitted draft and run the ordinary Core review. Keep comparison
+controls through validation errors. Reject simultaneous DHCP entry edits
+without applying either action. Do not retain server state or change
+download fields. Restoring an input cannot authorize a live change.
