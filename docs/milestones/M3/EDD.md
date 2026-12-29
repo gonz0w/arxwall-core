@@ -387,3 +387,11 @@ Use the current complete interface review only. With DHCP and an empty
 WAN address, compare each entered IPv4 network with all selected WAN
 prefixes, including aliases. Show one masked example per affected prefix
 with its interface and routing domain. No additional reads or lease claims.
+
+## DNS forwarder route comparison
+
+Use only the complete, current table 0 IPv4 observation already accepted
+for route review. Match each reviewed forwarder independently, including
+default routes, and retain every row tied at the longest prefix. Display
+interface, priority and flags for inspection. Do not infer kernel selection, send
+queries or alter forwarding policy.

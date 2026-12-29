@@ -1603,3 +1603,82 @@ func TestGatewayDHCPWANOverlaps(t *testing.T) {
 		t.Fatal("incomplete inventory")
 	}
 }
+
+func TestGatewayForwarderRoutes(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	at := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	count := 4
+	doc := backend.Document{
+		Observation: &backend.Metadata{Generation: "01000000000000000000000000000000.1", AsOf: at},
+		IPv4:        &backend.Section{State: "ready", Latest: "ready", FactsStarted: &at, FactsCompleted: &at, Count: &count},
+		Page: &backend.Page{Limit: 500, Total: &count, Items: json.RawMessage(`[
+ {"family":4,"destination":"192.0.2.9/32","interface":"wg0","flags":"UG"},
+ {"family":4,"destination":"192.0.2.0/24","interface":"em2"},
+ {"family":4,"destination":"0.0.0.0/0","interface":"em0"},
+ {"family":4,"destination":"192.0.2.9/32","interface":"lo0","flags":"UGR","priority":8}]`)},
+	}
+	calls := 0
+	f := &draftReader{reader: readerFunc(func(_ context.Context, resource string, _ url.Values) (backend.Document, error) {
+		if resource != "routes" {
+			t.Fatal(resource)
+		}
+		calls++
+		return doc, nil
+	})}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	v := url.Values{"action": {"routes"}, "csrf": {csrf}}
+	for k, val := range start.Draft {
+		v.Set(k, val)
+	}
+	v.Set("lan", "em1")
+	v.Set("lan_addr", "192.168.50.1/24")
+	v.Set("dmz_mode", "off")
+	v.Set("dns", "forward")
+	v.Set("forwarders", "192.0.2.9, 198.51.100.8")
+	submit := func() string {
+		t.Helper()
+		before := calls
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 || calls != before+1 || !strings.Contains(w.Body.String(), "Download reviewed JSON") {
+			t.Fatal("unexpected route review")
+		}
+		return w.Body.String()
+	}
+	const heading = "DNS forwarder route matches"
+	body := submit()
+	for _, want := range []string{heading, `href="#field-forwarders">192.0.2.9`, "192.0.2.9/32 on wg0", "192.0.2.9/32 on lo0", "UGR", "Priority 8", "198.51.100.8", "Default route only", "0.0.0.0/0 on em0"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	if strings.Contains(body, "192.0.2.0/24 on em2") {
+		t.Fatal("less specific match")
+	}
+	count = 0
+	doc.Page.Items = json.RawMessage("[]")
+	if strings.Count(submit(), "No matching IPv4 route observed") != 2 {
+		t.Fatal("missing route")
+	}
+	doc.IPv4.State = "stale"
+	if strings.Contains(submit(), heading) {
+		t.Fatal("stale")
+	}
+	doc.IPv4.State = "ready"
+	doc.Observation.RoutingTable = 1
+	if strings.Contains(submit(), heading) {
+		t.Fatal("wrong table")
+	}
+	doc.Observation.RoutingTable = 0
+	count = 1
+	if strings.Contains(submit(), heading) {
+		t.Fatal("partial")
+	}
+	count = 0
+	v.Set("dns", "local")
+	v.Set("forwarders", "")
+	if strings.Contains(submit(), heading) {
+		t.Fatal("local DNS")
+	}
+}

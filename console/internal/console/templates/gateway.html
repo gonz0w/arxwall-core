@@ -142,6 +142,16 @@
 {{end}}</ul>
 <p class="muted">Check planned changes and backup routes. These entries do not establish which route carries traffic or whether the upstream router is reachable.</p>
 {{else}}<p class="notice">No IPv{{$family}} default route observed in table 0. Check the uplink before deployment.</p>{{end}}
+{{if .Forwarders}}
+<h4>DNS forwarder route matches</h4>
+<dl>{{range .Forwarders}}
+<dt><a href="#field-forwarders">{{.Address}}</a></dt>
+<dd>{{if .Matches}}{{if .DefaultOnly}}Default route only.{{end}}
+<ul>{{range .Matches}}<li>{{.Destination}} on {{.Interface}} · Priority {{.Priority}}{{if .Flags}} · Flags <code>{{.Flags}}</code>{{end}}</li>{{end}}</ul>
+{{else}}No matching IPv4 route observed in table 0.{{end}}</dd>
+{{end}}</dl>
+<p class="muted">Only the most specific matching prefixes are shown. Check route flags and priorities, including reject routes. A match cannot confirm route selection or DNS availability.</p>
+{{end}}
 {{if .Overlaps}}
 <section class="notice"><h4>Overlapping routes through other interfaces</h4>
 <ul>{{range .Overlaps}}<li><a href="#field-{{.Key}}">{{.Role}} · {{.Network}}</a> overlaps the route to {{.Observed}} via {{.Interface}}.</li>{{end}}</ul>
