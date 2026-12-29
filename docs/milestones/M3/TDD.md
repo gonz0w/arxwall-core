@@ -438,3 +438,10 @@ Without scripts, add an IPv4 route and remove an IPv6 VPN network using
 an equivalent spelling. Verify unrelated edits survive. Reject host bits,
 default routes, duplicates, unknown targets and ambiguous removals.
 Check pending edits on combined actions and preserve the download schema.
+
+## Routed and VPN overlaps (BASE-07, BASE-09, BASE-14)
+
+Review an IPv4 supernet and IPv6 subnet against the other list. Check
+exact matches with alternate spellings, duplicate suppression, adjacent
+ranges and different families. Remove one conflict and review again.
+Keep downloads available and suppress guidance on invalid proposals.

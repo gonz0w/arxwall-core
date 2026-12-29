@@ -119,6 +119,12 @@ overlap before download. Remove an entry using the same network and
 prefix length. Finish this edit before changing a DHCP entry.
 These lists help detect conflicts. They do not install routes or VPNs.
 
+**Routed and VPN networks overlap** links both entries when the same
+destination appears in both lists or one prefix contains the other.
+For example, a routed `10.0.0.0/8` contains a VPN `10.20.0.0/16`.
+Check that the more specific path is intentional. The review shows
+one example per affected VPN network and leaves download available.
+
 ## Change one DHCP entry
 
 1. In **Change one DHCP entry**, select **Add to LAN** or **Add to DMZ**.

@@ -67,6 +67,8 @@ type observedPrefix struct {
 	domain  uint32
 }
 
+type routeVPNOverlap struct{ Route, VPN string }
+
 type subnetOverlap struct {
 	Key, Role, Network, Interface, Observed string
 	Domain                                  uint32
@@ -221,6 +223,7 @@ func gatewayStaticField(key, before, after string) bool {
 }
 
 type gatewayPage struct {
+	RouteVPNOverlaps     []routeVPNOverlap
 	NetworkEdit          networkEdit
 	NetworkError         string
 	WANOverlaps          []subnetOverlap
@@ -541,6 +544,7 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 		g.Review = result
 		if len(result.Errors) == 0 {
 			g.groupAssignments()
+			g.RouteVPNOverlaps = compareRouteVPN(result.Draft)
 			switch action {
 			case "inventory":
 				g.checkPorts(ctx, h.backend)
@@ -836,14 +840,54 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 	}
 }
 
+// Preserve draft order and collapse equivalent IPv6 spellings.
+func reviewedNetworks(list string) []netip.Prefix {
+	var networks []netip.Prefix
+	seen := make(map[netip.Prefix]bool)
+	for raw := range strings.SplitSeq(list, ",") {
+		p, err := netip.ParsePrefix(strings.TrimSpace(raw))
+		if err != nil || p.Bits() == 0 || p.Addr().Is4In6() || p != p.Masked() || seen[p] {
+			continue
+		}
+		seen[p] = true
+		networks = append(networks, p)
+	}
+	return networks
+}
+
+// An aggregate route may intentionally contain a VPN destination.
+// Keep one example per VPN, preferring an exact match over containment.
+func compareRouteVPN(d backend.Draft) []routeVPNOverlap {
+	if d["routes"] == "" || d["vpn"] == "" {
+		return nil
+	}
+	routes := reviewedNetworks(d["routes"])
+	var overlaps []routeVPNOverlap
+	for _, vpn := range reviewedNetworks(d["vpn"]) {
+		var example netip.Prefix
+		for _, route := range routes {
+			if route == vpn {
+				example = route
+				break
+			}
+			if !example.IsValid() && route.Overlaps(vpn) {
+				example = route
+			}
+		}
+		if example.IsValid() {
+			overlaps = append(overlaps, routeVPNOverlap{example.String(), vpn.String()})
+		}
+	}
+	return overlaps
+}
+
 // A DHCP uplink may have several addresses. None establishes which
 // network the next lease will use. Compare only the observed subnets.
 func (g *gatewayPage) compareWANNetworks(rows []observedPrefix) {
 	d := g.Review.Draft
 	for _, field := range []struct{ key, label string }{{"routes", "Route"}, {"vpn", "VPN"}} {
-		for raw := range strings.SplitSeq(d[field.key], ",") {
-			network, err := netip.ParsePrefix(strings.TrimSpace(raw))
-			if err != nil || !network.Addr().Is4() || network.Bits() == 0 || network != network.Masked() {
+		for _, network := range reviewedNetworks(d[field.key]) {
+			if !network.Addr().Is4() {
 				continue
 			}
 			for _, row := range rows {

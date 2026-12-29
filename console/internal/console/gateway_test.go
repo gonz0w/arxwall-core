@@ -1762,3 +1762,51 @@ func TestGatewayNetworkEntries(t *testing.T) {
 		t.Fatal("unexpected saved draft")
 	}
 }
+
+func TestGatewayRouteVPNOverlap(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &draftReader{reader: readerFunc(func(_ context.Context, resource string, _ url.Values) (backend.Document, error) {
+		t.Fatal("unexpected observation", resource)
+		return backend.Document{}, nil
+	})}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	v := url.Values{"csrf": {csrf}, "action": {"review"}}
+	for k, val := range start.Draft {
+		v.Set(k, val)
+	}
+	v.Set("lan", "em1")
+	v.Set("routes", "10.0.0.0/8, 2001:db8:20:1::/64, 172.16.0.0/12, 172.16.0.0/16")
+	v.Set("vpn", "10.1.0.0/16, 2001:0db8:20::/48, 172.16.0.0/16, 2001:db8:20::/48")
+	submit := func() string {
+		t.Helper()
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 {
+			t.Fatal(w.Code)
+		}
+		return w.Body.String()
+	}
+	const title = "Routed and VPN networks overlap"
+	body := submit()
+	for _, want := range []string{title, `href="#field-routes">10.0.0.0/8`, `href="#field-vpn">10.1.0.0/16`, `href="#field-routes">2001:db8:20:1::/64`, `href="#field-routes">172.16.0.0/16`, "Download reviewed JSON"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	if strings.Count(body, `href="#field-vpn">2001:db8:20::/48`) != 1 || strings.Contains(body, `href="#field-routes">172.16.0.0/12`) {
+		t.Fatal("duplicate or weaker example")
+	}
+	v.Set("lan", "em0")
+	if strings.Contains(submit(), title) {
+		t.Fatal("invalid proposal")
+	}
+	v.Set("lan", "em1")
+	v.Set("routes", "10.0.0.0/8")
+	v.Set("vpn", "10.1.0.0/16, 11.0.0.0/8, 2001:db8::/32")
+	v.Set("network_change", "remove_vpn")
+	v.Set("network_prefix", "10.1.0.0/16")
+	if b := submit(); strings.Contains(b, title) || !strings.Contains(b, "Download reviewed JSON") {
+		t.Fatal("stale warning after removing overlap")
+	}
+}

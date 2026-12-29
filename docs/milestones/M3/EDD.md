@@ -403,3 +403,10 @@ Compare parsed prefixes so equivalent IPv6 spellings identify the same
 entry. Refuse duplicates, ambiguous removal and oversized results before
 changing the list. Reject simultaneous DHCP or restore actions and retain
 pending inputs. Core reviews the complete v1 proposal as before.
+
+## Cross-check routed and VPN prefixes
+
+Compare the two Core-reviewed lists by prefix, including equal networks
+and containment in either direction. For each distinct affected VPN
+prefix, show one example, preferring an exact match. Use canonical
+addresses and link both fields. No inventory or route reads are needed.
