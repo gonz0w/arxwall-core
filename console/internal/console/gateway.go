@@ -123,7 +123,12 @@ type dnsChanges struct {
 	Unknown        bool
 }
 
+type delegationChange struct {
+	Unknown, HadPrefix bool
+}
+
 type gatewayPage struct {
+	DelegationChange     *delegationChange
 	DNSChanges           dnsChanges
 	ReservationChanges   []reservationChange
 	DMZConnectionChanged bool
@@ -865,10 +870,36 @@ func compareForwarders(original, proposal backend.Draft) dnsChanges {
 	return changes
 }
 
+func compareDelegation(original backend.Draft, proposed string) *delegationChange {
+	raw := original["delegation"]
+	if raw == proposed {
+		return nil
+	}
+	if raw == "" {
+		return &delegationChange{}
+	}
+	before, err := netip.ParsePrefix(raw)
+	// The opened file may not have passed Core review. A DMZ needs a
+	// second /64 within the opened global unicast delegation.
+	maxBits := 63
+	if original["dmz_mode"] == "off" {
+		maxBits = 64
+	}
+	if err != nil || !before.Addr().Is6() || before.Addr().As16()[0]>>5 != 1 ||
+		before != before.Masked() || before.Bits() < 32 || before.Bits() > maxBits {
+		return &delegationChange{Unknown: true}
+	}
+	if next, err := netip.ParsePrefix(proposed); err == nil && before == next {
+		return nil
+	}
+	return &delegationChange{HadPrefix: true}
+}
+
 // Only the current draft goes to Core. The browser-supplied comparison
 // is descriptive and never establishes the active configuration.
 func (g *gatewayPage) compare(original backend.Draft) {
 	g.compareAssignments(original)
+	g.DelegationChange = compareDelegation(original, g.Review.Draft["delegation"])
 	g.DNSChanges = compareForwarders(original, g.Review.Draft)
 	d := g.Review.Draft
 	switch d["dmz_mode"] {

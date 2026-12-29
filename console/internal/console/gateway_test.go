@@ -1284,3 +1284,52 @@ func TestGatewayDNSChanges(t *testing.T) {
 		t.Fatal("invalid draft")
 	}
 }
+
+func TestGatewayDelegationChange(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := delegatedReader{&draftReader{reader: h.backend}}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	d := start.Draft
+	d["lan"], d["dmz_mode"] = "em1", "physical"
+	const next = "2001:db8:10::/56"
+	submit := func(before, after, action string) string {
+		t.Helper()
+		d["delegation"] = before
+		raw, _ := json.Marshal(d)
+		v := url.Values{"csrf": {csrf}, "action": {action}, "original": {string(raw)}}
+		for k, val := range d {
+			v.Set(k, val)
+		}
+		v.Set("delegation", after)
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 {
+			t.Fatal(w.Code)
+		}
+		return w.Body.String()
+	}
+	const title = "Plan IPv6 delegation changes"
+	body := submit("2001:db8:20::/56", next, "review")
+	for _, want := range []string{title, `href="#field-delegation"`, "LAN · 2001:db8:10::/64", "DMZ · 2001:db8:10:1::/64", "2001:db8:10:1::1", "old prefix", "Download reviewed JSON"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	if b := submit("", next, "review"); !strings.Contains(b, "Confirm the ISP") || strings.Contains(b, "old prefix") {
+		t.Fatal("new delegation")
+	}
+	if b := submit(next, "", "review"); !strings.Contains(b, "withdraws downstream router advertisements") || strings.Contains(b, "Confirm the ISP") {
+		t.Fatal("removed delegation")
+	}
+	if b := submit("invalid", next, "review"); !strings.Contains(b, "Cannot compare the opened IPv6 delegation") || strings.Contains(b, "old prefix") {
+		t.Fatal("unknown delegation")
+	}
+	if strings.Contains(submit("2001:0db8:0010::/56", next, "review"), title) || strings.Contains(submit(next, "", "restore:delegation"), title) {
+		t.Fatal("unchanged delegation")
+	}
+	d["lan"] = "em0"
+	if strings.Contains(submit("", next, "review"), title) {
+		t.Fatal("invalid draft")
+	}
+}
