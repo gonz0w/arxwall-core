@@ -78,6 +78,15 @@
 </section>
 {{end}}
 {{end}}
+{{if .ReservationMoves}}
+<section class="notice">
+<h4>Review DHCP reservation moves</h4>
+<ul>{{range .ReservationMoves}}
+<li><code>{{.MAC}}</code> · From {{.From.Zone}} {{.From.Address}} to <a href="#field-{{.Key}}">{{.To.Zone}} {{.To.Address}}</a>.{{if ne .From.Zone .To.Zone}} Check zone access and the device’s network connection.{{end}}</li>
+{{end}}</ul>
+<p>Plan DHCP renewal and update DNS records and rules that use the old address. The draft cannot confirm active leases.</p>
+</section>
+{{end}}
 {{if .ReservationChanges}}
 <section class="notice">
 <h4>Check reservation device changes</h4>

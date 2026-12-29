@@ -460,3 +460,11 @@ Enable it and verify both permissions and field links appear. Change
 one setting between active drafts and check both allow and deny cases.
 Suppress the notice for disabled zones, port-only moves, restored
 settings and invalid proposals. Keep reviewed downloads available.
+
+## DHCP reservation moves (BASE-02, BASE-06, BASE-14)
+
+With scripts off, move a LAN reservation within its subnet, then to a
+tagged DMZ. Check both addresses and the destination link. Move a DMZ
+reservation to LAN while disabling the DMZ. Check equivalent MAC formats,
+unchanged addresses, ambiguous originals and disabled zones. Preserve
+download for valid proposals and suppress the notice on invalid drafts.
