@@ -651,6 +651,30 @@ func TestGatewayDHCPEntries(t *testing.T) {
 		t.Fatal("missing exclusion")
 	}
 	v.Set("dmz_fixed", "192.168.60.101")
+	v.Set("entry_change", "update_dmz")
+	v.Set("entry_mac", "02:00:00:00:00:22")
+	if body := post(200); !strings.Contains(body, `name="dmz_fixed" value="192.168.60.101=02:00:00:00:00:22"`) || !strings.Contains(body, added) || !strings.Contains(body, `value="update_dmz"`) {
+		t.Fatal("DMZ conversion lost another entry or control")
+	}
+	v.Set("entry_change", "update_lan")
+	v.Set("entry_ip", "192.168.50.110")
+	if body := post(200); !strings.Contains(body, "192.168.50.10, 192.168.50.110=02:00:00:00:00:22") || !strings.Contains(body, `name="lease" value="24"`) || !strings.Contains(body, `value="update_lan"`) {
+		t.Fatal("reservation update changed order or lost lease")
+	}
+	v.Set("entry_mac", "")
+	if body := post(200); !strings.Contains(body, `name="lan_fixed" value="192.168.50.10, 192.168.50.110"`) {
+		t.Fatal("reservation did not become an exclusion")
+	}
+	callsBeforeUpdate := f.calls
+	for _, list := range []string{added + ", 192.168.50.110", strings.Repeat("1", 490) + ", 192.168.50.110"} {
+		v.Set("lan_fixed", list)
+		v.Set("entry_mac", "02:00:00:00:00:22")
+		if body := post(400); !strings.Contains(body, list) || !strings.Contains(body, `value="update_lan" selected`) || f.calls != callsBeforeUpdate {
+			t.Fatal("failed update changed the draft or reached Core")
+		}
+	}
+	v.Set("lan_fixed", added)
+	v.Set("entry_mac", "")
 	v.Set("entry_change", "remove_lan")
 	v.Set("entry_ip", "192.168.50.110")
 	if body := post(200); !strings.Contains(body, `name="lan_fixed" value="192.168.50.10"`) || strings.Contains(body, added) {
@@ -659,6 +683,7 @@ func TestGatewayDHCPEntries(t *testing.T) {
 	calls := f.calls
 	v.Set("dmz_mode", "off")
 	for _, tc := range []struct{ change, ip string }{
+		{"update_lan", "192.168.50.11"}, {"update_dmz", "192.168.60.101"},
 		{"remove_lan", "192.168.50.11"}, {"add_dmz", "192.168.60.20"}, {"add_lan", "192.168.50.3,192.168.50.4"}, {"add_wan", "192.168.50.5"}, {"", "192.168.50.5"},
 	} {
 		v.Set("entry_change", tc.change)
