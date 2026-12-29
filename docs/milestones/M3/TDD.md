@@ -431,3 +431,10 @@ With scripts disabled, review two forwarders against overlapping IPv4
 routes. Check longest-prefix ties, reject flags, default-only matches and
 no match. Suppress the comparison for local resolution, stale or partial
 data and other tables. Verify one route read per review and no DNS probes.
+
+## Network list edits (BASE-07, BASE-09, BASE-14)
+
+Without scripts, add an IPv4 route and remove an IPv6 VPN network using
+an equivalent spelling. Verify unrelated edits survive. Reject host bits,
+default routes, duplicates, unknown targets and ambiguous removals.
+Check pending edits on combined actions and preserve the download schema.

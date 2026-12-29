@@ -395,3 +395,11 @@ for route review. Match each reviewed forwarder independently, including
 default routes, and retain every row tied at the longest prefix. Display
 interface, priority and flags for inspection. Do not infer kernel selection, send
 queries or alter forwarding policy.
+
+## Network list editor
+
+Use an explicit list operation and one aligned, non-default prefix.
+Compare parsed prefixes so equivalent IPv6 spellings identify the same
+entry. Refuse duplicates, ambiguous removal and oversized results before
+changing the list. Reject simultaneous DHCP or restore actions and retain
+pending inputs. Core reviews the complete v1 proposal as before.

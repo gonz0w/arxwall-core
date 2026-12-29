@@ -92,6 +92,53 @@ type routeReview struct {
 	Overlaps   []subnetOverlap
 }
 
+type networkEdit struct{ Change, Prefix string }
+
+// Edit only the supplied conflict-check list. Core reviews the combined
+// networks against the rest of the gateway draft.
+func (e networkEdit) apply(d backend.Draft) string {
+	op, key, _ := strings.Cut(e.Change, "_")
+	if (op != "add" && op != "remove") || (key != "routes" && key != "vpn") {
+		return "Choose a routed or VPN network action."
+	}
+	prefix, err := netip.ParsePrefix(e.Prefix)
+	if err != nil || prefix.Bits() == 0 || prefix != prefix.Masked() || prefix.Addr().Is4In6() {
+		return "Enter one IPv4 or IPv6 network prefix without host bits. Omit the default route."
+	}
+	var entries []string
+	if d[key] != "" {
+		entries = strings.Split(d[key], ",")
+	}
+	match := -1
+	for i, item := range entries {
+		existing, err := netip.ParsePrefix(strings.TrimSpace(item))
+		if err != nil || existing != prefix {
+			continue
+		}
+		if op == "add" {
+			return "That network is already in the selected list."
+		}
+		if match >= 0 {
+			return "That network appears more than once. Correct the selected list first."
+		}
+		match = i
+	}
+	if op == "add" {
+		entries = append(entries, " "+prefix.String())
+	} else {
+		if match < 0 {
+			return "That network is missing from the selected list."
+		}
+		entries = append(entries[:match], entries[match+1:]...)
+	}
+	list := strings.TrimSpace(strings.Join(entries, ","))
+	if len(list) > 512 {
+		return "This change would exceed the 512-character limit. Shorten the selected list."
+	}
+	d[key] = list
+	return ""
+}
+
 type dhcpEdit struct{ Change, IP, MAC string }
 
 type localAddress struct {
@@ -174,6 +221,8 @@ func gatewayStaticField(key, before, after string) bool {
 }
 
 type gatewayPage struct {
+	NetworkEdit          networkEdit
+	NetworkError         string
 	WANOverlaps          []subnetOverlap
 	StaticPreview        bool
 	OpenedStaticWAN      bool
@@ -356,6 +405,10 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 			return
 		}
 		fields := append(keys, "csrf", "action")
+		if v.Has("network_change") {
+			fields = append(fields, "network_change", "network_prefix")
+		}
+		hasEditor := v.Has("entry_change") || v.Has("network_change")
 		if v.Has("original") {
 			fields = append(fields, "original")
 		}
@@ -392,7 +445,7 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 			restore, restoring := strings.CutPrefix(action, "restore:")
 			switch action {
 			case "preview-services", "preview-static":
-				if original == nil || v.Has("entry_change") {
+				if original == nil || hasEditor {
 					deny(w, 400)
 					return
 				}
@@ -418,20 +471,25 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 				deny(w, 400)
 				return
 			}
-			if v.Has("entry_change") {
+			if hasEditor {
 				if action == "download" {
 					deny(w, 400)
 					return
 				}
 				edit := dhcpEdit{v.Get("entry_change"), strings.TrimSpace(v.Get("entry_ip")), strings.TrimSpace(v.Get("entry_mac"))}
-				var msg string
-				if restoring && edit != (dhcpEdit{}) {
-					msg = "Finish or clear the DHCP entry before restoring a setting."
-				} else {
-					msg = edit.apply(draft)
+				network := networkEdit{v.Get("network_change"), strings.TrimSpace(v.Get("network_prefix"))}
+				switch {
+				case network != (networkEdit{}) && (restoring || edit != (dhcpEdit{})):
+					g.NetworkError = "Finish or clear the network entry before editing DHCP or restoring a setting."
+				case network != (networkEdit{}):
+					g.NetworkError = network.apply(draft)
+				case restoring && edit != (dhcpEdit{}):
+					g.EntryError = "Finish or clear the DHCP entry before restoring a setting."
+				default:
+					g.EntryError = edit.apply(draft)
 				}
-				if msg != "" {
-					g.Entry, g.EntryError = edit, msg
+				if g.NetworkError != "" || g.EntryError != "" {
+					g.Entry, g.NetworkEdit = edit, network
 					g.Review.Draft = draft
 					if original != nil {
 						g.compare(original)

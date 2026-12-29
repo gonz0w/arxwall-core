@@ -110,6 +110,15 @@ If all forwarders fail, uncached lookups may fail. The gateway does not
 silently switch to another resolver. Advertising gateway DNS does not
 prevent clients from using encrypted DNS.
 
+## Change one routed or VPN network
+
+Choose **Change one routed or VPN network**, select a list action and
+enter a network prefix such as `10.20.0.0/16` or `2001:db8:20::/48`.
+Choose **Review gateway draft**. Check the updated list and correct any
+overlap before download. Remove an entry using the same network and
+prefix length. Finish this edit before changing a DHCP entry.
+These lists help detect conflicts. They do not install routes or VPNs.
+
 ## Change one DHCP entry
 
 1. In **Change one DHCP entry**, select **Add to LAN** or **Add to DMZ**.
