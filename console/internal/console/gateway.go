@@ -246,6 +246,7 @@ type gatewayPage struct {
 	DelegationChange     *delegationChange
 	DNSChanges           dnsChanges
 	ReservationChanges   []reservationChange
+	DHCPConversions      []reservationChange
 	DMZConnectionChanged bool
 	Reuse                []reuseWarning
 	UnknownReuse         []string
@@ -1279,19 +1280,23 @@ func (g *gatewayPage) compareAssignments(original backend.Draft) {
 		}
 		spans := g.Assignments[zone.Name].spans
 		unknown := len(spans) == 0
-		opened := make(map[netip.Addr]string)
+		type assignment struct {
+			excluded bool
+			mac      string
+		}
+		opened := make(map[string]assignment)
 		for item := range strings.SplitSeq(original[key], ",") {
-			addr, mac, _ := strings.Cut(strings.TrimSpace(item), "=")
+			addr, mac, reserved := strings.Cut(strings.TrimSpace(item), "=")
 			ip, err := netip.ParseAddr(addr)
 			if err != nil || !ip.Is4() {
 				unknown = true
 				continue
 			}
-			if _, duplicate := opened[ip]; duplicate {
-				opened[ip] = "" // No unique original device.
+			if _, duplicate := opened[addr]; duplicate {
+				opened[addr] = assignment{} // Ambiguous original entry.
 				continue
 			}
-			opened[ip] = mac
+			opened[addr] = assignment{excluded: !reserved, mac: reservationMAC(mac)}
 			for _, span := range spans {
 				if span.contains(ip) {
 					g.Reuse = append(g.Reuse, reuseWarning{zone.Name, key, addr})
@@ -1300,16 +1305,22 @@ func (g *gatewayPage) compareAssignments(original backend.Draft) {
 			}
 		}
 		for _, r := range g.Assignments[zone.Name].Reservations {
-			ip, err := netip.ParseAddr(r.Address)
-			if err != nil || opened[ip] == "" {
-				continue
-			}
-			before := reservationMAC(opened[ip])
+			before := opened[r.Address]
 			after := reservationMAC(r.MAC)
-			if before == "" || after == "" || before == after {
+			if after == "" {
 				continue
 			}
-			g.ReservationChanges = append(g.ReservationChanges, reservationChange{zone.Name, key, r.Address, before, after})
+			change := reservationChange{zone.Name, key, r.Address, before.mac, after}
+			if before.excluded {
+				g.DHCPConversions = append(g.DHCPConversions, change)
+			} else if before.mac != "" && before.mac != after {
+				g.ReservationChanges = append(g.ReservationChanges, change)
+			}
+		}
+		for _, address := range g.Assignments[zone.Name].Exclusions {
+			if before := opened[address].mac; before != "" {
+				g.DHCPConversions = append(g.DHCPConversions, reservationChange{zone.Name, key, address, before, ""})
+			}
 		}
 		if unknown {
 			g.UnknownReuse = append(g.UnknownReuse, zone.Name)

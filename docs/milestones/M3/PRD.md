@@ -271,3 +271,9 @@ unchanged while the DMZ was off.
 For #49 and #122, show when a reserved MAC address moves to another
 IPv4 address or internal zone in a reopened draft. Help operators check
 lease renewal, address dependencies and access before deployment.
+
+## Review DHCP assignment changes
+
+For #49 and #122, show when an excluded address becomes a reservation
+or a reserved address becomes an exclusion in the same zone. Identify
+the affected device and explain what the operator should check.

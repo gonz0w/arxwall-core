@@ -159,6 +159,12 @@ moves within a zone or between LAN and DMZ. Follow the new address to
 check the destination list. Verify the device connection and zone access,
 plan a lease renewal and check DNS records and rules for the old IP.
 
+In a reopened draft, **Review DHCP exclusions and reservations** shows
+when an address changes between the two. Before reserving an excluded
+address, check for a device configured to use it manually. If you remove
+the MAC, plan how that device will get an address. Follow the IP link
+to correct the list or restore the opened value.
+
 **Check reservation device changes** shows the old and proposed MAC
 addresses when a reservation keeps its IP in the same zone. Check both
 devices before deployment. Follow the IP link to correct the list.

@@ -431,3 +431,11 @@ Match Core-reviewed reservations against unique canonical MACs in the
 opened LAN and any previously enabled DMZ. Ignore ambiguous originals,
 exclusions and inactive settings. Show both zone and address pairs in
 review order. Never identify live devices or read leases.
+
+## DHCP assignment comparison
+
+Index each active opened zone by IPv4 address. Distinguish bare exclusions
+from valid reservations and ignore ambiguous or malformed assignments.
+Compare with the same reviewed zone. A change between these two types
+keeps the address outside the dynamic pool. Link to the editable list
+and show the reservation MAC without inferring live device state.

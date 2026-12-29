@@ -468,3 +468,11 @@ tagged DMZ. Check both addresses and the destination link. Move a DMZ
 reservation to LAN while disabling the DMZ. Check equivalent MAC formats,
 unchanged addresses, ambiguous originals and disabled zones. Preserve
 download for valid proposals and suppress the notice on invalid drafts.
+
+## DHCP assignment changes (BASE-02, BASE-06, BASE-14)
+
+Reopen a draft, reserve a LAN exclusion and clear a DMZ reservation MAC.
+Review both directions, normalized device addresses, field links and JSON
+download. Check that neither device replacement nor dynamic reuse appears.
+Restore the LAN list and verify that disabled original zones, duplicate
+addresses and malformed reservations cannot establish a conversion.

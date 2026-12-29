@@ -2004,3 +2004,53 @@ func TestGatewayReservationMoves(t *testing.T) {
 		t.Fatal("invalid proposal")
 	}
 }
+
+func TestGatewayDHCPConversions(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &draftReader{reader: h.backend}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	d := start.Draft
+	d["lan"], d["dmz_mode"], d["dmz"] = "em1", "physical", "em2"
+	const lan, dmz = "192.168.50.10", "192.168.60.20"
+	d["lan_fixed"], d["dmz_fixed"] = lan, dmz+"=02-00-00-00-00-AB"
+	submit := func(action string) string {
+		t.Helper()
+		raw, _ := json.Marshal(d)
+		v := url.Values{"csrf": {csrf}, "action": {action}, "original": {string(raw)}}
+		for k, val := range d {
+			v.Set(k, val)
+		}
+		v.Set("lan_fixed", lan+"=02:00:00:00:00:10")
+		v.Set("dmz_mode", "physical")
+		v.Set("dmz_fixed", dmz)
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 || !strings.Contains(w.Body.String(), "Download reviewed JSON") {
+			t.Fatal("lost reviewed draft")
+		}
+		return w.Body.String()
+	}
+	const title = "Review DHCP exclusions and reservations"
+	body := submit("review")
+	for _, want := range []string{title,
+		`href="#field-lan_fixed">LAN 192.168.50.10</a> · Exclusion to reservation for <code>02:00:00:00:00:10</code>`,
+		`href="#field-dmz_fixed">DMZ 192.168.60.20</a> · Reservation for <code>02:00:00:00:00:ab</code> to exclusion`} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	if strings.Contains(body, "Check reservation device changes") || strings.Contains(body, "Check DHCP address reuse") {
+		t.Fatal("conversion misclassified")
+	}
+	d["dmz_mode"] = "off"
+	if strings.Contains(submit("restore:lan_fixed"), title) {
+		t.Fatal("restored or inactive entry flagged")
+	}
+	for _, list := range []string{"", lan + "=", lan + "=bad", lan + ", " + lan, lan + "=02:00:00:00:00:11, " + lan} {
+		d["lan_fixed"] = list
+		if strings.Contains(submit("review"), title) {
+			t.Fatal("unexpected conversion", list)
+		}
+	}
+}
