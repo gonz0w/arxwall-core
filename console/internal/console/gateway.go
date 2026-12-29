@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -117,7 +118,13 @@ type lanReconnect struct {
 	Port, Gateway, Network string
 }
 
+type dnsChanges struct {
+	Added, Removed []string
+	Unknown        bool
+}
+
 type gatewayPage struct {
+	DNSChanges           dnsChanges
 	ReservationChanges   []reservationChange
 	DMZConnectionChanged bool
 	Reuse                []reuseWarning
@@ -814,10 +821,55 @@ func (g *gatewayPage) compareSubnets(rows []observedPrefix, family uint8) ([]sub
 	return overlaps, true
 }
 
+// An opened file may never have passed Core review. Compare only
+// recognizable lists, without claiming that a server is reachable.
+func draftForwarders(d backend.Draft) ([]string, bool) {
+	if d["dns"] == "local" {
+		return nil, d["forwarders"] == ""
+	}
+	if d["dns"] != "forward" {
+		return nil, false
+	}
+	var servers []string
+	for item := range strings.SplitSeq(d["forwarders"], ",") {
+		server := strings.TrimSpace(item)
+		ip, err := netip.ParseAddr(server)
+		if err != nil || !ip.Is4() || !ip.IsGlobalUnicast() || ip.As4()[0] == 0 || ip.As4()[0] >= 224 || len(servers) == 2 || slices.Contains(servers, server) {
+			return nil, false
+		}
+		servers = append(servers, server)
+	}
+	return servers, true
+}
+
+func compareForwarders(original, proposal backend.Draft) dnsChanges {
+	if original["dns"] == proposal["dns"] && original["forwarders"] == proposal["forwarders"] {
+		return dnsChanges{}
+	}
+	before, ok := draftForwarders(original)
+	after, valid := draftForwarders(proposal)
+	if !ok || !valid {
+		return dnsChanges{Unknown: true}
+	}
+	var changes dnsChanges
+	for _, server := range before {
+		if !slices.Contains(after, server) {
+			changes.Removed = append(changes.Removed, server)
+		}
+	}
+	for _, server := range after {
+		if !slices.Contains(before, server) {
+			changes.Added = append(changes.Added, server)
+		}
+	}
+	return changes
+}
+
 // Only the current draft goes to Core. The browser-supplied comparison
 // is descriptive and never establishes the active configuration.
 func (g *gatewayPage) compare(original backend.Draft) {
 	g.compareAssignments(original)
+	g.DNSChanges = compareForwarders(original, g.Review.Draft)
 	d := g.Review.Draft
 	switch d["dmz_mode"] {
 	case "tagged":

@@ -90,6 +90,12 @@ address. Follow the link to the DNS forwarders and verify the interface,
 routing domain and planned assignments. Check the upstream configuration
 independently. An indirect loop can exist even without an address match.
 
+After opening a draft, **Review DNS forwarding changes** lists servers
+added to or removed from the proposal. Reordering the same servers does
+not change membership. Before retiring a server or switching to local
+resolution, check whether clients depend on its filtering or private
+names. The comparison does not query either server.
+
 If all forwarders fail, uncached lookups may fail. The gateway does not
 silently switch to another resolver. Advertising gateway DNS does not
 prevent clients from using encrypted DNS.

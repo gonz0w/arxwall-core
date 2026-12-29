@@ -32,6 +32,17 @@
 <h3>Changes since opening this draft</h3>
 <p class="muted">Compare the file you supplied with the reviewed draft. Live gateway settings are unknown. <a href="#restore-settings">Restore one setting</a></p>
 {{range .UnknownReuse}}<p class="notice">Cannot check {{.}} address reuse completely. Compare the opened entries with the proposed DHCP ranges manually.</p>{{end}}
+{{with .DNSChanges}}
+{{if .Unknown}}<p class="notice">Cannot compare DNS forwarders. Check the opened file and the proposed <a href="#field-dns">DNS mode</a>.</p>
+{{else if or .Added .Removed}}
+<section class="notice">
+<h4>Review DNS forwarding changes</h4>
+<ul>{{range .Removed}}<li>Remove forwarder {{.}}</li>{{end}}{{range .Added}}<li>Add forwarder {{.}}</li>{{end}}</ul>
+{{if .Removed}}<p>Check any filtering or private DNS provided by the removed servers before changing <a href="#field-dns">DNS mode</a> or upstreams.</p>{{end}}
+{{if .Added}}<p>Verify that the new <a href="#field-forwarders">DNS forwarders</a> can receive client queries from this gateway and do not forward back to it.</p>{{end}}
+</section>
+{{end}}
+{{end}}
 {{if .ReservationChanges}}
 <section class="notice">
 <h4>Check reservation device changes</h4>

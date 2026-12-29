@@ -379,3 +379,10 @@ Reopen and edit a reservation without JavaScript. Check both MACs,
 the IP and field link. Verify that alternate MAC formatting, exclusions,
 duplicates, invalid originals, inactive DMZ and unchanged entries do
 not suggest a replacement. Verify restoration clears the notice.
+
+## DNS forwarding changes (BASE-08, BASE-11, BASE-14)
+
+Reopen a draft with scripts disabled. Replace one of two servers, reorder
+them, switch to local resolution and enable forwarding from local mode.
+Check that unchanged servers are omitted, malformed baselines yield no
+inferred additions or removals and invalid proposals produce no guidance.

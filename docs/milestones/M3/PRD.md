@@ -196,3 +196,9 @@ Distinguish a draft comparison from evidence that a host is still active.
 For #49 and #122, show when a reviewed DHCP reservation keeps its IP
 but changes its device address. Help operators avoid assigning an IP
 to a replacement device while the previous device still uses it.
+
+## Review DNS forwarding changes
+
+For #50 and #122, show which upstream resolvers are added or removed
+when editing an opened draft. Explain the effect of switching away from
+an external filtering resolver before deployment.

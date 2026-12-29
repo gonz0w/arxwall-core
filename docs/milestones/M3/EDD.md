@@ -341,3 +341,10 @@ Match a reviewed reservation with a single opened entry by zone and IP.
 Compare six-byte MACs in canonical form. Omit ambiguous matches, inactive
 zones and exclusions. Link changes to the editable list, independently of
 pool reuse and inventory. Neither file establishes current device activity.
+
+## DNS forwarder comparison
+
+Compare distinct IPv4 forwarders by membership, preserving each list's
+display order. Local resolution has no forwarders. Treat an unreadable
+opened resolver list as unknown. Use only the submitted comparison and
+Core-reviewed draft. No DNS queries or additional service calls.
