@@ -333,3 +333,12 @@ follow the links to the port and tag. Test a gateway-only edit, prefix-only
 edit and a move to a new network. Verify the proposed gateway and masked
 network. Suppress guidance for invalid and service-only edits. Check the
 v1 download contains only the edited draft. Verify live recovery separately.
+
+## Dynamic DHCP capacity (BASE-01, BASE-06, BASE-14)
+
+With scripts disabled, review a 100-address LAN pool with one exclusion
+and a single-address DMZ pool. Expect 99 and 1 dynamic addresses and an
+explicit statement that live leases are unknown. Verify a large range
+across octets. A malformed or overlapping LAN range must leave its count
+unavailable while retaining the DMZ count. Check pool conflict warnings
+against the same spans.

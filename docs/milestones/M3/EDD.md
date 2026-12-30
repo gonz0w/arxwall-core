@@ -295,3 +295,11 @@ DMZ tag only when the new configuration shares the LAN parent. An invalid
 original address cannot establish a match. Derive all instructions from
 the reviewed proposal. The original is only an offline comparison input.
 Keep the guidance out of downloads and make no live management requests.
+
+## Dynamic DHCP capacity
+
+Parse each zone's reviewed v1 pool once for capacity and inventory
+comparison. Sum inclusive IPv4 ranges and single addresses without
+expanding ranges. Reject malformed, reversed, overlapping or unordered
+spans for that zone. Never subtract fixed entries twice. No lease reads,
+extra requests or changes to the exported draft.
