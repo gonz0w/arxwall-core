@@ -1868,3 +1868,67 @@ func TestGatewayWANScope(t *testing.T) {
 		t.Fatal("invalid draft")
 	}
 }
+
+func TestGatewayDMZAccessReview(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &draftReader{reader: h.backend}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	d := start.Draft
+	d["lan"], d["dmz_mode"], d["dmz"] = "em1", "off", "em2"
+	d["lan_dmz"], d["dmz_web"] = "allow", "web"
+	submit := func(mode, lan, web, action string) string {
+		t.Helper()
+		raw, _ := json.Marshal(d)
+		v := url.Values{"csrf": {csrf}, "action": {action}, "original": {string(raw)}}
+		for k, val := range d {
+			v.Set(k, val)
+		}
+		v.Set("dmz_mode", mode)
+		v.Set("lan_dmz", lan)
+		v.Set("dmz_web", web)
+		v.Set("dmz", "em3")
+		if mode == "tagged" {
+			v.Set("tag", "20")
+		}
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 {
+			t.Fatal(w.Code)
+		}
+		return w.Body.String()
+	}
+	const title = "Review DMZ access changes"
+	const fromLAN = `href="#field-lan_dmz"`
+	const toWeb = `href="#field-dmz_web"`
+	body := submit("physical", "allow", "web", "review")
+	for _, want := range []string{title, fromLAN, toWeb, "LAN clients can initiate", "public destinations on TCP ports 80 and 443", "Download reviewed JSON"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	if strings.Contains(submit("off", "deny", "deny", "review"), title) {
+		t.Fatal("inactive DMZ")
+	}
+	d["dmz_mode"] = "physical"
+	if strings.Contains(submit("physical", "allow", "web", "review"), title) {
+		t.Fatal("port only")
+	}
+	if b := submit("physical", "deny", "web", "review"); !strings.Contains(b, "Block new connections from LAN") || strings.Contains(b, toWeb) {
+		t.Fatal("LAN restriction")
+	}
+	if b := submit("physical", "allow", "deny", "review"); !strings.Contains(b, "Block new connections from the DMZ to the Internet") || strings.Contains(b, fromLAN) {
+		t.Fatal("web restriction")
+	}
+	if strings.Contains(submit("physical", "allow", "deny", "restore:dmz_web"), title) {
+		t.Fatal("stale access change")
+	}
+	d["lan_dmz"], d["dmz_web"] = "deny", "deny"
+	if b := submit("tagged", "allow", "web", "review"); !strings.Contains(b, fromLAN) || !strings.Contains(b, toWeb) {
+		t.Fatal("tagged DMZ")
+	}
+	d["lan"] = "em0"
+	if strings.Contains(submit("physical", "allow", "web", "review"), title) {
+		t.Fatal("invalid draft")
+	}
+}

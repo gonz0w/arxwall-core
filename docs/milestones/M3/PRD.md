@@ -258,3 +258,10 @@ For #48 and #122, help operators recognize private WAN and provider
 shared address space when testing behind another router. Explain the
 possible impact on incoming connections without claiming that upstream
 translation or public reachability has been verified.
+
+## Review DMZ access changes
+
+For #52 and #122, show operators which new connections the proposed
+DMZ defaults would allow or deny when enabling the zone or changing
+access. Make saved permissions visible even when their values were
+unchanged while the DMZ was off.

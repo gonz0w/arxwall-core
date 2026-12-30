@@ -258,6 +258,11 @@ which separate port or shared LAN port and VLAN tag to check on the
 switch. If disabling the DMZ, plan how to relocate its hosts and review
 their access rules first. The draft cannot verify switch settings.
 
+When enabling a DMZ, **Review DMZ access changes** shows both saved
+access choices, even if you changed only the connection. For an existing
+DMZ it highlights changed choices. Check LAN initiation and public web
+access separately. The full policy controls deployed access.
+
 Check **Offline replacement scope** before downloading. For this
 service-only workflow, restore any listed network edits. A same-subnet
 host change or next-hop edit requires the managed static workflow below.

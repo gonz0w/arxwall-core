@@ -452,3 +452,11 @@ Review private static and supplied DHCP addresses without scripts.
 Check all three private ranges, the shared-space boundaries and adjacent
 addresses. Confirm an unknown lease, a private next hop alone and invalid
 proposals do not trigger the advice. Keep download available.
+
+## DMZ access changes (BASE-02, BASE-03, BASE-05, BASE-14)
+
+Reopen a disabled DMZ with stored LAN initiation and public web access.
+Enable it and verify both permissions and field links appear. Change
+one setting between active drafts and check both allow and deny cases.
+Suppress the notice for disabled zones, port-only moves, restored
+settings and invalid proposals. Keep reviewed downloads available.

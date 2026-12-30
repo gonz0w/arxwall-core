@@ -222,7 +222,12 @@ func gatewayStaticField(key, before, after string) bool {
 	return false
 }
 
+type dmzAccessChange struct {
+	LAN, Web bool
+}
+
 type gatewayPage struct {
+	DMZAccess            dmzAccessChange
 	RouteVPNOverlaps     []routeVPNOverlap
 	NetworkEdit          networkEdit
 	NetworkError         string
@@ -1160,6 +1165,14 @@ func (g *gatewayPage) compare(original backend.Draft) {
 		g.DMZConnectionChanged = original["dmz_mode"] != "physical" || original["dmz"] != d["dmz"]
 	case "off":
 		g.DMZConnectionChanged = original["dmz_mode"] == "physical" || original["dmz_mode"] == "tagged"
+	}
+
+	// Enabling a zone activates stored defaults even if the raw fields
+	// did not change. An unknown original mode cannot establish access.
+	if d["dmz_mode"] == "physical" || d["dmz_mode"] == "tagged" {
+		wasActive := original["dmz_mode"] == "physical" || original["dmz_mode"] == "tagged"
+		g.DMZAccess.LAN = !wasActive || original["lan_dmz"] != d["lan_dmz"]
+		g.DMZAccess.Web = !wasActive || original["dmz_web"] != d["dmz_web"]
 	}
 
 	var plan lanReconnect

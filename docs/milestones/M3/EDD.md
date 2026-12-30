@@ -417,3 +417,10 @@ Use the host portion of the Core-reviewed WAN IPv4 prefix. Distinguish
 private IPv4 addresses from shared space (100.64.0.0/10). Never classify
 an unknown DHCP lease from inventory or treat other addresses as public.
 Keep the guidance advisory and the draft unchanged.
+
+## DMZ access comparison
+
+For an active proposed DMZ, show both access choices on enablement
+and only changed choices between active modes. Report proposed defaults
+without assuming the opened policy was installed. Keep the full policy
+authoritative. Do not infer reverse access or alter the proposal.
