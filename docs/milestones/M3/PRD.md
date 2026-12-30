@@ -221,3 +221,9 @@ policy profile or grant deployment permission.
 For #48 and #122, let an operator review just the DHCP and DNS changes
 from a mixed proposal without discarding edits to the network. Preserve
 the opened network settings and require validation before download.
+
+## Preview managed static edits
+
+For #48 and #122, separate same-subnet IPv4 host and next-hop changes
+from unrelated network edits in an opened static draft. Retain DHCP
+and DNS inputs for review and preserve the mixed proposal separately.
