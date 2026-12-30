@@ -87,6 +87,15 @@
 <p>Plan DHCP renewal and update DNS records and rules that use the old address. The draft cannot confirm active leases.</p>
 </section>
 {{end}}
+{{if .DHCPConversions}}
+<section class="notice">
+<h4>Review DHCP exclusions and reservations</h4>
+<ul>{{range .DHCPConversions}}
+<li><a href="#field-{{.Key}}">{{.Zone}} {{.Address}}</a> · {{if .After}}Exclusion to reservation for <code>{{.After}}</code>. Check for a device using this address manually.{{else}}Reservation for <code>{{.Before}}</code> to exclusion. Plan how the device will get its address.{{end}}</li>
+{{end}}</ul>
+<p>These addresses stay out of the dynamic pool. The draft cannot confirm active leases.</p>
+</section>
+{{end}}
 {{if .ReservationChanges}}
 <section class="notice">
 <h4>Check reservation device changes</h4>
