@@ -184,3 +184,9 @@ Ignore edits to inactive connection fields.
 For #49 and #122, let an operator replace a reservation's device or
 convert between a reservation and an exclusion in one review. Keep the
 address withheld from the dynamic pool throughout the edit.
+
+## Review DHCP address reuse
+
+For #49 and #122, identify addresses listed as exclusions or reservations
+in an opened zone that the proposed pool could assign dynamically.
+Distinguish a draft comparison from evidence that a host is still active.

@@ -100,6 +100,10 @@ type dhcpAssignments struct {
 	Reservations []dhcpReservation
 	Exclusions   []string
 }
+type reuseWarning struct {
+	Zone, Key, Address string
+}
+
 type dhcpConflict struct {
 	Zone, Key, Address, Interface string
 	Domain                        uint32
@@ -111,6 +115,8 @@ type lanReconnect struct {
 
 type gatewayPage struct {
 	DMZConnectionChanged bool
+	Reuse                []reuseWarning
+	UnknownReuse         []string
 	Reconnect            *lanReconnect
 	Addresses            []addressReview
 	TaggedDMZ            *taggedDMZReview
@@ -729,11 +735,15 @@ func reviewedPool(pool string) ([]poolSpan, uint64) {
 	return spans, capacity
 }
 
+func (span poolSpan) contains(ip netip.Addr) bool {
+	return ip.Is4() && !ip.Less(span.first) && !span.last.Less(ip)
+}
+
 func (entries dhcpAssignments) poolMatch(addresses []observedPrefix) *observedPrefix {
 	for _, span := range entries.spans {
 		for i, a := range addresses {
 			ip := a.network.Addr()
-			if ip.Is4() && !ip.Less(span.first) && !span.last.Less(ip) {
+			if span.contains(ip) {
 				return &addresses[i]
 			}
 		}
@@ -802,6 +812,7 @@ func (g *gatewayPage) compareSubnets(rows []observedPrefix, family uint8) ([]sub
 // Only the current draft goes to Core. The browser-supplied comparison
 // is descriptive and never establishes the active configuration.
 func (g *gatewayPage) compare(original backend.Draft) {
+	g.compareReuse(original)
 	d := g.Review.Draft
 	switch d["dmz_mode"] {
 	case "tagged":
@@ -840,6 +851,43 @@ func (g *gatewayPage) compare(original backend.Draft) {
 			if before != after {
 				g.Changes = append(g.Changes, draftChange{field.Key, field.Label, field.display(before), field.display(after)})
 			}
+		}
+	}
+}
+
+// The opened file is a comparison baseline, not evidence of a live lease.
+func (g *gatewayPage) compareReuse(original backend.Draft) {
+	for _, zone := range g.Review.Zones {
+		if zone.Name == "DMZ" && original["dmz_mode"] != "physical" && original["dmz_mode"] != "tagged" {
+			continue
+		}
+		key := strings.ToLower(zone.Name) + "_fixed"
+		if original[key] == "" || original[key] == g.Review.Draft[key] {
+			continue
+		}
+		spans := g.Assignments[zone.Name].spans
+		unknown := len(spans) == 0
+		seen := make(map[netip.Addr]bool)
+		for item := range strings.SplitSeq(original[key], ",") {
+			addr, _, _ := strings.Cut(strings.TrimSpace(item), "=")
+			ip, err := netip.ParseAddr(addr)
+			if err != nil || !ip.Is4() {
+				unknown = true
+				continue
+			}
+			if seen[ip] {
+				continue
+			}
+			seen[ip] = true
+			for _, span := range spans {
+				if span.contains(ip) {
+					g.Reuse = append(g.Reuse, reuseWarning{zone.Name, key, addr})
+					break
+				}
+			}
+		}
+		if unknown {
+			g.UnknownReuse = append(g.UnknownReuse, zone.Name)
 		}
 	}
 }

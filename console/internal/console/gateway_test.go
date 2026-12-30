@@ -1141,3 +1141,49 @@ func TestGatewayDMZTransition(t *testing.T) {
 		}
 	}
 }
+
+func TestGatewayDHCPReuse(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &poolReviewReader{draftReader: &draftReader{reader: h.backend}, pool: "192.168.50.100–192.168.50.105, 192.168.50.110"}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	d := start.Draft
+	d["lan"], d["dmz_mode"] = "em1", "physical"
+	v := url.Values{"action": {"review"}, "csrf": {csrf}}
+	for k, value := range d {
+		v.Set(k, value)
+	}
+	submit := func() string {
+		t.Helper()
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 || !strings.Contains(w.Body.String(), "Download reviewed JSON") {
+			t.Fatal("lost reviewed draft")
+		}
+		return w.Body.String()
+	}
+	const title = "Check DHCP address reuse"
+	if strings.Contains(submit(), title) {
+		t.Fatal("warning without original")
+	}
+	d["lan_fixed"] = "192.168.50.100=02:00:00:00:00:10, 192.168.50.106, 192.168.50.110"
+	d["dmz_fixed"] = "192.168.60.7"
+	baseline := func() { raw, _ := json.Marshal(d); v.Set("original", string(raw)) }
+	baseline()
+	body := submit()
+	for _, want := range []string{title, "LAN · 192.168.50.100", "LAN · 192.168.50.110", "DMZ · 192.168.60.7", `href="#field-lan_fixed"`} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	if strings.Contains(body, "LAN · 192.168.50.106") {
+		t.Fatal("matched gap")
+	}
+	d["dmz_mode"] = "off"
+	baseline()
+	f.pool = "192.168.50.100, bad"
+	body = submit()
+	if strings.Contains(body, title) || !strings.Contains(body, "Cannot check LAN address reuse") {
+		t.Fatal("inactive DMZ or malformed pool")
+	}
+}
