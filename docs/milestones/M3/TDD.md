@@ -393,3 +393,11 @@ Reopen a file and review adding, replacing and removing a delegation
 without scripts. Check both proposed /64s and service addresses, client
 renewal guidance, malformed originals, equivalent spellings, invalid
 proposals and restoring the original field. Verify downloads remain available.
+
+## Offline replacement scope (BASE-12, BASE-14)
+
+With scripts disabled, reopen a draft and change DHCP and DNS, then a
+host within the same IPv4 subnet and the upstream gateway. Check the
+managed-profile caveat. Change a prefix length, subnet or interface and
+check the linked fields. Restore the incompatible edit and verify the
+summary updates. Keep download available for valid proposals.

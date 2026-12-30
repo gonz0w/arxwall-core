@@ -127,7 +127,32 @@ type delegationChange struct {
 	Unknown, HadPrefix bool
 }
 
+type replacementScope struct {
+	Static, Outside []draftField
+}
+
+// Describe changed fields only. The browser has neither the base policy
+// nor its profile. Candidate.replaceGateway remains authoritative.
+func (scope *replacementScope) classify(field draftField, before, after string) {
+	switch field.Key {
+	case "lease", "lan_pool", "lan_fixed", "dmz_pool", "dmz_fixed", "dns", "forwarders":
+		return
+	case "next_hop":
+		scope.Static = append(scope.Static, field)
+		return
+	case "wan_addr", "lan_addr", "dmz_addr":
+		old, oldErr := netip.ParsePrefix(before)
+		next, nextErr := netip.ParsePrefix(after)
+		if oldErr == nil && nextErr == nil && old.Addr().Is4() && old.Masked() == next.Masked() {
+			scope.Static = append(scope.Static, field)
+			return
+		}
+	}
+	scope.Outside = append(scope.Outside, field)
+}
+
 type gatewayPage struct {
+	Replacement          replacementScope
 	DelegationChange     *delegationChange
 	DNSChanges           dnsChanges
 	ReservationChanges   []reservationChange
@@ -937,6 +962,7 @@ func (g *gatewayPage) compare(original backend.Draft) {
 		for _, field := range group.Fields {
 			before, after := original[field.Key], g.Review.Draft[field.Key]
 			if before != after {
+				g.Replacement.classify(field, before, after)
 				g.Changes = append(g.Changes, draftChange{field.Key, field.Label, field.display(before), field.display(after)})
 			}
 		}
