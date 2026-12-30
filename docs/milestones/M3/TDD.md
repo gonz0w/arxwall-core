@@ -372,3 +372,10 @@ Reopen a draft, remove reservations and exclusions, then review without
 scripts. Check range boundaries, gaps, a single-address DMZ pool and
 inactive settings. Confirm invalid ranges cannot imply a match and
 new drafts without a baseline show no reuse claims.
+
+## Reservation device changes (BASE-01, BASE-06, BASE-14)
+
+Reopen and edit a reservation without JavaScript. Check both MACs,
+the IP and field link. Verify that alternate MAC formatting, exclusions,
+duplicates, invalid originals, inactive DMZ and unchanged entries do
+not suggest a replacement. Verify restoration clears the notice.

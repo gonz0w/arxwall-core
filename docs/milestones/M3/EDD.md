@@ -334,3 +334,10 @@ Compare IPv4 addresses in each opened active zone's fixed list with the
 same zone's reviewed dynamic spans. Ignore disabled DMZ settings and
 deduplicate address matches. Report unavailable comparisons for missing
 pool data when entries changed. Use no live queries or lease state.
+
+## Compare reservation devices
+
+Match a reviewed reservation with a single opened entry by zone and IP.
+Compare six-byte MACs in canonical form. Omit ambiguous matches, inactive
+zones and exclusions. Link changes to the editable list, independently of
+pool reuse and inventory. Neither file establishes current device activity.

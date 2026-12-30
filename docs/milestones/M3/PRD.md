@@ -190,3 +190,9 @@ address withheld from the dynamic pool throughout the edit.
 For #49 and #122, identify addresses listed as exclusions or reservations
 in an opened zone that the proposed pool could assign dynamically.
 Distinguish a draft comparison from evidence that a host is still active.
+
+## Review reservation device changes
+
+For #49 and #122, show when a reviewed DHCP reservation keeps its IP
+but changes its device address. Help operators avoid assigning an IP
+to a replacement device while the previous device still uses it.

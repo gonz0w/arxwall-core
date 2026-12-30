@@ -1187,3 +1187,50 @@ func TestGatewayDHCPReuse(t *testing.T) {
 		t.Fatal("inactive DMZ or malformed pool")
 	}
 }
+
+func TestGatewayReservationDeviceChange(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &poolReviewReader{draftReader: &draftReader{reader: h.backend}, pool: "192.168.50.100–192.168.50.105"}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	d := start.Draft
+	d["lan"], d["dmz_mode"] = "em1", "physical"
+	v := url.Values{"action": {"review"}, "csrf": {csrf}}
+	for k, value := range d {
+		v.Set(k, value)
+	}
+	const address = "192.168.50.110"
+	const old = address + "=02:00:00:00:00:10"
+	v.Set("lan_fixed", address+"=02:00:00:00:00:ab")
+	submit := func(list string) string {
+		t.Helper()
+		d["lan_fixed"] = list
+		raw, _ := json.Marshal(d)
+		v.Set("original", string(raw))
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 || !strings.Contains(w.Body.String(), "Download reviewed JSON") {
+			t.Fatal("lost reviewed draft")
+		}
+		return w.Body.String()
+	}
+	const title = "Check reservation device changes"
+	body := submit(old)
+	for _, want := range []string{title, "LAN · " + address, "From <code>02:00:00:00:00:10</code> to <code>02:00:00:00:00:ab</code>", `href="#field-lan_fixed"`} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	d["dmz_mode"] = "off"
+	d["dmz_fixed"] = "192.168.60.9=02:00:00:00:00:20"
+	v.Set("dmz_fixed", "192.168.60.9=02:00:00:00:00:21")
+	for _, list := range []string{address, old + ", " + address, address + "=invalid", address + "=00:00:00:00:00:00", address + "=01:00:00:00:00:10", address + "=02-00-00-00-00-AB", v.Get("lan_fixed"), ""} {
+		if strings.Contains(submit(list), title) {
+			t.Fatal("unexpected device change", list)
+		}
+	}
+	v.Set("action", "restore:lan_fixed")
+	if strings.Contains(submit(old), title) {
+		t.Fatal("restored reservation still flagged")
+	}
+}
