@@ -1810,3 +1810,61 @@ func TestGatewayRouteVPNOverlap(t *testing.T) {
 		t.Fatal("stale warning after removing overlap")
 	}
 }
+
+func TestGatewayWANScope(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &draftReader{reader: readerFunc(func(_ context.Context, resource string, _ url.Values) (backend.Document, error) {
+		t.Fatal("unexpected observation", resource)
+		return backend.Document{}, nil
+	})}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	v := url.Values{"csrf": {csrf}, "action": {"review"}}
+	for k, val := range start.Draft {
+		v.Set(k, val)
+	}
+	v.Set("lan", "em1")
+	v.Set("wan_mode", "dhcp")
+	submit := func(prefix string) string {
+		t.Helper()
+		v.Set("wan_addr", prefix)
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 {
+			t.Fatal(w.Code)
+		}
+		return w.Body.String()
+	}
+	const private = "Private WAN address"
+	const shared = "Shared WAN address"
+	for _, prefix := range []string{"10.1.2.3/8", "172.16.0.2/24", "172.31.255.2/24", "192.168.1.10/24"} {
+		body := submit(prefix)
+		for _, want := range []string{private, "double NAT", "Verify the DHCP lease", `href="#field-wan_addr"`, "Download reviewed JSON"} {
+			if !strings.Contains(body, want) || strings.Contains(body, shared) {
+				t.Fatal(prefix, want)
+			}
+		}
+	}
+	for _, prefix := range []string{"100.64.0.1/10", "100.127.255.254/10"} {
+		if body := submit(prefix); !strings.Contains(body, shared) || !strings.Contains(body, "provider") || strings.Contains(body, private) {
+			t.Fatal(prefix)
+		}
+	}
+	for _, prefix := range []string{"", "100.63.255.1/24", "100.128.0.1/24", "172.15.0.1/24", "172.32.0.1/24", "192.0.2.2/24"} {
+		if body := submit(prefix); strings.Contains(body, private) || strings.Contains(body, shared) {
+			t.Fatal(prefix)
+		}
+	}
+	v.Set("wan_mode", "static")
+	v.Set("next_hop", "192.168.1.1")
+	if b := submit("192.168.1.2/24"); !strings.Contains(b, private) || strings.Contains(b, "Verify the DHCP lease") {
+		t.Fatal("static uplink")
+	}
+	if strings.Contains(submit("192.169.1.2/15"), private) {
+		t.Fatal("classified the subnet or next hop")
+	}
+	v.Set("lan", "em0")
+	if strings.Contains(submit("192.168.1.2/24"), private) {
+		t.Fatal("invalid draft")
+	}
+}

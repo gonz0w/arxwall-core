@@ -242,6 +242,18 @@
 <p class="muted">A name match cannot verify cabling, link state or VLAN support. A tagged DMZ uses the LAN port.</p>
 {{end}}
 <p><strong>WAN</strong> · {{.Review.Uplink}}</p>
+{{with .WANScope}}
+<section class="notice">
+{{if eq . "private"}}
+<h4>Private WAN address</h4>
+<p>If the upstream router also translates IPv4 traffic, clients may use double NAT. Check both routers before relying on incoming connections.</p>
+{{else}}
+<h4>Shared WAN address</h4>
+<p>This address is in 100.64.0.0/10. Ask your provider whether it uses carrier-grade NAT and supports incoming IPv4 connections.</p>
+{{end}}
+<p>{{if eq $review.Draft.wan_mode "dhcp"}}Verify the DHCP lease. {{end}}Check the <a href="#field-wan_addr">WAN address</a> and upstream configuration. The draft cannot confirm upstream translation.</p>
+</section>
+{{end}}
 <div class="zone-grid">{{range .Review.Zones}}
 <section class="zone"><h3>{{.Name}} <span class="badge">{{.Interface}}</span></h3>
 <dl>

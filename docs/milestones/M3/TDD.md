@@ -445,3 +445,10 @@ Review an IPv4 supernet and IPv6 subnet against the other list. Check
 exact matches with alternate spellings, duplicate suppression, adjacent
 ranges and different families. Remove one conflict and review again.
 Keep downloads available and suppress guidance on invalid proposals.
+
+## WAN address scope (BASE-09, BASE-14)
+
+Review private static and supplied DHCP addresses without scripts.
+Check all three private ranges, the shared-space boundaries and adjacent
+addresses. Confirm an unknown lease, a private next hop alone and invalid
+proposals do not trigger the advice. Keep download available.

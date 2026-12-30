@@ -81,6 +81,15 @@ rules, start services or set a recovery deadline.
    edits again before downloading. Keep the file private because it describes
    your network. **Reset to defaults** discards the current page's edits.
 
+## Check for upstream IPv4 translation
+
+A **Private WAN address** is common when testing behind another router.
+If both gateways translate IPv4 addresses, check both for dependencies
+on incoming connections. For a **Shared WAN address** in `100.64.0.0/10`,
+ask the provider whether it uses carrier-grade NAT. Neither message
+establishes the upstream configuration. With DHCP, verify the current
+lease separately. A blank WAN address leaves its scope unknown.
+
 ## Review DNS and time services
 
 Check each zone’s IPv4 gateway and, with a delegation, its IPv6 DNS and
