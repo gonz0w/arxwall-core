@@ -171,6 +171,14 @@ draft**, verify that the lease changed from 12 to 24 and no other field
 changed. The comparison uses the draft you supplied. It cannot tell you
 which settings are live. **Reset to defaults** clears the comparison.
 
+When a LAN port, address or prefix changes, **Plan LAN reconnection**
+links to the affected fields. Check the switch port and any shared DMZ
+tag. For a new gateway, review static client settings. For a new subnet,
+plan DHCP renewal and check static addresses. Verify the management and
+recovery paths in the full policy before deployment. The service-only
+replacement below cannot move the LAN. Reopen the original draft to
+discard unintended edits.
+
 Choose **Download reviewed JSON**.
 Save the download as `edited.json` in the private directory. You can also
 edit a copy of the original JSON offline. Use a new output file each time.

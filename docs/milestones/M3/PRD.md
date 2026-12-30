@@ -153,3 +153,10 @@ interface. Keep unknown WAN leases explicit and the draft editable.
 For #51 and #122, help operators spot an IPv6 gateway address or prefix
 length change on LAN and DMZ before renumbering. Keep the managed address
 distinct from any other host in the same delegated network.
+
+## Plan LAN reconnection
+
+For #48 and #122, help operators recognize how changes to a reopened
+draft affect LAN access. Distinguish port moves, gateway address changes
+and network changes. Point operators to the affected fields and remind
+them to verify the management and recovery paths before deployment.

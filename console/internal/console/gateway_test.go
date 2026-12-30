@@ -152,6 +152,7 @@ func TestGatewayDraftComparison(t *testing.T) {
 	start, _ := f.Gateway(context.Background(), nil)
 	d := start.Draft
 	d["lan"], d["lease"], d["dns"] = "em1", "12", "local"
+	d["lan_addr"] = "192.168.50.1/24"
 	original := func(body string) string {
 		t.Helper()
 		_, form, ok := strings.Cut(body, `id="gateway-form"`)
@@ -188,9 +189,43 @@ func TestGatewayDraftComparison(t *testing.T) {
 			t.Fatal("missing", s)
 		}
 	}
+	const plan = "Plan LAN reconnection"
+	if strings.Contains(body, plan) {
+		t.Fatal("service-only edit changed LAN")
+	}
+	v.Set("lan", "em3")
+	v.Set("dmz_mode", "tagged")
+	v.Set("tag", "20")
+	body = post(v, 200)
+	for _, want := range []string{plan, `href="#field-lan"`, "Check the switch port for em3", "DMZ tag 20"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing port guidance", want)
+		}
+	}
+	v.Set("lan", "em1")
+	v.Set("lan_addr", "192.168.50.2/24")
+	body = post(v, 200)
+	if !strings.Contains(body, "Proposed gateway 192.168.50.2") || strings.Contains(body, "Check client addressing") || strings.Contains(body, "Check the switch port") {
+		t.Fatal("gateway-only edit")
+	}
+	v.Set("lan_addr", "192.168.50.1/25")
+	body = post(v, 200)
+	if !strings.Contains(body, "Check client addressing for 192.168.50.0/25") || !strings.Contains(body, `href="#field-lan_addr"`) || strings.Contains(body, "Proposed gateway") {
+		t.Fatal("prefix-only edit")
+	}
+	v.Set("lan_addr", "192.168.70.1/24")
+	body = post(v, 200)
+	if !strings.Contains(body, "Proposed gateway 192.168.70.1") || !strings.Contains(body, "Check client addressing for 192.168.70.0/24") {
+		t.Fatal("renumbered LAN")
+	}
+	v.Set("lan", "em0")
+	if strings.Contains(post(v, 200), plan) {
+		t.Fatal("invalid draft produced guidance")
+	}
+	v.Set("lan", "em1")
 	v.Set("action", "download")
 	var downloaded backend.Draft
-	if json.Unmarshal([]byte(post(v, 200)), &downloaded) != nil || len(downloaded) != len(d) || downloaded["lease"] != "6" {
+	if json.Unmarshal([]byte(post(v, 200)), &downloaded) != nil || len(downloaded) != len(d) || downloaded["lease"] != "6" || downloaded["lan_addr"] != "192.168.70.1/24" {
 		t.Fatal("unexpected download")
 	}
 	v.Set("action", "review")

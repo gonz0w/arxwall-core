@@ -286,3 +286,12 @@ including aliases. Use the generated device for a tagged DMZ. Link to the
 delegation field and keep WAN outside this comparison. Use the same current
 inventory and exact-match preference as IPv4. A match provides no evidence
 of service health, advertisements or ISP delegation. Do not change the draft.
+
+## LAN reconnection guidance
+
+Compare the proposed LAN port, IPv4 host and masked network separately
+after Core accepts the edited draft. For a port move include the proposed
+DMZ tag only when the new configuration shares the LAN parent. An invalid
+original address cannot establish a match. Derive all instructions from
+the reviewed proposal. The original is only an offline comparison input.
+Keep the guidance out of downloads and make no live management requests.
