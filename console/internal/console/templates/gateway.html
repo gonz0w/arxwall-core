@@ -21,6 +21,7 @@
 </form></details>
 {{if .StaticPreview}}<p class="notice"><strong>Managed static preview</strong> · This tab keeps same-subnet host, next-hop, DHCP and DNS edits on the opened network. Verify the base uses <code>openbsd-8.0-managed-static-v1</code> with the CLI. Your mixed draft remains in the original tab.</p>{{end}}
 {{if .ServicePreview}}<p class="notice"><strong>Service preview</strong> · This tab combines the reviewed DHCP and DNS settings with the network and policy settings from the opened draft. Your other edits remain in the original tab.</p>{{end}}
+{{if .NetworkError}}<p class="notice" role="alert"><a href="#network-change">Correct the network entry</a> · {{.NetworkError}}</p>{{end}}
 {{if .EntryError}}<p class="notice" role="alert"><a href="#entry-change">Correct the DHCP entry</a> · {{.EntryError}}</p>{{end}}
 {{if .Review.Errors}}
 <section class="notice" role="alert"><h2>Correct the highlighted fields</h2>
@@ -293,6 +294,19 @@
 <div class="field-hint" id="hint-{{$key}}">{{if $issue}}<strong>{{$issue}}</strong> {{end}}{{.Hint}}</div></div>
 {{end}}</div></fieldset>
 {{end}}
+<fieldset><legend>Change one routed or VPN network</legend>
+<p id="network-help" class="muted">Enter one network such as 10.20.0.0/16 or 2001:db8:20::/48. Review to update the conflict checks. This does not install a route or create a VPN. Edit one list at a time.</p>
+<div class="draft-fields">
+<div><label for="network-change">Network action</label>
+<select id="network-change" name="network_change" aria-describedby="network-help">
+<option value="">No change</option>
+<option value="add_routes" {{if same .NetworkEdit.Change "add_routes"}}selected{{end}}>Add routed network</option>
+<option value="remove_routes" {{if same .NetworkEdit.Change "remove_routes"}}selected{{end}}>Remove routed network</option>
+<option value="add_vpn" {{if same .NetworkEdit.Change "add_vpn"}}selected{{end}}>Add VPN network</option>
+<option value="remove_vpn" {{if same .NetworkEdit.Change "remove_vpn"}}selected{{end}}>Remove VPN network</option>
+</select></div>
+<div><label for="network-prefix">IPv4 or IPv6 network</label><input id="network-prefix" name="network_prefix" maxlength="43" value="{{.NetworkEdit.Prefix}}" spellcheck="false" aria-describedby="network-help"></div>
+</div></fieldset>
 <fieldset><legend>Change one DHCP entry</legend>
 <p id="entry-help" class="muted">Choose an action and enter an IPv4 address. Use Update for an existing address. Adding or updating with a MAC reserves the address for that device. A blank MAC makes it an exclusion. To remove an entry, enter only its IP. Review to update the list in this draft.</p>
 <div class="draft-fields">
@@ -315,7 +329,7 @@
 <a href="/networks/setup">Reset to defaults</a></div>
 {{if .Changes}}
 <fieldset id="restore-settings"><legend>Restore one setting</legend>
-<p class="muted">Use the value from the opened draft and review the other edits in this form. Finish or clear any pending DHCP entry first.</p>
+<p class="muted">Use the value from the opened draft and review the other edits in this form. Finish or clear any pending DHCP or network entry first.</p>
 <div class="draft-actions">{{range .Changes}}
 <button type="submit" name="action" value="restore:{{.Key}}">Restore {{.Label}}</button>
 {{end}}</div></fieldset>

@@ -239,3 +239,9 @@ or VPN network. Do not infer lease ownership or change the draft.
 For #50 and #122, let operators identify the most specific observed IPv4
 route prefixes matching each proposed forwarder. Distinguish default-only
 matches and missing routes from evidence that DNS works.
+
+## Edit one routed or VPN network
+
+For #48 and #122, add or remove one IPv4 or IPv6 network used for
+conflict review without rewriting a list. Preserve other draft edits
+and make clear that these entries do not install routes or tunnels.

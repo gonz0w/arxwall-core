@@ -1682,3 +1682,83 @@ func TestGatewayForwarderRoutes(t *testing.T) {
 		t.Fatal("local DNS")
 	}
 }
+
+func TestGatewayNetworkEntries(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &draftReader{reader: h.backend}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	d := start.Draft
+	d["lan"], d["lease"] = "em1", "24"
+	d["routes"], d["vpn"] = "10.0.0.0/8", "2001:db8:1::/48, 172.20.0.0/16"
+	v := url.Values{"csrf": {csrf}, "action": {"review"}, "entry_change": {""}, "entry_ip": {""}, "entry_mac": {""}}
+	for k, val := range d {
+		v.Set(k, val)
+	}
+	submit := func(change, prefix string, code int) string {
+		t.Helper()
+		v.Set("network_change", change)
+		v.Set("network_prefix", prefix)
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != code {
+			t.Fatalf("%s %s got %d want %d", change, prefix, w.Code, code)
+		}
+		return w.Body.String()
+	}
+	body := submit("add_routes", "192.0.2.0/24", 200)
+	for _, want := range []string{`name="routes" value="10.0.0.0/8, 192.0.2.0/24"`, `name="lease" value="24"`, d["vpn"], "Download reviewed JSON", `name="network_prefix"`} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	if !strings.Contains(submit("remove_vpn", "2001:0db8:1::/48", 200), `name="vpn" value="172.20.0.0/16"`) {
+		t.Fatal("IPv6 removal")
+	}
+	if b := submit("add_vpn", "2001:0db8:2::/48", 200); !strings.Contains(b, "172.20.0.0/16, 2001:db8:2::/48") {
+		t.Fatal("canonical IPv6 addition")
+	}
+	if b := submit("remove_routes", "10.0.0.0/8", 200); !strings.Contains(b, `name="routes" value=""`) {
+		t.Fatal("last route removal")
+	}
+	calls := f.calls
+	long := strings.Repeat("10.0.0.0/8, ", 42) + "::/8"
+	v.Set("routes", long)
+	if b := submit("add_routes", "192.0.2.0/24", 400); !strings.Contains(b, long) || !strings.Contains(b, "512-character limit") {
+		t.Fatal("oversized list changed")
+	}
+	v.Set("routes", d["routes"])
+	for _, tc := range [][2]string{{"add_routes", "10.0.0.0/8"}, {"add_vpn", "2001:0db8:1::/48"}, {"remove_routes", "192.0.2.0/24"}, {"add_routes", "192.0.2.4/24"}, {"add_routes", "0.0.0.0/0"}, {"add_lan", "192.0.2.0/24"}, {"add_vpn", "::/0"}, {"add_vpn", "::ffff:10.0.0.0/104"}} {
+		if b := submit(tc[0], tc[1], 400); !strings.Contains(b, tc[1]) || strings.Contains(b, "Download reviewed JSON") {
+			t.Fatal("lost failed edit", tc)
+		}
+	}
+	v.Set("vpn", d["vpn"]+", 2001:0db8:1::/48")
+	submit("remove_vpn", "2001:db8:1::/48", 400)
+	v.Set("vpn", d["vpn"])
+	v.Set("entry_change", "add_lan")
+	v.Set("entry_ip", "192.168.50.5")
+	if b := submit("add_routes", "192.0.2.0/24", 400); !strings.Contains(b, "192.168.50.5") || !strings.Contains(b, "192.0.2.0/24") || !strings.Contains(b, `name="routes" value="10.0.0.0/8"`) {
+		t.Fatal("lost concurrent edits")
+	}
+	v.Set("entry_change", "")
+	v.Set("entry_ip", "")
+	raw, _ := json.Marshal(d)
+	v.Set("original", string(raw))
+	v.Set("action", "restore:lease")
+	submit("add_routes", "192.0.2.0/24", 400)
+	v.Set("action", "download")
+	submit("add_routes", "192.0.2.0/24", 400)
+	if f.calls != calls {
+		t.Fatal("invalid operation reached Core")
+	}
+	for _, key := range []string{"entry_change", "entry_ip", "entry_mac", "network_change", "network_prefix"} {
+		v.Del(key)
+	}
+	v.Set("routes", "10.0.0.0/8, 192.0.2.0/24")
+	w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+	var saved backend.Draft
+	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &saved) != nil || len(saved) != len(d) || saved["routes"] != v.Get("routes") || saved["vpn"] != d["vpn"] {
+		t.Fatal("unexpected saved draft")
+	}
+}
