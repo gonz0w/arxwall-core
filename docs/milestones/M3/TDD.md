@@ -316,3 +316,12 @@ a different prefix length and a proposed address absent from its port.
 Follow each field link. Check WAN with and without a supplied DHCP address.
 Verify that disabled zones and unavailable observations produce no host
 comparison. Check management reachability separately.
+
+## Delegated gateway addresses (BASE-07, BASE-10, BASE-14)
+
+With scripts disabled, review a LAN alias matching the proposed IPv6
+gateway and a tagged DMZ gateway with a different prefix length. Follow
+the link to the delegation. Change to a physical DMZ with another host
+in the same subnet and check that the proposed address is absent there.
+Clear the delegation and verify that the IPv6 comparison disappears.
+Keep route and interface reads separate and verify the request count.

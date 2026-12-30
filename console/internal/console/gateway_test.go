@@ -442,9 +442,12 @@ func TestGatewayDelegatedNetworks(t *testing.T) {
  {"family":6,"destination":"2001:db8:10:7::/64","interface":"unused0"},
  {"family":6,"destination":"2001:db8:10::/80","interface":"wg6"}]`)
 		case "interfaces":
-			total = 2
+			total = 3
 			doc.Section = section(total, at)
-			doc.Page.Items = json.RawMessage(`[{"name":"em1","addresses":[{"ip":"2001:db8:10::1","prefix_length":64}]},{"name":"em3","addresses":[{"ip":"2001:db8:10:1::8","prefix_length":64}]}]`)
+			doc.Page.Items = json.RawMessage(`[
+ {"name":"em1","addresses":[{"ip":"fe80::1","prefix_length":64},{"ip":"2001:db8:10::1","prefix_length":64}]},
+ {"name":"vlan20","routing_domain":7,"addresses":[{"ip":"2001:db8:10:1::1","prefix_length":80}]},
+ {"name":"em3","addresses":[{"ip":"2001:db8:10:1::8","prefix_length":64}]}]`)
 		default:
 			t.Fatal(resource)
 		}
@@ -499,9 +502,24 @@ func TestGatewayDelegatedNetworks(t *testing.T) {
 	if b := submit(); !strings.Contains(b, "DMZ · 2001:db8:10:1::/64") || !strings.Contains(b, "on em3") || strings.Contains(b, "LAN · 2001:db8:10::/64") {
 		t.Fatal("incorrect delegated address review")
 	}
+	body = submit()
+	for _, want := range []string{"2001:db8:10::1/64 matches an address on em1", "2001:db8:10:1::1/64 differs from 2001:db8:10:1::1/80 on vlan20 (routing domain 7)", `href="#field-delegation">DMZ IPv6 address`} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing IPv6 host comparison", want)
+		}
+	}
+	v.Set("dmz_mode", "physical")
+	v.Set("dmz", "em3")
+	v.Set("tag", "")
+	if b := submit(); !strings.Contains(b, "2001:db8:10:1::1/64 was not observed on em3") {
+		t.Fatal("used an address on another interface")
+	}
 	v.Set("delegation", "")
+	if b := submit(); strings.Contains(b, "DMZ IPv6 address") || strings.Contains(b, "LAN IPv6 address") {
+		t.Fatal("address comparison without delegation")
+	}
 	v.Set("action", "routes")
-	if b := submit(); strings.Contains(b, "wg6") || strings.Contains(b, "IPv6 routes") || strings.Contains(b, "IPv6 default routes") || calls != 5 {
+	if b := submit(); strings.Contains(b, "wg6") || strings.Contains(b, "IPv6 routes") || strings.Contains(b, "IPv6 default routes") || calls != 8 {
 		t.Fatal("unexpected delegated check")
 	}
 }

@@ -277,3 +277,12 @@ different prefix for the same host or report that the host was not observed.
 Use the generated VLAN name for a tagged DMZ. Leave missing devices to
 the port and VLAN review. Never infer a DHCP lease or copy observed data
 into the draft. No additional requests.
+
+## Delegated host address comparison
+
+Reuse the proposed DNS and NTP address for each active internal /64.
+Compare the host and prefix length with the selected interface's addresses,
+including aliases. Use the generated device for a tagged DMZ. Link to the
+delegation field and keep WAN outside this comparison. Use the same current
+inventory and exact-match preference as IPv4. A match provides no evidence
+of service health, advertisements or ISP delegation. Do not change the draft.

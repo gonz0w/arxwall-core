@@ -80,7 +80,7 @@
 <p>Verify that the switch port carries the proposed tag and test DMZ isolation before deployment.</p>
 {{end}}
 {{if .Addresses}}
-<h4>IPv4 addresses on selected interfaces</h4>
+<h4>IPv4{{if index $review.Draft "delegation"}} and IPv6{{end}} addresses on selected interfaces</h4>
 <ul>{{range .Addresses}}
 <li><a href="#field-{{.Key}}">{{.Role}} address</a> ·
 {{if not .Proposed}}No WAN address supplied. Check the DHCP lease separately.

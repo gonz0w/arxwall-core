@@ -127,16 +127,23 @@ type gatewayPage struct {
 
 // The managed gateway binds DNS and time to the first host of each
 // reviewed internal /64. This describes the draft, not service health.
-func (g *gatewayPage) IPv6Listener(raw string) string {
+func (g *gatewayPage) ipv6Gateway(raw string) netip.Prefix {
 	delegation, err := netip.ParsePrefix(g.Review.Draft["delegation"])
 	if err != nil || !delegation.Addr().Is6() || delegation.Bits() > 64 {
-		return ""
+		return netip.Prefix{}
 	}
 	network, err := netip.ParsePrefix(raw)
 	if err != nil || network.Bits() != 64 || network != network.Masked() || !delegation.Contains(network.Addr()) {
-		return ""
+		return netip.Prefix{}
 	}
-	return network.Addr().Next().String()
+	return netip.PrefixFrom(network.Addr().Next(), network.Bits())
+}
+
+func (g *gatewayPage) IPv6Listener(raw string) string {
+	if gateway := g.ipv6Gateway(raw); gateway.IsValid() {
+		return gateway.Addr().String()
+	}
+	return ""
 }
 
 func field(k, l, h string, choices ...choice) draftField { return draftField{k, l, h, choices} }
@@ -616,24 +623,45 @@ func (g *gatewayPage) compareAddresses(domains map[string]uint32, rows []observe
 			continue
 		}
 		key := role + "_addr"
-		item := addressReview{Key: key, Role: strings.ToUpper(role), Interface: name, Proposed: d[key], Domain: domain}
+		label := strings.ToUpper(role)
+		item := addressReview{Key: key, Role: label, Interface: name, Proposed: d[key], Domain: domain}
 		if item.Proposed != "" {
 			want, err := netip.ParsePrefix(item.Proposed)
 			if err != nil || !want.Addr().Is4() {
 				continue
 			}
 			item.Proposed = want.String()
-			for _, row := range rows {
-				if row.name == name && row.network.Addr() == want.Addr() {
-					item.Observed = row.network.String()
-					if row.network == want {
-						break
-					}
-				}
-			}
+			item.Observed = observedHost(rows, name, want)
 		}
 		g.Addresses = append(g.Addresses, item)
+		if role == "wan" || d["delegation"] == "" {
+			continue
+		}
+		for _, zone := range g.Review.Zones {
+			if zone.Name != label {
+				continue
+			}
+			if want := g.ipv6Gateway(zone.IPv6); want.IsValid() {
+				g.Addresses = append(g.Addresses, addressReview{
+					Key: "delegation", Role: label + " IPv6", Interface: name, Domain: domain,
+					Proposed: want.String(), Observed: observedHost(rows, name, want),
+				})
+			}
+		}
 	}
+}
+
+func observedHost(rows []observedPrefix, name string, want netip.Prefix) string {
+	var observed string
+	for _, row := range rows {
+		if row.name == name && row.network.Addr() == want.Addr() {
+			observed = row.network.String()
+			if row.network == want {
+				break
+			}
+		}
+	}
+	return observed
 }
 
 // Use Core's remaining v1 ranges so automatic pools and holes have the
