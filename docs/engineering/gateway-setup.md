@@ -177,6 +177,13 @@ draft**, verify that the lease changed from 12 to 24 and no other field
 changed. The comparison uses the draft you supplied. It cannot tell you
 which settings are live. **Reset to defaults** clears the comparison.
 
+To undo one edit, follow **Restore one setting** and choose the button
+for the changed field. For example, **Restore Lease duration in hours**
+returns the lease to 12 in this example. The other edits stay in the form.
+Finish or clear any pending DHCP entry first. Correct any conflicts that
+appear after restoring a value. To continue this walkthrough, set the
+lease back to 24 and review the draft again.
+
 When a LAN port, address or prefix changes, **Plan LAN reconnection**
 links to the affected fields. Check the switch port and any shared DMZ
 tag. For a new gateway, review static client settings. For a new subnet,

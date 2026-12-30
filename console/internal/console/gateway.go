@@ -30,7 +30,7 @@ type draftGroup struct {
 	Title, Description string
 	Fields             []draftField
 }
-type draftChange struct{ Label, Before, After string }
+type draftChange struct{ Key, Label, Before, After string }
 
 func (f draftField) display(value string) string {
 	if value == "" {
@@ -302,11 +302,15 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 				}
 			}
 			action = v.Get("action")
+			restore, restoring := strings.CutPrefix(action, "restore:")
 			switch action {
 			case "review", "download", "inventory", "routes":
 			default:
-				deny(w, 400)
-				return
+				// savedDraft admits only the exact v1 schema.
+				if _, known := original[restore]; !restoring || !known || restore == "version" {
+					deny(w, 400)
+					return
+				}
 			}
 			draft = backend.Draft{}
 			for _, k := range keys {
@@ -322,12 +326,24 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 					return
 				}
 				edit := dhcpEdit{v.Get("entry_change"), strings.TrimSpace(v.Get("entry_ip")), strings.TrimSpace(v.Get("entry_mac"))}
-				if msg := edit.apply(draft); msg != "" {
+				var msg string
+				if restoring && edit != (dhcpEdit{}) {
+					msg = "Finish or clear the DHCP entry before restoring a setting."
+				} else {
+					msg = edit.apply(draft)
+				}
+				if msg != "" {
 					g.Entry, g.EntryError = edit, msg
 					g.Review.Draft = draft
+					if original != nil {
+						g.compare(original)
+					}
 					h.render(w, 400, "page", viewData{Title: "Gateway setup", Path: r.URL.Path, Nav: navigation(r.URL.Path), CSRF: s.csrf, Gateway: g})
 					return
 				}
+			}
+			if restoring {
+				draft[restore] = original[restore]
 			}
 		default:
 			deny(w, 403)
@@ -369,9 +385,9 @@ func (h *handler) gateway(w http.ResponseWriter, r *http.Request, s session) {
 			case "routes":
 				g.checkRoutes(ctx, h.backend)
 			}
-			if original != nil {
-				g.compare(original)
-			}
+		}
+		if original != nil {
+			g.compare(original)
 		}
 	}
 	h.render(w, status, "page", viewData{Title: "Gateway setup", Path: r.URL.Path, Nav: navigation(r.URL.Path), CSRF: s.csrf, Gateway: g})
@@ -803,7 +819,7 @@ func (g *gatewayPage) compare(original backend.Draft) {
 		for _, field := range group.Fields {
 			before, after := original[field.Key], g.Review.Draft[field.Key]
 			if before != after {
-				g.Changes = append(g.Changes, draftChange{field.Label, field.display(before), field.display(after)})
+				g.Changes = append(g.Changes, draftChange{field.Key, field.Label, field.display(before), field.display(after)})
 			}
 		}
 	}
