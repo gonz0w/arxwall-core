@@ -202,3 +202,9 @@ to a replacement device while the previous device still uses it.
 For #50 and #122, show which upstream resolvers are added or removed
 when editing an opened draft. Explain the effect of switching away from
 an external filtering resolver before deployment.
+
+## Plan IPv6 delegation changes
+
+For #51 and #122, explain the client impact of adding, replacing or
+removing an IPv6 delegation in a reopened draft. Show proposed internal
+networks and service addresses without assuming live ISP support.

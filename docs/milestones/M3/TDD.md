@@ -386,3 +386,10 @@ Reopen a draft with scripts disabled. Replace one of two servers, reorder
 them, switch to local resolution and enable forwarding from local mode.
 Check that unchanged servers are omitted, malformed baselines yield no
 inferred additions or removals and invalid proposals produce no guidance.
+
+## IPv6 delegation changes (BASE-07, BASE-10, BASE-14)
+
+Reopen a file and review adding, replacing and removing a delegation
+without scripts. Check both proposed /64s and service addresses, client
+renewal guidance, malformed originals, equivalent spellings, invalid
+proposals and restoring the original field. Verify downloads remain available.

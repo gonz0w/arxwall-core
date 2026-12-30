@@ -32,6 +32,21 @@
 <h3>Changes since opening this draft</h3>
 <p class="muted">Compare the file you supplied with the reviewed draft. Live gateway settings are unknown. <a href="#restore-settings">Restore one setting</a></p>
 {{range .UnknownReuse}}<p class="notice">Cannot check {{.}} address reuse completely. Compare the opened entries with the proposed DHCP ranges manually.</p>{{end}}
+{{with .DelegationChange}}
+<section class="notice">
+<h4>Plan IPv6 delegation changes</h4>
+{{if .Unknown}}<p>Cannot compare the opened IPv6 delegation. Check the original file before deployment.</p>{{end}}
+{{if $gateway.Review.Draft.delegation}}
+<p>Confirm the ISP routes the proposed <a href="#field-delegation">IPv6 delegation</a>. Verify router advertisements and client DNS in each zone.</p>
+<ul>{{range $gateway.Review.Zones}}
+<li>{{.Name}} · {{$prefix := .IPv6}}{{with $gateway.IPv6Listener $prefix}}{{$prefix}} · Gateway, DNS and NTP {{.}}{{else}}Check the proposed /64 manually.{{end}}</li>
+{{end}}</ul>
+{{else}}
+<p>Removing the <a href="#field-delegation">IPv6 delegation</a> withdraws downstream router advertisements from the proposed configuration. Check that clients can still reach required services over IPv4.</p>
+{{end}}
+{{if .HadPrefix}}<p>Check static addresses, DNS records and firewall rules that use the old prefix. Verify client address renewal before retiring any addresses.</p>{{end}}
+</section>
+{{end}}
 {{with .DNSChanges}}
 {{if .Unknown}}<p class="notice">Cannot compare DNS forwarders. Check the opened file and the proposed <a href="#field-dns">DNS mode</a>.</p>
 {{else if or .Added .Removed}}

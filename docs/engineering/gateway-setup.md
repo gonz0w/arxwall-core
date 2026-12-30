@@ -212,6 +212,13 @@ recovery paths in the full policy before deployment. The service-only
 replacement below cannot move the LAN. Reopen the original draft to
 discard unintended edits.
 
+**Plan IPv6 delegation changes** lists the proposed /64 and gateway
+for each zone when you add or replace a delegation. Verify ISP routing,
+router advertisements and client addressing. Check DNS records, static
+addresses and firewall rules before retiring a prefix. If removing the
+delegation, verify IPv4 access to required services. Saving the file
+does not change active advertisements.
+
 When the DMZ connection changes, **Plan the DMZ connection** shows
 which separate port or shared LAN port and VLAN tag to check on the
 switch. If disabling the DMZ, plan how to relocate its hosts and review

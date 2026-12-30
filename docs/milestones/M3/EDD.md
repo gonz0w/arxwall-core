@@ -348,3 +348,11 @@ Compare distinct IPv4 forwarders by membership, preserving each list's
 display order. Local resolution has no forwarders. Treat an unreadable
 opened resolver list as unknown. Use only the submitted comparison and
 Core-reviewed draft. No DNS queries or additional service calls.
+
+## IPv6 delegation comparison
+
+Compare parsed prefixes so equivalent spellings do not suggest a change.
+Treat malformed opened prefixes as unknown. Display only Core-reviewed
+zone prefixes with the existing IPv6 listener calculation. A removed
+delegation has no proposed downstream advertisements. No route reads,
+service changes or inferred history.
