@@ -2,7 +2,6 @@
 """The public source digest exception must not suppress actual secret findings."""
 from pathlib import Path
 import json
-import random
 import subprocess
 import tempfile
 import unittest
@@ -30,18 +29,27 @@ class ReceiptScanTests(unittest.TestCase):
             receipt.parent.mkdir(parents=True)
             receipt.write_text(line)
 
-            def scan():
-                result = subprocess.run([str(SCANNER), 'dir', '--redact', '--no-banner', '--config',
-                                         str(ROOT / '.gitleaks.toml'), str(root)], capture_output=True, timeout=15)
-                return result.returncode
+            def check_scan(path, line_number):
+                result = subprocess.run(
+                    [str(SCANNER), 'dir', '--redact', '--no-banner', '--config',
+                     str(ROOT / '.gitleaks.toml'), '--report-format', 'json',
+                     '--report-path', '-', str(root)],
+                    capture_output=True, timeout=15)
+                case = (name, source, path.name, line_number)
+                self.assertEqual(result.returncode, 0 if line_number is None else 1, case)
+                # Report only rule and location on failure, never the scanned text.
+                findings = [(item['RuleID'], Path(item['File']).name, item['StartLine'])
+                            for item in json.loads(result.stdout)]
+                expected = [] if line_number is None else [('generic-api-key', path.name, line_number)]
+                self.assertEqual(findings, expected, case)
 
-            self.assertEqual(scan(), 0)
-            # Each hex symbol occurs four times: entropy stays at 4 bits/symbol.
-            # An unconstrained random hex token can fall below the scanner's
-            # threshold and intermittently pass scanning despite this assertion.
-            marker = ''.join(random.SystemRandom().sample('0123456789abcdef' * 4, 64))
+            check_scan(receipt, None)
+            # A reproducible synthetic positive with four of each hex digit.
+            marker = ''.join(('ad28bc106fe95734', 'f42a89e301bd6c75',
+                              '38bc172a549ef06d', 'd4a658931b7cfe02'))
             receipt.write_text(line + 'api_key = "' + marker + '"\n')
-            self.assertEqual(scan(), 1)
+            check_scan(receipt, 2)
             receipt.write_text('')
-            (root / 'elsewhere.json').write_text(line)
-            self.assertEqual(scan(), 1)
+            elsewhere = root / 'elsewhere.json'
+            elsewhere.write_text(line)
+            check_scan(elsewhere, 1)
