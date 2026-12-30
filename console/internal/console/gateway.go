@@ -77,12 +77,19 @@ type defaultRoute struct {
 	OtherPort, OtherHop bool
 }
 
+type forwarderRoutes struct {
+	Address     string
+	DefaultOnly bool
+	Matches     []backend.Route
+}
+
 type routeReview struct {
-	Defaults  []defaultRoute
-	StaticWAN bool
-	Family    uint8
-	Observed  string
-	Overlaps  []subnetOverlap
+	Forwarders []forwarderRoutes
+	Defaults   []defaultRoute
+	StaticWAN  bool
+	Family     uint8
+	Observed   string
+	Overlaps   []subnetOverlap
 }
 
 type dhcpEdit struct{ Change, IP, MAC string }
@@ -552,8 +559,46 @@ func (g *gatewayPage) checkRoutes(ctx context.Context, api reader) {
 			result.Observed = utcStamp(*section.FactsCompleted)
 			result.Overlaps = overlaps
 			result.compareDefaults(doc.RouteRows, g.Review.Draft)
+			if result.Family == 4 {
+				result.Forwarders = matchForwarderRoutes(doc.RouteRows, g.Review.Draft)
+			}
 		}
 	}
+}
+
+// routePrefixes has already checked the complete IPv4 page. Longest
+// prefix matches can include reject routes and equal-length alternatives.
+func matchForwarderRoutes(rows []backend.Route, d backend.Draft) []forwarderRoutes {
+	servers, ok := draftForwarders(d)
+	if !ok {
+		return nil
+	}
+	var results []forwarderRoutes
+	for _, server := range servers {
+		ip, err := netip.ParseAddr(server)
+		if err != nil {
+			return nil
+		}
+		result := forwarderRoutes{Address: server}
+		longest := -1
+		for _, row := range rows {
+			if row.Family != 4 {
+				continue
+			}
+			prefix, err := netip.ParsePrefix(row.Destination)
+			if err != nil || prefix.Bits() < longest || !prefix.Contains(ip) {
+				continue
+			}
+			if prefix.Bits() > longest {
+				longest = prefix.Bits()
+				result.Matches = nil
+			}
+			result.Matches = append(result.Matches, row)
+		}
+		result.DefaultOnly = longest == 0
+		results = append(results, result)
+	}
+	return results
 }
 
 // Compare each observed default independently. Table order does not

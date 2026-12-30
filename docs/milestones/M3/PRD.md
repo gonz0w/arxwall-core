@@ -233,3 +233,9 @@ and DNS inputs for review and preserve the mixed proposal separately.
 For #48 and #122, when a DHCP WAN address is unknown, warn if an
 observed IPv4 network on the selected uplink overlaps an entered route
 or VPN network. Do not infer lease ownership or change the draft.
+
+## Review routes for DNS forwarders
+
+For #50 and #122, let operators identify the most specific observed IPv4
+route prefixes matching each proposed forwarder. Distinguish default-only
+matches and missing routes from evidence that DNS works.

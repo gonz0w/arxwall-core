@@ -94,6 +94,12 @@ address. Follow the link to the DNS forwarders and verify the interface,
 routing domain and planned assignments. Check the upstream configuration
 independently. An indirect loop can exist even without an address match.
 
+Choose **Review routes** to see **DNS forwarder route matches**. For
+each upstream, inspect all rows tied at the most specific matching IPv4
+prefix in table 0. A default-only match may be intentional. Check route
+flags, priorities and any reject routes in the linked generation before
+relying on that path. Verify DNS service separately.
+
 After opening a draft, **Review DNS forwarding changes** lists servers
 added to or removed from the proposal. Reordering the same servers does
 not change membership. Before retiring a server or switching to local

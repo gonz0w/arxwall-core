@@ -424,3 +424,10 @@ With a blank DHCP WAN address, compare a route and VPN against primary
 and alias uplink prefixes. Cover both containment directions, another
 port, IPv6, malformed observations, stale inventory and a supplied WAN.
 Keep download available and never fill the WAN address from inventory.
+
+## DNS forwarder routes (BASE-08, BASE-11, BASE-14)
+
+With scripts disabled, review two forwarders against overlapping IPv4
+routes. Check longest-prefix ties, reject flags, default-only matches and
+no match. Suppress the comparison for local resolution, stale or partial
+data and other tables. Verify one route read per review and no DNS probes.
