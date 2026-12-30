@@ -308,3 +308,11 @@ Check that it is separate from missing physical ports. Repeat with the
 generated name present and check the routing domain and links to the tag
 and parent. Omit this advice for a disabled DMZ and unavailable inventory.
 Keep switch and isolation acceptance separate.
+
+## Proposed IPv4 addresses (BASE-07, BASE-09, BASE-14)
+
+With scripts disabled, compare an exact LAN alias, a tagged DMZ host with
+a different prefix length and a proposed address absent from its port.
+Follow each field link. Check WAN with and without a supplied DHCP address.
+Verify that disabled zones and unavailable observations produce no host
+comparison. Check management reachability separately.

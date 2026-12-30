@@ -34,6 +34,11 @@ rules, start services or set a recovery deadline.
    parent, tag and routing domain. Follow **VLAN tag** or the parent name
    to correct the proposal. A new virtual device may be absent before setup.
    Verify switch tagging and isolation separately.
+   Under **IPv4 addresses on selected interfaces**, check whether each
+   proposed host address and prefix length matches the selected port.
+   Follow the address link to correct a mismatch. A new address may be
+   intentional. Plan how to reconnect before changing the LAN address.
+   For DHCP, confirm the lease separately even when an address matches.
    For static WAN, **Upstream gateway matches a local address** means
    the proposed next hop appears on the appliance, possibly as an alias.
    Check the routing domain and planned changes. Follow **Upstream gateway**

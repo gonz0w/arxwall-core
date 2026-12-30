@@ -79,6 +79,17 @@
 {{else}}<p>{{.Name}} is absent from this inventory. A new virtual interface can be absent before setup.</p>{{end}}
 <p>Verify that the switch port carries the proposed tag and test DMZ isolation before deployment.</p>
 {{end}}
+{{if .Addresses}}
+<h4>IPv4 addresses on selected interfaces</h4>
+<ul>{{range .Addresses}}
+<li><a href="#field-{{.Key}}">{{.Role}} address</a> ·
+{{if not .Proposed}}No WAN address supplied. Check the DHCP lease separately.
+{{else if eq .Proposed .Observed}}{{.Proposed}} matches an address on {{.Interface}} (routing domain {{.Domain}}).
+{{else if .Observed}}{{.Proposed}} differs from {{.Observed}} on {{.Interface}} (routing domain {{.Domain}}).
+{{else}}{{.Proposed}} was not observed on {{.Interface}} (routing domain {{.Domain}}).{{end}}</li>
+{{end}}</ul>
+<p class="muted">Differences can be intentional. Verify how you will reconnect before changing the LAN address.</p>
+{{end}}
 {{with .LocalNextHop}}
 <section class="notice">
 <h4>Upstream gateway matches a local address</h4>
