@@ -1234,3 +1234,53 @@ func TestGatewayReservationDeviceChange(t *testing.T) {
 		t.Fatal("restored reservation still flagged")
 	}
 }
+
+func TestGatewayDNSChanges(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &draftReader{reader: h.backend}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	d := start.Draft
+	d["lan"], d["dns"], d["forwarders"] = "em1", "forward", "192.168.50.9, 192.168.50.10"
+	submit := func(mode, servers string) string {
+		t.Helper()
+		raw, _ := json.Marshal(d)
+		v := url.Values{"action": {"review"}, "csrf": {csrf}, "original": {string(raw)}}
+		for k, val := range d {
+			v.Set(k, val)
+		}
+		v.Set("dns", mode)
+		v.Set("forwarders", servers)
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 {
+			t.Fatal(w.Code)
+		}
+		return w.Body.String()
+	}
+	const title = "Review DNS forwarding changes"
+	body := submit("forward", "192.168.50.10,192.168.50.11")
+	for _, want := range []string{title, "Add forwarder 192.168.50.11", "Remove forwarder 192.168.50.9", `href="#field-forwarders"`, "Download reviewed JSON"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	if strings.Contains(body, "forwarder 192.168.50.10") || strings.Contains(submit("forward", "192.168.50.10,192.168.50.9"), title) {
+		t.Fatal("unchanged server flagged")
+	}
+	if body := submit("local", ""); !strings.Contains(body, "Check any filtering or private DNS") || !strings.Contains(body, "Remove forwarder 192.168.50.10") {
+		t.Fatal("lost external dependency")
+	}
+	d["forwarders"] = "bad"
+	if body := submit("forward", "192.168.50.9"); !strings.Contains(body, "Cannot compare DNS forwarders") || strings.Contains(body, "Add forwarder") {
+		t.Fatal("invented baseline")
+	}
+	d["dns"], d["forwarders"] = "local", ""
+	if !strings.Contains(submit("forward", "192.168.50.9"), "Add forwarder 192.168.50.9") {
+		t.Fatal("forwarding enabled")
+	}
+	d["lan"] = "em0"
+	if strings.Contains(submit("forward", "192.168.50.9"), title) {
+		t.Fatal("invalid draft")
+	}
+}
