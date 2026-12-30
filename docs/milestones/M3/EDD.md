@@ -320,3 +320,10 @@ Compare the mode and its active inputs (physical interface or VLAN tag
 and LAN parent) against the opened file. Show the reviewed destination
 only after Core accepts the proposal. Leave LAN access guidance separate.
 No switch discovery, live changes or new draft fields.
+
+## Update one DHCP assignment
+
+Use the selected zone and exact IPv4 address to identify one entry in
+the draft list. Replace it in position with an exclusion or reservation.
+Refuse missing or ambiguous matches and overlong results before mutation.
+Keep the existing draft schema and Core validation of the complete edit.

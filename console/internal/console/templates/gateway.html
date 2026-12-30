@@ -210,13 +210,15 @@
 {{end}}</div></fieldset>
 {{end}}
 <fieldset><legend>Change one DHCP entry</legend>
-<p id="entry-help" class="muted">Choose an action and enter an IPv4 address. To reserve it for a device, include its MAC address. Leave the MAC blank to exclude an address or remove an entry. Review to update the list in this draft.</p>
+<p id="entry-help" class="muted">Choose an action and enter an IPv4 address. Use Update for an existing address. Adding or updating with a MAC reserves the address for that device. A blank MAC makes it an exclusion. To remove an entry, enter only its IP. Review to update the list in this draft.</p>
 <div class="draft-fields">
 <div><label for="entry-change">List change</label>
 <select id="entry-change" name="entry_change" aria-describedby="entry-help">
 <option value="">Keep existing lists</option>
 <option value="add_lan" {{if same .Entry.Change "add_lan"}}selected{{end}}>Add to LAN</option>
 <option value="add_dmz" {{if same .Entry.Change "add_dmz"}}selected{{end}}>Add to DMZ</option>
+<option value="update_lan" {{if same .Entry.Change "update_lan"}}selected{{end}}>Update on LAN</option>
+<option value="update_dmz" {{if same .Entry.Change "update_dmz"}}selected{{end}}>Update on DMZ</option>
 <option value="remove_lan" {{if same .Entry.Change "remove_lan"}}selected{{end}}>Remove from LAN</option>
 <option value="remove_dmz" {{if same .Entry.Change "remove_dmz"}}selected{{end}}>Remove from DMZ</option>
 </select></div>

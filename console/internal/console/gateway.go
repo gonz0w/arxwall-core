@@ -203,7 +203,7 @@ func (e dhcpEdit) apply(d backend.Draft) string {
 		return ""
 	}
 	op, zone, _ := strings.Cut(e.Change, "_")
-	if (op != "add" && op != "remove") || (zone != "lan" && zone != "dmz") {
+	if (op != "add" && op != "update" && op != "remove") || (zone != "lan" && zone != "dmz") {
 		return "Choose how to change the LAN or DMZ list."
 	}
 	if zone == "dmz" && d["dmz_mode"] == "off" {
@@ -215,32 +215,44 @@ func (e dhcpEdit) apply(d backend.Draft) string {
 	}
 	key := zone + "_fixed"
 	list := d[key]
-	if op == "remove" {
-		if e.MAC != "" {
+	value := e.IP
+	if e.MAC != "" {
+		if op == "remove" {
 			return "Clear the MAC address to remove an entry by IP."
 		}
-		entries := strings.Split(list, ",")
-		for i, entry := range entries {
-			address, _, _ := strings.Cut(strings.TrimSpace(entry), "=")
-			if address == e.IP {
-				d[key] = strings.TrimSpace(strings.Join(append(entries[:i], entries[i+1:]...), ","))
-				return ""
-			}
-		}
-		return "That address is missing from the selected list."
-	}
-	if e.MAC != "" {
 		mac, err := net.ParseMAC(e.MAC)
 		if err != nil || len(mac) != 6 {
 			return "Use a MAC address such as 02:00:00:00:00:10 or leave it blank."
 		}
+		value += "=" + e.MAC
 	}
-	if list != "" {
-		list += ", "
-	}
-	list += e.IP
-	if e.MAC != "" {
-		list += "=" + e.MAC
+	if op == "add" {
+		if list != "" {
+			list += ", "
+		}
+		list += value
+	} else {
+		entries := strings.Split(list, ",")
+		match := -1
+		for i, entry := range entries {
+			address, _, _ := strings.Cut(strings.TrimSpace(entry), "=")
+			if address == e.IP {
+				if match >= 0 {
+					return "That address appears more than once. Correct the selected list first."
+				}
+				match = i
+			}
+		}
+		if match < 0 {
+			return "That address is missing from the selected list."
+		}
+		if op == "remove" {
+			entries = append(entries[:match], entries[match+1:]...)
+		} else {
+			old := entries[match]
+			entries[match] = strings.Replace(old, strings.TrimSpace(old), value, 1)
+		}
+		list = strings.TrimSpace(strings.Join(entries, ","))
 	}
 	if len(list) > 512 {
 		return "This change would exceed the 512-character limit. Shorten the selected list."

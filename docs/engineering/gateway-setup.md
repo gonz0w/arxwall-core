@@ -104,7 +104,12 @@ prevent clients from using encrypted DNS.
    `192.168.50.110` in the default LAN splits the pool into addresses
    100–109 and 111–199. The entry moves into the zone’s editable list.
    Follow any field error to correct that list before downloading.
-3. To undo the entry, select **Remove from LAN** or **Remove from DMZ**.
+3. To change the device, select **Update on LAN** or **Update on DMZ**.
+   Enter the existing IP and the replacement MAC. Leave the MAC blank to
+   convert a reservation to an exclusion. Review the draft again. Either
+   way the address stays out of the dynamic pool. Check that the previous
+   device has stopped using it before deploying a replacement.
+4. To undo the entry, select **Remove from LAN** or **Remove from DMZ**.
    Enter just the IPv4 address and review again. Check that other entries
    remain in the list. Removing an exclusion can return the address to
    the dynamic pool. Verify the device has stopped using it before deployment.

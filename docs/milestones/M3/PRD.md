@@ -178,3 +178,9 @@ and retain the original comparison until the draft is reset or replaced.
 For #122, explain when an edited DMZ requires a different physical
 connection, a switch VLAN change or a plan for disconnected hosts.
 Ignore edits to inactive connection fields.
+
+## Update a DHCP entry by address
+
+For #49 and #122, let an operator replace a reservation's device or
+convert between a reservation and an exclusion in one review. Keep the
+address withheld from the dynamic pool throughout the edit.

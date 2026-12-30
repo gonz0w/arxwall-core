@@ -358,3 +358,10 @@ With scripts disabled, change only the VLAN tag, then only its LAN parent.
 Check the proposed port and tag. Switch to a separate interface, move
 that port and disable the DMZ. Verify that changes to inactive fields,
 unrelated edits and invalid proposals produce no connection guidance.
+
+## Update DHCP entries (BASE-01, BASE-06, BASE-14)
+
+Without JavaScript, replace a LAN reservation's MAC, then clear it to
+exclude that IP. Convert a DMZ exclusion to a reservation. Verify list
+order, unrelated settings and the other zone. Missing, duplicate,
+disabled-zone and oversized edits must preserve the draft for correction.
