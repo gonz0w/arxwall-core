@@ -265,3 +265,9 @@ For #52 and #122, show operators which new connections the proposed
 DMZ defaults would allow or deny when enabling the zone or changing
 access. Make saved permissions visible even when their values were
 unchanged while the DMZ was off.
+
+## Review DHCP reservation moves
+
+For #49 and #122, show when a reserved MAC address moves to another
+IPv4 address or internal zone in a reopened draft. Help operators check
+lease renewal, address dependencies and access before deployment.

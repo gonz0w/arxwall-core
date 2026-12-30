@@ -154,6 +154,11 @@ one example per affected VPN network and leaves download available.
    remain in the list. Removing an exclusion can return the address to
    the dynamic pool. Verify the device has stopped using it before deployment.
 
+**Review DHCP reservation moves** shows where a reserved MAC address
+moves within a zone or between LAN and DMZ. Follow the new address to
+check the destination list. Verify the device connection and zone access,
+plan a lease renewal and check DNS records and rules for the old IP.
+
 **Check reservation device changes** shows the old and proposed MAC
 addresses when a reservation keeps its IP in the same zone. Check both
 devices before deployment. Follow the IP link to correct the list.

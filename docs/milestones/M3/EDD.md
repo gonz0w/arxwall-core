@@ -424,3 +424,10 @@ For an active proposed DMZ, show both access choices on enablement
 and only changed choices between active modes. Report proposed defaults
 without assuming the opened policy was installed. Keep the full policy
 authoritative. Do not infer reverse access or alter the proposal.
+
+## Reservation move comparison
+
+Match Core-reviewed reservations against unique canonical MACs in the
+opened LAN and any previously enabled DMZ. Ignore ambiguous originals,
+exclusions and inactive settings. Show both zone and address pairs in
+review order. Never identify live devices or read leases.

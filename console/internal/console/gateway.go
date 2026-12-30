@@ -157,6 +157,12 @@ type dhcpAssignments struct {
 	Reservations []dhcpReservation
 	Exclusions   []string
 }
+type reservationLocation struct{ Zone, Address string }
+type reservationMove struct {
+	MAC, Key string
+	From, To reservationLocation
+}
+
 type reservationChange struct {
 	Zone, Key, Address, Before, After string
 }
@@ -227,6 +233,7 @@ type dmzAccessChange struct {
 }
 
 type gatewayPage struct {
+	ReservationMoves     []reservationMove
 	DMZAccess            dmzAccessChange
 	RouteVPNOverlaps     []routeVPNOverlap
 	NetworkEdit          networkEdit
@@ -1155,6 +1162,7 @@ func compareDelegation(original backend.Draft, proposed string) *delegationChang
 func (g *gatewayPage) compare(original backend.Draft) {
 	g.OpenedStaticWAN = original["wan_mode"] == "static"
 	g.compareAssignments(original)
+	g.compareReservationMoves(original)
 	g.DelegationChange = compareDelegation(original, g.Review.Draft["delegation"])
 	g.DNSChanges = compareForwarders(original, g.Review.Draft)
 	d := g.Review.Draft
@@ -1214,6 +1222,49 @@ func reservationMAC(raw string) string {
 		return ""
 	}
 	return mac.String()
+}
+
+// The opened DMZ may have been removed in the proposal. Index the
+// original zones independently, requiring a unique MAC and address.
+func (g *gatewayPage) compareReservationMoves(original backend.Draft) {
+	byMAC := make(map[string]reservationLocation)
+	counts := make(map[reservationLocation]int)
+	for _, zone := range []string{"LAN", "DMZ"} {
+		if zone == "DMZ" && original["dmz_mode"] != "physical" && original["dmz_mode"] != "tagged" {
+			continue
+		}
+		for item := range strings.SplitSeq(original[strings.ToLower(zone)+"_fixed"], ",") {
+			address, raw, _ := strings.Cut(strings.TrimSpace(item), "=")
+			ip, err := netip.ParseAddr(address)
+			if err != nil || !ip.Is4() {
+				continue
+			}
+			loc := reservationLocation{zone, address}
+			counts[loc]++
+			mac := reservationMAC(raw)
+			if mac == "" {
+				continue
+			}
+			if _, duplicate := byMAC[mac]; duplicate {
+				byMAC[mac] = reservationLocation{}
+			} else {
+				byMAC[mac] = loc
+			}
+		}
+	}
+	for _, zone := range g.Review.Zones {
+		for _, r := range g.Assignments[zone.Name].Reservations {
+			mac := reservationMAC(r.MAC)
+			from := byMAC[mac]
+			to := reservationLocation{zone.Name, r.Address}
+			if counts[from] != 1 || from == to {
+				continue
+			}
+			g.ReservationMoves = append(g.ReservationMoves, reservationMove{
+				MAC: mac, Key: strings.ToLower(zone.Name) + "_fixed", From: from, To: to,
+			})
+		}
+	}
 }
 
 // The opened file is a comparison baseline, not evidence of a live lease.

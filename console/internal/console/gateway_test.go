@@ -1932,3 +1932,75 @@ func TestGatewayDMZAccessReview(t *testing.T) {
 		t.Fatal("invalid draft")
 	}
 }
+
+func TestGatewayReservationMoves(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	f := &draftReader{reader: h.backend}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	d := start.Draft
+	d["lan"], d["dmz_mode"], d["dmz"] = "em1", "physical", "em2"
+	const old = "192.168.50.10=02-00-00-00-00-AB"
+	const moved = "192.168.50.11=02:00:00:00:00:ab"
+	const dmz = "192.168.60.20=02:00:00:00:00:ab"
+	d["lan_fixed"] = old
+	submit := func(mode, lanFixed, dmzFixed string) string {
+		t.Helper()
+		raw, _ := json.Marshal(d)
+		v := url.Values{"csrf": {csrf}, "action": {"review"}, "original": {string(raw)}}
+		for k, val := range d {
+			v.Set(k, val)
+		}
+		v.Set("dmz_mode", mode)
+		if mode == "tagged" {
+			v.Set("tag", "20")
+		}
+		v.Set("lan_fixed", lanFixed)
+		v.Set("dmz_fixed", dmzFixed)
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 {
+			t.Fatal(w.Code)
+		}
+		return w.Body.String()
+	}
+	const title = "Review DHCP reservation moves"
+	body := submit("physical", moved, "")
+	for _, want := range []string{title, "From LAN 192.168.50.10", `href="#field-lan_fixed">LAN 192.168.50.11`, "Download reviewed JSON"} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	if strings.Contains(body, "Check zone access") {
+		t.Fatal("unchanged zone")
+	}
+	if b := submit("tagged", "", dmz); !strings.Contains(b, `href="#field-dmz_fixed">DMZ 192.168.60.20`) || !strings.Contains(b, "Check zone access") {
+		t.Fatal("zone change")
+	}
+	for _, before := range []string{old + ", " + moved, old + ", 192.168.50.10", "192.168.50.10", "192.168.50.10=invalid", "192.168.50.11=02-00-00-00-00-AB"} {
+		d["lan_fixed"] = before
+		if strings.Contains(submit("physical", moved, ""), title) {
+			t.Fatal("unexpected move", before)
+		}
+	}
+	d["lan_fixed"], d["dmz_fixed"] = old, dmz
+	if strings.Contains(submit("physical", moved, ""), title) {
+		t.Fatal("ambiguous MAC across zones")
+	}
+	d["lan_fixed"] = ""
+	if !strings.Contains(submit("off", moved, ""), "From DMZ 192.168.60.20") {
+		t.Fatal("lost opened DMZ")
+	}
+	d["dmz_mode"] = "off"
+	if strings.Contains(submit("physical", moved, ""), title) {
+		t.Fatal("inactive original")
+	}
+	d["lan_fixed"] = old
+	if strings.Contains(submit("off", "", dmz), title) {
+		t.Fatal("inactive proposal")
+	}
+	d["lan"] = "em0"
+	if strings.Contains(submit("off", moved, ""), title) {
+		t.Fatal("invalid proposal")
+	}
+}
