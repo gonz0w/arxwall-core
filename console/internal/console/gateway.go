@@ -167,6 +167,7 @@ func gatewayStaticField(key, before, after string) bool {
 }
 
 type gatewayPage struct {
+	WANOverlaps          []subnetOverlap
 	StaticPreview        bool
 	OpenedStaticWAN      bool
 	ServicePreview       bool
@@ -726,6 +727,32 @@ func (g *gatewayPage) checkPorts(ctx context.Context, api reader) {
 	}
 	if !g.IncompleteAddresses {
 		g.compareAddresses(domains, addresses)
+		if d["wan_mode"] == "dhcp" && d["wan_addr"] == "" {
+			g.compareWANNetworks(addresses)
+		}
+	}
+}
+
+// A DHCP uplink may have several addresses. None establishes which
+// network the next lease will use. Compare only the observed subnets.
+func (g *gatewayPage) compareWANNetworks(rows []observedPrefix) {
+	d := g.Review.Draft
+	for _, field := range []struct{ key, label string }{{"routes", "Route"}, {"vpn", "VPN"}} {
+		for raw := range strings.SplitSeq(d[field.key], ",") {
+			network, err := netip.ParsePrefix(strings.TrimSpace(raw))
+			if err != nil || !network.Addr().Is4() || network.Bits() == 0 || network != network.Masked() {
+				continue
+			}
+			for _, row := range rows {
+				if row.name == d["wan"] && network.Overlaps(row.network) {
+					g.WANOverlaps = append(g.WANOverlaps, subnetOverlap{
+						Key: field.key, Role: field.label, Network: network.String(),
+						Interface: row.name, Observed: row.network.Masked().String(), Domain: row.domain,
+					})
+					break
+				}
+			}
+		}
 	}
 }
 

@@ -173,6 +173,13 @@
 {{end}}</ul>
 <p class="muted">Differences can be intentional. Verify how you will reconnect before changing the LAN address.</p>
 {{end}}
+{{if .WANOverlaps}}
+<section class="notice">
+<h4>Possible DHCP WAN overlap</h4>
+<ul>{{range .WANOverlaps}}<li><a href="#field-{{.Key}}">{{.Role}} · {{.Network}}</a> overlaps {{.Observed}} on {{.Interface}} (routing domain {{.Domain}}).</li>{{end}}</ul>
+<p>These networks were observed on the selected WAN port. Check the routing domain and current DHCP lease before changing routes or VPNs. An address may be an alias.</p>
+</section>
+{{end}}
 {{with .LocalNextHop}}
 <section class="notice">
 <h4>Upstream gateway matches a local address</h4>

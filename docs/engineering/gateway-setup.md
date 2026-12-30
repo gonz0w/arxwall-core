@@ -39,6 +39,10 @@ rules, start services or set a recovery deadline.
    Follow the address link to correct a mismatch. A new address may be
    intentional. Plan how to reconnect before changing the LAN address.
    For DHCP, confirm the lease separately even when an address matches.
+   With a blank WAN address, **Possible DHCP WAN overlap** links routed
+   or VPN networks that overlap an IPv4 network observed on the WAN port.
+   Check aliases and routing domains. The review leaves the WAN field
+   blank because inventory alone cannot identify a lease.
    With an IPv6 delegation, compare the proposed LAN and DMZ gateway
    addresses with the addresses on their selected interfaces. Follow
    **LAN IPv6 address** or **DMZ IPv6 address** to review the delegation.

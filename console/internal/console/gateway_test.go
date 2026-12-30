@@ -1538,3 +1538,68 @@ func TestGatewayStaticPreview(t *testing.T) {
 		t.Fatal("DHCP baseline")
 	}
 }
+
+func TestGatewayDHCPWANOverlaps(t *testing.T) {
+	h, token, _ := fixture(t)
+	cookie, csrf := signIn(t, h, token)
+	at := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	count := 2
+	state := "ready"
+	rows := json.RawMessage(`[{"name":"em0","routing_domain":4,"addresses":[{"ip":"10.2.3.4","prefix_length":24},{"ip":"172.16.1.2","prefix_length":16},{"ip":"2001:db8::1","prefix_length":64}]},{"name":"em1","addresses":[{"ip":"10.8.1.2","prefix_length":16}]}]`)
+	f := &draftReader{reader: readerFunc(func(_ context.Context, resource string, _ url.Values) (backend.Document, error) {
+		if resource != "interfaces" {
+			t.Fatal(resource)
+		}
+		return backend.Document{
+			Observation: &backend.Metadata{Generation: "01000000000000000000000000000000.1", AsOf: at},
+			Section:     &backend.Section{State: state, Latest: "ready", FactsStarted: &at, FactsCompleted: &at, Count: &count},
+			Page:        &backend.Page{Limit: 500, Total: &count, Items: rows},
+		}, nil
+	})}
+	h.backend = f
+	start, _ := f.Gateway(context.Background(), nil)
+	v := url.Values{"csrf": {csrf}, "action": {"inventory"}}
+	for k, val := range start.Draft {
+		v.Set(k, val)
+	}
+	v.Set("lan", "em1")
+	v.Set("lan_addr", "192.168.50.1/24")
+	v.Set("wan_mode", "dhcp")
+	v.Set("dmz_mode", "off")
+	v.Set("routes", "10.2.0.0/16, 10.8.0.0/16, 2001:db8::/48")
+	v.Set("vpn", "172.16.1.0/24")
+	submit := func() string {
+		t.Helper()
+		w := serve(h, request(h, "POST", "/networks/setup", v.Encode(), cookie))
+		if w.Code != 200 || !strings.Contains(w.Body.String(), "Download reviewed JSON") {
+			t.Fatal("lost draft")
+		}
+		return w.Body.String()
+	}
+	const title = "Possible DHCP WAN overlap"
+	body := submit()
+	for _, want := range []string{title, `href="#field-routes">Route · 10.2.0.0/16`, `href="#field-vpn">VPN · 172.16.1.0/24`, "10.2.3.0/24 on em0 (routing domain 4)", "172.16.0.0/16 on em0", `name="wan_addr" value=""`} {
+		if !strings.Contains(body, want) {
+			t.Fatal("missing", want)
+		}
+	}
+	for _, bad := range []string{"10.2.3.4", "Route · 10.8.", "Route · 2001:"} {
+		if strings.Contains(body, bad) {
+			t.Fatal("unexpected", bad)
+		}
+	}
+	state = "stale"
+	if strings.Contains(submit(), title) {
+		t.Fatal("stale inventory")
+	}
+	state = "ready"
+	v.Set("wan_addr", "192.0.2.2/24")
+	if strings.Contains(submit(), title) {
+		t.Fatal("supplied WAN")
+	}
+	v.Set("wan_addr", "")
+	rows = json.RawMessage(strings.Replace(string(rows), "172.16.1.2", "bad", 1))
+	if strings.Contains(submit(), title) {
+		t.Fatal("incomplete inventory")
+	}
+}

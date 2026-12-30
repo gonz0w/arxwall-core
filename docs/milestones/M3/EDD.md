@@ -380,3 +380,10 @@ For an opened static WAN, retain service edits, same-subnet IPv4 host
 changes and next hop. Restore other fields from the opened draft.
 Revalidate the result with Core and keep profile verification in the
 offline CLI. No installed state is inferred from the file.
+
+## Compare unknown DHCP WAN against routes and VPNs
+
+Use the current complete interface review only. With DHCP and an empty
+WAN address, compare each entered IPv4 network with all selected WAN
+prefixes, including aliases. Show one masked example per affected prefix
+with its interface and routing domain. No additional reads or lease claims.
