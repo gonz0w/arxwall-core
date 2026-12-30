@@ -121,6 +121,13 @@
 {{end}}</div>
 {{else}}<p>No changes since opening this draft.</p>{{end}}
 {{end}}
+{{if .RouteVPNOverlaps}}
+<section class="notice">
+<h4>Routed and VPN networks overlap</h4>
+<ul>{{range .RouteVPNOverlaps}}<li>Routed network <a href="#field-routes">{{.Route}}</a> overlaps VPN network <a href="#field-vpn">{{.VPN}}</a>.</li>{{end}}</ul>
+<p>One example per affected VPN network. A more specific route may be intentional. Check which path should carry this traffic before deployment. These lists do not show the active route.</p>
+</section>
+{{end}}
 {{if .Routes}}
 {{$generation := .Generation}}
 {{range .Routes}}

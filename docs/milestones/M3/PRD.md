@@ -245,3 +245,9 @@ matches and missing routes from evidence that DNS works.
 For #48 and #122, add or remove one IPv4 or IPv6 network used for
 conflict review without rewriting a list. Preserve other draft edits
 and make clear that these entries do not install routes or tunnels.
+
+## Review routed and VPN network overlaps
+
+For #48 and #122, identify IPv4 and IPv6 destinations shared by the
+draft's routed and VPN networks. Keep intentional overlaps editable
+and downloadable. Do not imply that a particular path is active.
