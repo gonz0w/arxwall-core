@@ -106,10 +106,11 @@ type dhcpConflict struct {
 }
 
 type lanReconnect struct {
-	Port, Tag, Gateway, Network string
+	Port, Gateway, Network string
 }
 
 type gatewayPage struct {
+	DMZConnectionChanged bool
 	Reconnect            *lanReconnect
 	Addresses            []addressReview
 	TaggedDMZ            *taggedDMZReview
@@ -790,12 +791,18 @@ func (g *gatewayPage) compareSubnets(rows []observedPrefix, family uint8) ([]sub
 // is descriptive and never establishes the active configuration.
 func (g *gatewayPage) compare(original backend.Draft) {
 	d := g.Review.Draft
+	switch d["dmz_mode"] {
+	case "tagged":
+		g.DMZConnectionChanged = original["dmz_mode"] != "tagged" || original["lan"] != d["lan"] || original["tag"] != d["tag"]
+	case "physical":
+		g.DMZConnectionChanged = original["dmz_mode"] != "physical" || original["dmz"] != d["dmz"]
+	case "off":
+		g.DMZConnectionChanged = original["dmz_mode"] == "physical" || original["dmz_mode"] == "tagged"
+	}
+
 	var plan lanReconnect
 	if original["lan"] != d["lan"] {
 		plan.Port = d["lan"]
-		if d["dmz_mode"] == "tagged" {
-			plan.Tag = d["tag"]
-		}
 	}
 	if original["lan_addr"] != d["lan_addr"] {
 		// The original may be an unvalidated draft. Only use values

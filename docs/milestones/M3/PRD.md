@@ -172,3 +172,9 @@ exclusions. Distinguish the proposed capacity from live availability.
 For #122, let operators restore one changed field from an opened draft
 without discarding their other edits. Keep related conflicts correctable
 and retain the original comparison until the draft is reset or replaced.
+
+## Review DMZ connection changes
+
+For #122, explain when an edited DMZ requires a different physical
+connection, a switch VLAN change or a plan for disconnected hosts.
+Ignore edits to inactive connection fields.

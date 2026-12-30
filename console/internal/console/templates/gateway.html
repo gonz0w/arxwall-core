@@ -35,11 +35,22 @@
 <section class="notice">
 <h4>Plan LAN reconnection</h4>
 <ul>
-{{if .Port}}<li><a href="#field-lan">Check the switch port for {{.Port}}</a> before moving the LAN connection.{{if .Tag}} Verify that it also carries <a href="#field-tag">DMZ tag {{.Tag}}</a>.{{end}}</li>{{end}}
+{{if .Port}}<li><a href="#field-lan">Check the switch port for {{.Port}}</a> before moving the LAN connection.</li>{{end}}
 {{if .Gateway}}<li><a href="#field-lan_addr">Proposed gateway {{.Gateway}}</a>. Check clients with static gateway or DNS settings.</li>{{end}}
 {{if .Network}}<li><a href="#field-lan_addr">Check client addressing for {{.Network}}</a>. Plan DHCP renewal and update any static addresses that fall outside the new network.</li>{{end}}
 </ul>
 <p>Before applying changes, verify the management path in the full policy and keep a separate recovery path available. Saving this draft leaves the live LAN unchanged.</p>
+</section>
+{{end}}
+{{if .DMZConnectionChanged}}
+<section class="notice">
+<h4>Plan the DMZ connection</h4>
+{{with .Review.Draft}}
+{{if eq .dmz_mode "tagged"}}<p>Verify that the switch carries <a href="#field-tag">DMZ tag {{.tag}} on {{.lan}}</a> and keeps DMZ traffic separate from the LAN.</p>
+{{else if eq .dmz_mode "physical"}}<p><a href="#field-dmz">Connect DMZ hosts through {{.dmz}}</a> on a separate switch segment when deploying this plan.</p>
+{{else}}<p>Plan where to move DMZ hosts before <a href="#field-dmz_mode">disabling the DMZ</a>. Review their access rules and addressing.</p>{{end}}
+{{end}}
+<p>Switch settings are unknown. Saving a draft leaves connections unchanged.</p>
 </section>
 {{end}}
 <div class="zone-grid">{{range .Changes}}
