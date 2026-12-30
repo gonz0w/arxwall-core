@@ -364,3 +364,11 @@ Candidate.replaceGateway. Group DHCP and DNS separately from next-hop
 and same-prefix IPv4 host edits. Treat all remaining edits as outside
 both commands. Keep the complete draft downloadable. The CLI must still
 check the actual base, profile and whole policy.
+
+## Service-only preview
+
+Offer a separate tab from the reviewed snapshot when both service and
+other fields changed. Require an exact v1 original. Keep only the seven
+service inputs from the snapshot and restore all other fields from the
+opened file. Submit that combination to normal Core review. No automatic
+download, server persistence or change to the offline replacement format.

@@ -19,6 +19,7 @@
 <textarea id="saved-draft" name="draft" rows="5" required maxlength="8192" spellcheck="false" aria-describedby="saved-hint" {{if .ImportError}}aria-invalid="true"{{end}}></textarea>
 <button type="submit">Open and review draft</button>
 </form></details>
+{{if .ServicePreview}}<p class="notice"><strong>Service preview</strong> · This tab combines the reviewed DHCP and DNS settings with the network and policy settings from the opened draft. Your other edits remain in the original tab.</p>{{end}}
 {{if .EntryError}}<p class="notice" role="alert"><a href="#entry-change">Correct the DHCP entry</a> · {{.EntryError}}</p>{{end}}
 {{if .Review.Errors}}
 <section class="notice" role="alert"><h2>Correct the highlighted fields</h2>
@@ -241,11 +242,14 @@
 <h3>Before deployment</h3>
 <ul>{{range .Review.Notes}}<li>{{.}}</li>{{end}}</ul>
 <p class="muted">No active rule, lease or service has changed. There is no confirmation timer for a draft.</p>
-<form method="post" action="/networks/setup" class="draft-actions">
+<form method="post" action="/networks/setup" class="draft-actions" rel="noopener">
 <input type="hidden" name="csrf" value="{{$csrf}}">
 {{if .Original}}<input type="hidden" name="original" value="{{.Original}}">{{end}}
 {{range $key,$value := .Review.Draft}}<input type="hidden" name="{{$key}}" value="{{$value}}">{{end}}
 <button type="submit" name="action" value="download">Download reviewed JSON</button>
+{{if and .Replacement.Services (or .Replacement.Static .Replacement.Outside)}}
+<button class="secondary" type="submit" name="action" value="preview-services" formtarget="_blank">Preview DHCP and DNS edits on the opened network in a new tab</button>
+{{end}}
 <a href="#gateway-form">Edit draft</a>
 </form></section>
 {{end}}

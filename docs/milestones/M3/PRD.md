@@ -215,3 +215,9 @@ For #48 and #122, show before download which changed fields go beyond
 DHCP and DNS replacement. Distinguish same-subnet host changes from
 edits requiring a different network plan. Never infer the installed
 policy profile or grant deployment permission.
+
+## Preview service edits on the opened network
+
+For #48 and #122, let an operator review just the DHCP and DNS changes
+from a mixed proposal without discarding edits to the network. Preserve
+the opened network settings and require validation before download.

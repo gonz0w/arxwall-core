@@ -230,6 +230,12 @@ host change or next-hop edit requires the managed static workflow below.
 Neither replacement command changes interfaces or subnet boundaries.
 The comparison cannot verify which policy the opened file came from.
 
+If the review includes service and network edits, choose **Preview DHCP
+and DNS edits on the opened network in a new tab**. The new tab keeps
+the opened network and checks the reviewed DHCP and DNS settings against
+it. Correct any conflicts there before downloading. The original tab
+keeps the mixed proposal. Review any unsent edits before starting a preview.
+
 Choose **Download reviewed JSON**.
 Save the download as `edited.json` in the private directory. You can also
 edit a copy of the original JSON offline. Use a new output file each time.
