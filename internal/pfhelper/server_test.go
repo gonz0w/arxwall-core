@@ -176,15 +176,17 @@ func TestWatchdogKillsStalledHelper(t *testing.T) {
 }
 
 func TestWatchdogChild(t *testing.T) {
-	if os.Getenv("ARX_WATCHDOG_CHILD") == "" {
+	mode := os.Getenv("ARX_WATCHDOG_CHILD")
+	if mode == "" {
 		t.Skip("subprocess entry point")
 	}
 	client, conn := streamFixture(t)
-	s := newServer(12345, &fixtureReader{block: true})
+	reader := &fixtureReader{block: mode == "read"}
+	s := newServer(12345, reader)
 	s.deadline = 30 * time.Millisecond
 	s.identity = func(*net.UnixConn) (openbsd.Identity, error) { return openbsd.Identity{UID: 12345}, nil }
 	var oob []byte
-	if os.Getenv("ARX_WATCHDOG_CHILD") == "ancillary" {
+	if mode == "ancillary" {
 		file, err := os.Open(os.DevNull)
 		if err != nil {
 			t.Fatal(err)
@@ -193,9 +195,19 @@ func TestWatchdogChild(t *testing.T) {
 		oob = syscall.UnixRights(int(file.Fd()))
 		s.closeAncillary = func([]byte) error { select {} }
 	}
-	go func() { _, _, _ = client.WriteMsgUnix([]byte(`{"version":1,"operation":"pf-status"}`), oob, nil) }()
-	_ = s.handle(conn)
-	t.Fatal("watchdog returned")
+	// Queue the complete request before handle starts its deadline. A delayed
+	// writer could otherwise exhaust the budget before the stall is reached.
+	request := []byte(`{"version":1,"operation":"pf-status"}`)
+	if err := client.SetWriteDeadline(time.Now().Add(time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	n, control, err := client.WriteMsgUnix(request, oob, nil)
+	if err != nil || n != len(request) || control != len(oob) {
+		t.Fatalf("watchdog setup: request=%d control=%d err=%v", n, control, err)
+	}
+	start := time.Now()
+	err = s.handle(conn)
+	t.Fatalf("watchdog returned: mode=%s elapsed=%s reads=%d err=%v", mode, time.Since(start), reader.calls.Load(), err)
 }
 
 func TestDescriptorCleanupErrorsAreFatalAndStillCloseOtherRights(t *testing.T) {
