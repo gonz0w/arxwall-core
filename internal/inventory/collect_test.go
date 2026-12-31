@@ -12,6 +12,11 @@ import (
 )
 
 func TestCollectionKeepsIndependentFailuresAndTimestamps(t *testing.T) {
+	for _, release := range []string{"7.9", "8.0"} {
+		t.Run(release, func(t *testing.T) { testPartialCollection(t, release) })
+	}
+}
+func testPartialCollection(t *testing.T, release string) {
 	var calls []command
 	run := func(ctx context.Context, op command, budget time.Duration, cap int) execution {
 		calls = append(calls, op)
@@ -39,12 +44,12 @@ func TestCollectionKeepsIndependentFailuresAndTimestamps(t *testing.T) {
 	var keys []string
 	s := collect(context.Background(), run, Ready, func(key string) (string, error) {
 		keys = append(keys, key)
-		return map[string]string{"kern.ostype": "OpenBSD", "kern.osrelease": "7.9", "hw.machine": "amd64"}[key], nil
+		return map[string]string{"kern.ostype": "OpenBSD", "kern.osrelease": release, "hw.machine": "amd64"}[key], nil
 	})
 	if !reflect.DeepEqual(keys, []string{"kern.ostype", "kern.osrelease", "hw.machine"}) {
 		t.Fatal("unexpected identity queries", keys)
 	}
-	if s.OS.Status != Ready || s.Interfaces.Status != Timeout || s.Interfaces.Facts != nil || s.Counters.Status != Ready || s.IPv4Routes.Status != Malformed || s.IPv4Routes.Facts != nil || s.IPv6Routes.Status != Ready || s.Services.Status != Ready {
+	if s.OS.Status != Ready || s.OS.Facts == nil || s.OS.Facts.Release != release || s.Interfaces.Status != Timeout || s.Interfaces.Facts != nil || s.Counters.Status != Ready || s.IPv4Routes.Status != Malformed || s.IPv4Routes.Facts != nil || s.IPv6Routes.Status != Ready || s.Services.Status != Ready {
 		t.Fatalf("partial status/facts lost: %+v", s)
 	}
 	if len(calls) != 5 || !reflect.DeepEqual(calls, []command{interfacesRead, countersRead, ipv4Read, ipv6Read, servicesRead}) {
@@ -72,6 +77,8 @@ func TestIdentityFailureStopsCommands(t *testing.T) {
 		want        Status
 	}{
 		{"unsupported", "7.8", nil, Unsupported},
+		{"future", "8.1", nil, Unsupported},
+		{"suffix", "8.0-current", nil, Unsupported},
 		{"empty", "", nil, Malformed},
 		{"oversized", strings.Repeat("x", maxLine+1), nil, LimitExceeded},
 		{"denied", "7.9", os.ErrPermission, PermissionDenied},

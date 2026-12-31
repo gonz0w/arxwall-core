@@ -9,7 +9,11 @@ An operator can authenticate to a deliberately started development instance,
 inspect an existing OpenBSD gateway and understand observation freshness without
 changing forwarding or native configuration. A CLI and Go/HTMX console expose
 the same bounded observation generation. The reference gateway is a disposable
-OpenBSD 7.9 AMD64 VM; hardware throughput qualification is later.
+OpenBSD 7.9 AMD64 VM for the initial qualification. On 2026-12-31 Cam
+selected OpenBSD 8.0 AMD64 for the next [inventory and aggregate PF
+qualification](https://github.com/gonz0w/arxwall-core/issues/43). Keep the
+earlier evidence tied to its release. Hardware throughput needs separate
+qualification.
 
 | Requirement | Observable behavior | Tests |
 |---|---|---|

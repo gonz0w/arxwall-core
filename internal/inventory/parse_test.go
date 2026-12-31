@@ -200,7 +200,7 @@ func parseOS(data []byte) (OS, error) {
 		}
 		values[i] = strings.TrimPrefix(ls[i], key)
 	}
-	if values[0] != "OpenBSD" || values[1] != "7.9" || values[2] != "amd64" {
+	if values[0] != "OpenBSD" || (values[1] != "7.9" && values[1] != "8.0") || values[2] != "amd64" {
 		return OS{}, errUnsupported
 	}
 	return OS{values[0], values[1], values[2]}, nil

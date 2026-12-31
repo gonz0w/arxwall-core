@@ -202,3 +202,51 @@ pipe interruption demonstrates time spent inside the driver. Flood capacity,
 hardware latency, rule enumeration and other releases require their own
 evidence. Adoption requires explicit review of this scope and any related
 changes to [ADR 0005](../../adr/0005-pf-read-helper.md) or the [M1 matrix](TDD.md).
+
+## OpenBSD 8.0 aggregate status
+
+Cam selected this target on 2026-12-31 for
+[#43](https://github.com/gonz0w/arxwall-core/issues/43). The diagnostic
+below covers the release kernel only. At the diagnostic revision the client, helper
+and inventory rejected 8.0. The migration admits this exact release for
+aggregate status and unprivileged inventory only.
+
+### Release evidence
+
+The [8.0 kernel source](https://cdn.openbsd.org/pub/OpenBSD/8.0/sys.tar.gz)
+matched the manifest verified with the [release key](https://www.openbsd.org/80.html).
+The archive SHA-256 was
+`964b1aed7839b86f4e010a0fdd03dcd409e6f569e69fe85f95e5fceb740c2aaf`.
+Paths below start under sys.
+
+* net/pfvar.h:1660 defines DIOCGETSTATUS as a read/write request. Use
+  the native header and zero the structure before the request.
+* net/pf_ioctl.c:2062,2911–2912,4018 takes the write lock, propagates
+  the result from pf_status_read and releases the lock. In net/pf.c:9174–9192
+  an unterminated interface name can return ENAMETOOLONG. A valid request
+  still takes the network and PF write locks and the fragment mutex.
+* sys/systm.h:340 and net/pfvar_priv.h:628–629,671 select those locks.
+  kern/kern_rwlock.c:99–102,289–311 passes zero flags for write entry and
+  requires RW_INTR to propagate an interrupted sleep. This path provides
+  no supported signal cancellation for an ordinary valid status read.
+
+On [cec5abd](https://github.com/gonz0w/arxwall-core/commit/cec5abda9312e55716de8c1fec25b3645b16a83e)
+the disconnected amd64 guest had no syspatches. Its kernel SHA-256 was
+`594057c2f4fe622bf732ce013c4cc4dc73d3aafe25c7e378dc307663501038cb`.
+The installed PF header matched the release source. Both enabled controls
+and 1,024 timed reads succeeded. The reader and paired syscall observations
+agreed on zero PF interruptions with 36 alarms. The pipe returned EINTR.
+PF stayed enabled and the rules digest was unchanged. This standalone
+diagnostic exercised neither the helper nor its lifecycle.
+
+### Acceptance boundary
+
+On 2026-12-31 Cam adopted the alternative criteria for 8.0 because
+ordinary status reads lack a supported cancellation path. Require all four groups and numeric
+limits in the [fixture design](#required-evidence-for-a-future-candidate)
+on the exact 8.0 candidate for LIMIT-01, FAIL-01, PRIV-01 and NOCHANGE-01.
+Verify the kernel, headers, patch set and lock path again before applying
+the profile. Preserve all standalone, independent no-change and recovery
+checks. Record strict interruption separately. Zero PF EINTR cannot pass
+that test. Never credit the observer allowance toward the result deadline.
+Any missing observation or unresolved cleanup blocks acceptance.
