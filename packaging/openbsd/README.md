@@ -497,5 +497,7 @@ or only the primary group. Check installation with
 source checkout. For the fixed matching and refusal fixtures compile
 `cc -Wall -Wextra -Werror -o /tmp/endpoint-test tools/installed-observation/predicates.c`
 in a fresh disposable 8.0 guest and run the resulting test as an unprivileged
-user. This profile does not expand the 7.9 general inventory and PF release
-gates. Unsupported sections retain their existing status.
+user. The general inventory collector and aggregate PF status helper now
+admit 8.0 amd64 with CGo alongside 7.9. Installing the observation package
+does not start the PF helper. Rule enumeration retains its 7.9 restriction.
+Unsupported sections retain their existing status.

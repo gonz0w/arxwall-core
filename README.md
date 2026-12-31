@@ -270,7 +270,10 @@ section can retain facts from a different time. Check `section.state`,
 | [service-checks](docs/contracts/service-checks-v1.md) | Whether the local ntpd daemon reported synchronization. |
 
 The separate [services](docs/contracts/services-v1.md) process inventory
-requires OpenBSD 7.9 amd64. On 8.0, expect `unsupported` for that section.
+uses the unprivileged inventory collector on OpenBSD 7.9 and 8.0 amd64
+with CGo. The aggregate PF status helper admits the same releases. Its
+socket and lifecycle remain operator-owned. PF rule enumeration retains
+its separate 7.9 gate. These component checks do not qualify an appliance.
 Missing process counts tell you nothing about whether a daemon is running.
 
 The [synthetic mixed readiness sample](docs/milestones/M1/service-health/service-readiness-v1.json)

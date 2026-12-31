@@ -9,18 +9,13 @@ import (
 	"net"
 	"os"
 	"path/filepath"
-	"runtime"
 	"syscall"
 
 	"github.com/gonz0w/arxwall-core/internal/platform/openbsd"
 )
 
 func run(ctx context.Context, config Config) error {
-	if os.Geteuid() != 0 || runtime.GOARCH != "amd64" {
-		return ErrStartup
-	}
-	release, err := syscall.Sysctl("kern.osrelease")
-	if err != nil || release != "7.9" {
+	if os.Geteuid() != 0 || !aggregateSupported() {
 		return ErrStartup
 	}
 	var limits syscall.Rlimit

@@ -67,6 +67,18 @@ terminate on malformed kernel ancillary layout rather than risk leaking an
 unidentifiable descriptor. Close failures are fatal after attempting to close all
 other delivered rights. The receive buffer covers the hard descriptor budget.
 
+## OpenBSD 8.0 candidate
+
+For the [8.0 aggregate status qualification](../milestones/M1/pf-helper-TDD.md#openbsd-80-aggregate-status),
+distinguish a watchdog request to exit from observed termination.
+The client must reject late data. The lifecycle owner retains the process
+and socket until it verifies termination, even if the client has timed out.
+It must never start a replacement or unlink the socket on timeout alone.
+Preserve the one-reader limit, the existing privilege boundary and the
+operator-owned restart procedure. No bounded kernel wait or reap is promised.
+The 8.0 release check applies only to the aggregate helper and its client.
+It grants no authority for rule enumeration.
+
 ## Native implementation review
 
 Extend the first-party base-libc binding; no external module/runtime library is

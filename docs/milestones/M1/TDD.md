@@ -46,6 +46,22 @@ and IPv6, fresh and established flows, and pre-existing unmanaged rules. A faile
 management process never changes the native fixture. Capture command receipts
 and configuration/state snapshots with secrets/private host data redacted.
 
+### OpenBSD 8.0 qualification for issue 43
+
+For [#43](https://github.com/gonz0w/arxwall-core/issues/43), use a fresh
+OpenBSD 8.0 AMD64 gateway with the same peers and isolation. Run the full
+applicable matrix on the intended kernel and patch set. Do not reuse 7.9
+passes, change the original pinned VM or assume support from the package.
+
+For NATIVE-01 and PARSE-01, require the production collector to return
+the correct identity and independently verified interface, counter, route
+and process observations. Include populated dual-stack fixtures, partial
+and denied results, unknown releases and concurrent cleanup. A test that
+calls a parser directly cannot pass this gate.
+
+For aggregate PF status, see the [8.0 test scope](pf-helper-TDD.md#openbsd-80-aggregate-status).
+Keep the normal command cleanup and rule-worker requirements in force.
+
 ## Test gates and reporting
 
 Local foundation gates: make check lint test secrets go-check. Product PRs add

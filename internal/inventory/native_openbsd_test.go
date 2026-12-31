@@ -152,7 +152,7 @@ func TestNativeUnprivilegedInventory(t *testing.T) {
 			t.Fatalf("native section failed: %+v", s)
 		}
 	}
-	if s.OS.Facts == nil || *s.OS.Facts != identity || s.OS.Facts.Name != "OpenBSD" || s.OS.Facts.Release != "7.9" || s.OS.Facts.Architecture != "amd64" {
+	if s.OS.Facts == nil || *s.OS.Facts != identity || s.OS.Facts.Name != "OpenBSD" || (s.OS.Facts.Release != "7.9" && s.OS.Facts.Release != "8.0") || s.OS.Facts.Architecture != "amd64" {
 		t.Fatal("OS mismatch")
 	}
 	ifs, e := net.Interfaces()

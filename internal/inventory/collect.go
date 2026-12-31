@@ -19,7 +19,7 @@ type runner func(context.Context, command, time.Duration, int) execution
 
 // Collect performs a fixed identity check and five sequential commands with a shared fifteen-second
 // context. Call from the collection scheduler, never an HTTP handler.
-// OpenBSD 7.9 AMD64 and a non-root process are required. No files or host network
+// OpenBSD 7.9 or 8.0 AMD64 and a non-root process are required. No files or host network
 // settings are changed. This component does not install a confinement policy.
 func Collect(ctx context.Context) Snapshot {
 	return collect(ctx, execute, nativeProfile(), nativeQuery)
@@ -127,7 +127,7 @@ func readIdentity(parent context.Context, query func(string) (string, error)) Se
 		}
 		*field.value = value
 	}
-	if identity != (OS{"OpenBSD", "7.9", "amd64"}) {
+	if identity != (OS{"OpenBSD", "7.9", "amd64"}) && identity != (OS{"OpenBSD", "8.0", "amd64"}) {
 		return finish(Unsupported, nil)
 	}
 	return finish(Ready, &identity)
