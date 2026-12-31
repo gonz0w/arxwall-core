@@ -65,7 +65,7 @@ the recovery model. The full aggregate still runs the original three module
 gates. Separate native VM probes, direct script calls, tool bootstrapping,
 builds and cross-compiled test binaries remain under their own controls.
 
-Keep the last three completed results per suite, host platform and
+Keep the last two completed results per suite, host platform and
 architecture across checkouts for the same account. Inside
 `$HOME/.temper-test-logs-v1/arxwall-core`, each group has a private
 directory with a compact `cycles.json` report and individual logs. A failure
@@ -96,3 +96,15 @@ Check wiring with the disposable Make fixtures and runner tests in
 `tools/tests/test_make_retention.py` and `tools/tests/test_run_retained.py`.
 Verify each real entry point under its required gate before reporting
 operational acceptance. Recheck after an entry point or dependency changes.
+
+Before the first two-cycle run on a bound three-cycle store, coordinate
+all checkouts and stop new admissions for that suite. With owner approval
+and an idle group, run `python3 -B tools/run_retained.py --migrate SUITE`
+with the exact suite name under its normal account. Keep the printed receipt.
+This verifies limits, log contents, group and ledger under lock, rebinds
+the window, then retires only expired unheld logs against a matching plan.
+Keep compact reports and diagnostic holds. A repeat checks the current
+state again. Stop on refusal, partial removal or an unexpected writer.
+Do not edit the ledger, switch stores to avoid a refusal or run an older
+three-cycle wrapper against a migrated group. Roll back unrelated changes
+separately. Retired log detail cannot be restored from a digest.
