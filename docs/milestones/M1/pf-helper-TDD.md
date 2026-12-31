@@ -104,3 +104,101 @@ to succeed. It fails if any PF read returns EINTR. The interruption target
 still requires actual PF EINTR. Neither result establishes signal timing
 inside the driver, cancellation of a wedged kernel thread or a deadline
 for reaping one. Keep watchdog and process cleanup evidence separate.
+
+## Proposed OpenBSD 7.9 qualification for a stalled status read
+
+**Decision requested from Cam for [#43](https://github.com/gonz0w/arxwall-core/issues/43)
+and [#145](https://github.com/gonz0w/arxwall-core/issues/145).** Qualify the
+deadline for accepting a result and the handling of an unresolved helper
+separately from the ability to interrupt a kernel operation. This proposal
+covers only the aggregate `DIOCGETSTATUS` reader on OpenBSD 7.9 amd64. It
+changes no current gate, code, privilege, wire format or operator procedure.
+Both issues remain open pending review and execution.
+
+The [signal analysis](#openbsd-79-signal-control) explains why a caught
+signal cannot reliably produce the outcome required by the
+[strict interruption test](#limit-01-status-interruption-observation).
+For this profile, propose requiring the signal control **and** every
+application-level observation below for LIMIT-01, FAIL-01, PRIV-01 and
+NOCHANGE-01. Retain the strict test and its actual outcome in the record.
+A claim of interrupted PF I/O still requires that test to pass. If the
+product requires bounded kernel cancellation or a fixed time to reap a
+blocked process, this proposal cannot satisfy it. Keep that requirement
+open until the platform supports it and independent evidence exists.
+
+### What the operator can rely on
+
+Core must reject a late answer even when it contains valid facts. The
+[client](../../../internal/pfhelper/client.go) has the earlier of its parent
+deadline and three seconds from request start. The
+[helper](../../../internal/pfhelper/server.go) has its own three seconds
+from acceptance, including admission. Neither clock restarts at native
+entry. The watchdog requests process exit on expiry. A kernel wait can
+delay exit. Until the operator can verify termination, the existing helper
+still owns its slot. Do not start a replacement, unlink its socket or
+grant new authority. Keep the [existing operator-owned lifecycle](../../adr/0005-pf-read-helper.md)
+and allow unrelated cached reads to continue.
+
+### Required evidence for a future candidate
+
+Use fresh disposable guests and the existing standalone checks above.
+Record the signed revision, source and executable hashes, release, patch
+list, kernel digest, monotonic clock source, limits and independent
+observer before running. Recheck the lock path against the actual kernel
+sources. A changed path or unknown patch invalidates this profile selection.
+Record each result separately. A missing observation blocks acceptance.
+
+Proposed fixture limits for review are a one-second short parent budget,
+a 25-second ownership hold spanning two ten-second scheduler intervals
+and a 60-second outer stop per case. Start the hold just before a witnessed
+collection. Allow at most one second after the applicable deadline for the
+observer to see the client return or a userspace watchdog exit. This
+observation allowance never extends the deadline for accepting facts.
+Fail the case if the observer misses the bound. Report kernel wait duration
+as unknown unless independently witnessed.
+
+1. **Kernel behavior.** Require the exact signal-control target, both
+   successful controls, all 1,024 timed reads, at least one alarm during
+   the sample, paired trace and reader counts, and the separate pipe
+   interruption. An unexpected PF interruption requires fresh analysis.
+   Preserve all existing descriptor, identity and confinement checks.
+2. **Deadline and data.** In a test-only fixture, first obtain a good
+   generation. Hold the helper response across the real client deadline.
+   Separately test a shorter parent deadline and a valid response delayed
+   past expiry before decoding completes. Record start, expiry, release
+   and client completion for each attempt. Require no successful late
+   result, retry or new PF facts. Verify timeout on deadline expiry and
+   transport failure on earlier helper loss (reported as
+   `native-error` by the [PF collector](../../../internal/observation/pf.go)). Compare the selected API and
+   CLI observations with the previous generation. Preserve the exact old
+   values and fact times as stale. Repeat without a previous success and
+   require missing facts. Never synthesize disabled PF or a zero count.
+3. **Ownership while unresolved.** Use a separate controlled fixture
+   that withholds proof of exit from the lifecycle owner. Keep the original
+   process identity and socket under observation. During the hold, attempt
+   refreshes and pinned reads from two authenticated clients across two
+   collection intervals. Require immutable pinned facts, continued access
+   to unrelated sections, at most one active helper read, no replacement
+   or socket removal and no growing population of waiting workers or open
+   descriptors. Record admission decisions and process and descriptor
+   counts before, during and after the hold. Fail if ownership cannot be
+   established. This fixture models uncertainty about exit only.
+4. **Exit and recovery.** In separate read and ancillary callback stalls,
+   require the existing watchdog cases and independently witness exit 70,
+   the owner's wait result and return to the descriptor baseline. Verify
+   the original process and owned descendants are gone before operator
+   cleanup. Only then exercise normal startup and require a new successful
+   sample consistent with independent PF observations. Compare rules,
+   forwarding and configuration with the baseline and verify teardown
+   and the immutable parent digest. If cleanup is unresolved, stop the
+   campaign and retain a failure receipt. VM disposal alone proves no
+   application cleanup.
+
+A reviewer must agree on the fixture boundaries and numeric observation
+limits before implementation. Keep scheduler delay and actual elapsed time
+in the receipt. A late return with discarded data can meet the freshness
+check while failing a response-time limit. Neither a simulated stall nor a
+pipe interruption demonstrates time spent inside the driver. Flood capacity,
+hardware latency, rule enumeration and other releases require their own
+evidence. Adoption requires explicit review of this scope and any related
+changes to [ADR 0005](../../adr/0005-pf-read-helper.md) or the [M1 matrix](TDD.md).
