@@ -108,3 +108,19 @@ state again. Stop on refusal, partial removal or an unexpected writer.
 Do not edit the ledger, switch stores to avoid a refusal or run an older
 three-cycle wrapper against a migrated group. Roll back unrelated changes
 separately. Retired log detail cannot be restored from a digest.
+
+### Existing private CI store
+
+Stop new admissions and confirm the runner is offline and the suite is idle.
+Use the owner's normal account and unchanged home. The selector accepts only
+the project's existing private CI store under the OS account home. It cannot
+select a caller-supplied path or create a missing store.
+
+1. Run `python3 -B tools/run_retained.py --preview-ci SUITE` for the exact suite.
+   Compare the policy, eligible IDs and holds with the authorized transition.
+2. Apply only that preview with `python3 -B tools/run_retained.py --migrate-ci SUITE PLAN`.
+   Use its plan digest. Preserve the receipt and verify every report and hold.
+
+Stop on drift or partial retirement. Reconcile the actual state and obtain
+a fresh preview before any further action. The ordinary suite command and
+development migration stay unchanged.
