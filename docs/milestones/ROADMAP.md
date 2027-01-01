@@ -27,6 +27,9 @@ and physical qualification remain separate gates.
 
 ## M9 optional Aervium edge provider
 
+Use the [pinned provider management standard](../providers/README.md) for
+this study. The local snapshot includes the schema and synthetic exchanges.
+
 [Integration research #70](https://github.com/gonz0w/arxwall-core/issues/70)
 coordinates with [Aervium M3](https://github.com/gonz0w/aervium-core/issues/122).
 Aervium owns tenant networking, IPAM, routes and security-group intent. Arxwall
