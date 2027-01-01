@@ -217,3 +217,20 @@ func TestConnectedCancellationDuringReply(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestRuleTransportProfile(t *testing.T) {
+	for _, tc := range []struct {
+		release, arch string
+		want          bool
+	}{
+		{"7.9", "amd64", true}, {"8.0", "amd64", true},
+		{"8.0", "arm64", false}, {"7.9", "386", false},
+		{"7.8", "amd64", false}, {"8.1", "amd64", false},
+		{"8.00", "amd64", false}, {"8.0-current", "amd64", false},
+		{"7.9-stable", "amd64", false}, {"", "amd64", false},
+	} {
+		if got := ruleTransportProfile(tc.release, tc.arch); got != tc.want {
+			t.Errorf("release %q arch %q: got %t, want %t", tc.release, tc.arch, got, tc.want)
+		}
+	}
+}

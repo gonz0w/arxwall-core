@@ -31,7 +31,8 @@ static int arx_pf_take(void) {
 #ifndef __amd64__
 	goto fail;
 #endif
-	if (uname(&host) || strcmp(host.release, "7.9")) goto fail;
+	if (uname(&host) || strcmp(host.sysname, "OpenBSD") || strcmp(host.machine, "amd64") ||
+	    (strcmp(host.release, "7.9") && strcmp(host.release, "8.0"))) goto fail;
 	if (getrlimit(RLIMIT_NOFILE, &limit) || limit.rlim_cur != 128 || limit.rlim_max != 128) goto fail;
 	if (getrlimit(RLIMIT_CORE, &limit) || limit.rlim_cur || limit.rlim_max) goto fail;
 	if (getrlimit(RLIMIT_NPROC, &limit) || limit.rlim_cur != 32 || limit.rlim_max != 32) goto fail;

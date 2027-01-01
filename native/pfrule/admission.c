@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: BSD-3-Clause */
 #include "admission.h"
+#include "startup.h"
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -30,7 +31,7 @@ int arx_rule_admit(void) {
  size_t used = 0;
  long long deadline = now() + 3000;
  // Check authority before receiving bytes/rights or opening any PF capability.
- if (uname(&os) || strcmp(os.sysname,"OpenBSD") || strcmp(os.release,"7.9") || strcmp(os.machine,"amd64") ||
+ if (uname(&os) || !arx_rule_profile(os.sysname, os.release, os.machine) ||
      fstat(3,&st) || !S_ISSOCK(st.st_mode) ||
      getsockopt(3,SOL_SOCKET,SO_TYPE,&type,&option) || type != SOCK_STREAM || option != sizeof(int)) return 71;
  option = sizeof(int);

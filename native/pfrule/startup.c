@@ -146,7 +146,8 @@ int arx_rule_startup_open(struct arx_rule_startup *state) {
 #if !defined(__OpenBSD__) || !defined(__amd64__)
 	return -1;
 #endif
-	if (getuid() || geteuid() || uname(&host) || strcmp(host.release, "7.9")) goto fail;
+	if (getuid() || geteuid() || uname(&host) ||
+	    !arx_rule_profile(host.sysname, host.release, host.machine)) goto fail;
 	dir = directory(OWNER_DIR);
 	if (dir == -1 || fstat(dir, &before) || (before.st_mode & 07777) != 0700 ||
 	    fstatat(dir, "owner.lock", &before, AT_SYMLINK_NOFOLLOW) || !S_ISREG(before.st_mode) ||
@@ -209,7 +210,7 @@ int arx_rule_listener_open(struct arx_rule_listener *state) {
  return -1;
 #endif
  if (getuid() || geteuid() || getgid() || getegid() || uname(&host) ||
-     strcmp(host.sysname,"OpenBSD") || strcmp(host.release,"7.9") || strcmp(host.machine,"amd64")) goto fail;
+     !arx_rule_profile(host.sysname, host.release, host.machine)) goto fail;
  dir = directory(LISTENER_BIN);
  if (dir == -1 || !image(dir,"arxwall-rule-read",1) || close(dir)) goto fail;
  dir = directory(LISTENER_STATE);

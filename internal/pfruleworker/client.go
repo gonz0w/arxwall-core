@@ -23,6 +23,10 @@ var (
 	ErrTransport = errors.New("PF rule connected transport unavailable")
 )
 
+func ruleTransportProfile(release, arch string) bool {
+	return arch == "amd64" && (release == "7.9" || release == "8.0")
+}
+
 // ReadConnected consumes and closes one already-connected Unix stream. It
 // verifies root peer authority before sending the fixed request. Dial/listener
 // namespace ownership and serialized dispatch belong to the fixed listener.
