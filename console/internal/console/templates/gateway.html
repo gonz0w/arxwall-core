@@ -300,7 +300,7 @@
 <p class="muted">DHCP capacity counts proposed dynamic addresses after exclusions and reservations. Active leases are unknown.</p>
 <p><strong>DNS</strong> · {{.Review.Resolver}}</p>
 {{if same (index $review.Draft "dns") "forward"}}<p>If all forwarders fail, uncached queries can fail. The gateway will not switch to public DNS. Verify upstream routing before deployment.</p>{{end}}
-<p class="muted">DNS and NTP listen on the proposed internal addresses only. Advertising gateway DNS does not prevent clients from using encrypted DNS.</p>
+<p class="muted">The draft lists internal addresses for DNS and NTP. This review does not check whether clients can reach DNS or NTP. Advertising gateway DNS does not prevent clients from using encrypted DNS.</p>
 <p><strong>Translation</strong> · {{.Review.NAT}}</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Proposed firewall access">
 <table><caption>New connections · proposed defaults</caption>
