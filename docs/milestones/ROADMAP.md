@@ -84,3 +84,12 @@ A public beta may expose only qualified profiles. Mapping protocols remain a
 required product goal; missing ones must appear explicitly in release scope.
 IDS/IPS can follow the initial native firewall release. Public repository
 publication is a separate deliberate action after private-file/provenance review.
+
+## Suite service reuse
+
+At milestone entry, check existing Suite services and planned capabilities before
+building a parallel implementation. Prefer qualified reuse. Record any gap, local
+fallback and recovery test in the owning issue. Preserve standalone operation and
+all native gates.
+
+- [#70](https://github.com/gonz0w/arxwall-core/issues/70) Prefer Nomvium for private DNS and Bootweave for installation. Arxwall retains perimeter enforcement and local recovery. For Aervium VPC (gonz0w/aervium-core#122), preview one commissioned IPv4 TCP flow. Refuse stale policy and preserve enforcement during controller loss. No automatic PF, NAT or route change.
