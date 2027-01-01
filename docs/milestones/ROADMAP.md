@@ -25,6 +25,25 @@ and physical qualification remain separate gates.
 | M8 IDS and IPS | Separately reviewed native-compatible detection/prevention engine | Detection fixtures, false-positive handling, throughput and failure policy |
 | M9 Integrations | Select NAS/FWS/DNS integrations and narrowly reviewed external applications | Failure isolation, permissions, upgrade/removal and provenance |
 
+## M9 optional Aervium edge provider
+
+[Integration research #70](https://github.com/gonz0w/arxwall-core/issues/70)
+coordinates with [Aervium M3](https://github.com/gonz0w/aervium-core/issues/122).
+Aervium owns tenant networking, IPAM, routes and security-group intent. Arxwall
+retains commissioned edge policy, operator authorization and timed recovery.
+
+Evaluate strict versioned JSON over HTTPS with mutual TLS for discovery,
+observation and generation-bound preview of one IPv4 TCP flow between enrolled
+endpoints. Refuse ambiguous or overlapping scopes, stale boot or topology,
+missing recovery and conflicts with local policy. Verify unchanged enforcement
+during preview, controller loss and removal. Review shared schema and independent
+native test cases before any adapter implementation.
+
+No direct PF input, activation or new listener is admitted. Preserve the
+[M2 policy gate](https://github.com/gonz0w/arxwall-core/issues/25),
+[M3 network evidence](https://github.com/gonz0w/arxwall-core/issues/48),
+independent recovery and 0.1 beta order. Standalone operation requires no cloud.
+
 ## Live work tracking
 
 The [shared project](https://github.com/users/gonz0w/projects/1) and
