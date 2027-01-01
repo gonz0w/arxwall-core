@@ -55,7 +55,10 @@ class RulesExperiment(HELPER.HelperExperiment):
     def prepare(self, config, report):
         super().prepare(config, report)
         report['kind'] = 'native-labelled-main-pf-rule-reader-not-m1-acceptance'
-        # Fixture changes are exclusively BEFORE VM.run's observation baseline.
+        self.prepare_rule_fixture(config, report)
+
+    def prepare_rule_fixture(self, config, report):
+        # Install before the labelled-rule observation baseline.
         # No egress or host facilities: controlled traffic stays on guest loopback.
         script = '''set -eu
 cat > /tmp/arxwall-rules-fixture.conf <<'RULES'

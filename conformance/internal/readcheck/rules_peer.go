@@ -35,7 +35,7 @@ type RulePeerEvidence struct {
 
 func validRulePeerProbe(data []byte, mode int) bool {
 	v, e := decode(data)
-	if e != nil || len(v) != 12 || mode < 1 || mode > 3 || v["kind"] != "independent-rule-peer-denial-probe" || v["profile"] != "openbsd-7.9-amd64" || v["mode"] != json.Number(strconv.Itoa(mode)) {
+	if e != nil || len(v) != 12 || mode < 1 || mode > 3 || v["kind"] != "independent-rule-peer-denial-probe" || v["profile"] != pressureProfile || v["mode"] != json.Number(strconv.Itoa(mode)) {
 		return false
 	}
 	for _, k := range []string{"connected", "eof"} {

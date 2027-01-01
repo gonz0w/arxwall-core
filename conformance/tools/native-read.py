@@ -46,7 +46,7 @@ PF_CHECKS = ['pf-missing-api-cli-console', 'pf-helper-authority-and-request-deni
              'pf-owned-process-and-listener-shutdown']
 
 
-def valid_pf_probe(exit_code, output):
+def valid_pf_probe(exit_code, output, *, pressure80=False):
     if type(exit_code) is not int or exit_code != 0 or len(output) > 8192:
         return False
     try:
@@ -58,10 +58,17 @@ def valid_pf_probe(exit_code, output):
                 result[key] = value
             return result
         result = json.loads(output, object_pairs_hook=unique)
+        if pressure80:
+            mixed = result.pop('pf_mixed', None) if isinstance(result, dict) else None
+            if not (isinstance(mixed, dict) and set(mixed) == {'rounds', 'elapsed_ns', 'max_join_ns'}
+                    and all(type(v) is int for v in mixed.values()) and mixed['rounds'] == 30
+                    and 60_000_000_000 <= mixed['elapsed_ns'] <= 90_000_000_000
+                    and 0 < mixed['max_join_ns'] < 2_000_000_000):
+                return False
         return (isinstance(result, dict) and set(result) == {'version', 'kind', 'profile', 'passed'} and
                 type(result.get('version')) is int and result['version'] == 1 and
                 result.get('kind') == 'independent-pf-resource-meter-held-session-kill-slow-client-sandbox-concurrent-malformed-peer-denial-freshness-descriptor-pressure-and-idle-composition-not-full-m1-acceptance' and
-                result.get('profile') == 'openbsd-7.9-amd64' and result.get('passed') == PF_CHECKS)
+                result.get('profile') == ('openbsd-8.0-amd64' if pressure80 else 'openbsd-7.9-amd64') and result.get('passed') == PF_CHECKS)
     except (ValueError, TypeError):
         return False
 
@@ -94,6 +101,7 @@ def candidate_inputs():
                                    'internal/privatefile', 'internal/console', 'internal/command'),
                           ('go.mod', '.go-version', 'tools/go.sh', 'tools/go-artifacts.json',
                            'internal/console/assets/console.css', 'internal/console/templates/console.html',
+                           'internal/console/templates/gateway.html', 'internal/console/templates/change.html',
                            'internal/console/assets/console.js', 'internal/console/assets/htmx.min.js',
                            'internal/console/assets/traffic.js', 'internal/console/assets/uPlot.iife.min.js',
                            'internal/console/assets/uPlot.min.css', 'third_party/uplot.json', 'third_party/uplot-LICENSE.txt',
@@ -120,7 +128,7 @@ def valid_route_counts(value):
                 for family, row in zip((4, 6), value, strict=True)))
 
 
-def valid_probe(exit_code, output):
+def valid_probe(exit_code, output, *, pressure80=False):
     if exit_code != 0 or len(output) > 8192:
         return False
     try:
@@ -135,14 +143,14 @@ def valid_probe(exit_code, output):
         return (isinstance(result, dict) and set(result) == {'version', 'kind', 'profile', 'passed', 'route_counts', 'counter_rows'} and
                 type(result.get('version')) is int and result['version'] == 1 and
                 result.get('kind') == 'independent-read-composition-not-full-m1-acceptance' and
-                result.get('profile') == 'openbsd-7.9-amd64' and result.get('passed') == CHECKS and
+                result.get('profile') == ('openbsd-8.0-amd64' if pressure80 else 'openbsd-7.9-amd64') and result.get('passed') == CHECKS and
                 valid_route_counts(result.get('route_counts')) and
                 type(result.get('counter_rows')) is int and 1 <= result['counter_rows'] <= 4096)
     except (ValueError, TypeError):
         return False
 
 
-def qualified(report):
+def qualified(report, *, pressure80=False):
     try:
         probe = report['probes']['independent-read-composition']
         pf = report['probes']['independent-pf-composition']
@@ -151,8 +159,8 @@ def qualified(report):
                     ('independent_checks_passed', 'independent_components_passed', 'independent_pf_checks_passed', 'observation_snapshot_unchanged',
                      'vm_teardown', 'baseline_unchanged', 'bootstrap_key_rejected', 'source_inputs_unchanged', 'counter_oracle_refusals', 'pf_kernel_oracle_preflight', 'pf_kernel_oracle_refusals', 'resource_meter_selftest', 'resource_meter_owned_check', 'resource_meter_refusals')) and
                 type(refusal['exit']) is int and refusal['exit'] == 1 and refusal['refused'] is True and
-                pf['stderr'] == '' and valid_pf_probe(pf['exit'], pf['stdout'].encode()) and
-                probe['stderr'] == '' and valid_probe(probe['exit'], probe['stdout'].encode()) and
+                pf['stderr'] == '' and valid_pf_probe(pf['exit'], pf['stdout'].encode(), pressure80=pressure80) and
+                probe['stderr'] == '' and valid_probe(probe['exit'], probe['stdout'].encode(), pressure80=pressure80) and
                 report['route_counts'] == json.loads(probe['stdout'])['route_counts'] and
                 type(report['counter_rows']) is int and report['counter_rows'] == json.loads(probe['stdout'])['counter_rows'])
     except (KeyError, TypeError, ValueError, AttributeError):
@@ -493,15 +501,19 @@ chmod 555 /home/arxwall-helper/helper.test /home/arxwall-helper/launcher
                          '--control /home/arxwall-startup/arxwallctl '
                          '--console /home/arxwall-conformance/arxwall-console '
                          '--launcher /home/arxwall-helper/launcher')
-        rc, out, err = vm.remote(config, "ulimit -c 0; su -m nobody -c '" + pf_invocation + "'", timeout=60)
-        refused = rc == 1 and not out and err.strip() == b'explicit root disposable PF candidates required'
-        report['probes']['pf-controller-unprivileged-refusal'] = {'exit': rc, 'refused': refused}
-        rc, out, err = vm.remote(config, 'ulimit -c 0; ' + pf_invocation, timeout=600)
-        passed = valid_pf_probe(rc, out)
-        report['probes']['independent-pf-composition'] = {
-            'exit': rc, 'stdout': out.decode(), 'stderr': err.decode(), 'passed': passed}
-        report['independent_pf_checks_passed'] = refused and passed
-        print('Independent PF composition: ' + str(passed), flush=True)
+        probe_pf(vm, config, report, pf_invocation)
+
+
+def probe_pf(vm, config, report, pf_invocation, *, pressure80=False):
+    rc, out, err = vm.remote(config, "ulimit -c 0; su -m nobody -c '" + pf_invocation + "'", timeout=60)
+    refused = rc == 1 and not out and err.strip() == b'explicit root disposable PF candidates required'
+    report['probes']['pf-controller-unprivileged-refusal'] = {'exit': rc, 'refused': refused}
+    rc, out, err = vm.remote(config, 'ulimit -c 0; ' + pf_invocation, timeout=600)
+    passed = not err and valid_pf_probe(rc, out, pressure80=pressure80)
+    report['probes']['independent-pf-composition'] = {
+        'exit': rc, 'stdout': out.decode(), 'stderr': err.decode(), 'passed': passed}
+    report['independent_pf_checks_passed'] = refused and passed
+    print('Independent PF composition: ' + str(passed), flush=True)
 
 
 if __name__ == '__main__':

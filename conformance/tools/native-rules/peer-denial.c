@@ -5,6 +5,11 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <sys/utsname.h>
+#ifdef ARX_PRESSURE_80
+#define ARX_RELEASE "8.0"
+#else
+#define ARX_RELEASE "7.9"
+#endif
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <errno.h>
@@ -52,7 +57,7 @@ static int denied(void){
 int main(int argc,char **argv){
  struct utsname os;struct rlimit files={128,128},core={0,0};uid_t r,e,s;gid_t gr,ge,gs;
  int mixed=argc==3&&!strcmp(argv[2],"mixed");
- if((argc!=2&&!mixed)||getuid()||geteuid()||getgid()||getegid()||uname(&os)||strcmp(os.sysname,"OpenBSD")||strcmp(os.release,"7.9")||strcmp(os.machine,"amd64")||getdtablecount()!=(mixed?4:3))return 1;
+ if((argc!=2&&!mixed)||getuid()||geteuid()||getgid()||getegid()||uname(&os)||strcmp(os.sysname,"OpenBSD")||strcmp(os.release,ARX_RELEASE)||strcmp(os.machine,"amd64")||getdtablecount()!=(mixed?4:3))return 1;
  if(argc==2&&!strcmp(argv[1],"preflight"))return 0;
  if(argc==2&&!strcmp(argv[1],"pipe-preflight")){
   int p[2];struct stat st;char byte;
@@ -70,6 +75,6 @@ int main(int argc,char **argv){
   if(puts("READY")<0||fflush(stdout)||waitfor(3,POLLIN,now()+10000)||read(3,&release,1)!=1||release!='g'||close(3)||getdtablecount()!=3)return 1;
  }
  for(int i=0;i<ROUNDS;i++)if(denied())return 1;
- printf("{\"version\":1,\"kind\":\"independent-rule-peer-denial-probe\",\"profile\":\"openbsd-7.9-amd64\",\"mode\":%d,\"connected\":32,\"eof\":32,\"sent_bytes\":0,\"received_bytes\":0,\"identity_verified\":true,\"peer_root_verified\":true,\"bounded\":true,\"descriptors_restored\":true}\n",mode);
+ printf("{\"version\":1,\"kind\":\"independent-rule-peer-denial-probe\",\"profile\":\"openbsd-" ARX_RELEASE "-amd64\",\"mode\":%d,\"connected\":32,\"eof\":32,\"sent_bytes\":0,\"received_bytes\":0,\"identity_verified\":true,\"peer_root_verified\":true,\"bounded\":true,\"descriptors_restored\":true}\n",mode);
  return ferror(stdout)?1:0;
 }

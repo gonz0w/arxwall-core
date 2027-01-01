@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -151,7 +152,11 @@ func RunWorkerFailures(ctx context.Context, disposable bool) (report WorkerFailu
 	}
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Minute)
 	defer cancel()
-	report = WorkerFailureReport{1, "independent-worker-failure-matrix-not-full-m1-acceptance", "openbsd-7.9-amd64", nil}
+	release, ok := command(ctx, "/sbin/sysctl", "-n", "kern.osrelease")
+	if !ok || strings.TrimSpace(string(release)) != pressureRelease {
+		return report, errContract
+	}
+	report = WorkerFailureReport{1, "independent-worker-failure-matrix-not-full-m1-acceptance", pressureProfile, nil}
 	stage := workerFailureChecks[0]
 	defer func() {
 		if err != nil {

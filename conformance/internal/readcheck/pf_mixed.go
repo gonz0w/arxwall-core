@@ -7,6 +7,12 @@ import (
 	"time"
 )
 
+type MixedEvidence struct {
+	Rounds  int           `json:"rounds"`
+	Elapsed time.Duration `json:"elapsed_ns"`
+	MaxJoin time.Duration `json:"max_join_ns"`
+}
+
 // Release both fixed denial probes, the authenticated refresh and the
 // selected read together. A failure never leaves another operation unjoined.
 func pfMixedRound(ctx context.Context, ops [4]func() bool) bool {
@@ -32,8 +38,10 @@ func (s *suite) pfMixed(a *client, h *pfHelper, self, socket string, baseline []
 		return false
 	}
 	started := time.Now()
+	var evidence MixedEvidence
 	for range 30 {
-		deadline := time.Now().Add(2 * time.Second)
+		roundStart := time.Now()
+		deadline := roundStart.Add(2 * time.Second)
 		ctx, cancel := context.WithDeadline(s.ctx, deadline)
 		path := current + "/pf?generation=" + url.QueryEscape(generation(before))
 		pinned := func() bool {
@@ -48,7 +56,9 @@ func (s *suite) pfMixed(a *client, h *pfHelper, self, socket string, baseline []
 		ops[3] = pinned
 		ok := pfMixedRound(ctx, ops)
 		cancel()
-		if !ok || waitHistoryPause(s.ctx, time.Until(deadline)) != nil {
+		join := time.Since(roundStart)
+		evidence.MaxJoin = max(evidence.MaxJoin, join)
+		if !ok || join >= 2*time.Second || waitHistoryPause(s.ctx, time.Until(deadline)) != nil {
 			return false
 		}
 		after, err := api(a, s.ctx, current, 200)
@@ -64,10 +74,17 @@ func (s *suite) pfMixed(a *client, h *pfHelper, self, socket string, baseline []
 		if err != nil || !pfSelectionUnchanged(before, selected) || !s.pfDescriptorsRestored(h, baseline) {
 			return false
 		}
+		evidence.Rounds++
 		before = after
 	}
-	elapsed := time.Since(started)
-	return elapsed >= time.Minute && elapsed <= 90*time.Second
+	evidence.Elapsed = time.Since(started)
+	if evidence.Elapsed < time.Minute || evidence.Elapsed > 90*time.Second {
+		return false
+	}
+	if pressureRelease == "8.0" {
+		s.report.Mixed = &evidence
+	}
+	return true
 }
 
 // A periodic publication can also land in the interval. Check both

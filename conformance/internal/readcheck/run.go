@@ -19,11 +19,14 @@ import (
 	"time"
 )
 
+const pressureProfile = "openbsd-" + pressureRelease + "-amd64"
+
 type Config struct {
 	Core, Console, Control string
 	Disposable, Native     bool
 }
 type Report struct {
+	Mixed                 *MixedEvidence          `json:"pf_mixed,omitempty"`
 	ResourcePilot         *ResourcePilotEvidence  `json:"resource_pilot,omitempty"`
 	RulePressure          *RulePressureEvidence   `json:"rule_active_request_cohort,omitempty"`
 	RuleAdmissionFailures []RuleAdmissionEvidence `json:"rule_admission_failures,omitempty"`
@@ -140,7 +143,7 @@ func (s *suite) nativeFacts(v object, rows []object) bool {
 		return false
 	}
 	release, ok := command(s.ctx, "/sbin/sysctl", "-n", "kern.osrelease")
-	if !ok || strings.TrimSpace(string(release)) != "7.9" {
+	if !ok || strings.TrimSpace(string(release)) != pressureRelease {
 		return false
 	}
 	for _, key := range []string{"os", "interfaces", "counters", "ipv4_routes", "ipv6_routes"} {
@@ -150,7 +153,7 @@ func (s *suite) nativeFacts(v object, rows []object) bool {
 		}
 	}
 	facts := obj(obj(v["os"])["facts"])
-	if facts["name"] != "OpenBSD" || facts["release"] != "7.9" || facts["architecture"] != "amd64" {
+	if facts["name"] != "OpenBSD" || facts["release"] != pressureRelease || facts["architecture"] != "amd64" {
 		return false
 	}
 	interfaces, e := net.Interfaces()
@@ -184,7 +187,7 @@ func Run(ctx context.Context, config Config) (report Report, err error) {
 	defer cancel()
 	s := &suite{ctx: ctx, config: config, report: Report{Version: 1, Kind: "independent-read-composition-not-full-m1-acceptance", Profile: "portable"}}
 	if config.Native {
-		s.report.Profile = "openbsd-7.9-amd64"
+		s.report.Profile = pressureProfile
 	}
 	directory, e := os.MkdirTemp("", "arxwall-conformance-")
 	if e != nil {
