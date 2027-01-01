@@ -5,6 +5,11 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <sys/utsname.h>
+#ifdef ARX_PRESSURE_80
+#define ARX_RELEASE "8.0"
+#else
+#define ARX_RELEASE "7.9"
+#endif
 #include <sys/resource.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -42,7 +47,7 @@ static int rights_preflight(void){
 
 int main(int argc,char **argv){
  struct utsname os;struct rlimit files={256,256},core={0,0};uid_t r,e,s;gid_t gr,ge,gs;
- if(argc!=2||getuid()||geteuid()||getgid()||getegid()||uname(&os)||strcmp(os.sysname,"OpenBSD")||strcmp(os.release,"7.9")||strcmp(os.machine,"amd64")||getdtablecount()!=3)return 1;
+ if(argc!=2||getuid()||geteuid()||getgid()||getegid()||uname(&os)||strcmp(os.sysname,"OpenBSD")||strcmp(os.release,ARX_RELEASE)||strcmp(os.machine,"amd64")||getdtablecount()!=3)return 1;
  if(!strcmp(argv[1],"preflight"))return 0;
  if(!strcmp(argv[1],"rights-preflight"))return rights_preflight();
  int mode=0;for(int i=1;i<=8;i++){char literal[2]={(char)('0'+i),0};if(!strcmp(argv[1],literal))mode=i;}if(!mode)return 1;
@@ -84,6 +89,6 @@ int main(int argc,char **argv){
  }
  if(mode==8&&now()-begin<2500)return 1;
  if(close(fd)||getdtablecount()!=3)return 1;
- printf("{\"version\":1,\"kind\":\"independent-rule-admission-failure-probe\",\"profile\":\"openbsd-7.9-amd64\",\"mode\":%d,\"sent_bytes\":%zu,\"sent_rights\":%d,\"write_eof\":%s,\"received_bytes\":0,\"received_rights\":0,\"eof\":%s,\"reset\":%s,\"identity_verified\":true,\"peer_root_verified\":true,\"bounded\":true,\"descriptors_restored\":true}\n",mode,bytes,rights,mode==8?"false":"true",reset?"false":"true",reset?"true":"false");
+ printf("{\"version\":1,\"kind\":\"independent-rule-admission-failure-probe\",\"profile\":\"openbsd-" ARX_RELEASE "-amd64\",\"mode\":%d,\"sent_bytes\":%zu,\"sent_rights\":%d,\"write_eof\":%s,\"received_bytes\":0,\"received_rights\":0,\"eof\":%s,\"reset\":%s,\"identity_verified\":true,\"peer_root_verified\":true,\"bounded\":true,\"descriptors_restored\":true}\n",mode,bytes,rights,mode==8?"false":"true",reset?"false":"true",reset?"true":"false");
  return ferror(stdout)?1:0;
 }

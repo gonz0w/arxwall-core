@@ -75,7 +75,7 @@ def unique_object(pairs):
     return value
 
 
-def valid_worker_probe(exit_code, output):
+def valid_worker_probe(exit_code, output, *, pressure80=False):
     if exit_code != 0 or len(output) > 8192:
         return False
     try:
@@ -83,20 +83,20 @@ def valid_worker_probe(exit_code, output):
         return (isinstance(value, dict) and type(value.get('version')) is int and
                 value['version'] == 1 and
                 value.get('kind') == 'independent-worker-failure-matrix-not-full-m1-acceptance' and
-                value.get('profile') == 'openbsd-7.9-amd64' and
+                value.get('profile') == ('openbsd-8.0-amd64' if pressure80 else 'openbsd-7.9-amd64') and
                 value.get('passed') == WORKER_CHECKS)
     except (ValueError, TypeError):
         return False
 
 
-def valid_probe(exit_code, output):
+def valid_probe(exit_code, output, *, pressure80=False):
     if exit_code != 0 or len(output) > 8192:
         return False
     try:
         value = json.loads(output, object_pairs_hook=unique_object)
         return (isinstance(value, dict) and type(value.get('version')) is int and value['version'] == 1 and
                 value.get('kind') == RULE_KIND and
-                value.get('profile') == 'openbsd-7.9-amd64' and value.get('passed') == CHECKS and
+                value.get('profile') == ('openbsd-8.0-amd64' if pressure80 else 'openbsd-7.9-amd64') and value.get('passed') == CHECKS and
                 valid_peer_evidence(value.get('rule_peer_denials')) and
                 valid_admission_evidence(value.get('rule_admission_failures')) and
                 valid_pressure_evidence(value.get('rule_active_request_cohort')))
@@ -133,14 +133,18 @@ def valid_admission_evidence(value):
     return True
 
 
-def qualified(report):
+def qualified(report, *, pressure80=False):
     try:
         probe = report['probes']['independent-worker-failure-matrix']
         public = report['probes']['independent-rule-composition']
+        if pressure80 and (report.get('counter_oracle_preflight') is not True or
+                           report.get('aggregate_unchanged') is not True or
+                           not READ.qualified(report, pressure80=True)):
+            return False
         return (all(report.get(key) is True for key in FLAGS) and report.get('kind') == KIND and
-                type(probe['exit']) is int and valid_worker_probe(probe['exit'], probe['stdout'].encode()) and
+                type(probe['exit']) is int and valid_worker_probe(probe['exit'], probe['stdout'].encode(), pressure80=pressure80) and
                 probe['passed'] is True and probe['stderr'] == '' and
-                type(public['exit']) is int and valid_probe(public['exit'], public['stdout'].encode()) and
+                type(public['exit']) is int and valid_probe(public['exit'], public['stdout'].encode(), pressure80=pressure80) and
                 public['passed'] is True and public['stderr'] == '' and
                 valid_archive_hashes(report['public_worker_archive_sha256'],
                     report['supervision_native_sha256']['/home/arxwall-supervision/worker.original']) and
@@ -185,12 +189,12 @@ def load(name, path):
     return module
 
 
-def prepare_rule_peer(vm, config, report):
+def prepare_rule_peer(vm, config, report, *, pressure80=False):
     source = ROOT / 'tools/native-rules/peer-denial.c'
     vm.required(config, 'cat > /home/arxwall-conformance/peer-denial.c', source.read_bytes())
     if vm.required(config, 'sha256 -q /home/arxwall-conformance/peer-denial.c').decode().strip() != READ.digest(source):
         raise ValueError('peer fixture source integrity failure')
-    vm.required(config, 'cc -Wall -Wextra -Werror -O2 -static -o /home/arxwall-conformance/rule-peer-denial /home/arxwall-conformance/peer-denial.c')
+    vm.required(config, 'cc ' + ('-DARX_PRESSURE_80 ' if pressure80 else '') + '-Wall -Wextra -Werror -O2 -static -o /home/arxwall-conformance/rule-peer-denial /home/arxwall-conformance/peer-denial.c')
     vm.required(config, 'chmod 555 /home/arxwall-conformance/rule-peer-denial')
     rc,out,err=vm.remote(config,'/home/arxwall-conformance/rule-peer-denial preflight',timeout=30)
     report['rule_peer_fixture_preflight']=rc==0 and not out and not err
@@ -211,13 +215,13 @@ def prepare_rule_peer(vm, config, report):
     report['rule_peer_native_inputs']=[{'path':p,'sha256':h} for p,h in zip(paths,hashes,strict=True)]
 
 
-def prepare_rule_admission(vm,config,report):
+def prepare_rule_admission(vm, config, report, *, pressure80=False):
     source=ROOT/'tools/native-rules/admission-failure.c'
     target='/home/arxwall-conformance/rule-admission-failure'
     vm.required(config,'cat > /home/arxwall-conformance/admission-failure.c',source.read_bytes())
     if vm.required(config,'sha256 -q /home/arxwall-conformance/admission-failure.c').decode().strip()!=READ.digest(source):
         raise ValueError('admission source integrity failure')
-    vm.required(config,'cc -Wall -Wextra -Werror -O2 -static -o '+target+' /home/arxwall-conformance/admission-failure.c')
+    vm.required(config,'cc ' + ('-DARX_PRESSURE_80 ' if pressure80 else '') + '-Wall -Wextra -Werror -O2 -static -o '+target+' /home/arxwall-conformance/admission-failure.c')
     vm.required(config,'chmod 555 '+target)
     rc,out,err=vm.remote(config,target+' preflight',timeout=30)
     report['rule_admission_fixture_preflight']=rc==0 and not out and not err
@@ -237,7 +241,7 @@ def prepare_rule_admission(vm,config,report):
     report['rule_admission_native_inputs']=[{'path':p,'sha256':h} for p,h in zip(paths,hashes,strict=True)]
 
 
-def experiment_type():
+def experiment_type(*, pressure80=False, build_dir=None):
     class RuleExperiment(RULES.RuleObservationsExperiment):
         def __init__(self, archive, selected, revisions):
             super().__init__(archive)
@@ -248,11 +252,16 @@ def experiment_type():
                 raise ValueError('candidate source changed after selection')
             return self.selected['core']
 
+        def prepare_rule_fixture(self, config, report):
+            # Stateful labelled rules would affect the aggregate state-count oracle.
+            if not pressure80:
+                super().prepare_rule_fixture(config, report)
+
         def prepare(self, config, report):
             vm = RULES.VM
             vm.required(config, 'install -d -m 755 /home/arxwall-conformance')
-            prepare_rule_peer(vm, config, report)
-            prepare_rule_admission(vm, config, report)
+            prepare_rule_peer(vm, config, report, pressure80=pressure80)
+            prepare_rule_admission(vm, config, report, pressure80=pressure80)
             super().prepare(config, report)
             # Parent preparation leaves the earlier standalone test worker in
             # the startup jail. Its native test suites normally replace it.
@@ -273,13 +282,16 @@ def experiment_type():
             report['candidate_revisions'], report['candidate_inputs'] = self.revisions, self.selected
             report['conformance_binary_sha256'] = {}
             vm.required(config, 'install -d -m 755 /home/arxwall-conformance')
-            for root, filename, name in (
+            binaries = (
                 (ROOT, 'arxwall-check-openbsd-amd64', 'arxwall-check'),
                 (ROOT, 'arxwall-rule-check-openbsd-amd64', 'arxwall-rule-check'),
                 (ROOT, 'arxwall-worker-check-openbsd-amd64', 'arxwall-worker-check'),
                 (ROOT, 'readcheck-openbsd.test', 'readcheck.test'),
-                (CONSOLE, 'arxwall-console-openbsd-amd64', 'arxwall-console')):
-                path = root / '.tools/build' / filename
+                (CONSOLE, 'arxwall-console-openbsd-amd64', 'arxwall-console'))
+            if pressure80:
+                binaries += ((ROOT, 'arxwall-pf-check-openbsd-amd64', 'arxwall-pf-check'),)
+            for root, filename, name in binaries:
+                path = (build_dir if build_dir is not None else root / '.tools/build') / filename
                 if path.is_symlink() or not path.is_file():
                     raise ValueError('invalid candidate executable')
                 destination = '/home/arxwall-conformance/' + name
@@ -300,8 +312,28 @@ def experiment_type():
             report['conformance_binary_sha256']['rule-peer-denial']=report['rule_peer_native_inputs'][0]['sha256']
             report['conformance_binary_sha256']['rule-admission-failure']=report['rule_admission_native_inputs'][0]['sha256']
             READ.prepare_counter_oracle(vm, config, report)
+            if pressure80:
+                rc, out, err = vm.remote(config, "su -m nobody -c '/home/arxwall-conformance/counter-oracle'", timeout=30)
+                if rc or err or not out.startswith(b'ARXWALL-COUNTERS-1\n') or not out.endswith(b'\n'):
+                    raise ValueError('counter oracle preflight failed')
+                report['counter_oracle_preflight'] = True
+                READ.prepare_pf_kernel_oracle(vm, config, report)
+                READ.prepare_resource_meter(vm, config, report)
 
-        def probe(self, config, report):
+                before = vm.snapshot(config)
+                self.probe_read(config, report)
+                after = vm.snapshot(config)
+                report['aggregate_snapshots'] = {
+                    k: [hashlib.sha256(snapshot[k]).hexdigest() for snapshot in (before, after)]
+                    for k in vm.SNAPSHOTS}
+                report['aggregate_unchanged'] = all(
+                    vm.route_topology(before[k]) == vm.route_topology(after[k])
+                    if k == 'routes' else before[k] == after[k] for k in vm.SNAPSHOTS)
+                if not report['aggregate_unchanged']:
+                    raise ValueError('aggregate snapshot changed before rule preparation')
+                super().prepare_rule_fixture(config, report)
+
+        def probe_read(self, config, report):
             vm = RULES.VM
             rc, out, err = vm.remote(config, "ulimit -c 0; su -m nobody -c 'cd /home/arxwall-conformance/src/internal/readcheck; exec /home/arxwall-conformance/readcheck.test -test.v -test.timeout=90s'", timeout=120)
             required = set()
@@ -312,19 +344,39 @@ def experiment_type():
             report['probes']['independent-components'] = {'exit': rc, 'passed': passed, 'required_tests': sorted(required), 'stdout': out.decode(), 'stderr': err.decode()}
             report['independent_components_passed'] = passed
             print('Independent components: ' + str(passed), flush=True)
-            products = (' --core /home/arxwall-rule-observations/arxwall-core'
-                        ' --control /home/arxwall-rule-observations/arxwallctl'
-                        ' --console /home/arxwall-conformance/arxwall-console')
+            products = self.products
             READ.counter_oracle_refusals(vm, config, report)
             ordinary = '/home/arxwall-conformance/arxwall-check --disposable --native' + products
             rc, out, err = vm.remote(config, 'ulimit -c 0; ' + ordinary, timeout=60)
             refused = rc == 1 and not out and err.strip() == b'explicit unprivileged disposable candidates required'
             report['probes']['conformance-root-refusal'] = {'exit': rc, 'refused': refused}
             rc, out, err = vm.remote(config, "ulimit -c 0; su -m nobody -c '" + ordinary + "'", timeout=600)
-            passed = READ.valid_probe(rc, out)
+            passed = not err and READ.valid_probe(rc, out, pressure80=pressure80)
             report['probes']['independent-read-composition'] = {'exit': rc, 'passed': passed, 'stdout': out.decode(), 'stderr': err.decode()}
             report['independent_checks_passed'] = refused and passed
             print('Independent native read composition: ' + str(passed), flush=True)
+            if pressure80:
+                if not (report['independent_components_passed'] and report['independent_checks_passed']
+                        and report['counter_oracle_refusals'] and not report['probes']['independent-components']['stderr']):
+                    raise ValueError('component or ordinary read prerequisites failed')
+                summary = json.loads(out)
+                report['route_counts'] = summary['route_counts']
+                report['counter_rows'] = summary['counter_rows']
+                invocation = ('/home/arxwall-conformance/arxwall-pf-check --disposable' + products
+                              + ' --launcher /home/arxwall-helper/launcher')
+                READ.probe_pf(vm, config, report, invocation, pressure80=True)
+                if not report['independent_pf_checks_passed']:
+                    raise ValueError('aggregate pressure refused, stop before worker fixtures')
+
+        products = (' --core /home/arxwall-rule-observations/arxwall-core'
+                    ' --control /home/arxwall-rule-observations/arxwallctl'
+                    ' --console /home/arxwall-conformance/arxwall-console')
+
+        def probe(self, config, report):
+            if not pressure80:
+                self.probe_read(config, report)
+            vm = RULES.VM
+            products = self.products
             checker = '/home/arxwall-conformance/arxwall-worker-check'
             refusals = []
             for invocation, code, diagnostic in (
@@ -338,7 +390,7 @@ def experiment_type():
             report['probes']['worker-controller-refusals'] = refusals
             report['worker_controller_refusals'] = all(row['refused'] for row in refusals)
             rc, out, err = vm.remote(config, 'ulimit -c 0; ' + checker + ' --disposable', timeout=200)
-            passed = valid_worker_probe(rc, out) and not err
+            passed = valid_worker_probe(rc, out, pressure80=pressure80) and not err
             report['probes']['independent-worker-failure-matrix'] = {
                 'exit': rc, 'passed': passed, 'stdout': out.decode(), 'stderr': err.decode()}
             report['independent_worker_failure_checks_passed'] = passed
@@ -352,7 +404,7 @@ def experiment_type():
             refused = rc == 1 and not out and err.strip() == b'explicit root disposable rule candidates required'
             report['probes']['rule-controller-unprivileged-refusal'] = {'exit': rc, 'refused': refused}
             rc, out, err = vm.remote(config, 'ulimit -c 0; ' + invocation, timeout=600)
-            passed = valid_probe(rc, out)
+            passed = valid_probe(rc, out, pressure80=pressure80)
             report['probes']['independent-rule-composition'] = {'exit': rc, 'passed': passed, 'stdout': out.decode(), 'stderr': err.decode()}
             report['independent_rule_checks_passed'] = refused and passed
             print('Independent native rule composition: ' + str(passed), flush=True)

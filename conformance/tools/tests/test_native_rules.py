@@ -12,6 +12,18 @@ SPEC.loader.exec_module(NATIVE)
 
 
 class NativeRuleTests(unittest.TestCase):
+    def test_80_worker_and_rule_evidence_cannot_mix_releases(self):
+        for validate, packet in (
+            (NATIVE.valid_worker_probe, {'kind': 'independent-worker-failure-matrix-not-full-m1-acceptance',
+                                         'passed': NATIVE.WORKER_CHECKS}),
+            (NATIVE.valid_probe, {'kind': NATIVE.RULE_KIND, 'passed': NATIVE.CHECKS,
+                                  'rule_admission_failures': self.admissions(),
+                                  'rule_peer_denials': self.peers(), 'rule_active_request_cohort': self.pressure()})):
+            for release in ('7.9', '8.0', '8.0-current'):
+                raw = json.dumps(packet | {'version': 1, 'profile': f'openbsd-{release}-amd64'}).encode()
+                self.assertEqual(validate(0, raw), release == '7.9')
+                self.assertEqual(validate(0, raw, pressure80=True), release == '8.0')
+
     def pressure(self):
         return {'refresh_requests':24,'coalesced':5,'throttled':19,'pinned_reads':8,'page_count':3,'bounded':True}
 

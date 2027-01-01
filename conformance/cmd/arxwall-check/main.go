@@ -22,7 +22,7 @@ func main() {
 	f.StringVar(&c.Console, "console", "", "absolute Console executable")
 	f.StringVar(&c.Control, "control", "", "absolute CLI executable")
 	f.BoolVar(&c.Disposable, "disposable", false, "explicit disposable candidate execution")
-	f.BoolVar(&c.Native, "native", false, "require OpenBSD 7.9 AMD64 facts")
+	f.BoolVar(&c.Native, "native", false, "require matching native OpenBSD AMD64 facts")
 	if f.Parse(os.Args[1:]) != nil || f.NArg() != 0 {
 		fmt.Fprintln(os.Stderr, "invalid conformance arguments")
 		os.Exit(2)

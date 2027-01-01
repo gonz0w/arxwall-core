@@ -272,12 +272,12 @@ func RunPF(ctx context.Context, c PFConfig) (report Report, err error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()
-	s := &suite{ctx: ctx, config: Config{Core: c.Core, Control: c.Control, Console: c.Console}, user: pfUser, report: Report{Version: 1, Kind: "independent-pf-resource-meter-held-session-kill-slow-client-sandbox-concurrent-malformed-peer-denial-freshness-descriptor-pressure-and-idle-composition-not-full-m1-acceptance", Profile: "openbsd-7.9-amd64"}, stage: "pf-fixture"}
+	s := &suite{ctx: ctx, config: Config{Core: c.Core, Control: c.Control, Console: c.Console}, user: pfUser, report: Report{Version: 1, Kind: "independent-pf-resource-meter-held-session-kill-slow-client-sandbox-concurrent-malformed-peer-denial-freshness-descriptor-pressure-and-idle-composition-not-full-m1-acceptance", Profile: pressureProfile}, stage: "pf-fixture"}
 	if c.ResourcePilot {
 		s.report.Kind = resourcePilotKind
 	}
 	release, ok := command(ctx, "/sbin/sysctl", "-n", "kern.osrelease")
-	if !ok || strings.TrimSpace(string(release)) != "7.9" {
+	if !ok || strings.TrimSpace(string(release)) != pressureRelease {
 		return report, s.fail()
 	}
 	socketDir, e := os.MkdirTemp("/tmp", "arxwall-pf-socket-")

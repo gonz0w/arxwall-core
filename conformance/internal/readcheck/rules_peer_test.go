@@ -14,7 +14,7 @@ import (
 )
 
 func peerProbeVector(mode int) object {
-	return object{"version": json.Number("1"), "kind": "independent-rule-peer-denial-probe", "profile": "openbsd-7.9-amd64", "mode": json.Number(strconv.Itoa(mode)), "connected": json.Number("32"), "eof": json.Number("32"), "sent_bytes": json.Number("0"), "received_bytes": json.Number("0"), "identity_verified": true, "peer_root_verified": true, "bounded": true, "descriptors_restored": true}
+	return object{"version": json.Number("1"), "kind": "independent-rule-peer-denial-probe", "profile": pressureProfile, "mode": json.Number(strconv.Itoa(mode)), "connected": json.Number("32"), "eof": json.Number("32"), "sent_bytes": json.Number("0"), "received_bytes": json.Number("0"), "identity_verified": true, "peer_root_verified": true, "bounded": true, "descriptors_restored": true}
 }
 func TestRulePeerDenialRequiresExactNativeIdentityConnectionEOFAndBounds(t *testing.T) {
 	for mode := 1; mode <= 3; mode++ {

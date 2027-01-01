@@ -12,6 +12,24 @@ SPEC.loader.exec_module(NATIVE)
 
 
 class NativeReadTests(unittest.TestCase):
+    def test_pressure_requires_exact_profile_and_bounded_rounds(self):
+        result = {'version': 1, 'profile': 'openbsd-8.0-amd64', 'passed': NATIVE.PF_CHECKS,
+                  'kind': 'independent-pf-resource-meter-held-session-kill-slow-client-sandbox-concurrent-malformed-peer-denial-freshness-descriptor-pressure-and-idle-composition-not-full-m1-acceptance'}
+        mixed = {'rounds': 30, 'elapsed_ns': 60_000_000_000, 'max_join_ns': 1_999_999_999}
+
+        def accepted(packet, selected=True):
+            return NATIVE.valid_pf_probe(0, json.dumps(packet).encode(), pressure80=selected)
+
+        packet = result | {'pf_mixed': mixed}
+        self.assertTrue(accepted(packet))
+        self.assertFalse(accepted(packet, False))
+        self.assertFalse(accepted(packet | {'profile': 'openbsd-7.9-amd64'}))
+        self.assertFalse(accepted(result))
+        for change in ({'rounds': 29}, {'rounds': 30.0}, {'elapsed_ns': 59_999_999_999},
+                       {'elapsed_ns': 90_000_000_001}, {'max_join_ns': 2_000_000_000},
+                       {'max_join_ns': True}, {'max_join_ns': 0}, {'extra': 0}):
+            self.assertFalse(accepted(result | {'pf_mixed': mixed | change}))
+
     def test_mandatory_checks_cannot_be_skipped(self):
         result = {'version': 1, 'kind': 'independent-read-composition-not-full-m1-acceptance',
                   'profile': 'openbsd-7.9-amd64', 'passed': NATIVE.CHECKS,
@@ -128,6 +146,16 @@ class NativeReadTests(unittest.TestCase):
         result['probes']['independent-pf-composition'] = {'exit': 0, 'stdout': json.dumps(pf), 'stderr': ''}
         result['probes']['pf-controller-unprivileged-refusal'] = {'exit': 1, 'refused': True}
         self.assertTrue(NATIVE.qualified(result))
+        upgraded = result['probes'].copy()
+        for key, packet in [('independent-read-composition', output),
+                            ('independent-pf-composition', pf | {'pf_mixed': {
+                                'rounds': 30, 'elapsed_ns': 90_000_000_000, 'max_join_ns': 100_000_000}})]:
+            upgraded[key] = upgraded[key] | {'stdout': json.dumps(packet | {'profile': 'openbsd-8.0-amd64'})}
+        self.assertTrue(NATIVE.qualified(result | {'probes': upgraded}, pressure80=True))
+        self.assertFalse(NATIVE.qualified(result | {'probes': upgraded}))
+        for key in ('independent-read-composition', 'independent-pf-composition'):
+            mixed = upgraded | {key: result['probes'][key]}
+            self.assertFalse(NATIVE.qualified(result | {'probes': mixed}, pressure80=True))
         for change in ({'exit': 1}, {'stderr': 'diagnostics'}, {'stdout': '{}'}, {'stdout': json.dumps(pf | {'passed': NATIVE.PF_CHECKS[:3] + NATIVE.PF_CHECKS[5:]})}):
             probes = result['probes'] | {'independent-pf-composition': result['probes']['independent-pf-composition'] | change}
             self.assertFalse(NATIVE.qualified(result | {'probes': probes}))

@@ -76,7 +76,7 @@ func decodeRuleAdmissionProbe(data []byte) (object, error) {
 }
 func validRuleAdmissionProbe(data []byte, mode int) bool {
 	v, e := decodeRuleAdmissionProbe(data)
-	if e != nil || len(data) > 4096 || len(v) != 15 || mode < 1 || mode > 8 || v["version"] != json.Number("1") || v["kind"] != "independent-rule-admission-failure-probe" || v["profile"] != "openbsd-7.9-amd64" || v["mode"] != json.Number(strconv.Itoa(mode)) {
+	if e != nil || len(data) > 4096 || len(v) != 15 || mode < 1 || mode > 8 || v["version"] != json.Number("1") || v["kind"] != "independent-rule-admission-failure-probe" || v["profile"] != pressureProfile || v["mode"] != json.Number(strconv.Itoa(mode)) {
 		return false
 	}
 	bytes := 129

@@ -88,3 +88,32 @@ The mixed window must last 60–90 seconds within the existing suite deadline.
 The barrier establishes a concurrent workload. It cannot prove simultaneous
 kernel residency, interruption inside a PF ioctl or sustained appliance
 capacity. The independent resource pilot follows this group when selected.
+
+### OpenBSD 8.0 pressure profile for #145
+
+Use the separate `arxpressure80` build tag on the disposable read, PF,
+worker and rule checkers and the readcheck test binary. Compile the two
+fixed C rule fixtures with `ARX_PRESSURE_80`. The default build and receipt
+validators stay pinned to 7.9. Match the selected release against the guest
+and every report. Do not infer it from the submitted receipt. No product
+or installed service uses these switches.
+
+On one stock 8.0 AMD64 overlay, require the ordinary read checks, all PF
+checks and [active request cohort](M1-active-request-cohort.md), including
+the prior worker failure matrix, interlocks and cleanup. Run the sustained
+aggregate group independently of the controlled active dispatch. Report
+completed rounds, elapsed nanoseconds and maximum joined operation time.
+Reject incomplete rounds, any join at or beyond two seconds, a total outside
+60–90 seconds, or a missing intermediate generation. Preserve the existing
+descriptor, capability, refusal, snapshot, key rotation and teardown gates.
+No receipt establishes continuous kernel residency or hardware throughput.
+
+Use a private build directory for the five checker binaries and untagged
+Console. The isolated controller loads the same driver modules as
+`tools/native-rules.py`, selects `experiment_type(pressure80=True, build_dir=...)`
+and requires `qualified(report, pressure80=True)`. Run the aggregate checks
+under the original rules before installing labelled rules. Record two
+independent snapshots per phase. Compare route topology excluding mutable
+accounting, plus PF rules, started services, forwarding and configuration.
+A failed aggregate phase stops before any worker fault. Retain the original
+worker image and require the archived interlock markers and verified teardown.

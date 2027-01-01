@@ -291,9 +291,9 @@ func RunRules(ctx context.Context, c RuleConfig) (report Report, err error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, 8*time.Minute)
 	defer cancel()
-	s := &suite{ctx: ctx, config: Config{Core: c.Core, Control: c.Control, Console: c.Console}, user: ruleUser, report: Report{Version: 1, Kind: ruleActiveKind, Profile: "openbsd-7.9-amd64"}, stage: "rules-fixture-profile-and-journal"}
+	s := &suite{ctx: ctx, config: Config{Core: c.Core, Control: c.Control, Console: c.Console}, user: ruleUser, report: Report{Version: 1, Kind: ruleActiveKind, Profile: pressureProfile}, stage: "rules-fixture-profile-and-journal"}
 	release, ok := command(ctx, "/sbin/sysctl", "-n", "kern.osrelease")
-	if !ok || strings.TrimSpace(string(release)) != "7.9" || !ruleJournal("") {
+	if !ok || strings.TrimSpace(string(release)) != pressureRelease || !ruleJournal("") {
 		return report, s.fail()
 	}
 	s.stage = "rules-fixture-no-existing-socket"

@@ -16,7 +16,7 @@ func admissionExample(mode int) object {
 	if mode == 7 {
 		rights = 125
 	}
-	return object{"version": 1, "kind": "independent-rule-admission-failure-probe", "profile": "openbsd-7.9-amd64", "mode": mode, "sent_bytes": len(requests[mode-1]), "sent_rights": rights, "write_eof": mode != 8, "received_bytes": 0, "received_rights": 0, "eof": true, "reset": false, "identity_verified": true, "peer_root_verified": true, "bounded": true, "descriptors_restored": true}
+	return object{"version": 1, "kind": "independent-rule-admission-failure-probe", "profile": pressureProfile, "mode": mode, "sent_bytes": len(requests[mode-1]), "sent_rights": rights, "write_eof": mode != 8, "received_bytes": 0, "received_rights": 0, "eof": true, "reset": false, "identity_verified": true, "peer_root_verified": true, "bounded": true, "descriptors_restored": true}
 }
 func TestRuleAdmissionProbeRejectsIncompleteContradictoryOrPrivateClaims(t *testing.T) {
 	for mode := 1; mode <= 8; mode++ {
