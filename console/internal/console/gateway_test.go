@@ -746,7 +746,15 @@ func TestGatewayResolverReview(t *testing.T) {
 		}
 		return w.Body.String()
 	}
+	checkProposed := func(body string) {
+		t.Helper()
+		if !strings.Contains(body, "This review does not check whether clients can reach DNS or NTP.") ||
+			strings.Contains(body, "DNS and NTP listen on") {
+			t.Fatal("service review must distinguish proposed addresses from availability")
+		}
+	}
 	body := submit()
+	checkProposed(body)
 	for _, want := range []string{"2001:db8:10::1", "2001:db8:10:1::1", `href="#field-forwarders"`, "192.168.50.9 on em1", "routing domain 3", "encrypted DNS", "Download reviewed JSON"} {
 		if !strings.Contains(body, want) {
 			t.Fatal("missing", want)
@@ -754,7 +762,9 @@ func TestGatewayResolverReview(t *testing.T) {
 	}
 	noWarning := func() {
 		t.Helper()
-		if strings.Contains(submit(), `href="#field-forwarders"`) {
+		page := submit()
+		checkProposed(page)
+		if strings.Contains(page, `href="#field-forwarders"`) {
 			t.Fatal("unexpected forwarder warning")
 		}
 	}
@@ -775,7 +785,12 @@ func TestGatewayResolverReview(t *testing.T) {
 	v.Set("dns", "local")
 	v.Set("forwarders", "")
 	v.Set("delegation", "")
-	if b := submit(); strings.Contains(b, "2001:db8:10::1") || strings.Contains(b, "#field-forwarders") {
+	body = submit()
+	checkProposed(body)
+	if reads != 4 {
+		t.Fatalf("expected four inventory reads, got %d", reads)
+	}
+	if strings.Contains(body, "2001:db8:10::1") || strings.Contains(body, "#field-forwarders") {
 		t.Fatal("unconfigured service shown")
 	}
 }

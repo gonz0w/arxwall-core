@@ -476,3 +476,42 @@ Review both directions, normalized device addresses, field links and JSON
 download. Check that neither device replacement nor dynamic reuse appears.
 Restore the LAN list and verify that disabled original zones, duplicate
 addresses and malformed reservations cannot establish a conversion.
+
+## Internal time service acceptance proposal for #50
+
+For review only. Bind each result to the candidate, release, service
+owner, topology, address set, policy and selected generation. Keep old
+profile behavior and stored identities covered by regression tests.
+
+1. Review a delegated two-zone draft in Gateway setup with forwarding
+   DNS. Repeat with local DNS and IPv4 only. With scripts disabled, check
+   that the page distinguishes proposals from client reachability. Preserve
+   field links, resolver warnings, ordinary review and the draft-only
+   download. No extra backend observation should occur. Record focus,
+   zoom and spoken behavior separately with #139.
+2. Compare generated DHCP options, NTP bindings and labelled policy to
+   independently computed per-zone addresses. Exercise no delegation,
+   withdrawn delegation, disabled DMZ and changed addresses. Reject
+   stale identities, a second owner and conflicting bindings. Check that
+   existing policy revisions remain unchanged.
+3. Under separate authorization, use a disconnected OpenBSD 8.0 appliance
+   fixture with an isolated time reference, distinct LAN and DMZ clients
+   and independent WAN and management controls. Require exactly one clock
+   owner. Record synchronized status and valid matching client exchanges
+   on each selected address in both families. Verify no service on
+   unselected interfaces, no transit change and no external fallback.
+   Record DHCP option 42 on the wire and client use separately.
+4. Isolate the time reference with the owner and bindings intact. Verify
+   stable option 42, a visible reference-loss indication and accurate
+   status freshness. On loss of synchronization require an unavailable
+   status and no usable synchronized response. Restore the reference
+   and verify both fresh status and a valid client response.
+5. Exercise daemon exit,
+   overlapping generations, failed activation, confirmation timeout and
+   cold boot. Compare the effective policy, clock owner, listeners,
+   client responses and DHCP options with the confirmed configuration.
+   Reject an old acknowledgement and require the recovery interlock for
+   uncertain restoration. Preserve issued lease behavior and all failures.
+
+This does not qualify DNSSEC, private-zone behavior, upstream failure
+handling or the wider BASE profile. Track those under the existing issues.

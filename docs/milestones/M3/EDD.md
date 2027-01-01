@@ -439,3 +439,81 @@ from valid reservations and ignore ambiguous or malformed assignments.
 Compare with the same reviewed zone. A change between these two types
 keeps the address outside the dynamic pool. Link to the editable list
 and show the reservation MAC without inferring live device state.
+
+## Internal time service proposal for #50
+
+**For review only.** BASE-11 requires internal-only time service.
+The current compiler derives listener addresses and DHCP option 42. The
+installed supervisor owns Unbound, dhcpd and rad. Its [current service
+policy](../../contracts/policy-v1.md#gateway-service-profile) grants no
+dedicated NTP exception. A draft describes desired addresses. It cannot
+attest to listeners, reachability, synchronization or the option a client
+has accepted.
+
+### One appliance clock owner
+
+Keep a single appliance-owned OpenNTPD instance. Provision its owner and
+upstream policy explicitly during commissioning. The network supervisor
+may request a listener set for an admitted generation. It must never start
+a second time daemon, set the clock, adopt an unknown process or rewrite
+the appliance's upstream configuration. Require a separately reviewed
+OpenBSD 8.0 service transition mechanism before enabling this profile.
+Keep the existing service untouched when ownership is uncertain.
+
+Use only the confirmed appliance time-source policy. The compiler's
+current pool name is unsuitable as implicit permission to contact a public
+server. Keep upstream reachability and internal serving separate. Preserve
+the existing clock and watchdog authority across listener changes.
+Verify the real daemon's behavior during loss of synchronization. Keep
+the M1 status observation separate from evidence of a usable client reply.
+
+### Loss of synchronization
+
+Proposed behavior for review. When the upstream reference is lost, keep
+the selected internal addresses and DHCP option 42 stable while the same
+verified owner and scoped listeners remain active. Option 42 identifies
+an endpoint. It makes no claim about time quality. Show reference loss
+and the freshness of the last observation. Once synchronization is lost,
+mark time unavailable and require independent clients to reject the
+response as unsynchronized or receive no usable response. Never claim
+a healthy clock from a reachable socket. Require fresh synchronized status
+and an independent valid reply before reporting recovery. If ownership
+or binding is lost, withhold readiness and enter the recovery path below.
+Keep the profile unavailable if the platform cannot meet these conditions.
+
+### Bind service and policy together
+
+Introduce an explicit profile with a reviewed migration. Preserve the
+existing service and managed-static profile semantics and policy digests.
+Derive the exact unicast addresses from the same admitted bundle as DHCP
+and DNS. Include the assigned internal IPv4 addresses and the internal
+router address on each selected delegated IPv6 prefix. Reject wildcard,
+unowned, duplicate, stale, management and WAN bindings. Remove disabled
+roles and withdrawn prefixes. Require a reviewed policy diff for UDP 123
+limited to the matching internal interface, source network and local
+destination. Do not grant transit, management or upstream access as a
+side effect. Preserve one rule per readback label.
+
+Bind the service request and acknowledgement to the exact guardian
+selection, addresses, interface identities, policy digest and generation.
+Independently verify the service owner, effective bindings and policy
+readback before advertising availability. Verify the DHCP option value
+against the selected IPv4 endpoint. Require client evidence separately.
+Keep the configured, listening, reachable and synchronized states distinct.
+
+### Failure and recovery
+
+Preflight syntax, owner, address ownership and recovery inputs before
+activation. Do not acknowledge a missing, stale or mismatched listener.
+If activation fails, retain the existing guardian deadline and restore
+the confirmed policy, addresses, listener set and DHCP options through
+the same recovery transaction. Prevent access to retired bindings during
+the transition. Require independent readback before releasing recovery.
+When ownership or restoration is uncertain, preserve the interlock.
+Reconcile the confirmed generation before service readiness on restart.
+Report existing client leases separately since a rollback cannot retract
+an option already delivered. Never treat an acknowledgement as operator
+confirmation or permission to change the watchdog.
+
+The Console review exposes the draft boundary without introducing any
+service requests. See the [acceptance plan](TDD.md#internal-time-service-acceptance-proposal-for-50).
