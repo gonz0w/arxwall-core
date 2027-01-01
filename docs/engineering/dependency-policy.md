@@ -6,7 +6,7 @@ baseline to verify and vendor with upstream license/hash when Console implementa
 begins; it is not downloaded or shipped by M0.
 
 Pinned development tools copied from the FWS baseline: Go 1.27.2, Python 3.14.7,
-PyYAML 6.0.3, actionlint 1.7.11, ShellCheck 0.11.0, Gitleaks 8.30.1 and GitHub
+PyYAML 6.0.3, actionlint 1.7.11, ShellCheck 0.12.0, Gitleaks 8.30.1 and GitHub
 runner 2.337.0 for macOS ARM64. Artifact URLs and SHA-256 hashes live in
 `tools/pins.json`, `tools/go-artifacts.json`, `tools/requirements-ci.txt` and the
 Core runner manager. These are reproducible selected inputs, not claims of the
