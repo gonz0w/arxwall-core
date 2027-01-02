@@ -78,6 +78,20 @@ admitted executor and exact effects authority, or a separately reviewed explicit
 bootstrap-gate disposition. Required provider checks, signatures, actual-author
 DCO, separate review and per-PR maintainer merge authority remain binding.
 
+## Main integration
+
+Under [#271](https://github.com/gonz0w/arxwall-core/issues/271), keep the
+current-base PR checks and explicit full dispatch. Replace the automatic
+full rebuild on a main push with a read-only hosted audit. The audit checks
+a verified single-parent squash against the previous main revision, one
+merged PR to main, an identical head and squash tree, and successful
+GitHub Actions results for all three required jobs on that head.
+
+Missing, skipped, ambiguous or failed evidence holds integration sign-off.
+Investigate before accepting the revision. An approved manual full checkpoint
+must match the intended SHA. It does not replace missing signature or PR
+evidence. An audit preserves the actual PR scope and grants no native acceptance.
+
 ## Inactive finite bootstrap proposal
 
 This proposal needs a distinct exact owner activation decision. With repository

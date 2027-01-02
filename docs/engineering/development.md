@@ -38,10 +38,28 @@ packets precede those behaviors. Native changes use disposable VM networks only.
 
 ## Local CI
 
+Repository foundation runs on PRs and manual full dispatches. On main pushes,
+[Canonical source audit](../policy/verification.md#main-integration) runs on
+hosted Ubuntu with read-only API access and no checkout. Confirm the signed
+integration result before sign-off.
+
 The combined root workflow uses the existing Core macOS ARM64 runner with
 `self-hosted`, `macOS`, `ARM64`, `arxwall-local` labels. Full CI checks all three
 components serially. Root configuration is the active workflow; nested workflows
 are preserved reference source. See the [migration guide](repository-consolidation.md).
+
+To keep other queued work idle during a separately approved verification,
+set the nonsecret repository variable `ARXWALL_CI_TARGET` to the reviewed
+`<base SHA>-<head SHA>` before opening the PR. Only attempt one of a matching
+owner-authored same-repository PR to main selects `arxwall-ci-<head SHA>`
+for all three jobs. Other events retain the original labels. This changes
+routing only. The retired bootstrap stays disabled.
+
+Check the merge parents, tree, jobs and eligible queue before launch. While
+the Core runner is offline and idle, replace its custom label with the exact
+isolated label. Run only the admitted jobs. Stop the listener and verify it
+is offline and idle before restoring the original label. Remove the owned
+binding and verify the queue. Stop on drift or incomplete cleanup.
 
 Existing execution holds apply. Do not use the legacy bulk runner manager to
 start all three old repositories. A bounded admitted run uses only the existing
