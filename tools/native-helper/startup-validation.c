@@ -49,7 +49,17 @@ static void mutate_header(off_t offset, const void *value, size_t size) {
 	require(!chmod(WORKER, 0555));
 }
 
+static void check_profiles(void) {
+	require(arx_rule_profile("OpenBSD", "7.9", "amd64"));
+	require(arx_rule_profile("OpenBSD", "8.0", "amd64"));
+	require(!arx_rule_profile("OpenBSD", "8.0", "arm64"));
+	require(!arx_rule_profile("other", "8.0", "amd64"));
+	const char *invalid[] = {"", "7.8", "7.9-stable", "8.00", "8.0-current", "8.1"};
+	for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); i++)
+		require(!arx_rule_profile("OpenBSD", invalid[i], "amd64"));
+}
 int main(void) {
+	check_profiles();
 	struct arx_rule_startup state;
 	struct rlimit files = {128, 128}, core = {0, 0}, processes = {32, 32};
 	Elf64_Ehdr eh = {0};

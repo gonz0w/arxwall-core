@@ -11,5 +11,5 @@ import (
 
 func transportSupported() bool {
 	release, err := syscall.Sysctl("kern.osrelease")
-	return err == nil && release == "7.9" && runtime.GOARCH == "amd64"
+	return err == nil && ruleTransportProfile(release, runtime.GOARCH)
 }

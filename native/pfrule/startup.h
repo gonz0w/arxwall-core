@@ -2,6 +2,15 @@
 #ifndef ARX_RULE_STARTUP_H
 #define ARX_RULE_STARTUP_H
 
+#include <string.h>
+
+static inline int
+arx_rule_profile(const char *system, const char *release, const char *machine)
+{
+	return !strcmp(system, "OpenBSD") && !strcmp(machine, "amd64") &&
+	    (!strcmp(release, "7.9") || !strcmp(release, "8.0"));
+}
+
 /* Fixed pre-runtime component, not a service entry or caller-controlled API.
  * Failed preparation/entry requires immediate process exit. */
 struct arx_rule_startup {
