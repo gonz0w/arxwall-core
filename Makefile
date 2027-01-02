@@ -13,7 +13,7 @@ check:
 
 lint:
 	.tools/bin/shellcheck tools/check-repo.sh tools/go.sh .githooks/commit-msg .githooks/pre-commit packaging/openbsd/check-installed.sh packaging/openbsd/check-libraries.sh packaging/openbsd/commissioned-profile.sh packaging/openbsd/commissioned-setup.sh packaging/openbsd/check-commissioned-history.sh packaging/openbsd/provision-planning.sh packaging/openbsd/arxwall_planning.rc packaging/openbsd/arxwall_clock.rc packaging/openbsd/arxwall_observe.rc packaging/openbsd/provision-observation.sh tools/installed-planning/check-packaged.sh
-	PATH="$(CURDIR)/.tools/bin:$$PATH" .tools/bin/actionlint -config-file .github/actionlint.yaml .github/workflows/repository.yml
+	PATH="$(CURDIR)/.tools/bin:$$PATH" .tools/bin/actionlint -config-file .github/actionlint.yaml .github/workflows/repository.yml .github/workflows/source-audit.yml
 
 test:
 	python3 -B tools/run_retained.py core-tools -- .tools/venv/bin/python3 -m unittest discover -s tools/tests -v

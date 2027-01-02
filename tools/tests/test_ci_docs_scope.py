@@ -522,7 +522,16 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(jobs['dco']['timeout-minutes'], 5)
 
     def test_obsolete_bootstrap_cannot_select_a_hosted_runner(self):
-        expected = ['self-hosted', 'macOS', 'ARM64', 'arxwall-local']
+        route = (
+            "${{ github.event_name == 'pull_request' && "
+            "github.repository == 'gonz0w/arxwall-core' && "
+            'github.event.pull_request.head.repo.full_name == github.repository && '
+            'github.event.pull_request.user.login == github.repository_owner && '
+            "github.base_ref == 'main' && github.run_attempt == 1 && "
+            "vars.ARXWALL_CI_TARGET == format('{0}-{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) && "
+            "format('arxwall-ci-{0}', github.event.pull_request.head.sha) || 'arxwall-local' }}"
+        )
+        expected = ['self-hosted', 'macOS', 'ARM64', route]
         limits = {'hygiene': 20, 'pr-title': 5, 'dco': 5}
         for name, job in workflow()['jobs'].items():
             with self.subTest(job=name):

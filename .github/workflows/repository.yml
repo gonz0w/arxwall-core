@@ -2,8 +2,6 @@ name: Repository foundation
 
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +14,18 @@ concurrency:
 jobs:
   hygiene:
     name: repo-hygiene
-    runs-on: [self-hosted, macOS, ARM64, arxwall-local]
+    runs-on: &core_runner
+      - self-hosted
+      - macOS
+      - ARM64
+      - >-
+          ${{ github.event_name == 'pull_request' &&
+          github.repository == 'gonz0w/arxwall-core' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login == github.repository_owner &&
+          github.base_ref == 'main' && github.run_attempt == 1 &&
+          vars.ARXWALL_CI_TARGET == format('{0}-{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) &&
+          format('arxwall-ci-{0}', github.event.pull_request.head.sha) || 'arxwall-local' }}
     timeout-minutes: 20
     steps:
       - name: Validate finite bootstrap metadata
@@ -309,7 +318,7 @@ jobs:
   pr-title:
     name: pr-title
     if: github.event_name == 'pull_request'
-    runs-on: [self-hosted, macOS, ARM64, arxwall-local]
+    runs-on: *core_runner
     timeout-minutes: 5
     steps:
       - name: Validate finite bootstrap metadata
@@ -678,7 +687,7 @@ jobs:
   dco:
     name: dco
     if: github.event_name == 'pull_request'
-    runs-on: [self-hosted, macOS, ARM64, arxwall-local]
+    runs-on: *core_runner
     timeout-minutes: 5
     steps:
       - name: Validate finite bootstrap metadata
